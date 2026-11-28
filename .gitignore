@@ -1,0 +1,77 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+secrets/
+credentials/
+certs/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# User and company data
+data/
+private-data/
+uploads/
+user-data/
+*.sqlite
+*.sqlite3
+*.db
+
+# Runtime and logs
+logs/
+*.log
+tmp/
+temp/
+cache/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+coverage/
+dist/
+build/
+*.egg-info/
+
+# Node.js and frontend
+node_modules/
+.next/
+dist/
+.turbo/
+.vite/
+*.tsbuildinfo
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+
+# Local tooling and generated artifacts
+.codex-local/
+work/
+outputs/
+*.zip
+*.7z
+*.rar
+
+# Test artifacts
+test-results/
+playwright-report/
+allure-results/
+
+# Keep placeholder files for empty project skeleton directories
+!**/.gitkeep

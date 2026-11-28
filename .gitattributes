@@ -1,0 +1,22 @@
+# Normalize text files across Windows 10 and Windows 11.
+* text=auto eol=lf
+
+# Keep command scripts deterministic when added later.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Common binary asset types used by creative workflows.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.mp4 binary
+*.mov binary
+*.webm binary
+*.wav binary
+*.mp3 binary
+*.aac binary
+*.zip binary
+*.7z binary
