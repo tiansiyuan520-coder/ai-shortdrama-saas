@@ -1,0 +1,4 @@
+minimumReleaseAgeExclude:
+  - "@eslint/config-array@0.23.7"
+  - element-plus@2.14.9
+  - eslint@10.16.0

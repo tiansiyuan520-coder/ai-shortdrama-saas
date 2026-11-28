@@ -1,0 +1,42 @@
+[project]
+name = "ai-shortdrama-backend"
+version = "0.1.0"
+description = "AI short drama SaaS engineering foundation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "alembic>=1.17,<2",
+  "asyncpg>=0.30,<1",
+  "fastapi>=0.120,<1",
+  "pydantic>=2.12,<3",
+  "pydantic-settings>=2.10,<3",
+  "redis>=6,<9",
+  "sqlalchemy[asyncio]>=2.0.44,<3",
+  "uvicorn[standard]>=0.38,<1",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28,<1",
+  "pytest>=9,<10",
+  "pytest-asyncio>=1.3,<2",
+  "ruff>=0.14,<1",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+markers = [
+  "integration: requires real PostgreSQL and Redis-compatible services",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]

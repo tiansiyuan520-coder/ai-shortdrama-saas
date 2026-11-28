@@ -1,0 +1,2069 @@
+{
+  "generated_at": "2026-11-28T13:25:44.291076+00:00",
+  "python": "3.12.14",
+  "notice": "License strings come from installed package metadata. A NOASSERTION value requires manual review before commercial release.",
+  "ecosystem": "npm",
+  "package_count": 293,
+  "licenses": {
+    "Apache-2.0": 16,
+    "BlueOak-1.0.0": 7,
+    "BSD-2-Clause": 10,
+    "BSD-3-Clause": 5,
+    "ISC": 20,
+    "MIT": 233,
+    "MPL-2.0": 2
+  },
+  "packages": [
+    {
+      "name": "@babel/helper-string-parser",
+      "version": "7.29.15",
+      "license": "MIT",
+      "source": "https://babel.dev/docs/en/next/babel-helper-string-parser",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@babel/helper-string-parser",
+      "version": "8.1.3",
+      "license": "MIT",
+      "source": "https://babel.dev/docs/en/next/babel-helper-string-parser",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "7.29.7",
+      "license": "MIT",
+      "source": "https://github.com/babel/babel#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@babel/helper-validator-identifier",
+      "version": "8.0.6",
+      "license": "MIT",
+      "source": "https://github.com/babel/babel#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@babel/parser",
+      "version": "7.29.15",
+      "license": "MIT",
+      "source": "https://babel.dev/docs/en/next/babel-parser",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@babel/parser",
+      "version": "8.1.3",
+      "license": "MIT",
+      "source": "https://babel.dev/docs/en/next/babel-parser",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@babel/types",
+      "version": "7.29.15",
+      "license": "MIT",
+      "source": "https://babel.dev/docs/en/next/babel-types",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@babel/types",
+      "version": "8.1.3",
+      "license": "MIT",
+      "source": "https://babel.dev/docs/en/next/babel-types",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@cacheable/memory",
+      "version": "2.2.0",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/cacheable#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@cacheable/utils",
+      "version": "2.5.0",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/cacheable#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@ctrl/tinycolor",
+      "version": "4.3.2",
+      "license": "MIT",
+      "source": "https://tinycolor.vercel.app",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@element-plus/icons-vue",
+      "version": "2.3.2",
+      "license": "MIT",
+      "source": "https://element-plus.org/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@eslint-community/eslint-utils",
+      "version": "4.10.1",
+      "license": "MIT",
+      "source": "https://github.com/eslint-community/eslint-utils#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@eslint-community/regexpp",
+      "version": "4.12.4",
+      "license": "MIT",
+      "source": "https://github.com/eslint-community/regexpp#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@eslint/config-array",
+      "version": "0.23.7",
+      "license": "Apache-2.0",
+      "source": "https://github.com/eslint/rewrite/tree/main/packages/config-array#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@eslint/config-helpers",
+      "version": "0.7.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/eslint/rewrite/tree/main/packages/config-helpers#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@eslint/core",
+      "version": "1.2.1",
+      "license": "Apache-2.0",
+      "source": "https://github.com/eslint/rewrite/tree/main/packages/core#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@eslint/js",
+      "version": "10.0.1",
+      "license": "MIT",
+      "source": "https://eslint.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@eslint/object-schema",
+      "version": "3.0.5",
+      "license": "Apache-2.0",
+      "source": "https://github.com/eslint/rewrite/tree/main/packages/object-schema#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@eslint/plugin-kit",
+      "version": "0.7.3",
+      "license": "Apache-2.0",
+      "source": "https://github.com/eslint/rewrite/tree/main/packages/plugin-kit#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@exodus/bytes",
+      "version": "1.16.0",
+      "license": "MIT",
+      "source": "https://github.com/ExodusOSS/bytes",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@floating-ui/core",
+      "version": "1.8.0",
+      "license": "MIT",
+      "source": "https://floating-ui.com",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@floating-ui/dom",
+      "version": "1.8.0",
+      "license": "MIT",
+      "source": "https://floating-ui.com",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@floating-ui/utils",
+      "version": "0.2.12",
+      "license": "MIT",
+      "source": "https://floating-ui.com",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@humanfs/core",
+      "version": "0.19.2",
+      "license": "Apache-2.0",
+      "source": "https://github.com/humanwhocodes/humanfs#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@humanfs/node",
+      "version": "0.16.8",
+      "license": "Apache-2.0",
+      "source": "https://github.com/humanwhocodes/humanfs#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@humanfs/types",
+      "version": "0.15.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/humanwhocodes/humanfs#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@humanwhocodes/module-importer",
+      "version": "1.0.1",
+      "license": "Apache-2.0",
+      "source": "https://github.com/humanwhocodes/module-importer#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@humanwhocodes/retry",
+      "version": "0.4.3",
+      "license": "Apache-2.0",
+      "source": "https://github.com/humanwhocodes/retry#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.0",
+      "license": "BlueOak-1.0.0",
+      "source": "https://www.npmjs.com/package/@isaacs/nonrecursive-glob-match/v/1.1.0",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@jridgewell/gen-mapping",
+      "version": "0.3.13",
+      "license": "MIT",
+      "source": "https://github.com/jridgewell/sourcemaps/tree/main/packages/gen-mapping",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@jridgewell/remapping",
+      "version": "2.3.5",
+      "license": "MIT",
+      "source": "https://github.com/jridgewell/sourcemaps/tree/main/packages/remapping",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@jridgewell/resolve-uri",
+      "version": "3.1.3",
+      "license": "MIT",
+      "source": "https://github.com/jridgewell/resolve-uri#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "license": "MIT",
+      "source": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "license": "MIT",
+      "source": "https://github.com/jridgewell/sourcemaps/tree/main/packages/trace-mapping",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@keyv/bigmap",
+      "version": "1.3.1",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/keyv",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@keyv/serialize",
+      "version": "1.1.1",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/keyv",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@one-ini/wasm",
+      "version": "0.2.1",
+      "license": "MIT",
+      "source": "https://github.com/one-ini/core#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@oxc-project/types",
+      "version": "0.160.0",
+      "license": "MIT",
+      "source": "https://oxc.rs",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.3.4",
+      "license": "MIT",
+      "source": "https://rolldown.rs/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@rolldown/pluginutils",
+      "version": "1.1.1",
+      "license": "MIT",
+      "source": "https://github.com/rolldown/plugins/tree/main/packages/pluginutils#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@sxzz/popperjs-es",
+      "version": "2.11.8",
+      "license": "MIT",
+      "source": "https://github.com/popperjs/popper-core#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/chai",
+      "version": "5.2.3",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/chai",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/d3-color",
+      "version": "3.1.3",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-color",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/d3-drag",
+      "version": "3.0.7",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-drag",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/d3-interpolate",
+      "version": "3.0.4",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-interpolate",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/d3-selection",
+      "version": "3.0.13",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-selection",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/d3-transition",
+      "version": "3.0.9",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-transition",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/d3-zoom",
+      "version": "3.0.9",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-zoom",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/deep-eql",
+      "version": "4.0.2",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/deep-eql",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/esrecurse",
+      "version": "4.3.1",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/esrecurse",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/estree",
+      "version": "1.0.11",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/json-schema",
+      "version": "7.0.15",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/json-schema",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/lodash",
+      "version": "4.17.27",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/lodash",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/lodash-es",
+      "version": "4.17.12",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/lodash-es",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/node",
+      "version": "24.19.4",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@types/web-bluetooth",
+      "version": "0.0.21",
+      "license": "MIT",
+      "source": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/web-bluetooth",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/eslint-plugin",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io/packages/eslint-plugin",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io/packages/parser",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/project-service",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/scope-manager",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io/packages/scope-manager",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/tsconfig-utils",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/type-utils",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/types",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/typescript-estree",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io/packages/typescript-estree",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/utils",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io/packages/utils",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@typescript-eslint/visitor-keys",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vitejs/plugin-vue",
+      "version": "6.0.11",
+      "license": "MIT",
+      "source": "https://github.com/vitejs/vite-plugin-vue/tree/main/packages/plugin-vue#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vitest/mocker",
+      "version": "5.1.2",
+      "license": "MIT",
+      "source": "https://github.com/vitest-dev/vitest/tree/main/packages/mocker",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vitest/spy",
+      "version": "5.1.2",
+      "license": "MIT",
+      "source": "https://vitest.dev/api/mock",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@volar/language-core",
+      "version": "2.4.30",
+      "license": "MIT",
+      "source": "https://github.com/volarjs/volar.js#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@volar/language-service",
+      "version": "2.4.30",
+      "license": "MIT",
+      "source": "https://github.com/volarjs/volar.js#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@volar/source-map",
+      "version": "2.4.30",
+      "license": "MIT",
+      "source": "https://github.com/volarjs/volar.js#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@volar/typescript",
+      "version": "2.4.30",
+      "license": "MIT",
+      "source": "https://github.com/volarjs/volar.js#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue-macros/common",
+      "version": "3.1.4",
+      "license": "MIT",
+      "source": "https://vue-macros.dev",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/compiler-core",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/compiler-core#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/compiler-dom",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/compiler-dom#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/compiler-sfc",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/compiler-sfc#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/compiler-ssr",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/compiler-ssr#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/devtools-api",
+      "version": "8.2.1",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/devtools#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/devtools-kit",
+      "version": "8.2.1",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/devtools#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/devtools-shared",
+      "version": "8.2.1",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/devtools#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/language-core",
+      "version": "3.3.14",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/language-tools#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/reactivity",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/reactivity#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/runtime-core",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/runtime-core#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/runtime-dom",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/runtime-dom#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/server-renderer",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/server-renderer#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/shared",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/core/tree/main/packages/shared#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vue/test-utils",
+      "version": "2.6.0",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/test-utils",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vueuse/core",
+      "version": "14.4.0",
+      "license": "MIT",
+      "source": "https://github.com/vueuse/vueuse#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vueuse/core",
+      "version": "15.0.0",
+      "license": "MIT",
+      "source": "https://github.com/vueuse/vueuse#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vueuse/metadata",
+      "version": "14.4.0",
+      "license": "MIT",
+      "source": "https://github.com/vueuse/vueuse/tree/main/packages/metadata#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vueuse/metadata",
+      "version": "15.0.0",
+      "license": "MIT",
+      "source": "https://github.com/vueuse/vueuse/tree/main/packages/metadata#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vueuse/shared",
+      "version": "14.4.0",
+      "license": "MIT",
+      "source": "https://github.com/vueuse/vueuse/tree/main/packages/shared#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@vueuse/shared",
+      "version": "15.0.0",
+      "license": "MIT",
+      "source": "https://github.com/vueuse/vueuse/tree/main/packages/shared#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@xyflow/system",
+      "version": "1.0.1",
+      "license": "MIT",
+      "source": "https://github.com/xyflow/xyflow#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "@xyflow/vue",
+      "version": "2.0.3",
+      "license": "MIT",
+      "source": "https://vueflow.dev",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "abbrev",
+      "version": "5.0.0",
+      "license": "ISC",
+      "source": "https://github.com/npm/abbrev-js#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "acorn",
+      "version": "8.19.0",
+      "license": "MIT",
+      "source": "https://github.com/acornjs/acorn",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "acorn-jsx",
+      "version": "5.3.2",
+      "license": "MIT",
+      "source": "https://github.com/acornjs/acorn-jsx",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ajv",
+      "version": "6.15.0",
+      "license": "MIT",
+      "source": "https://github.com/ajv-validator/ajv",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "alien-signals",
+      "version": "3.2.1",
+      "license": "MIT",
+      "source": "https://github.com/stackblitz/alien-signals#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "assertion-error",
+      "version": "2.0.1",
+      "license": "MIT",
+      "source": "https://github.com/chaijs/assertion-error#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ast-kit",
+      "version": "2.2.0",
+      "license": "MIT",
+      "source": "https://github.com/sxzz/ast-kit#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ast-kit",
+      "version": "3.0.1",
+      "license": "MIT",
+      "source": "https://github.com/sxzz/ast-kit#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ast-walker-scope",
+      "version": "0.10.0",
+      "license": "MIT",
+      "source": "https://github.com/sxzz/ast-walker-scope#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "async-validator",
+      "version": "4.2.5",
+      "license": "MIT",
+      "source": "https://github.com/yiminghe/async-validator",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "balanced-match",
+      "version": "4.0.4",
+      "license": "MIT",
+      "source": "https://github.com/juliangruber/balanced-match#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "bcp-47",
+      "version": "2.1.2",
+      "license": "MIT",
+      "source": "https://github.com/wooorm/bcp-47#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "bcp-47-match",
+      "version": "2.0.3",
+      "license": "MIT",
+      "source": "https://github.com/wooorm/bcp-47-match#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "birpc",
+      "version": "2.9.0",
+      "license": "MIT",
+      "source": "https://github.com/antfu-collective/birpc#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "boolbase",
+      "version": "1.0.0",
+      "license": "ISC",
+      "source": "https://github.com/fb55/boolbase",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "brace-expansion",
+      "version": "5.1.0",
+      "license": "MIT",
+      "source": "https://github.com/juliangruber/brace-expansion#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "cacheable",
+      "version": "2.5.0",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/cacheable#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "chai",
+      "version": "6.3.0",
+      "license": "MIT",
+      "source": "http://chaijs.com",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "chokidar",
+      "version": "6.0.0",
+      "license": "MIT",
+      "source": "https://github.com/paulmillr/chokidar",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "commander",
+      "version": "14.0.3",
+      "license": "MIT",
+      "source": "https://github.com/tj/commander.js#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "confbox",
+      "version": "0.1.8",
+      "license": "MIT",
+      "source": "https://github.com/unjs/confbox#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "confbox",
+      "version": "0.3.2",
+      "license": "MIT",
+      "source": "https://github.com/unjs/confbox#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "config-chain",
+      "version": "1.1.13",
+      "license": "MIT",
+      "source": "http://github.com/dominictarr/config-chain",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "cross-spawn",
+      "version": "7.0.6",
+      "license": "MIT",
+      "source": "https://github.com/moxystudio/node-cross-spawn",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "csstype",
+      "version": "3.2.4",
+      "license": "MIT",
+      "source": "https://github.com/frenic/csstype#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-color",
+      "version": "3.1.1",
+      "license": "ISC",
+      "source": "https://d3js.org/d3-color/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-dispatch",
+      "version": "3.0.2",
+      "license": "ISC",
+      "source": "https://d3js.org/d3-dispatch/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-drag",
+      "version": "3.0.1",
+      "license": "ISC",
+      "source": "https://d3js.org/d3-drag/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-ease",
+      "version": "3.0.2",
+      "license": "BSD-3-Clause",
+      "source": "https://d3js.org/d3-ease/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-interpolate",
+      "version": "3.0.2",
+      "license": "ISC",
+      "source": "https://d3js.org/d3-interpolate/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-selection",
+      "version": "3.0.1",
+      "license": "ISC",
+      "source": "https://d3js.org/d3-selection/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-timer",
+      "version": "3.0.2",
+      "license": "ISC",
+      "source": "https://d3js.org/d3-timer/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-transition",
+      "version": "3.0.2",
+      "license": "ISC",
+      "source": "https://d3js.org/d3-transition/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "d3-zoom",
+      "version": "3.0.1",
+      "license": "ISC",
+      "source": "https://d3js.org/d3-zoom/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "data-urls",
+      "version": "8.0.0",
+      "license": "MIT",
+      "source": "https://github.com/jsdom/data-urls#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "dayjs",
+      "version": "1.11.23",
+      "license": "MIT",
+      "source": "https://day.js.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "debug",
+      "version": "4.4.3",
+      "license": "MIT",
+      "source": "https://github.com/debug-js/debug#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "decimal.js",
+      "version": "10.6.0",
+      "license": "MIT",
+      "source": "https://github.com/MikeMcl/decimal.js#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "deep-is",
+      "version": "0.1.4",
+      "license": "MIT",
+      "source": "https://github.com/thlorenz/deep-is#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "detect-libc",
+      "version": "2.1.2",
+      "license": "Apache-2.0",
+      "source": "https://github.com/lovell/detect-libc#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "editorconfig",
+      "version": "3.0.2",
+      "license": "MIT",
+      "source": "https://github.com/editorconfig/editorconfig-core-js#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "element-plus",
+      "version": "2.14.9",
+      "license": "MIT",
+      "source": "https://element-plus.org/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "entities",
+      "version": "7.0.1",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/fb55/entities#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "entities",
+      "version": "9.0.0",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/fb55/entities#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "es-module-lexer",
+      "version": "2.3.2",
+      "license": "MIT",
+      "source": "https://github.com/guybedford/es-module-lexer#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "escape-string-regexp",
+      "version": "4.0.0",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/escape-string-regexp#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "eslint",
+      "version": "10.16.0",
+      "license": "MIT",
+      "source": "https://eslint.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "eslint-plugin-vue",
+      "version": "10.12.1",
+      "license": "MIT",
+      "source": "https://eslint.vuejs.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "eslint-scope",
+      "version": "9.1.2",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/eslint/js/blob/main/packages/eslint-scope/README.md",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "eslint-visitor-keys",
+      "version": "3.4.3",
+      "license": "Apache-2.0",
+      "source": "https://github.com/eslint/js/blob/main/packages/eslint-visitor-keys/README.md",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "eslint-visitor-keys",
+      "version": "5.0.1",
+      "license": "Apache-2.0",
+      "source": "https://github.com/eslint/js/blob/main/packages/eslint-visitor-keys/README.md",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "espree",
+      "version": "11.2.0",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/eslint/js/blob/main/packages/espree/README.md",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "esquery",
+      "version": "1.7.0",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/estools/esquery/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "esrecurse",
+      "version": "4.3.0",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/estools/esrecurse",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "estraverse",
+      "version": "5.3.0",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/estools/estraverse",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "estree-walker",
+      "version": "2.0.2",
+      "license": "MIT",
+      "source": "https://github.com/Rich-Harris/estree-walker#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "estree-walker",
+      "version": "3.0.3",
+      "license": "MIT",
+      "source": "https://github.com/Rich-Harris/estree-walker#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "esutils",
+      "version": "2.0.3",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/estools/esutils",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "expect-type",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/mmkal/expect-type#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "exsolve",
+      "version": "1.2.0",
+      "license": "MIT",
+      "source": "https://github.com/unjs/exsolve#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "fast-deep-equal",
+      "version": "3.1.3",
+      "license": "MIT",
+      "source": "https://github.com/epoberezkin/fast-deep-equal#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "fast-json-stable-stringify",
+      "version": "2.1.0",
+      "license": "MIT",
+      "source": "https://github.com/epoberezkin/fast-json-stable-stringify",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "fast-levenshtein",
+      "version": "2.0.6",
+      "license": "MIT",
+      "source": "https://github.com/hiddentao/fast-levenshtein#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "fdir",
+      "version": "6.5.0",
+      "license": "MIT",
+      "source": "https://github.com/thecodrr/fdir#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "file-entry-cache",
+      "version": "11.1.5",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/cacheable#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "find-up",
+      "version": "5.0.0",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/find-up#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "flat-cache",
+      "version": "6.1.23",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/cacheable#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "flatted",
+      "version": "3.4.4",
+      "license": "ISC",
+      "source": "https://github.com/WebReflection/flatted#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "glob",
+      "version": "13.0.7",
+      "license": "BlueOak-1.0.0",
+      "source": "https://github.com/isaacs/node-glob#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "glob-parent",
+      "version": "6.0.2",
+      "license": "ISC",
+      "source": "https://github.com/gulpjs/glob-parent#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "hashery",
+      "version": "1.5.1",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/hashery#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "hookable",
+      "version": "5.5.3",
+      "license": "MIT",
+      "source": "https://github.com/unjs/hookable#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "hookified",
+      "version": "1.15.1",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/hookified#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "hookified",
+      "version": "2.2.0",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/hookified#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "html-encoding-sniffer",
+      "version": "7.0.0",
+      "license": "MIT",
+      "source": "https://github.com/jsdom/html-encoding-sniffer#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ignore",
+      "version": "5.3.2",
+      "license": "MIT",
+      "source": "https://github.com/kaelzhang/node-ignore#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ignore",
+      "version": "7.0.17",
+      "license": "MIT",
+      "source": "https://github.com/kaelzhang/node-ignore#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "imurmurhash",
+      "version": "0.1.4",
+      "license": "MIT",
+      "source": "https://github.com/jensyt/imurmurhash-js",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ini",
+      "version": "1.3.8",
+      "license": "ISC",
+      "source": "https://github.com/isaacs/ini#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "is-alphabetical",
+      "version": "2.0.1",
+      "license": "MIT",
+      "source": "https://github.com/wooorm/is-alphabetical#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "is-alphanumerical",
+      "version": "2.0.1",
+      "license": "MIT",
+      "source": "https://github.com/wooorm/is-alphanumerical#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "is-decimal",
+      "version": "2.0.1",
+      "license": "MIT",
+      "source": "https://github.com/wooorm/is-decimal#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "is-extglob",
+      "version": "2.1.1",
+      "license": "MIT",
+      "source": "https://github.com/jonschlinkert/is-extglob",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "is-glob",
+      "version": "4.0.3",
+      "license": "MIT",
+      "source": "https://github.com/micromatch/is-glob",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "is-potential-custom-element-name",
+      "version": "1.0.1",
+      "license": "MIT",
+      "source": "https://github.com/mathiasbynens/is-potential-custom-element-name",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "isexe",
+      "version": "2.0.0",
+      "license": "ISC",
+      "source": "https://github.com/isaacs/isexe#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "js-beautify",
+      "version": "2.0.3",
+      "license": "MIT",
+      "source": "https://beautifier.io/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "js-cookie",
+      "version": "3.0.8",
+      "license": "MIT",
+      "source": "https://github.com/js-cookie/js-cookie#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "jsdom",
+      "version": "31.0.1",
+      "license": "MIT",
+      "source": "https://github.com/jsdom/jsdom#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "json-schema-traverse",
+      "version": "0.4.1",
+      "license": "MIT",
+      "source": "https://github.com/epoberezkin/json-schema-traverse#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "json-stable-stringify-without-jsonify",
+      "version": "1.0.1",
+      "license": "MIT",
+      "source": "https://github.com/samn/json-stable-stringify",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "keyv",
+      "version": "5.6.0",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/keyv",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "levn",
+      "version": "0.4.1",
+      "license": "MIT",
+      "source": "https://github.com/gkz/levn",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "source": "https://github.com/parcel-bundler/lightningcss#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "source": "https://github.com/parcel-bundler/lightningcss#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "local-pkg",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://github.com/antfu-collective/local-pkg#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "local-pkg",
+      "version": "2.0.0",
+      "license": "MIT",
+      "source": "https://github.com/antfu-collective/local-pkg#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "locate-path",
+      "version": "6.0.0",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/locate-path#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "lodash",
+      "version": "4.18.1",
+      "license": "MIT",
+      "source": "https://lodash.com/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "lodash-es",
+      "version": "4.18.1",
+      "license": "MIT",
+      "source": "https://lodash.com/custom-builds",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "lodash-unified",
+      "version": "1.0.3",
+      "license": "MIT",
+      "source": "https://www.npmjs.com/package/lodash-unified/v/1.0.3",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "lru-cache",
+      "version": "11.5.3",
+      "license": "BlueOak-1.0.0",
+      "source": "https://github.com/isaacs/node-lru-cache#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "magic-string",
+      "version": "0.30.21",
+      "license": "MIT",
+      "source": "https://github.com/Rich-Harris/magic-string#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "magic-string",
+      "version": "1.4.5",
+      "license": "MIT",
+      "source": "https://github.com/Rich-Harris/magic-string#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "magic-string-ast",
+      "version": "1.0.3",
+      "license": "MIT",
+      "source": "https://github.com/sxzz/magic-string-ast#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "memoize-one",
+      "version": "6.0.0",
+      "license": "MIT",
+      "source": "https://github.com/alexreardon/memoize-one#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "minimatch",
+      "version": "10.2.6",
+      "license": "BlueOak-1.0.0",
+      "source": "https://github.com/isaacs/minimatch#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "minimatch",
+      "version": "11.0.9",
+      "license": "BlueOak-1.0.0",
+      "source": "https://github.com/isaacs/minimatch#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "minipass",
+      "version": "7.1.3",
+      "license": "BlueOak-1.0.0",
+      "source": "https://github.com/isaacs/minipass#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "mlly",
+      "version": "1.8.2",
+      "license": "MIT",
+      "source": "https://github.com/unjs/mlly#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "license": "MIT",
+      "source": "https://github.com/vercel/ms#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "muggle-string",
+      "version": "0.4.1",
+      "license": "MIT",
+      "source": "https://github.com/johnsoncodehk/muggle-string#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "muggle-string",
+      "version": "1.0.5",
+      "license": "MIT",
+      "source": "https://github.com/johnsoncodehk/muggle-string#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "nanoid",
+      "version": "3.3.20",
+      "license": "MIT",
+      "source": "https://github.com/ai/nanoid#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "napi-windows-process-start-time",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "https://github.com/sapphi-red/napi-windows-process-start-time#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "natural-compare",
+      "version": "1.4.0",
+      "license": "MIT",
+      "source": "https://github.com/litejs/natural-compare-lite#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "nopt",
+      "version": "10.0.1",
+      "license": "ISC",
+      "source": "https://github.com/npm/nopt#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "normalize-wheel-es",
+      "version": "1.2.0",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/sxzz/normalize-wheel-es#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "nostics",
+      "version": "1.4.0",
+      "license": "MIT",
+      "source": "https://github.com/vercel-labs/nostics#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "nth-check",
+      "version": "2.1.1",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/fb55/nth-check",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "obug",
+      "version": "3.0.0",
+      "license": "MIT",
+      "source": "https://github.com/sxzz/obug#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "optionator",
+      "version": "0.9.4",
+      "license": "MIT",
+      "source": "https://github.com/gkz/optionator",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "p-limit",
+      "version": "3.1.0",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/p-limit#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "p-locate",
+      "version": "5.0.0",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/p-locate#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "parse5",
+      "version": "8.1.1",
+      "license": "MIT",
+      "source": "https://parse5.js.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "parse5-parser-stream",
+      "version": "8.1.1",
+      "license": "MIT",
+      "source": "https://parse5.js.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "path-browserify",
+      "version": "1.0.1",
+      "license": "MIT",
+      "source": "https://github.com/browserify/path-browserify",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "path-exists",
+      "version": "4.0.0",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/path-exists#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "path-key",
+      "version": "3.1.1",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/path-key#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "path-scurry",
+      "version": "2.0.2",
+      "license": "BlueOak-1.0.0",
+      "source": "https://github.com/isaacs/path-scurry#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "pathe",
+      "version": "2.0.3",
+      "license": "MIT",
+      "source": "https://github.com/unjs/pathe#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "perfect-debounce",
+      "version": "2.1.0",
+      "license": "MIT",
+      "source": "https://github.com/unjs/perfect-debounce#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "picocolors",
+      "version": "1.1.1",
+      "license": "ISC",
+      "source": "https://github.com/alexeyraspopov/picocolors#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "picomatch",
+      "version": "4.0.7",
+      "license": "MIT",
+      "source": "https://github.com/micromatch/picomatch",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "pinia",
+      "version": "4.1.0",
+      "license": "MIT",
+      "source": "https://pinia.vuejs.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "pkg-types",
+      "version": "1.3.1",
+      "license": "MIT",
+      "source": "https://github.com/unjs/pkg-types#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "pkg-types",
+      "version": "2.4.0",
+      "license": "MIT",
+      "source": "https://github.com/unjs/pkg-types#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "postcss",
+      "version": "8.5.34",
+      "license": "MIT",
+      "source": "https://postcss.org/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "postcss-selector-parser",
+      "version": "7.2.1",
+      "license": "MIT",
+      "source": "https://github.com/postcss/postcss-selector-parser",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "prelude-ls",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "http://preludels.com",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "prettier",
+      "version": "3.10.1",
+      "license": "MIT",
+      "source": "https://prettier.io",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "proto-list",
+      "version": "1.2.4",
+      "license": "ISC",
+      "source": "https://github.com/isaacs/proto-list#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "punycode",
+      "version": "2.3.1",
+      "license": "MIT",
+      "source": "https://mths.be/punycode",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "qified",
+      "version": "0.10.1",
+      "license": "MIT",
+      "source": "https://github.com/jaredwray/qified#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "quansync",
+      "version": "0.2.11",
+      "license": "MIT",
+      "source": "https://github.com/quansync-dev/quansync#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "quansync",
+      "version": "1.0.0",
+      "license": "MIT",
+      "source": "https://github.com/quansync-dev/quansync#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "readdirp",
+      "version": "5.1.1",
+      "license": "MIT",
+      "source": "https://github.com/paulmillr/readdirp",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "rolldown",
+      "version": "1.3.4",
+      "license": "MIT",
+      "source": "https://rolldown.rs/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "saxes",
+      "version": "6.0.0",
+      "license": "ISC",
+      "source": "https://github.com/lddubeau/saxes#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "scule",
+      "version": "1.3.0",
+      "license": "MIT",
+      "source": "https://github.com/unjs/scule#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "semver",
+      "version": "7.8.6",
+      "license": "ISC",
+      "source": "https://github.com/npm/node-semver#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "shebang-command",
+      "version": "2.0.0",
+      "license": "MIT",
+      "source": "https://github.com/kevva/shebang-command#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "shebang-regex",
+      "version": "3.0.0",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/shebang-regex#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "source-map-js",
+      "version": "1.2.4",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/7rulnik/source-map-js",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "std-env",
+      "version": "4.3.0",
+      "license": "MIT",
+      "source": "https://github.com/unjs/std-env#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "tinybench",
+      "version": "6.2.5",
+      "license": "MIT",
+      "source": "https://github.com/tinylibs/tinybench#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "tinyexec",
+      "version": "1.4.0",
+      "license": "MIT",
+      "source": "https://github.com/tinylibs/tinyexec#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "tinyglobby",
+      "version": "0.2.17",
+      "license": "MIT",
+      "source": "https://superchupu.dev/tinyglobby",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "tldts",
+      "version": "7.6.2",
+      "license": "MIT",
+      "source": "https://github.com/remusao/tldts#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "tldts-core",
+      "version": "7.6.2",
+      "license": "MIT",
+      "source": "https://github.com/remusao/tldts#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "tough-cookie",
+      "version": "6.1.0",
+      "license": "BSD-3-Clause",
+      "source": "https://github.com/salesforce/tough-cookie",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "tr46",
+      "version": "7.0.0",
+      "license": "MIT",
+      "source": "https://github.com/jsdom/tr46#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ts-api-utils",
+      "version": "2.5.0",
+      "license": "MIT",
+      "source": "https://github.com/JoshuaKGoldberg/ts-api-utils#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "type-check",
+      "version": "0.4.0",
+      "license": "MIT",
+      "source": "https://github.com/gkz/type-check",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.3",
+      "license": "Apache-2.0",
+      "source": "https://www.typescriptlang.org/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "typescript-eslint",
+      "version": "8.74.0",
+      "license": "MIT",
+      "source": "https://typescript-eslint.io/packages/typescript-eslint",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "ufo",
+      "version": "1.6.4",
+      "license": "MIT",
+      "source": "https://github.com/unjs/ufo#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "undici",
+      "version": "8.13.1",
+      "license": "MIT",
+      "source": "https://undici.nodejs.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "undici-types",
+      "version": "7.24.6",
+      "license": "MIT",
+      "source": "https://undici.nodejs.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "unplugin",
+      "version": "3.7.0",
+      "license": "MIT",
+      "source": "https://unplugin.unjs.io",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "unplugin-utils",
+      "version": "0.3.2",
+      "license": "MIT",
+      "source": "https://github.com/sxzz/unplugin-utils#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "uri-js",
+      "version": "4.4.1",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/garycourt/uri-js",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "license": "MIT",
+      "source": "https://github.com/TooTallNate/util-deprecate",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vite",
+      "version": "8.4.0",
+      "license": "MIT",
+      "source": "https://vite.dev",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vitest",
+      "version": "5.1.2",
+      "license": "MIT",
+      "source": "https://vitest.dev",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vscode-jsonrpc",
+      "version": "10.0.2",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/vscode-languageserver-node/tree/main/jsonrpc",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vscode-languageserver-protocol",
+      "version": "3.18.7",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/vscode-languageserver-node/tree/main/protocol",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vscode-languageserver-textdocument",
+      "version": "1.0.16",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/vscode-languageserver-node/tree/main/textDocument",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vscode-languageserver-types",
+      "version": "3.18.6",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/vscode-languageserver-node/tree/main/types",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vscode-uri",
+      "version": "3.2.0",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/vscode-uri#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vue",
+      "version": "3.5.46",
+      "license": "MIT",
+      "source": "https://vuejs.org/",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vue-component-type-helpers",
+      "version": "3.3.14",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/language-tools#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vue-eslint-parser",
+      "version": "10.4.2",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/vue-eslint-parser#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vue-router",
+      "version": "5.5.3",
+      "license": "MIT",
+      "source": "https://router.vuejs.org",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "vue-tsc",
+      "version": "3.3.14",
+      "license": "MIT",
+      "source": "https://github.com/vuejs/language-tools#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "w3c-xmlserializer",
+      "version": "6.0.0",
+      "license": "MIT",
+      "source": "https://github.com/jsdom/w3c-xmlserializer#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "webidl-conversions",
+      "version": "8.0.1",
+      "license": "BSD-2-Clause",
+      "source": "https://github.com/jsdom/webidl-conversions#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "webpack-virtual-modules",
+      "version": "0.6.2",
+      "license": "MIT",
+      "source": "https://github.com/sysgears/webpack-virtual-modules#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "whatwg-mimetype",
+      "version": "5.0.0",
+      "license": "MIT",
+      "source": "https://github.com/jsdom/whatwg-mimetype#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "whatwg-url",
+      "version": "17.3.0",
+      "license": "MIT",
+      "source": "https://github.com/jsdom/whatwg-url#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "which",
+      "version": "2.0.2",
+      "license": "ISC",
+      "source": "https://github.com/isaacs/node-which#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "why-is-node-running",
+      "version": "3.2.1",
+      "license": "MIT",
+      "source": "https://github.com/mafintosh/why-is-node-running",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "word-wrap",
+      "version": "1.2.5",
+      "license": "MIT",
+      "source": "https://github.com/jonschlinkert/word-wrap",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "xml-name-validator",
+      "version": "5.0.0",
+      "license": "Apache-2.0",
+      "source": "https://github.com/jsdom/xml-name-validator#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "xmlchars",
+      "version": "2.2.0",
+      "license": "MIT",
+      "source": "https://github.com/lddubeau/xmlchars#readme",
+      "ecosystem": "npm"
+    },
+    {
+      "name": "yocto-queue",
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "https://github.com/sindresorhus/yocto-queue#readme",
+      "ecosystem": "npm"
+    }
+  ]
+}
