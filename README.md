@@ -47,6 +47,19 @@ ai-shortdrama-saas/
 - [开发决策记录](docs/开发决策记录.md)
 - [双电脑协同开发规范](docs/双电脑协同开发规范.md)
 - [家庭电脑接入指南](docs/家庭电脑接入指南.md)
+- [双电脑协同开发环境搭建任务书](docs/双电脑协同开发环境搭建任务书.md)
+- [交接包 V1 文档索引](docs/交接包V1-文档索引.md)
+- [交接包 V1 差异与待确认项](docs/交接包V1-差异与待确认.md)
+- [项目初始化执行报告](docs/项目初始化执行报告-2026-11-28.md)
+- [Toonflow 源码审计总览](docs/audits/Toonflow/00-审计总览.md)
+- [ArcReel 源码审计总览](docs/audits/ArcReel/00-审计总览.md)
+- [融合架构 V2 总览](docs/architecture-v2/00-融合设计总览.md)
+- [开源组件选型与集成清单](docs/architecture-v2/19-开源组件选型与集成清单.md)
+- [融合架构待确认问题](docs/architecture-v2/18-待负责人确认的问题.md)
+
+## 当前阶段
+
+项目处于 Phase 0：文档基线、源码审计已完成，融合架构 V2 等待负责人验收，外部 Provider/GPU/ComfyUI 实测和 ADR 定稿尚未完成。当前只维护项目骨架与文档，不开始业务代码开发。交接包原文归档在 `docs/handoff-v1/`，其中的技术建议尚未自动转换为正式架构决策。
 
 ## 安全原则
 
