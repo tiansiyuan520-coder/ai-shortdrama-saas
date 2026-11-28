@@ -92,7 +92,7 @@ Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指
 
 ## 当前阶段
 
-项目已完成 Phase 1 工程基础运行验收：前端、后端、数据库迁移、缓存、Compose 四服务、自动化测试、健康接口和 Vue Flow GUI 验证均通过。GitHub Actions 仅完成配置，尚未在 GitHub 实际运行。租户、RBAC、Agent、正式画布、真实 GPU/ComfyUI 和计费业务仍明确禁止提前开发。
+项目已完成 Phase 1 工程基础运行验收：前端、后端、数据库迁移、缓存、Compose 四服务、自动化测试、健康接口和 Vue Flow GUI 验证均通过；GitHub Actions 已在阶段实现提交上实际运行成功。租户、RBAC、Agent、正式画布、真实 GPU/ComfyUI 和计费业务仍明确禁止提前开发。
 
 ## 安全原则
 
