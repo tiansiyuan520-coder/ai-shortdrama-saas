@@ -1,6 +1,6 @@
 # 第三方依赖清单
 
-本目录保存阶段一工程底座的实际锁定依赖证据。
+本目录保存当前工程的实际锁定依赖证据；第六阶段新增依赖已重新生成后端清单。
 
 - `frontend-inventory.json`：由 pnpm 安装结果生成的 Node 依赖名称、版本、许可证和 registry 来源。
 - `backend-inventory.json`：由 uv 环境生成的 Python 包名称、版本、许可证和 PyPI 来源。

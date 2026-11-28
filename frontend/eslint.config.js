@@ -25,6 +25,7 @@ export default [
   {
     files: ["**/*.ts", "**/*.vue"],
     rules: {
+      "no-undef": "off",
       "@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports" }],
       "@typescript-eslint/no-explicit-any": "error",
     },

@@ -8,6 +8,21 @@ from fastapi.responses import JSONResponse
 logger = logging.getLogger(__name__)
 
 
+class ApiError(Exception):
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        details: Any = None,
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+        self.details = details or {}
+
+
 def _error_body(
     code: str,
     message: str,
@@ -25,6 +40,15 @@ def _error_body(
 
 
 def install_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, exc: ApiError) -> JSONResponse:
+        request_id = getattr(request.state, "request_id", "unknown")
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=_error_body(exc.code, exc.message, request_id, exc.details),
+            headers={"X-Request-ID": request_id},
+        )
+
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
         request_id = getattr(request.state, "request_id", "unknown")

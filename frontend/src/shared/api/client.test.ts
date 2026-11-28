@@ -30,4 +30,10 @@ describe("API client", () => {
       requestId: "request-1",
     });
   });
+
+  it("accepts a successful no-content delete response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
+
+    await expect(request<void>("/projects/example", { method: "DELETE" })).resolves.toBeUndefined();
+  });
 });

@@ -1,0 +1,12 @@
+{
+  "project_id": "dc0f1b05-58d0-47ab-b1d2-165c1008af2b",
+  "project_name": "重启持久化验收",
+  "created_at": "2026-11-28T16:56:43.503578Z",
+  "uvicorn_pid_before_restart": 12480,
+  "uvicorn_pid_after_restart": 17512,
+  "read_after_restart_status": 200,
+  "read_after_restart_name": "重启持久化验收",
+  "temporary_project_deleted": true,
+  "verified_at": "2026-11-28T16:57:16Z",
+  "result": "passed"
+}

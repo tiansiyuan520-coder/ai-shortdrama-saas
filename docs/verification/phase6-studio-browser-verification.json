@@ -1,0 +1,68 @@
+{
+  "projectName": "浏览器验收 2026-11-28 1795885387740",
+  "startedAt": "2026-11-28T17:03:08.644Z",
+  "checks": [
+    {
+      "name": "项目列表页加载",
+      "ok": true,
+      "title": "项目工作台 · AI 短剧 SaaS"
+    },
+    {
+      "name": "创建项目并打开详情",
+      "ok": true,
+      "projectId": "cbf8e005-c30b-44f7-b0b2-3eec51868508"
+    },
+    {
+      "name": "剧本创建与第二版本保存",
+      "ok": true,
+      "contentLength": 43
+    },
+    {
+      "name": "创建多个分集",
+      "ok": true,
+      "episodeCount": 2
+    },
+    {
+      "name": "林夏",
+      "ok": true
+    },
+    {
+      "name": "废弃旧报社",
+      "ok": true
+    },
+    {
+      "name": "旧录音笔",
+      "ok": true
+    },
+    {
+      "name": "上传图片素材",
+      "ok": true,
+      "file": "status-page-healthy.png"
+    },
+    {
+      "name": "素材关联分集",
+      "ok": true
+    },
+    {
+      "name": "项目详情展示分集和素材",
+      "ok": true,
+      "url": "http://127.0.0.1:5173/projects/cbf8e005-c30b-44f7-b0b2-3eec51868508"
+    },
+    {
+      "name": "刷新后数据重新读取",
+      "ok": true
+    },
+    {
+      "name": "项目封面和状态更新",
+      "ok": true
+    },
+    {
+      "name": "二次确认删除项目并返回列表",
+      "ok": true
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "finishedAt": "2026-11-28T17:03:19.057Z",
+  "ok": true
+}

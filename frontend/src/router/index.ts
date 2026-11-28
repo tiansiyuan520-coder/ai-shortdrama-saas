@@ -5,7 +5,55 @@ const router = createRouter({
   routes: [
     {
       path: "/",
-      name: "home",
+      name: "projects",
+      component: () => import("../pages/ProjectsPage.vue"),
+      meta: { title: "项目工作台" },
+    },
+    {
+      path: "/projects/:projectId",
+      name: "project-detail",
+      component: () => import("../pages/ProjectDetailPage.vue"),
+      meta: { title: "项目详情" },
+    },
+    {
+      path: "/projects/:projectId/scripts",
+      name: "project-scripts",
+      component: () => import("../pages/ScriptsPage.vue"),
+      meta: { title: "剧本管理" },
+    },
+    {
+      path: "/projects/:projectId/episodes",
+      name: "project-episodes",
+      component: () => import("../pages/EpisodesPage.vue"),
+      meta: { title: "分集管理" },
+    },
+    {
+      path: "/projects/:projectId/characters",
+      name: "project-characters",
+      component: () => import("../pages/AssetsPage.vue"),
+      meta: { title: "角色管理" },
+    },
+    {
+      path: "/projects/:projectId/scenes",
+      name: "project-scenes",
+      component: () => import("../pages/AssetsPage.vue"),
+      meta: { title: "场景管理" },
+    },
+    {
+      path: "/projects/:projectId/props",
+      name: "project-props",
+      component: () => import("../pages/AssetsPage.vue"),
+      meta: { title: "道具管理" },
+    },
+    {
+      path: "/projects/:projectId/media",
+      name: "project-media",
+      component: () => import("../pages/MediaPage.vue"),
+      meta: { title: "素材管理" },
+    },
+    {
+      path: "/foundation",
+      name: "foundation",
       component: () => import("../pages/HomePage.vue"),
       meta: { title: "工程底座" },
     },

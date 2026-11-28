@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-11-28T13:25:44.291076+00:00",
-  "python": "3.12.14",
+  "generated_at": "2026-11-28T16:59:05.404011+00:00",
+  "python": "3.12.10",
   "notice": "License strings come from installed package metadata. A NOASSERTION value requires manual review before commercial release.",
   "ecosystem": "PyPI",
-  "package_count": 38,
+  "package_count": 40,
   "licenses": {
-    "Apache-2.0": 3,
+    "Apache-2.0": 4,
     "Apache-2.0 OR BSD-2-Clause": 1,
     "BSD-2-Clause": 1,
     "BSD-3-Clause": 9,
-    "MIT": 20,
+    "MIT": 21,
     "MIT AND PSF-2.0": 1,
     "MPL-2.0": 1,
     "OSI Approved :: BSD License": 1,
@@ -40,6 +40,7 @@
     "pytest": true,
     "pytest-asyncio": true,
     "python-dotenv": true,
+    "python-multipart": true,
     "redis": true,
     "ruff": true,
     "starlette": true,
@@ -190,6 +191,13 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "pip",
+      "version": "25.0.1",
+      "license": "MIT",
+      "source": "https://pypi.org/project/pip/25.0.1/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "pluggy",
       "version": "1.7.0",
       "license": "MIT",
@@ -243,6 +251,13 @@
       "version": "1.2.4",
       "license": "BSD-3-Clause",
       "source": "https://pypi.org/project/python-dotenv/1.2.4/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "license": "Apache-2.0",
+      "source": "https://pypi.org/project/python-multipart/0.0.34/",
       "ecosystem": "PyPI"
     },
     {

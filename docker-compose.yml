@@ -52,6 +52,8 @@ services:
       REDIS_CONNECT_TIMEOUT_SECONDS: ${REDIS_CONNECT_TIMEOUT_SECONDS:-2}
     ports:
       - "127.0.0.1:8000:8000"
+    volumes:
+      - media_data:/app/data/media
     depends_on:
       postgres:
         condition: service_healthy
@@ -91,3 +93,4 @@ services:
 volumes:
   postgres_data:
   valkey_data:
+  media_data:

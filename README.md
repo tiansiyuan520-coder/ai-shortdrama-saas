@@ -1,13 +1,16 @@
 # AI 短剧创作 SaaS 平台
 
-面向商业化运营的 AI 短剧创作平台。项目当前处于仓库路线图的“阶段一：工程基础”，任务书中编号为“第四阶段·任务一”。本阶段只建立可运行、可迁移、可测试的工程底座。
+面向商业化运营的 AI 短剧创作平台。项目已完成“阶段一：工程基础”（任务书编号“第四阶段·任务一”），当前进入“第六阶段：AI 短剧创作工作台”。本阶段在既有 Vue 3 + FastAPI + PostgreSQL 工程上交付真实可操作的项目、剧本、分集、资产和素材管理，不提前实现登录、完整多租户、Agent、无限画布、生成任务或真实 GPU。
 
-## 当前目标
+## 当前能力
 
-- 建立 Vue 3 + TypeScript + Vite 前端和 FastAPI 后端。
-- 以 PostgreSQL 为未来业务事实源，以 Valkey/Redis 兼容服务作为缓存。
-- 建立 Alembic 迁移、Compose 开发环境、自动化测试和 CI。
-- 只验证 Vue Flow 最小交互，不提前实现租户、RBAC、Agent、正式画布或真实 GPU。
+- 项目创建、编辑、状态、封面、删除和完整资料详情。
+- 项目剧本基础编辑与不可变版本记录。
+- 多分集创建、正文、状态、排序和删除。
+- 角色、场景、道具结构性档案与分集多对多关联。
+- 图片、视频、音频、文档和 ZIP 素材上传、预览、删除及分集关联。
+- PostgreSQL 业务事实源、Alembic 双向迁移、统一错误和 OpenAPI。
+- 本地 Storage Adapter 持久卷；可替换为未来 S3 兼容对象存储。
 
 ## 目录
 
@@ -29,7 +32,7 @@ ai-shortdrama-saas/
 └── tests/
 ```
 
-## 阶段一启动
+## 本地启动
 
 依赖安装：
 
@@ -53,6 +56,18 @@ docker compose up --build
 - API：`http://127.0.0.1:8000/api/v1`
 - OpenAPI：`http://127.0.0.1:8000/api/docs`
 - 就绪检查：`http://127.0.0.1:8000/api/v1/health/ready`
+
+本机开发也可分别启动：
+
+```powershell
+docker compose up -d postgres redis
+Set-Location backend
+uv run alembic upgrade head
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+Set-Location ../frontend
+pnpm dev --host 127.0.0.1
+```
 
 Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指南.md)。
 
@@ -78,6 +93,7 @@ Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指
 - [开源组件实际采用清单](docs/开源组件实际采用清单.md)
 - [Windows 本地开发指南](docs/Windows本地开发指南.md)
 - [工程底座搭建执行报告](docs/工程底座搭建执行报告.md)
+- [第六阶段 AI 短剧创作工作台执行报告](docs/第六阶段AI短剧创作工作台执行报告.md)
 - [双电脑协同开发规范](docs/双电脑协同开发规范.md)
 - [家庭电脑接入指南](docs/家庭电脑接入指南.md)
 - [双电脑协同开发环境搭建任务书](docs/双电脑协同开发环境搭建任务书.md)
@@ -92,7 +108,7 @@ Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指
 
 ## 当前阶段
 
-项目已完成 Phase 1 工程基础运行验收：前端、后端、数据库迁移、缓存、Compose 四服务、自动化测试、健康接口和 Vue Flow GUI 验证均通过；GitHub Actions 已在阶段实现提交上实际运行成功。租户、RBAC、Agent、正式画布、真实 GPU/ComfyUI 和计费业务仍明确禁止提前开发。
+第六阶段工作台代码、迁移、API、页面和真实浏览器验收已完成，等待项目负责人验收。受外部镜像下载波动影响，本次完整 Compose 前后端镜像重建未通过，端到端验收使用本机 Uvicorn + Vite + Docker PostgreSQL/Valkey。租户、RBAC、Agent、正式画布、真实 GPU/ComfyUI 和计费业务仍明确禁止提前开发。
 
 ## 安全原则
 
