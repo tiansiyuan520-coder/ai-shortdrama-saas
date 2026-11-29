@@ -27,11 +27,11 @@ const showCancel = computed(() => active.value && props.cancellable);
     <div>
       <UiStatusBadge :tone="runStatusTone(status)" :label="runStatusLabel(status)" />
       <span v-if="approvalCount" class="agent-run-state__approval">
-        {{ approvalCount }} 项审批
+        {{ approvalCount }} 项待确认
       </span>
     </div>
     <UiButton v-if="showCancel" variant="danger" size="sm" @click="$emit('cancel')">
-      取消 Run
+      取消执行
     </UiButton>
   </div>
 </template>

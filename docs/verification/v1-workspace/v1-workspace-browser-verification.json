@@ -1,0 +1,393 @@
+{
+  "verifiedAt": "2026-11-29T14:43:58.130Z",
+  "appBase": "http://127.0.0.1:5173",
+  "apiBase": "http://127.0.0.1:8000/api/v1",
+  "project": {
+    "id": "e8374147-a143-4df2-8f23-cff985e4fb3d",
+    "name": "V1工作区产品化验收-20261129-224324",
+    "scriptId": "c66b8904-ac57-46c7-9fa8-732564b8b6ab",
+    "episodeIds": [
+      "6d560444-6861-4ad9-b8e6-e20d8f41f909",
+      "4e5dc13a-d63e-4b70-9300-82ad5f0036c1"
+    ],
+    "workflowId": "36b80b63-049e-48ba-b0e6-0bde1d757f5e"
+  },
+  "agentVerification": {
+    "sessionId": "9c525d4b-b921-4a64-8355-9610960fca05",
+    "runId": "76196374-844b-43d7-8511-d455f4001733",
+    "approvalId": "cc8dce7a-4a11-4ab1-8560-e58b66cc3fc2",
+    "forbiddenScriptTitle": "V1拒绝写入验证-20261129144334"
+  },
+  "routeEvidence": [
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d",
+      "status": 200,
+      "primary": "概览",
+      "secondary": "",
+      "expectedPrimary": "概览",
+      "expectedSecondary": ""
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/scripts",
+      "status": 200,
+      "primary": "创作",
+      "secondary": "剧本",
+      "expectedPrimary": "创作",
+      "expectedSecondary": "剧本"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/episodes",
+      "status": 200,
+      "primary": "创作",
+      "secondary": "分集",
+      "expectedPrimary": "创作",
+      "expectedSecondary": "分集"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/characters",
+      "status": 200,
+      "primary": "资产",
+      "secondary": "角色",
+      "expectedPrimary": "资产",
+      "expectedSecondary": "角色"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/scenes",
+      "status": 200,
+      "primary": "资产",
+      "secondary": "场景",
+      "expectedPrimary": "资产",
+      "expectedSecondary": "场景"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/props",
+      "status": 200,
+      "primary": "资产",
+      "secondary": "道具",
+      "expectedPrimary": "资产",
+      "expectedSecondary": "道具"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/media",
+      "status": 200,
+      "primary": "资产",
+      "secondary": "素材",
+      "expectedPrimary": "资产",
+      "expectedSecondary": "素材"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/workflows",
+      "status": 200,
+      "primary": "高级",
+      "secondary": "工作流",
+      "expectedPrimary": "高级",
+      "expectedSecondary": "工作流"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/workflows/36b80b63-049e-48ba-b0e6-0bde1d757f5e",
+      "status": 200,
+      "primary": "高级",
+      "secondary": "工作流",
+      "expectedPrimary": "高级",
+      "expectedSecondary": "工作流"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/agent",
+      "status": 200,
+      "primary": "助手",
+      "secondary": "Agent 工作室",
+      "expectedPrimary": "助手",
+      "expectedSecondary": "Agent 工作室"
+    },
+    {
+      "path": "/projects/e8374147-a143-4df2-8f23-cff985e4fb3d/agent-admin",
+      "status": 200,
+      "primary": "高级",
+      "secondary": "AI 运行诊断",
+      "expectedPrimary": "高级",
+      "expectedSecondary": "AI 运行诊断"
+    }
+  ],
+  "screenshots": [
+    "project-overview-current-episode-1440x900.png",
+    "episode-edit-1440x900.png",
+    "project-overview-1440x900.png",
+    "project-overview-1280x800.png",
+    "project-overview-768x1024.png",
+    "project-overview-390x844.png",
+    "episode-edit-390x844.png",
+    "advanced-workflow-1440x900.png",
+    "agent-admin-1440x900.png",
+    "agent-approval-1440x900.png",
+    "agent-approval-768x1024.png",
+    "agent-approval-390x844.png",
+    "agent-rejected-1440x900.png",
+    "agent-completed-result-1440x900.png"
+  ],
+  "captures": [
+    {
+      "name": "project-overview-current-episode-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "pageWidth": 1440,
+      "viewportWidth": 1440,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "episode-edit-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "pageWidth": 1440,
+      "viewportWidth": 1440,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "project-overview-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "pageWidth": 1440,
+      "viewportWidth": 1440,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "project-overview-1280x800.png",
+      "actualSize": {
+        "width": 1280,
+        "height": 800
+      },
+      "expectedSize": {
+        "width": 1280,
+        "height": 800
+      },
+      "pageWidth": 1280,
+      "viewportWidth": 1280,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "project-overview-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "expectedSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "pageWidth": 768,
+      "viewportWidth": 768,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "project-overview-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "expectedSize": {
+        "width": 390,
+        "height": 844
+      },
+      "pageWidth": 390,
+      "viewportWidth": 390,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "episode-edit-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "expectedSize": {
+        "width": 390,
+        "height": 844
+      },
+      "pageWidth": 390,
+      "viewportWidth": 390,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "advanced-workflow-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "pageWidth": 1440,
+      "viewportWidth": 1440,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "agent-admin-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "pageWidth": 1440,
+      "viewportWidth": 1440,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "agent-approval-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "pageWidth": 1440,
+      "viewportWidth": 1440,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "agent-approval-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "expectedSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "pageWidth": 768,
+      "viewportWidth": 768,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "agent-approval-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "expectedSize": {
+        "width": 390,
+        "height": 844
+      },
+      "pageWidth": 390,
+      "viewportWidth": 390,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "agent-rejected-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "pageWidth": 1440,
+      "viewportWidth": 1440,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    },
+    {
+      "name": "agent-completed-result-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "expectedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "pageWidth": 1440,
+      "viewportWidth": 1440,
+      "horizontal": false,
+      "progressbars": 0,
+      "designPreview": false
+    }
+  ],
+  "checks": {
+    "overviewUsesFirstIncompleteEpisode": true,
+    "overviewShowsNextSafeAction": true,
+    "realCountsVisible": true,
+    "noDesignPreviewInProductionPage": true,
+    "globalRailOnlyHasProjectLibraryAndDisabledTask": true,
+    "overviewExactActivation": true,
+    "noFakeProgressbar": true,
+    "episodeEditPersisted": true,
+    "nextActionAdvancesWithRealContent": true,
+    "validEpisodeIdSelectsRequestedEpisode": true,
+    "invalidEpisodeIdFallsBackTruthfully": true,
+    "createGroupActivates": true,
+    "createEpisodeChildActivates": true,
+    "assetGroupActivates": true,
+    "assetChildrenPresent": true,
+    "assistantGroupActivates": true,
+    "agentUsesBusinessTerms": true,
+    "agentShowsProjectContextBoundary": true,
+    "advancedWorkflowActivation": true,
+    "agentAdminIsAdvancedDiagnostics": true,
+    "agentAdminHasBusinessTabs": true,
+    "oldUrlsRemainAccessibleAndCorrectlyActivated": true,
+    "approvalUsesBusinessLanguage": true,
+    "approvalTechnicalDetailsFolded": true,
+    "approvalTechnicalDetailsContainAuditData": true,
+    "rejectionDoesNotWriteBusinessData": true,
+    "completedResultUsesRealDataAndSafeLinks": true,
+    "noProgressOrPreviewMarkerOnProductionPages": true,
+    "allScreenshotsExactSize": true,
+    "allScreenshotsNoHorizontalOverflow": true,
+    "tempProjectDeletedAndAbsent": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "cleanup": {
+    "projectDeleteStatus": 404,
+    "projectAbsentFromActiveList": true
+  },
+  "passed": true
+}

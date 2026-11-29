@@ -12,6 +12,7 @@ import {
   UiTabs,
 } from "../design-system";
 import { agentApi } from "../features/agent/api";
+import { riskLevelLabel } from "../features/agent/format";
 import type {
   AgentMcpConnection,
   AgentMcpTest,
@@ -19,6 +20,7 @@ import type {
   AgentSkill,
   ToolManifest,
 } from "../features/agent/types";
+import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { errorMessage } from "../features/studio/format";
 
@@ -35,9 +37,9 @@ const connections = ref<AgentMcpConnection[]>([]);
 const testingConnectionId = ref("");
 const mcpResults = ref<Record<string, AgentMcpTest>>({});
 const tabs = [
-  { id: "profiles", label: "Agent Profile" },
-  { id: "tools", label: "Tool" },
-  { id: "skills", label: "Skill" },
+  { id: "profiles", label: "工作模式" },
+  { id: "tools", label: "操作" },
+  { id: "skills", label: "创作技能" },
   { id: "mcp", label: "MCP" },
 ];
 
@@ -87,31 +89,32 @@ onMounted(load);
 
 <template>
   <section>
+    <div class="breadcrumb-row">
+      <RouterLink :to="{ name: 'project-detail', params: { projectId } }">
+        ← 返回项目概览
+      </RouterLink>
+      <ProjectTabs :project-id="projectId" />
+    </div>
+
     <StudioPageHeader
-      eyebrow="Development operations"
-      title="AI 运行中心"
-      description="开发期最小管理界面，展示真实 Profile、Tool Manifest、版本化 Skill 与白名单 MCP 连接。"
-    >
-      <template #actions>
-        <RouterLink class="agent-admin-back" :to="{ name: 'project-agent', params: { projectId } }">
-          返回助手工作区
-        </RouterLink>
-      </template>
-    </StudioPageHeader>
+      eyebrow="ADVANCED / AI DIAGNOSTICS"
+      title="AI 运行诊断"
+      description="查看真实工作模式、可用操作、版本化创作技能和白名单 MCP 连接；该页面属于高级诊断，不作为日常创作入口。"
+    />
 
     <UiAlert
       v-if="profiles.length && !profiles.some((profile) => profile.provider_configured)"
       tone="warning"
-      title="模型 Provider 未配置"
+      title="文本模型未配置"
       message="管理界面不会创建替代模型的 Mock。真实 Agent 验收需要通过环境变量或密钥系统注入文本模型凭据。"
     />
     <UiAlert v-if="actionError" tone="error" title="操作未完成" :message="actionError" closable />
-    <UiLoadingState v-if="loading" title="正在读取运行中心" />
-    <UiErrorState v-else-if="loadError" title="运行中心加载失败" :description="loadError">
+    <UiLoadingState v-if="loading" title="正在读取 AI 运行诊断" />
+    <UiErrorState v-else-if="loadError" title="运行诊断加载失败" :description="loadError">
       <UiButton variant="secondary" @click="load">重新加载</UiButton>
     </UiErrorState>
 
-    <UiTabs v-else v-model="activeTab" :tabs="tabs" aria-label="AI 运行中心">
+    <UiTabs v-else v-model="activeTab" :tabs="tabs" aria-label="AI 运行诊断">
       <div v-if="activeTab === 'profiles'" class="agent-admin-grid">
         <UiPanel
           v-for="profile in profiles"
@@ -123,14 +126,14 @@ onMounted(load);
           <div class="agent-admin-tags">
             <UiStatusBadge
               :tone="profile.provider_configured ? 'success' : 'warning'"
-              :label="profile.provider_configured ? 'Provider 已配置' : 'Provider 未配置'"
+              :label="profile.provider_configured ? '文本模型已配置' : '文本模型未配置'"
             />
-            <UiStatusBadge tone="neutral" :label="`${profile.tool_scope.length} Tools`" />
-            <UiStatusBadge tone="neutral" :label="`${profile.skill_allowlist.length} Skills`" />
+            <UiStatusBadge tone="neutral" :label="`${profile.tool_scope.length} 项操作`" />
+            <UiStatusBadge tone="neutral" :label="`${profile.skill_allowlist.length} 项创作技能`" />
           </div>
-          <h3>Tool Scope</h3>
+          <h3>允许的操作</h3>
           <code v-for="tool in profile.tool_scope" :key="tool">{{ tool }}</code>
-          <h3>Model Policy</h3>
+          <h3>模型策略</h3>
           <pre class="agent-admin-json">{{ JSON.stringify(profile.model_policy, null, 2) }}</pre>
         </UiPanel>
       </div>
@@ -153,20 +156,20 @@ onMounted(load);
           </div>
           <dl class="agent-admin-facts">
             <div>
-              <dt>Risk</dt>
-              <dd>{{ tool.risk_level }}</dd>
+              <dt>风险</dt>
+              <dd>{{ riskLevelLabel(tool.risk_level) }}</dd>
             </div>
             <div>
-              <dt>Timeout</dt>
+              <dt>超时</dt>
               <dd>{{ tool.timeout_seconds }}s</dd>
             </div>
             <div>
-              <dt>Idempotency</dt>
+              <dt>幂等策略</dt>
               <dd>{{ tool.idempotency }}</dd>
             </div>
           </dl>
           <details>
-            <summary>Input Schema</summary>
+            <summary>参数约定</summary>
             <pre class="agent-admin-json">{{ JSON.stringify(tool.input_schema, null, 2) }}</pre>
           </details>
         </UiPanel>
@@ -190,7 +193,7 @@ onMounted(load);
               <dd>{{ skill.license }}</dd>
             </div>
           </dl>
-          <h3>依赖 Tool</h3>
+          <h3>依赖操作</h3>
           <code v-for="tool in skill.required_tool_ids" :key="tool">{{ tool }}</code>
           <h3>References</h3>
           <code v-for="reference in skill.references" :key="reference">{{ reference }}</code>
@@ -213,7 +216,7 @@ onMounted(load);
             />
             <UiStatusBadge
               tone="neutral"
-              :label="`${connection.allowed_tools.length} allowed tools`"
+              :label="`${connection.allowed_tools.length} 项允许操作`"
             />
           </div>
           <code v-for="tool in connection.allowed_tools" :key="tool">{{ tool }}</code>
@@ -240,10 +243,6 @@ onMounted(load);
 </template>
 
 <style scoped>
-.agent-admin-back {
-  color: var(--color-action-primary);
-}
-
 .agent-admin-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

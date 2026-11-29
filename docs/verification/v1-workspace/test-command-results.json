@@ -1,0 +1,40 @@
+{
+  "capturedAt": "2026-11-29T15:04:00+00:00",
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "9 files, 27 tests passed",
+    "build": "passed, 144 modules transformed"
+  },
+  "backend": {
+    "ruff_check": "passed, all checks passed",
+    "format_check": "passed, 80 files already formatted",
+    "pytest": "passed, 34 tests passed in 15.13s against ai_shortdrama_test",
+    "alembic_current": "20261130_0005 (head)",
+    "environmentNote": "Existing backend/.venv failed to import SQLAlchemy C extensions. Commands were rerun in the ignored isolated environment .codex-local/phase4-verify-venv without modifying the repository or existing virtual environment."
+  },
+  "browser": {
+    "framework": "Playwright Core 1.65.1 with real Chrome",
+    "database": "real PostgreSQL ai_shortdrama",
+    "temporaryProjectCreated": true,
+    "realScriptAndEpisodes": true,
+    "realWorkflowCreated": true,
+    "realAgentApprovalRejected": true,
+    "forbiddenScriptWritten": false,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "horizontalOverflow": false,
+    "roleProgressbarCount": 0,
+    "cleanupProjectDeleteStatus": 404,
+    "cleanupProjectAbsentFromActiveList": true,
+    "hardCleanupVerified": true,
+    "remainingProjectScopedRows": 0,
+    "remainingProjects": 0
+  },
+  "evidence": {
+    "browserVerification": "docs/verification/v1-workspace/v1-workspace-browser-verification.json",
+    "noProjectVerification": "docs/verification/v1-workspace/no-project-state-verification.json",
+    "routeCompatibility": "docs/verification/v1-workspace/route-compatibility.json",
+    "cleanupHardDelete": "docs/verification/v1-workspace/cleanup-hard-delete.json"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "projectNavigationHidden": true,
+    "projectContextHidden": true,
+    "agentWorkspaceHidden": true,
+    "noTempProjectContext": true,
+    "globalOnlyProjectAndTask": true,
+    "noFakeProgress": true,
+    "noProjectNoHorizontalOverflow": true
+  },
+  "errors": [],
+  "passed": true
+}

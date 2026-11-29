@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 
 import {
   UiAlert,
@@ -16,10 +16,15 @@ import {
 import { agentApi, openAgentEventStream } from "../features/agent/api";
 import AgentRunState from "../features/agent/components/AgentRunState.vue";
 import {
+  formatRunDuration,
+  riskLevelLabel,
   runStatusLabel,
   runStatusTone,
+  skillBusinessLabel,
+  stepTypeLabel,
   stepStatusLabel,
   stringifySummary,
+  toolBusinessLabel,
 } from "../features/agent/format";
 import type {
   AgentApproval,
@@ -37,7 +42,6 @@ import { errorMessage, formatDate } from "../features/studio/format";
 import type { Project } from "../features/studio/types";
 
 const route = useRoute();
-const router = useRouter();
 const projectId = computed(() => String(route.params.projectId ?? ""));
 const project = ref<Project | null>(null);
 const profiles = ref<AgentProfile[]>([]);
@@ -80,6 +84,10 @@ const availableSkills = computed(
     ) ?? [],
 );
 const toolSteps = computed(() => steps.value.filter((step) => step.step_type === "tool_call"));
+const completedToolSteps = computed(() =>
+  toolSteps.value.filter((step) => step.status === "succeeded"),
+);
+const completedSteps = computed(() => steps.value.filter((step) => step.status === "succeeded"));
 const runApprovals = computed(() =>
   approvals.value.filter((approval) => approval.run_id === selectedRunId.value),
 );
@@ -90,6 +98,14 @@ const isActiveRun = computed(() =>
       selectedRun.value.status,
     ),
   ),
+);
+const totalTokens = computed(() =>
+  selectedRun.value ? selectedRun.value.input_tokens + selectedRun.value.output_tokens : 0,
+);
+const runDuration = computed(() =>
+  selectedRun.value
+    ? formatRunDuration(selectedRun.value.started_at, selectedRun.value.finished_at)
+    : "未开始",
 );
 
 async function loadInitial() {
@@ -272,6 +288,21 @@ function toggleSkill(skillId: string) {
     : [...selectedSkillIds.value, skillId];
 }
 
+function profileLabel(profileSlug: string) {
+  return profiles.value.find((profile) => profile.slug === profileSlug)?.name ?? "已保存的工作模式";
+}
+
+function stepBusinessLabel(step: AgentStep) {
+  if (step.step_type === "tool_call") {
+    return toolBusinessLabel(String(step.input_summary.tool_id ?? ""));
+  }
+  return stepTypeLabel(step.step_type);
+}
+
+function approvalImpact(approval: AgentApproval) {
+  return approval.impact_summary.trim() || "服务端未提供业务影响摘要。";
+}
+
 async function decide(approval: AgentApproval, decision: "approved" | "rejected") {
   actionError.value = "";
   try {
@@ -291,13 +322,6 @@ async function cancelRun() {
   } catch (cause) {
     actionError.value = errorMessage(cause);
   }
-}
-
-function openRunCenter() {
-  void router.push({
-    name: "project-agent-admin",
-    params: { projectId: projectId.value },
-  });
 }
 
 onMounted(async () => {
@@ -321,40 +345,42 @@ onBeforeUnmount(() => {
     </div>
 
     <StudioPageHeader
-      eyebrow="Controlled agent workspace"
-      title="助手"
-      description="对话、计划、步骤、Tool、审批和恢复记录均来自真实持久化 Run；不展示模型隐式思维链。"
-    >
-      <template #actions>
-        <UiButton variant="secondary" @click="openRunCenter">AI 运行中心</UiButton>
-      </template>
-    </StudioPageHeader>
+      eyebrow="AGENT STUDIO / PERSISTENT WORKSPACE"
+      title="Agent 工作室"
+      description="创作会话、执行记录、待确认操作和恢复状态均来自真实持久化数据；不展示模型隐式思维链。"
+    />
 
     <UiAlert
       v-if="!providerConfigured && profiles.length"
       tone="warning"
       title="真实文本模型尚未配置"
-      message="当前可以创建 Session 和待运行 Run，但 Worker 会以 MODEL_PROVIDER_NOT_CONFIGURED 明确失败。请通过环境变量注入 AGENT_MODEL 与 AGENT_API_KEY；Stub 不能用于验收。"
+      message="当前可以创建创作会话和待执行记录，但后台会明确失败。请通过安全的环境配置接入文本模型；不会使用模拟回复冒充真实执行。"
+    />
+    <UiAlert
+      v-if="project"
+      tone="info"
+      title="当前仅支持项目级上下文"
+      message="剧本、分集和资产的对象级上下文持久化尚未接入。请勿把发送区理解为会自动携带当前对象；用户需要在任务中明确说明项目范围。"
     />
     <UiAlert v-if="actionError" tone="error" title="操作未完成" :message="actionError" closable />
 
-    <UiLoadingState v-if="loading" title="正在读取 Agent 工作区" />
+    <UiLoadingState v-if="loading" title="正在读取 Agent 工作室" />
     <UiErrorState v-else-if="loadError" title="Agent 工作区加载失败" :description="loadError">
       <UiButton variant="secondary" @click="loadInitial">重新加载</UiButton>
     </UiErrorState>
 
     <div v-else class="agent-workspace">
       <aside class="agent-sessions">
-        <UiPanel title="会话" eyebrow="Sessions">
+        <UiPanel title="创作会话" eyebrow="CONVERSATIONS">
           <div class="agent-session-create">
             <UiSelect
               v-model="selectedProfileSlug"
-              label="Agent Profile"
+              label="工作模式"
               :options="profileOptions"
-              placeholder="选择 Profile"
+              placeholder="选择工作模式"
             />
             <UiButton size="sm" :loading="sessionLoading" @click="createSession">
-              新建会话
+              新建创作会话
             </UiButton>
           </div>
           <div v-if="sessions.length" class="agent-session-list">
@@ -366,13 +392,16 @@ onBeforeUnmount(() => {
               @click="selectSession(session)"
             >
               <strong>{{ session.title }}</strong>
-              <span>{{ session.profile_slug }} · {{ formatDate(session.updated_at) }}</span>
+              <span
+                >{{ profileLabel(session.profile_slug) }} ·
+                {{ formatDate(session.updated_at) }}</span
+              >
             </button>
           </div>
-          <p v-else class="agent-muted">尚无 Session。新建后发送任务会创建持久 Run。</p>
+          <p v-else class="agent-muted">尚无创作会话。新建后发送任务会创建真实执行记录。</p>
         </UiPanel>
 
-        <UiPanel v-if="selectedSession && runs.length" title="Run 历史" eyebrow="Persistent runs">
+        <UiPanel v-if="selectedSession && runs.length" title="执行记录" eyebrow="EXECUTION HISTORY">
           <div class="agent-run-list">
             <button
               v-for="run in runs"
@@ -395,8 +424,8 @@ onBeforeUnmount(() => {
       <section class="agent-conversation">
         <UiEmptyState
           v-if="!selectedSession"
-          title="先创建一个 Agent Session"
-          description="Agent Definition 和 Tool Scope 会在创建时写入服务端快照。"
+          title="先创建一个创作会话"
+          description="工作模式和允许的创作能力会在创建时保存为服务端快照。"
         />
         <template v-else>
           <UiPanel :title="selectedSession.title" :description="activeProfile?.description" padded>
@@ -414,20 +443,20 @@ onBeforeUnmount(() => {
               </article>
             </div>
             <div v-else class="agent-conversation-empty">
-              <p>此 Session 尚无消息。发送自然语言任务后，API 只返回真实排队 Run。</p>
+              <p>此创作会话尚无消息。发送任务后，系统只会创建真实的待执行记录。</p>
             </div>
 
             <form class="agent-composer" @submit.prevent="sendMessage">
               <UiTextarea
                 v-model="messageText"
-                label="任务"
+                label="创作任务"
                 :rows="4"
                 :max-length="50000"
                 placeholder="例如：请基于当前项目，创建一个新剧本，规划 3 集内容，并提取主要角色。"
-                hint="写 Tool 会在服务端暂停并进入 waiting_approval。"
+                hint="会产生业务写入的操作会在服务端暂停，并进入待确认状态。"
               />
               <fieldset v-if="availableSkills.length" class="agent-skill-picker">
-                <legend>本次加载 Skill</legend>
+                <legend>本次加载创作技能</legend>
                 <button
                   v-for="skillId in availableSkills"
                   :key="skillId"
@@ -435,11 +464,11 @@ onBeforeUnmount(() => {
                   :class="{ active: selectedSkillIds.includes(skillId) }"
                   @click="toggleSkill(skillId)"
                 >
-                  {{ skillId }}
+                  {{ skillBusinessLabel(skillId) }}
                 </button>
               </fieldset>
               <div class="agent-composer__actions">
-                <span>Context 按 Session 历史和选中 Skill 装配，不序列化整个项目。</span>
+                <span>上下文按创作会话历史和选定技能装配，不会序列化整个项目。</span>
                 <UiButton type="submit" :loading="submitting" :disabled="!messageText.trim()">
                   发送任务
                 </UiButton>
@@ -450,48 +479,180 @@ onBeforeUnmount(() => {
           <div v-if="runApprovals.length" class="agent-approval-stack">
             <UiAlert
               tone="warning"
-              title="当前 Run 等待人工审批"
-              message="批准只覆盖下列已声明的单次 Tool 调用，不扩大 Tool Scope。"
+              title="本次执行等待确认"
+              message="确认只覆盖下列已经声明的单次操作，不扩大本次允许的创作能力。"
             />
             <UiPanel
               v-for="approval in runApprovals"
               :key="approval.id"
-              :title="approval.tool_id"
-              :eyebrow="`Approval · ${approval.risk_level}`"
+              :title="toolBusinessLabel(approval.tool_id)"
+              :eyebrow="`待确认 · ${riskLevelLabel(approval.risk_level)}`"
+              :class="`agent-approval-card agent-approval-card--${approval.risk_level}`"
             >
-              <p>{{ approval.impact_summary }}</p>
-              <dl class="agent-approval-meta">
+              <div class="agent-approval-primary">
                 <div>
-                  <dt>过期时间</dt>
-                  <dd>{{ formatDate(approval.expires_at) }}</dd>
+                  <span>将执行</span>
+                  <strong>{{ toolBusinessLabel(approval.tool_id) }}</strong>
                 </div>
                 <div>
-                  <dt>Tool 版本</dt>
-                  <dd>v{{ approval.tool_version }}</dd>
+                  <span>影响摘要</span>
+                  <strong>{{ approvalImpact(approval) }}</strong>
                 </div>
-              </dl>
-              <pre class="agent-json">{{ stringifySummary(approval.parameter_summary, 2400) }}</pre>
+                <div>
+                  <span>风险等级</span>
+                  <strong :class="`agent-risk agent-risk--${approval.risk_level}`">
+                    {{ riskLevelLabel(approval.risk_level) }}
+                  </strong>
+                </div>
+                <div>
+                  <span>模型用量与成本</span>
+                  <strong>
+                    本次执行已记录 {{ totalTokens }} Token（输入
+                    {{ selectedRun?.input_tokens ?? 0 }} / 输出
+                    {{ selectedRun?.output_tokens ?? 0 }}）；当前没有钱包或计费事实，不显示金额。
+                  </strong>
+                </div>
+                <div>
+                  <span>拒绝的后果</span>
+                  <strong
+                    >拒绝后本次执行会停止，该操作不会写入业务数据；已产生的模型用量不会回退。</strong
+                  >
+                </div>
+              </div>
+              <details class="agent-technical-details">
+                <summary>技术参数</summary>
+                <dl class="agent-approval-meta">
+                  <div>
+                    <dt>过期时间</dt>
+                    <dd>{{ formatDate(approval.expires_at) }}</dd>
+                  </div>
+                  <div>
+                    <dt>操作标识 / 版本</dt>
+                    <dd>{{ approval.tool_id }} · v{{ approval.tool_version }}</dd>
+                  </div>
+                </dl>
+                <pre class="agent-json">{{
+                  stringifySummary(approval.parameter_summary, 2400)
+                }}</pre>
+              </details>
               <UiTextarea
                 v-model="approvalNotes[approval.id]"
-                label="审批理由"
+                label="确认说明"
                 :rows="2"
                 :max-length="500"
-                placeholder="可选，会持久化到 Approval"
+                placeholder="可选，会保存到本次确认记录"
               />
               <div class="agent-approval-actions">
                 <UiButton variant="danger" @click="decide(approval, 'rejected')"> 拒绝 </UiButton>
-                <UiButton @click="decide(approval, 'approved')">批准当前调用</UiButton>
+                <UiButton @click="decide(approval, 'approved')">批准当前操作</UiButton>
               </div>
             </UiPanel>
           </div>
+
+          <UiPanel
+            v-if="selectedRun"
+            title="执行结果"
+            eyebrow="EXECUTION RESULT"
+            description="结果、用量和页面回跳都来自当前执行记录与业务页面。"
+          >
+            <div class="agent-result-head">
+              <UiStatusBadge
+                :tone="runStatusTone(selectedRun.status)"
+                :label="runStatusLabel(selectedRun.status)"
+              />
+              <span>{{ profileLabel(selectedRun.profile_slug) }}</span>
+            </div>
+            <p v-if="selectedRun.result_summary" class="agent-result-summary">
+              {{ selectedRun.result_summary }}
+            </p>
+            <p v-else class="agent-result-placeholder">
+              {{
+                isActiveRun ? "执行尚未结束，当前没有最终结果摘要。" : "本次执行没有返回结果摘要。"
+              }}
+            </p>
+            <dl class="agent-result-metrics">
+              <div>
+                <dt>输入 Token</dt>
+                <dd>{{ selectedRun.input_tokens }}</dd>
+              </div>
+              <div>
+                <dt>输出 Token</dt>
+                <dd>{{ selectedRun.output_tokens }}</dd>
+              </div>
+              <div>
+                <dt>耗时</dt>
+                <dd>{{ runDuration }}</dd>
+              </div>
+              <div>
+                <dt>结束时间</dt>
+                <dd>
+                  {{ selectedRun.finished_at ? formatDate(selectedRun.finished_at) : "尚未结束" }}
+                </dd>
+              </div>
+              <div>
+                <dt>完成步骤</dt>
+                <dd>{{ completedSteps.length }} / {{ steps.length }}</dd>
+              </div>
+              <div>
+                <dt>完成操作</dt>
+                <dd>{{ completedToolSteps.length }}</dd>
+              </div>
+            </dl>
+            <section class="agent-result-operations">
+              <h3>已完成的业务操作</h3>
+              <p v-if="!completedToolSteps.length" class="agent-muted">
+                当前没有已完成的业务写入操作。
+              </p>
+              <ul v-else>
+                <li v-for="step in completedToolSteps" :key="step.id">
+                  <strong>{{ stepBusinessLabel(step) }}</strong>
+                  <span>
+                    第 {{ step.step_no }} 步 ·
+                    {{ step.finished_at ? formatDate(step.finished_at) : "完成时间未记录" }}
+                  </span>
+                </li>
+              </ul>
+            </section>
+            <div class="agent-result-links">
+              <RouterLink
+                class="button-secondary"
+                :to="{ name: 'project-detail', params: { projectId } }"
+              >
+                项目概览
+              </RouterLink>
+              <RouterLink
+                class="button-secondary"
+                :to="{ name: 'project-scripts', params: { projectId } }"
+              >
+                剧本
+              </RouterLink>
+              <RouterLink
+                class="button-secondary"
+                :to="{ name: 'project-episodes', params: { projectId } }"
+              >
+                分集
+              </RouterLink>
+              <RouterLink
+                class="button-secondary"
+                :to="{ name: 'project-characters', params: { projectId } }"
+              >
+                资产
+              </RouterLink>
+            </div>
+            <UiAlert
+              tone="info"
+              title="尚未保存结构化对象引用"
+              message="当前结果无法可靠定位到具体业务对象。以上入口只回到真实页面，不从自然语言摘要中推断对象 ID。"
+            />
+          </UiPanel>
         </template>
       </section>
 
       <aside class="agent-inspector">
         <UiPanel
           v-if="selectedRun"
-          title="Run 检查器"
-          :eyebrow="`${selectedRun.profile_slug} · attempt ${selectedRun.attempt_count}`"
+          title="执行详情"
+          :eyebrow="`${profileLabel(selectedRun.profile_slug)} · 第 ${selectedRun.attempt_count} 次尝试`"
         >
           <div class="agent-run-summary">
             <AgentRunState
@@ -503,25 +664,29 @@ onBeforeUnmount(() => {
           <p class="agent-run-goal">{{ selectedRun.goal }}</p>
           <dl class="agent-metrics">
             <div>
-              <dt>Token</dt>
-              <dd>{{ selectedRun.input_tokens }} / {{ selectedRun.output_tokens }}</dd>
+              <dt>输入 Token</dt>
+              <dd>{{ selectedRun.input_tokens }}</dd>
             </div>
             <div>
-              <dt>Steps</dt>
-              <dd>{{ steps.length }}</dd>
+              <dt>输出 Token</dt>
+              <dd>{{ selectedRun.output_tokens }}</dd>
             </div>
             <div>
-              <dt>Started</dt>
-              <dd>{{ selectedRun.started_at ? formatDate(selectedRun.started_at) : "未开始" }}</dd>
+              <dt>耗时</dt>
+              <dd>{{ runDuration }}</dd>
+            </div>
+            <div>
+              <dt>结束时间</dt>
+              <dd>
+                {{ selectedRun.finished_at ? formatDate(selectedRun.finished_at) : "尚未结束" }}
+              </dd>
             </div>
           </dl>
-          <p v-if="selectedRun.result_summary" class="agent-result-summary">
-            {{ selectedRun.result_summary }}
-          </p>
+          <p class="agent-tech-caption">技术信息收在下方“执行追踪”中，保留审计能力。</p>
         </UiPanel>
 
-        <UiPanel v-if="selectedRun" title="计划与步骤" eyebrow="Plan / Steps">
-          <UiLoadingState v-if="runLoading" title="刷新 Run" />
+        <UiPanel v-if="selectedRun" title="执行步骤" eyebrow="EXECUTION STEPS">
+          <UiLoadingState v-if="runLoading" title="刷新执行记录" />
           <ol v-else class="agent-step-list">
             <li v-for="step in steps" :key="step.id" :class="`agent-step--${step.status}`">
               <div>
@@ -537,23 +702,28 @@ onBeforeUnmount(() => {
                   "
                   :label="stepStatusLabel(step.status)"
                 />
-                <strong>#{{ step.step_no }} {{ step.step_type }}</strong>
+                <strong>第 {{ step.step_no }} 步 · {{ stepBusinessLabel(step) }}</strong>
               </div>
               <p v-if="step.step_type === 'model_call'">
                 {{ String(step.output_summary.plan_summary || "模型调用进行中") }}
               </p>
-              <p v-else>
-                {{ String(step.input_summary.tool_id || step.step_type) }}
-              </p>
+              <p v-else>{{ stepTypeLabel(step.step_type) }}</p>
               <small v-if="step.error_summary">{{ step.error_summary }}</small>
+              <details class="agent-technical-details">
+                <summary>步骤技术信息</summary>
+                <pre class="agent-json">{{ stringifySummary(step.input_summary) }}</pre>
+                <pre v-if="step.output_summary" class="agent-json">{{
+                  stringifySummary(step.output_summary, 4000)
+                }}</pre>
+              </details>
             </li>
           </ol>
         </UiPanel>
 
-        <UiPanel v-if="toolSteps.length" title="Tool 调用" eyebrow="Trace">
+        <UiPanel v-if="toolSteps.length" title="执行追踪" eyebrow="EXECUTION TRACE">
           <article v-for="step in toolSteps" :key="step.id" class="agent-tool-card">
             <header>
-              <strong>{{ String(step.input_summary.tool_id) }}</strong>
+              <strong>{{ toolBusinessLabel(String(step.input_summary.tool_id ?? "")) }}</strong>
               <UiStatusBadge
                 :tone="
                   step.status === 'succeeded'
@@ -565,22 +735,30 @@ onBeforeUnmount(() => {
                 :label="stepStatusLabel(step.status)"
               />
             </header>
-            <pre class="agent-json">{{ stringifySummary(step.input_summary) }}</pre>
+            <p>操作标识保留在折叠的技术信息中。</p>
+            <details class="agent-technical-details">
+              <summary>技术参数</summary>
+              <code>{{ String(step.input_summary.tool_id ?? "未提供操作标识") }}</code>
+              <pre class="agent-json">{{ stringifySummary(step.input_summary) }}</pre>
+            </details>
             <details v-if="step.output_summary">
-              <summary>查看结果摘要</summary>
+              <summary>查看结果数据</summary>
               <pre class="agent-json">{{ stringifySummary(step.output_summary, 4000) }}</pre>
             </details>
           </article>
         </UiPanel>
 
-        <UiPanel v-if="events.length" title="事件" eyebrow="Append-only">
-          <ol class="agent-event-list">
-            <li v-for="event in events.slice(-12)" :key="event.id">
-              <span>#{{ event.seq }}</span>
-              <strong>{{ event.event_type }}</strong>
-              <time>{{ formatDate(event.created_at) }}</time>
-            </li>
-          </ol>
+        <UiPanel v-if="events.length" title="运行事件" eyebrow="AUDIT EVENTS">
+          <details class="agent-technical-details">
+            <summary>展开追加式事件记录</summary>
+            <ol class="agent-event-list">
+              <li v-for="event in events.slice(-12)" :key="event.id">
+                <span>#{{ event.seq }}</span>
+                <strong>{{ event.event_type }}</strong>
+                <time>{{ formatDate(event.created_at) }}</time>
+              </li>
+            </ol>
+          </details>
         </UiPanel>
       </aside>
     </div>
@@ -799,6 +977,184 @@ dd {
   padding: var(--space-sm);
   border-left: 2px solid var(--color-status-success);
   background: var(--color-surface-raised);
+}
+
+.agent-result-head,
+.agent-result-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.agent-result-head {
+  justify-content: space-between;
+}
+
+.agent-result-head > span {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.agent-result-placeholder {
+  margin: var(--space-md) 0;
+  padding: var(--space-md);
+  border: 1px dashed var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.agent-result-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+}
+
+.agent-result-metrics div {
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+}
+
+.agent-result-metrics dt {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.agent-result-metrics dd {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.agent-result-operations {
+  margin: var(--space-md) 0;
+}
+
+.agent-result-operations h3 {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--text-md);
+}
+
+.agent-result-operations ul {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent-result-operations li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+}
+
+.agent-result-operations span {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.agent-result-links {
+  margin-top: var(--space-md);
+}
+
+.agent-result-links .button-secondary {
+  min-height: var(--control-sm);
+  padding: 0 var(--space-md);
+  font-size: var(--text-sm);
+}
+
+.agent-approval-primary {
+  display: grid;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.agent-approval-primary > div {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+}
+
+.agent-approval-primary span {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.agent-approval-primary strong {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-md);
+}
+
+.agent-risk--high,
+.agent-risk--critical {
+  color: var(--color-status-danger) !important;
+}
+
+.agent-risk--medium {
+  color: var(--color-status-warning) !important;
+}
+
+.agent-approval-card--high,
+.agent-approval-card--critical {
+  border-color: var(--color-danger-border);
+}
+
+.agent-approval-card--medium {
+  border-color: var(--color-warning-border);
+}
+
+.agent-technical-details {
+  margin-top: var(--space-sm);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+}
+
+.agent-technical-details summary {
+  padding: var(--space-sm);
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  font-size: var(--text-xs);
+}
+
+.agent-technical-details code {
+  display: block;
+  padding: 0 var(--space-sm) var(--space-sm);
+  color: var(--color-text-secondary);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.agent-technical-details[open] summary {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.agent-tech-caption {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.agent-tool-card > p {
+  margin: 0;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
 }
 
 .agent-step-list,

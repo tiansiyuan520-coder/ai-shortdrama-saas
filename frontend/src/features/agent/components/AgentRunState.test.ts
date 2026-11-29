@@ -9,8 +9,8 @@ describe("AgentRunState", () => {
       props: { status: "waiting_approval", approvalCount: 2 },
     });
 
-    expect(wrapper.text()).toContain("等待审批");
-    expect(wrapper.text()).toContain("2 项审批");
+    expect(wrapper.text()).toContain("等待确认");
+    expect(wrapper.text()).toContain("2 项待确认");
     await wrapper.get("button").trigger("click");
     expect(wrapper.emitted("cancel")).toHaveLength(1);
   });

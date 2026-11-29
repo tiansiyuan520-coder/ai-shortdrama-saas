@@ -1,0 +1,33 @@
+{
+  "imageCount": 18,
+  "allMatch": true,
+  "images": [
+    { "name": "project-overview-1440x900.png", "width": 1440, "height": 900 },
+    { "name": "project-overview-1280x800.png", "width": 1280, "height": 800 },
+    { "name": "project-overview-768x1024.png", "width": 768, "height": 1024 },
+    { "name": "project-overview-390x844.png", "width": 390, "height": 844 },
+    {
+      "name": "project-overview-current-episode-1440x900.png",
+      "width": 1440,
+      "height": 900
+    },
+    { "name": "episode-edit-1440x900.png", "width": 1440, "height": 900 },
+    { "name": "episode-edit-390x844.png", "width": 390, "height": 844 },
+    { "name": "agent-approval-1440x900.png", "width": 1440, "height": 900 },
+    { "name": "agent-approval-768x1024.png", "width": 768, "height": 1024 },
+    { "name": "agent-approval-390x844.png", "width": 390, "height": 844 },
+    { "name": "agent-rejected-1440x900.png", "width": 1440, "height": 900 },
+    {
+      "name": "agent-completed-result-1440x900.png",
+      "width": 1440,
+      "height": 900
+    },
+    { "name": "agent-admin-1440x900.png", "width": 1440, "height": 900 },
+    { "name": "advanced-workflow-1440x900.png", "width": 1440, "height": 900 },
+    { "name": "advanced-workflow-768x1024.png", "width": 768, "height": 1024 },
+    { "name": "advanced-workflow-390x844.png", "width": 390, "height": 844 },
+    { "name": "no-project-1440x900.png", "width": 1440, "height": 900 },
+    { "name": "no-project-390x844.png", "width": 390, "height": 844 }
+  ],
+  "coveredViewports": ["1440x900", "1280x800", "768x1024", "390x844"]
+}

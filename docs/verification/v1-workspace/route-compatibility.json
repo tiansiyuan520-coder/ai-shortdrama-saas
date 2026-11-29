@@ -1,0 +1,68 @@
+{
+  "baseline": "8667f4cd885fb4799b67e5ad24a536b0cedfc0b6",
+  "oldRoutesPreserved": true,
+  "globalNavigation": ["项目库", "任务中心（禁用）", "账户（未开放）"],
+  "projectNavigation": {
+    "overview": {
+      "label": "概览",
+      "children": [],
+      "routes": ["/projects/:projectId"]
+    },
+    "create": {
+      "label": "创作",
+      "children": ["剧本", "分集"],
+      "routes": [
+        "/projects/:projectId/scripts",
+        "/projects/:projectId/episodes"
+      ]
+    },
+    "assets": {
+      "label": "资产",
+      "children": ["角色", "场景", "道具", "素材"],
+      "routes": [
+        "/projects/:projectId/characters",
+        "/projects/:projectId/scenes",
+        "/projects/:projectId/props",
+        "/projects/:projectId/media"
+      ]
+    },
+    "assistant": {
+      "label": "助手",
+      "children": ["Agent 工作室"],
+      "routes": ["/projects/:projectId/agent"]
+    },
+    "advanced": {
+      "label": "高级",
+      "children": ["工作流", "AI 运行诊断"],
+      "routes": [
+        "/projects/:projectId/workflows",
+        "/projects/:projectId/workflows/:workflowId",
+        "/projects/:projectId/agent-admin"
+      ]
+    }
+  },
+  "activationRules": {
+    "overview": "Only project-detail activates 概览.",
+    "scripts": "project-scripts activates 创作 / 剧本.",
+    "episodes": "project-episodes activates 创作 / 分集.",
+    "assetPages": "Each asset route activates 资产 and its matching child.",
+    "agent": "project-agent activates 助手 / Agent 工作室.",
+    "advanced": "project-workflows and project-workflow-editor activate 高级 / 工作流.",
+    "diagnostics": "project-agent-admin activates 高级 / AI 运行诊断."
+  },
+  "queryDeepLinks": {
+    "overviewCurrentEpisode": "/projects/:projectId?episodeId=:episodeId",
+    "episodeEditor": "/projects/:projectId/episodes?episodeId=:episodeId&edit=1",
+    "createEpisode": "/projects/:projectId/episodes?create=1"
+  },
+  "taskCenter": {
+    "enabled": false,
+    "displayLabel": "未开放",
+    "fakeProgressShown": false
+  },
+  "noProjectState": {
+    "projectNavigationShown": false,
+    "projectContextShown": false,
+    "agentWorkspaceShown": false
+  }
+}
