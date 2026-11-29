@@ -19,6 +19,12 @@ const tabs = computed(() => [
     exact: false,
     matches: ["project-workflows", "project-workflow-editor"],
   },
+  {
+    label: "助手",
+    route: "project-agent",
+    exact: false,
+    matches: ["project-agent", "project-agent-admin"],
+  },
 ]);
 
 const activeRoute = computed(() => String(route.name ?? ""));

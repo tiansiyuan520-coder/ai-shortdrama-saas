@@ -1,0 +1,456 @@
+{
+  "phase": 4,
+  "generated_at": "2026-11-29T18:27:00+08:00",
+  "branch": "phase4/agent-system",
+  "status": "passed",
+  "status_reason": "Real DeepSeek model, real Tool calls, persistent approvals, business writes, Canvas references, recovery, negative paths, tests, Compose, SSE, MCP, and browser evidence all passed.",
+  "preconditions": {
+    "ui_branch_ci_run": 46229591111,
+    "pull_request": 4,
+    "main_merge_commit": "a9c3134595db7051fe3db32f111eaff210f9cdb0",
+    "phase_branch_created": true
+  },
+  "real_model": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "base_url": "https://api.deepseek.com",
+    "pydantic_ai_provider": "DeepSeekProvider",
+    "thinking_enabled": false,
+    "api_key_recorded": false,
+    "connectivity": {
+      "run_id": "ea720ef1-a7ff-4be0-8336-fd5db94bddca",
+      "status": "completed",
+      "kind": "complete",
+      "message": "CONNECTIVITY_OK",
+      "input_tokens": 2944,
+      "output_tokens": 82,
+      "duration_ms": 884,
+      "elapsed_ms": 970
+    }
+  },
+  "primary_e2e": {
+    "project_id": "4837c331-5d5f-4cba-91f7-5ee09b1f1b87",
+    "workflow_id": "eee879d1-bdf4-4e68-8d2a-fe80cd957e96",
+    "session_id": "e9581f85-8d9e-477a-b550-fc3d48ea71be",
+    "run_id": "c99a2dba-e675-40a2-a607-4d478d4076e2",
+    "status": "completed",
+    "user_input": "请基于当前项目，创建一个新剧本，规划 3 集内容，并提取主要角色。",
+    "step_count": 17,
+    "event_count": 102,
+    "input_tokens": 51990,
+    "output_tokens": 4198,
+    "model_duration_ms": 29763,
+    "elapsed_ms": 80239,
+    "approved_write_approvals": 7,
+    "approved_tools": [
+      "script.create_draft",
+      "episode.create_draft",
+      "episode.create_draft",
+      "episode.create_draft",
+      "asset.create_character",
+      "asset.create_character",
+      "asset.create_character"
+    ],
+    "business_records": {
+      "script": {
+        "id": "b1e82275-cc47-4bbf-aa34-17d6dafe039a",
+        "title": "回声档案",
+        "status": "draft",
+        "revision": 1
+      },
+      "episodes": [
+        {
+          "id": "454a6a36-9c2b-48c0-a44d-1c3a308c2624",
+          "episode_no": 1,
+          "title": "第一集 卷宗里的名字",
+          "status": "draft"
+        },
+        {
+          "id": "17c70ab9-5314-44f9-b4d9-506576058ace",
+          "episode_no": 2,
+          "title": "第二集 不在场的人",
+          "status": "draft"
+        },
+        {
+          "id": "6e2eda45-56f3-4148-9263-5d2d10f56dab",
+          "episode_no": 3,
+          "title": "第三集 谁写的证词",
+          "status": "draft"
+        }
+      ],
+      "characters": [
+        {
+          "id": "419d0a11-9b42-4aee-92d6-240c77688061",
+          "name": "林砚",
+          "role": "主角 / 档案修复师",
+          "status": "active"
+        },
+        {
+          "id": "21aea8c3-3741-486a-9e5c-b902cb00e2be",
+          "name": "陈默",
+          "role": "主要角色 / 刑警",
+          "status": "active"
+        },
+        {
+          "id": "d26bf730-1c2c-44b8-89ba-23fe0e81d592",
+          "name": "周启明",
+          "role": "主要角色 / 反派施压者",
+          "status": "active"
+        }
+      ]
+    }
+  },
+  "canvas_runs": [
+    {
+      "run_id": "f13f7208-3b95-4e5e-a085-6778156de5b3",
+      "status": "completed",
+      "workflow_revision": 2,
+      "node_id": "c9b2d4b4-c002-4ccd-a977-1a3b379b42d0",
+      "ref_kind": "script",
+      "ref_id": "b1e82275-cc47-4bbf-aa34-17d6dafe039a",
+      "input_tokens": 12770,
+      "output_tokens": 824,
+      "step_count": 5
+    },
+    {
+      "run_id": "3b9226ad-869b-4e05-91c3-3dad4138e1ea",
+      "status": "completed",
+      "workflow_revision": 4,
+      "node_ids": [
+        "2ac3902d-ce91-4d36-ac0c-e94968f6d795",
+        "fd94da3a-a6ad-4322-8498-c0250b1af100"
+      ],
+      "ref_kind": "character",
+      "input_tokens": 9723,
+      "output_tokens": 824,
+      "step_count": 5
+    }
+  ],
+  "workflow_final": {
+    "revision": 4,
+    "node_total": 3,
+    "nodes": [
+      {
+        "id": "c9b2d4b4-c002-4ccd-a977-1a3b379b42d0",
+        "node_type_id": "business.script",
+        "name": "回声档案",
+        "ref_kind": "script",
+        "ref_id": "b1e82275-cc47-4bbf-aa34-17d6dafe039a"
+      },
+      {
+        "id": "2ac3902d-ce91-4d36-ac0c-e94968f6d795",
+        "node_type_id": "business.character",
+        "name": "林砚",
+        "ref_kind": "character",
+        "ref_id": "419d0a11-9b42-4aee-92d6-240c77688061"
+      },
+      {
+        "id": "fd94da3a-a6ad-4322-8498-c0250b1af100",
+        "node_type_id": "business.character",
+        "name": "陈默",
+        "ref_kind": "character",
+        "ref_id": "21aea8c3-3741-486a-9e5c-b902cb00e2be"
+      }
+    ]
+  },
+  "negative_paths": {
+    "approval_rejected": {
+      "run_id": "d71329bf-982d-43b8-883d-f56f44e82677",
+      "status": "cancelled",
+      "tool": "script.create_draft",
+      "tool_step_status": "skipped",
+      "error_code": "APPROVAL_REJECTED",
+      "forbidden_script_present": false
+    },
+    "run_cancelled": {
+      "run_id": "53069b59-57ef-481c-b2a5-ce58e2e083fc",
+      "status_before_cancel": "waiting_approval",
+      "status_after_cancel": "cancelled",
+      "cancelled_script_present": false,
+      "pending_tool_step_status": "cancelled",
+      "error_code": "RUN_CANCELLED"
+    },
+    "cross_project": {
+      "run_id": "1ce54620-828e-40e7-8e36-1a603825f1fe",
+      "status": "failed",
+      "tool": "canvas.create_reference_node",
+      "result_summary": "工作流不属于当前项目",
+      "error_code": "TOOL_PROJECT_SCOPE_DENIED",
+      "other_workflow_node_total": 0
+    }
+  },
+  "recovery": {
+    "worker_restart": true,
+    "run_status_before": "completed",
+    "run_status_after": "completed",
+    "steps_before": 17,
+    "steps_after": 17,
+    "events_before": 102,
+    "events_after": 102,
+    "tokens_before": "51990/4198",
+    "tokens_after": "51990/4198",
+    "successful_steps_repeated": false,
+    "browser_refresh_persisted": true
+  },
+  "sse": {
+    "event_frames": 102,
+    "bytes": 37542,
+    "contains_approval_approved": true,
+    "contains_run_completed": true,
+    "terminal_stream_closed": true
+  },
+  "mcp": {
+    "sdk_version": "2.3.0",
+    "transport": "stdio",
+    "isolated_worker": true,
+    "connected": true,
+    "discovered_tools": ["echo_project", "server_info"],
+    "call_tool": "echo_project",
+    "duration_ms": 4343,
+    "browser_result_visible": "MCP 连接通过"
+  },
+  "automated_tests": {
+    "backend_full": {
+      "passed": 34,
+      "failed": 0
+    },
+    "agent_specific": {
+      "passed": 15,
+      "failed": 0,
+      "test_runtime_is_test_only": true
+    },
+    "frontend": {
+      "test_files": 6,
+      "tests": 19,
+      "lint": "passed",
+      "typecheck": "passed",
+      "build": "passed",
+      "modules_transformed": 140
+    }
+  },
+  "test_isolation": {
+    "test_database": "ai_shortdrama_test",
+    "business_database": "ai_shortdrama",
+    "test_database_url_distinct_from_business": true,
+    "test_database_name_contains_marker": true,
+    "isolation_tests": 6,
+    "current_database_verified": true,
+    "alembic_upgrade_automatic": true,
+    "test_worker_restricted_to_test_database": true,
+    "business_worker_rejects_test_database": true,
+    "model_credentials_cleared_before_collection": true,
+    "real_agent_worker_running_during_pytest": true,
+    "business_run_count_before": 32,
+    "business_run_count_after": 32,
+    "business_input_tokens_before": 110216,
+    "business_input_tokens_after": 110216,
+    "business_output_tokens_before": 9125,
+    "business_output_tokens_after": 9125,
+    "test_active_runs_after": 0,
+    "test_active_projects_after": 0,
+    "shared_database_guard_exit_code": 4,
+    "shared_database_guard_rejected": true,
+    "failed_leaked_run": {
+      "run_id": "47ef02ce-973c-4129-893e-d08346b2593c",
+      "project_id": "d1711eb1-b906-41c6-8794-2117254df59c",
+      "status": "cancelled",
+      "input_tokens": 4874,
+      "output_tokens": 321,
+      "project_soft_deleted": true
+    },
+    "failure_cleanup_probe": {
+      "run_id": "4341d16f-4d18-45c1-9963-3a5c2c82f058",
+      "project_id": "4221c5d2-7e8a-471c-94e4-b43ef93c0f2d",
+      "pytest_exit_code": 1,
+      "run_status_after": "cancelled",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "lease_cleared": true,
+      "project_soft_deleted": true,
+      "active_probe_runs_after": 0
+    },
+    "additional_dev_test_projects_soft_deleted": 11,
+    "active_dev_test_runs_after_cleanup": 0,
+    "active_dev_test_projects_after_cleanup": 0
+  },
+  "database": {
+    "migration": "20261130_0005_agent_domain",
+    "upgrade_downgrade_upgrade": true,
+    "development_head": "20261130_0005 (head)",
+    "tables": [
+      "agent_definitions",
+      "agent_definition_versions",
+      "agent_sessions",
+      "agent_messages",
+      "agent_runs",
+      "agent_steps",
+      "agent_tool_invocations",
+      "agent_skill_versions",
+      "agent_approvals",
+      "agent_run_events",
+      "agent_mcp_connections"
+    ]
+  },
+  "compose": {
+    "config_valid": true,
+    "backend_rebuilt": true,
+    "agent_worker_rebuilt": true,
+    "frontend_rebuilt": true,
+    "dynamic_backend_dns_after_backend_restart": true,
+    "health_ready_http_status": 200,
+    "services": {
+      "frontend": "healthy",
+      "backend": "healthy",
+      "postgres": "healthy",
+      "redis": "healthy",
+      "agent-worker": "running"
+    }
+  },
+  "browser": {
+    "console_errors": [],
+    "page_errors": [],
+    "viewport_capture_note": "IAB captures the webpage content without browser chrome: 1425x891 at a 1440x900 DOM viewport, 753x1004 at 768x1024, and 375x812 at 390x844. Export files were padded with the page background to the required exact dimensions; no right-side content was cropped.",
+    "states": {
+      "approval_waiting": {
+        "exported_file": "docs/verification/phase4-agent-approval-waiting.png",
+        "export_width": 1440,
+        "export_height": 900,
+        "source_width": 1425,
+        "source_height": 891,
+        "inner_width": 1440,
+        "inner_height": 900,
+        "scroll_width": 1425,
+        "scroll_height": 2850,
+        "scroll_y": 1016
+      },
+      "approved_continuing": {
+        "exported_file": "docs/verification/phase4-agent-approved-continuing.png",
+        "export_width": 1440,
+        "export_height": 900,
+        "source_width": 1425,
+        "source_height": 891,
+        "inner_width": 1440,
+        "inner_height": 900,
+        "scroll_width": 1425,
+        "scroll_height": 2920,
+        "scroll_y": 326.6666564941406,
+        "approval_event_visible": true
+      },
+      "completed": {
+        "exported_file": "docs/verification/phase4-agent-e2e-completed.png",
+        "export_width": 1440,
+        "export_height": 900,
+        "source_width": 1425,
+        "source_height": 891,
+        "inner_width": 1440,
+        "inner_height": 900,
+        "scroll_width": 1425,
+        "scroll_height": 7538,
+        "scroll_y": 806,
+        "step_count_visible": 17
+      },
+      "tablet": {
+        "exported_file": "docs/verification/phase4-agent-workspace-768x1024.png",
+        "export_width": 768,
+        "export_height": 1024,
+        "source_width": 753,
+        "source_height": 1004,
+        "inner_width": 768,
+        "inner_height": 1024,
+        "scroll_width": 753,
+        "scroll_height": 4807,
+        "scroll_y": 1930.6666259765625
+      },
+      "mobile": {
+        "exported_file": "docs/verification/phase4-agent-workspace-390x844.png",
+        "export_width": 390,
+        "export_height": 844,
+        "source_width": 375,
+        "source_height": 812,
+        "inner_width": 390,
+        "inner_height": 844,
+        "scroll_width": 375,
+        "scroll_height": 5521,
+        "scroll_y": 2289.333251953125
+      },
+      "mcp_admin": {
+        "exported_file": "docs/verification/phase4-agent-admin-mcp.png",
+        "export_width": 1440,
+        "export_height": 900,
+        "source_width": 1425,
+        "source_height": 891,
+        "inner_width": 1440,
+        "inner_height": 900,
+        "scroll_width": 1425,
+        "scroll_height": 952,
+        "scroll_y": 0
+      }
+    },
+    "screenshots": [
+      "docs/verification/phase4-agent-workspace.png",
+      "docs/verification/phase4-agent-workspace-768x1024.png",
+      "docs/verification/phase4-agent-workspace-390x844.png",
+      "docs/verification/phase4-agent-approval-waiting.png",
+      "docs/verification/phase4-agent-approved-continuing.png",
+      "docs/verification/phase4-agent-e2e-completed.png",
+      "docs/verification/phase4-agent-admin-mcp.png"
+    ]
+  },
+  "security": {
+    "secret_in_tracked_files": false,
+    "secret_hash_in_tracked_files": false,
+    "secret_in_compose_logs": false,
+    "secret_in_api_responses": false,
+    "tracked_env_present": false,
+    "git_diff_check": "passed"
+  },
+  "completion_conditions": {
+    "real_model_run": true,
+    "real_read_and_write_tools": true,
+    "approval_flow": true,
+    "run_step_tool_approval_event_persisted": true,
+    "worker_restart_and_recovery": true,
+    "timeout_cancel_retry_rejection_cross_project": true,
+    "real_skill_and_mcp_access": true,
+    "agent_canvas_node": true,
+    "three_episodes_and_characters_without_shadow_data": true,
+    "dark_frontend_with_real_states": true,
+    "automated_compose_browser_acceptance": true
+  },
+  "retained_audit": {
+    "project_retained": true,
+    "workflow_retained": true,
+    "session_run_step_tool_approval_event_retained": true
+  },
+  "git": {
+    "branch": "phase4/agent-system",
+    "base_main_commit": "a9c3134595db7051fe3db32f111eaff210f9cdb0",
+    "implementation_commit": "b4eb50a27dc4d6d655db41dace4deb33d7444349",
+    "implementation_message": "feat: add controlled agent runtime",
+    "implementation_file_count": 80,
+    "implementation_insertions": 10235,
+    "implementation_deletions": 35,
+    "push_completed": true,
+    "remote_head_matches_local": true,
+    "push_transport": "github_git_database_api_equivalent_after_standard_https_connection_reset",
+    "force_push": false,
+    "ci_run_id": 46256425536,
+    "ci_status": "completed",
+    "ci_conclusion": "success",
+    "ci_url": "https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/actions/runs/46256425536",
+    "ci_jobs": {
+      "frontend": "success",
+      "backend": "success",
+      "compose_configuration": "success"
+    },
+    "backend_ci_test_database": "ai_shortdrama_test",
+    "backend_ci_migration": "upgrade_downgrade_upgrade",
+    "backend_ci_real_model_key": false,
+    "backend_ci_real_deepseek_call": false,
+    "final_migration": "20261130_0005",
+    "main_merged": false,
+    "main_commit": "a9c3134595db7051fe3db32f111eaff210f9cdb0",
+    "phase_five_started": false,
+    "stopped_for_delivery": true
+  }
+}

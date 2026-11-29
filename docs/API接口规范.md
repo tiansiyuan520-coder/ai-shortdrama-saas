@@ -129,3 +129,51 @@
 | `WORKFLOW_INVALID` | 结构/参数/引用/端口/循环校验失败，`details.issues` 返回明细 |
 | `IDEMPOTENCY_KEY_REUSED` | 相同幂等键被不同保存内容复用，未覆盖也未丢弃，要求客户端使用新键 |
 | `NODE_TYPE_NOT_FOUND` | 节点类型或版本不存在 |
+
+## 9. 路线图第四阶段 Agent 接口
+
+### 9.1 Session 与 Message
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/projects/{project_id}/agent-sessions` | 列出项目 Agent Session |
+| POST | `/api/v1/projects/{project_id}/agent-sessions` | 创建 Session 并快照 Profile/Tool/Skill/模型策略 |
+| GET | `/api/v1/agent-sessions/{session_id}` | 查询 Session |
+| GET | `/api/v1/agent-sessions/{session_id}/messages` | 查询持久消息 |
+| POST | `/api/v1/agent-sessions/{session_id}/messages` | 保存用户消息、创建 queued Run，返回 HTTP 202 |
+| GET | `/api/v1/agent-sessions/{session_id}/runs` | 查询 Session 的 Run 历史 |
+
+消息 POST 不在普通 HTTP 请求内运行 Agent。它只创建持久 Run，后续由独立 `agent-worker` claim。
+
+### 9.2 Run、Step、Event 与取消
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/agent-runs/{run_id}` | 查询 Run 当前事实状态 |
+| GET | `/api/v1/agent-runs/{run_id}/steps` | 查询模型、Tool 和失败 Step |
+| GET | `/api/v1/agent-runs/{run_id}/events` | 按 seq 查询追加式事件 |
+| GET | `/api/v1/agent-runs/{run_id}/events/stream` | SSE；支持 `Last-Event-ID`，事件名与 `event_type` 一致 |
+| POST | `/api/v1/agent-runs/{run_id}/cancel` | 持久取消并停止后续 Step |
+
+Run 状态限定为 `queued / planning / running / waiting_approval / waiting_user / completed / failed / cancelled`。服务端拒绝非法回退和终态重开。
+
+### 9.3 Approval
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/agent-approvals?status=pending&project_id=` | 查询审批；参数摘要与过期时间可见 |
+| POST | `/api/v1/agent-approvals/{approval_id}/decide` | 请求体 `{decision: approved|rejected, note}` |
+
+批准只恢复当前 Run 中的一条已声明 Tool 调用；拒绝或过期停止 Run。审批不扩大 Tool Scope。
+
+### 9.4 Management 与 MCP
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/agent-profiles` | 返回四个 Profile、版本、Provider 配置状态和 Scope |
+| GET | `/api/v1/agent-tools` | 返回注册 Tool Manifest |
+| GET | `/api/v1/agent-skills` | 返回三个版本化 Skill 元数据 |
+| GET | `/api/v1/agent-mcp-connections?project_id=` | 查询白名单 MCP 连接，不含密钥 |
+| POST | `/api/v1/agent-mcp-connections/{id}/test` | 独立 Worker 执行 stdio 工具发现和一次白名单调用 |
+
+模型未配置时 Worker 立刻失败为 `MODEL_PROVIDER_NOT_CONFIGURED`；接口不会创建替代模型的成功结果。当前开发期没有正式认证/RBAC，不能视为多租户权限完成。

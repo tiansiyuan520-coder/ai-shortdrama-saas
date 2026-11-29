@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShortDramaScriptDraft",
+  "type": "object",
+  "required": ["title", "premise", "episodes"],
+  "properties": {
+    "title": { "type": "string", "maxLength": 160 },
+    "premise": { "type": "string", "maxLength": 5000 },
+    "episodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["number", "title", "hook"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "maxLength": 180 },
+          "hook": { "type": "string", "maxLength": 2000 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

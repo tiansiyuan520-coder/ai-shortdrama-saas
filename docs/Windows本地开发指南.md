@@ -2,7 +2,7 @@
 
 ## 1. 适用范围
 
-本指南对应仓库路线图“阶段一：工程基础”，只覆盖本地开发、测试、迁移、容器启动和健康检查。不包含租户、RBAC、Agent、正式画布、真实 GPU、ComfyUI 或模型 Provider 接入。
+本指南覆盖本地开发、测试、迁移、容器启动和健康检查；路线图第一至第四阶段已实现。正式多租户/RBAC、GPU/ComfyUI、媒体生成和计费仍不在当前范围。
 
 ## 2. 工具版本
 
@@ -129,7 +129,27 @@ uv run ruff format --check .
 uv run pytest -q
 ```
 
-设置 `TEST_DATABASE_URL` 和 `TEST_REDIS_URL` 后，集成测试会执行真实 PostgreSQL 连接和缓存读写回合。未配置这两个变量时，集成测试会明确标记为 skipped。
+后端测试必须使用独立 PostgreSQL 数据库，不能把 `TEST_DATABASE_URL` 指向开发库。推荐一次性创建：
+
+```powershell
+Set-Location ..
+docker compose exec postgres createdb -U ai_shortdrama ai_shortdrama_test
+Set-Location backend
+$env:TEST_DATABASE_URL="postgresql+asyncpg://ai_shortdrama:change-me-for-local-development@127.0.0.1:5432/ai_shortdrama_test"
+$env:TEST_REDIS_URL="redis://127.0.0.1:6379/15"
+uv run pytest -q
+```
+
+`conftest.py` 会在 collection 前执行以下保护：
+
+- 拒绝 `TEST_DATABASE_URL` 与 `DATABASE_URL` 指向同名数据库；
+- 拒绝数据库名不包含 `_test` 的测试库；
+- 连接后校验 `current_database()`；
+- 自动在测试库执行 Alembic `upgrade head`；
+- 清空测试进程中的模型名、API Key 和 Provider 备用密钥；
+- session 开始和结束均取消遗留 Run/Approval/Tool/Step、撤销 lease、关闭 Session 并软删除测试项目。
+
+因此不需要停止真实 `agent-worker`。真实 Worker 只能访问业务库，测试 Worker 只允许访问名称包含 `_test` 的数据库。未配置测试 URL 时 pytest 会直接拒绝，而不是回退到开发库。
 
 ## 7. 数据库迁移
 

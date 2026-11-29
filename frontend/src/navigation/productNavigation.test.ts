@@ -10,10 +10,11 @@ describe("product navigation", () => {
     expect(navigation.main.some((item) => item.key === "workflows")).toBe(false);
   });
 
-  it("adds real project asset and workflow routes when a project is open", () => {
+  it("adds real project asset, workflow, and agent routes when a project is open", () => {
     const navigation = buildProductNavigation("project-1");
     const assets = navigation.main.find((item) => item.key === "assets");
     const workflows = navigation.main.find((item) => item.key === "workflows");
+    const ai = navigation.main.find((item) => item.key === "ai");
 
     expect(assets).toMatchObject({
       routeName: "project-characters",
@@ -25,6 +26,11 @@ describe("product navigation", () => {
       requiresProject: true,
       disabled: false,
     });
+    expect(ai).toMatchObject({
+      routeName: "project-agent",
+      requiresProject: true,
+      disabled: false,
+    });
   });
 
   it("keeps unfinished product areas visibly disabled", () => {
@@ -33,9 +39,9 @@ describe("product navigation", () => {
       disabled: true,
       hint: "即将开放",
     });
-    expect(navigation.main.find((item) => item.key === "ai")).toMatchObject({
+    expect(buildProductNavigation(null).main.find((item) => item.key === "ai")).toMatchObject({
       disabled: true,
-      hint: "第四阶段",
+      hint: "先选择项目",
     });
     expect(navigation.account).toMatchObject({ disabled: true, hint: "未开放" });
   });
@@ -58,8 +64,10 @@ describe("product navigation", () => {
     const navigation = buildProductNavigation("project-1");
     const assets = navigation.main.find((item) => item.key === "assets")!;
     const workflows = navigation.main.find((item) => item.key === "workflows")!;
+    const ai = navigation.main.find((item) => item.key === "ai")!;
     expect(isProductNavigationItemActive(assets, "project-scenes")).toBe(true);
     expect(isProductNavigationItemActive(workflows, "project-workflow-editor")).toBe(true);
+    expect(isProductNavigationItemActive(ai, "project-agent-admin")).toBe(true);
     expect(isProductNavigationItemActive(workflows, "canvas-lab")).toBe(false);
   });
 });

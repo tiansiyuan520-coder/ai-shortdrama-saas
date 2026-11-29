@@ -5,12 +5,16 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
+from app.application.agent_tools import ToolRegistry
 from app.core.config import Settings
 from app.core.errors import install_exception_handlers
 from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
+from app.domain.agent_runtime import AgentRuntimePort
+from app.infrastructure.agent_skills import SkillRegistry
 from app.infrastructure.cache import CacheClient
 from app.infrastructure.database import Database
+from app.infrastructure.pydantic_ai_runtime import PydanticAIRuntimeAdapter
 from app.infrastructure.storage import LocalMediaStorage
 
 
@@ -18,15 +22,24 @@ def create_app(
     settings: Settings | None = None,
     database: Database | None = None,
     cache: CacheClient | None = None,
+    agent_runtime: AgentRuntimePort | None = None,
 ) -> FastAPI:
     app_settings = settings or Settings()
     configure_logging(app_settings.log_level)
+    app_database = database or Database(app_settings)
+    app_cache = cache or CacheClient(app_settings)
+    tool_registry = ToolRegistry(app_settings)
+    skill_registry = SkillRegistry()
+    runtime = agent_runtime or PydanticAIRuntimeAdapter(app_settings)
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         application.state.settings = app_settings
-        application.state.database = database or Database(app_settings)
-        application.state.cache = cache or CacheClient(app_settings)
+        application.state.database = app_database
+        application.state.cache = app_cache
+        application.state.agent_runtime = runtime
+        application.state.agent_tool_registry = tool_registry
+        application.state.agent_skill_registry = skill_registry
         application.state.storage = LocalMediaStorage(app_settings)
         try:
             yield
@@ -43,8 +56,11 @@ def create_app(
         lifespan=lifespan,
     )
     application.state.settings = app_settings
-    application.state.database = database or Database(app_settings)
-    application.state.cache = cache or CacheClient(app_settings)
+    application.state.database = app_database
+    application.state.cache = app_cache
+    application.state.agent_runtime = runtime
+    application.state.agent_tool_registry = tool_registry
+    application.state.agent_skill_registry = skill_registry
     application.state.storage = LocalMediaStorage(app_settings)
 
     application.add_middleware(RequestContextMiddleware)

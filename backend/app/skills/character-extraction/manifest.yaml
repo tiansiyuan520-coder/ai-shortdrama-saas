@@ -1,0 +1,13 @@
+skill_id: character-extraction
+version: 1.0.0
+name: 角色提取
+summary: 从已有剧本和分集中提取有文本依据的主要角色档案。
+source: 本项目原创
+license: Project-Internal-Use
+required_tool_ids:
+  - script.list
+  - asset.list
+  - asset.create_character
+references:
+  - references/evidence.md
+schema: schema.json

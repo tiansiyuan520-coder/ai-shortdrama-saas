@@ -35,8 +35,8 @@ const aiItem: ProductNavigationItem = {
   key: "ai",
   mark: "AI",
   label: "助手",
-  hint: "第四阶段",
   disabled: true,
+  hint: "先选择项目",
 };
 
 const accountItem: ProductNavigationItem = {
@@ -70,10 +70,23 @@ export function buildProductNavigation(projectId?: string | null): ProductNaviga
         requiresProject: true,
         activeRoutes: ["project-workflows", "project-workflow-editor"],
       },
+      {
+        key: "ai",
+        mark: "AI",
+        label: "助手",
+        hint: "开发版",
+        disabled: false,
+        routeName: "project-agent",
+        requiresProject: true,
+        activeRoutes: ["project-agent", "project-agent-admin"],
+      },
     );
   }
 
-  main.push(tasksItem, aiItem);
+  main.push(tasksItem);
+  if (!projectId) {
+    main.push(aiItem);
+  }
   return { main, account: accountItem };
 }
 

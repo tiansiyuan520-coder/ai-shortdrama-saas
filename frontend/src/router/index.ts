@@ -58,6 +58,18 @@ const router = createRouter({
       meta: { title: "工作流" },
     },
     {
+      path: "/projects/:projectId/agent",
+      name: "project-agent",
+      component: () => import("../pages/AgentPage.vue"),
+      meta: { title: "助手" },
+    },
+    {
+      path: "/projects/:projectId/agent-admin",
+      name: "project-agent-admin",
+      component: () => import("../pages/AgentAdminPage.vue"),
+      meta: { title: "AI 运行中心" },
+    },
+    {
       path: "/projects/:projectId/workflows/:workflowId",
       name: "project-workflow-editor",
       component: () => import("../pages/WorkflowEditorPage.vue"),

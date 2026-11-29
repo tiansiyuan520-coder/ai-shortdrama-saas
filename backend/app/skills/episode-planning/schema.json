@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EpisodePlan",
+  "type": "object",
+  "required": ["episodes"],
+  "properties": {
+    "episodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["number", "title", "opening_state", "turn", "ending_hook"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "maxLength": 180 },
+          "opening_state": { "type": "string", "maxLength": 2000 },
+          "turn": { "type": "string", "maxLength": 2000 },
+          "ending_hook": { "type": "string", "maxLength": 2000 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

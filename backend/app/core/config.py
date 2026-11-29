@@ -1,7 +1,7 @@
 from functools import cached_property
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,11 +35,44 @@ class Settings(BaseSettings):
     )
     database_pool_size: int = Field(default=5, ge=1, le=50)
     database_pool_timeout_seconds: float = Field(default=5.0, gt=0, le=60)
+    test_database_url: str = Field(default="", validation_alias="TEST_DATABASE_URL")
 
     redis_url: str = Field(default="redis://localhost:6379/0", validation_alias="REDIS_URL")
+    test_redis_url: str = Field(default="", validation_alias="TEST_REDIS_URL")
     redis_connect_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
     media_root: str = Field(default="./data/media", validation_alias="MEDIA_ROOT")
     media_max_upload_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, le=1024 * 1024 * 1024)
+
+    agent_provider: str = Field(default="openai", validation_alias="AGENT_PROVIDER")
+    agent_model: str = Field(default="", validation_alias="AGENT_MODEL")
+    agent_base_url: str = Field(default="", validation_alias="AGENT_BASE_URL")
+    agent_api_key: SecretStr = Field(default=SecretStr(""), validation_alias="AGENT_API_KEY")
+    agent_thinking_enabled: bool = Field(default=False, validation_alias="AGENT_THINKING_ENABLED")
+    agent_runtime_timeout_seconds: float = Field(
+        default=90.0, gt=0, le=600, validation_alias="AGENT_RUNTIME_TIMEOUT_SECONDS"
+    )
+    agent_worker_poll_seconds: float = Field(
+        default=1.0, gt=0, le=30, validation_alias="AGENT_WORKER_POLL_SECONDS"
+    )
+    agent_lease_seconds: int = Field(
+        default=120, ge=30, le=3600, validation_alias="AGENT_LEASE_SECONDS"
+    )
+    agent_heartbeat_seconds: int = Field(
+        default=15, ge=5, le=600, validation_alias="AGENT_HEARTBEAT_SECONDS"
+    )
+    agent_max_attempts: int = Field(default=3, ge=1, le=10, validation_alias="AGENT_MAX_ATTEMPTS")
+    agent_approval_ttl_seconds: int = Field(
+        default=1800, ge=60, le=86_400, validation_alias="AGENT_APPROVAL_TTL_SECONDS"
+    )
+    agent_context_max_chars: int = Field(
+        default=40_000, ge=4_000, le=200_000, validation_alias="AGENT_CONTEXT_MAX_CHARS"
+    )
+    agent_tool_result_max_chars: int = Field(
+        default=12_000, ge=1_000, le=100_000, validation_alias="AGENT_TOOL_RESULT_MAX_CHARS"
+    )
+    agent_mcp_worker_timeout_seconds: int = Field(
+        default=20, ge=3, le=120, validation_alias="AGENT_MCP_WORKER_TIMEOUT_SECONDS"
+    )
 
     @cached_property
     def normalized_database_url(self) -> str:
@@ -50,3 +83,11 @@ class Settings(BaseSettings):
     @cached_property
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @cached_property
+    def agent_provider_configured(self) -> bool:
+        return bool(self.agent_model.strip() and self.agent_api_key.get_secret_value().strip())
+
+    @cached_property
+    def normalized_agent_provider(self) -> str:
+        return self.agent_provider.strip().lower() or "openai"

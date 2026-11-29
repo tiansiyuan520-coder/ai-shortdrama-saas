@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CharacterExtraction",
+  "type": "object",
+  "required": ["characters"],
+  "properties": {
+    "characters": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": ["name", "role", "summary"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 160 },
+          "aliases": { "type": "string", "maxLength": 1000 },
+          "role": { "type": "string", "maxLength": 120 },
+          "summary": { "type": "string", "maxLength": 20000 },
+          "gender": { "type": "string", "maxLength": 60 },
+          "age_description": { "type": "string", "maxLength": 120 },
+          "personality": { "type": "string", "maxLength": 10000 },
+          "appearance": { "type": "string", "maxLength": 20000 },
+          "background": { "type": "string", "maxLength": 20000 }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
