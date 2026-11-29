@@ -1,13 +1,13 @@
 # AI 短剧创作 SaaS 平台
 
-面向商业化运营的 AI 短剧创作平台。项目当前处于“双电脑开发环境与项目规范初始化”阶段，尚未进入大规模业务开发。
+面向商业化运营的 AI 短剧创作平台。项目当前处于仓库路线图的“阶段一：工程基础”，任务书中编号为“第四阶段·任务一”。本阶段只建立可运行、可迁移、可测试的工程底座。
 
 ## 当前目标
 
-- 建立公司 Windows 10 电脑与家庭 Windows 11 电脑的可持续协同开发环境。
-- 通过 GitHub Private 私有仓库同步代码、架构文档、开发规范与任务进度。
-- 为平台官方 GPU 云端 ComfyUI 与用户自有 ComfyUI 建立统一接入边界。
-- 在技术方案确认前，仅维护项目骨架、架构文档和开发约束。
+- 建立 Vue 3 + TypeScript + Vite 前端和 FastAPI 后端。
+- 以 PostgreSQL 为未来业务事实源，以 Valkey/Redis 兼容服务作为缓存。
+- 建立 Alembic 迁移、Compose 开发环境、自动化测试和 CI。
+- 只验证 Vue Flow 最小交互，不提前实现租户、RBAC、Agent、正式画布或真实 GPU。
 
 ## 目录
 
@@ -15,16 +15,46 @@
 ai-shortdrama-saas/
 ├── AGENTS.md
 ├── README.md
+├── docker-compose.yml
+├── .github/workflows/ci.yml
 ├── .gitignore
 ├── .env.example
 ├── .gitattributes
 ├── docs/
-├── frontend/
-├── backend/
+├── frontend/          # Vue 3 + TypeScript + pnpm
+├── backend/           # FastAPI + SQLAlchemy + Alembic + uv
+├── scripts/           # 工具脚本
 ├── workflows/
 ├── infrastructure/
 └── tests/
 ```
+
+## 阶段一启动
+
+依赖安装：
+
+```powershell
+Set-Location frontend
+pnpm install --frozen-lockfile
+Set-Location ../backend
+uv sync --frozen --dev
+```
+
+Compose 启动：
+
+```powershell
+Set-Location ..
+docker compose up --build
+```
+
+服务地址：
+
+- 前端：`http://127.0.0.1:8080`
+- API：`http://127.0.0.1:8000/api/v1`
+- OpenAPI：`http://127.0.0.1:8000/api/docs`
+- 就绪检查：`http://127.0.0.1:8000/api/v1/health/ready`
+
+Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指南.md)。
 
 ## 开始开发前
 
@@ -45,6 +75,9 @@ ai-shortdrama-saas/
 - [开发进度](docs/开发进度.md)
 - [工作日志](docs/工作日志.md)
 - [开发决策记录](docs/开发决策记录.md)
+- [开源组件实际采用清单](docs/开源组件实际采用清单.md)
+- [Windows 本地开发指南](docs/Windows本地开发指南.md)
+- [工程底座搭建执行报告](docs/工程底座搭建执行报告.md)
 - [双电脑协同开发规范](docs/双电脑协同开发规范.md)
 - [家庭电脑接入指南](docs/家庭电脑接入指南.md)
 - [双电脑协同开发环境搭建任务书](docs/双电脑协同开发环境搭建任务书.md)
@@ -59,7 +92,7 @@ ai-shortdrama-saas/
 
 ## 当前阶段
 
-项目处于 Phase 0：文档基线、源码审计已完成，融合架构 V2 等待负责人验收，外部 Provider/GPU/ComfyUI 实测和 ADR 定稿尚未完成。当前只维护项目骨架与文档，不开始业务代码开发。交接包原文归档在 `docs/handoff-v1/`，其中的技术建议尚未自动转换为正式架构决策。
+项目已完成 Phase 1 工程基础运行验收：前端、后端、数据库迁移、缓存、Compose 四服务、自动化测试、健康接口和 Vue Flow GUI 验证均通过；GitHub Actions 已在阶段实现提交上实际运行成功。租户、RBAC、Agent、正式画布、真实 GPU/ComfyUI 和计费业务仍明确禁止提前开发。
 
 ## 安全原则
 

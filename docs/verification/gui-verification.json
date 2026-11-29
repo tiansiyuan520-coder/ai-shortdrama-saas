@@ -1,0 +1,44 @@
+{
+  "status": {
+    "pageShowsHealthy": true,
+    "pageShowsPostgres": true,
+    "pageShowsCache": true,
+    "readyHttpStatus": 200,
+    "databaseStatus": "up",
+    "cacheStatus": "up",
+    "containsConnectionString": false,
+    "containsPassword": false
+  },
+  "canvas": {
+    "initialNodeCount": 2,
+    "initialEdgeCount": 1,
+    "nodeCountAfterCreate": 3,
+    "edgeCountBeforeConnect": 1,
+    "edgeCountAfterConnect": 2,
+    "nodeCreated": true,
+    "nodeDragged": true,
+    "dragDelta": {
+      "x": 130,
+      "y": 78
+    },
+    "connectionCreated": true,
+    "zoomChanged": true,
+    "panChanged": true,
+    "selectedReferenceAfter": "{\n  \"label\": \"任务节点 3\",\n  \"kind\": \"task\",\n  \"refId\": \"task-demo-3\"\n}",
+    "referenceReadable": true
+  },
+  "screenshots": {
+    "status": "D:\\AI短剧平台\\docs\\verification\\status-page-healthy.png",
+    "canvas": "D:\\AI短剧平台\\docs\\verification\\canvas-flow-verified.png"
+  },
+  "checks": {
+    "statusHealthy": true,
+    "nodeCreated": true,
+    "nodeDragged": true,
+    "connectionCreated": true,
+    "zoomChanged": true,
+    "panChanged": true,
+    "referenceReadable": true
+  },
+  "passed": true
+}

@@ -1,0 +1,319 @@
+{
+  "generated_at": "2026-11-28T13:25:44.291076+00:00",
+  "python": "3.12.14",
+  "notice": "License strings come from installed package metadata. A NOASSERTION value requires manual review before commercial release.",
+  "ecosystem": "PyPI",
+  "package_count": 38,
+  "licenses": {
+    "Apache-2.0": 3,
+    "Apache-2.0 OR BSD-2-Clause": 1,
+    "BSD-2-Clause": 1,
+    "BSD-3-Clause": 9,
+    "MIT": 20,
+    "MIT AND PSF-2.0": 1,
+    "MPL-2.0": 1,
+    "OSI Approved :: BSD License": 1,
+    "PSF-2.0": 1
+  },
+  "uv_lock_matches_installed_versions": {
+    "alembic": true,
+    "annotated-doc": true,
+    "annotated-types": true,
+    "anyio": true,
+    "asyncpg": true,
+    "certifi": true,
+    "click": true,
+    "colorama": true,
+    "fastapi": true,
+    "greenlet": true,
+    "h11": true,
+    "httpcore": true,
+    "httptools": true,
+    "httpx": true,
+    "idna": true,
+    "iniconfig": true,
+    "opentelemetry-api": true,
+    "packaging": true,
+    "pluggy": true,
+    "pydantic": true,
+    "pydantic-settings": true,
+    "pytest": true,
+    "pytest-asyncio": true,
+    "python-dotenv": true,
+    "redis": true,
+    "ruff": true,
+    "starlette": true,
+    "typing-inspection": true,
+    "uvicorn": true,
+    "watchfiles": true,
+    "websockets": true
+  },
+  "packages": [
+    {
+      "name": "alembic",
+      "version": "1.20.1",
+      "license": "MIT",
+      "source": "https://pypi.org/project/alembic/1.20.1/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "license": "MIT",
+      "source": "https://pypi.org/project/annotated-doc/0.0.7/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/annotated-types/0.8.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/anyio/4.16.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "asyncpg",
+      "version": "0.32.0",
+      "license": "Apache-2.0",
+      "source": "https://pypi.org/project/asyncpg/0.32.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "license": "MPL-2.0",
+      "source": "https://github.com/certifi/python-certifi",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/click/8.5.1/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "license": "OSI Approved :: BSD License",
+      "source": "https://pypi.org/project/colorama/0.4.6/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "fastapi",
+      "version": "0.165.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/fastapi/0.165.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "greenlet",
+      "version": "3.5.6",
+      "license": "MIT AND PSF-2.0",
+      "source": "https://pypi.org/project/greenlet/3.5.6/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "license": "MIT",
+      "source": "https://github.com/python-hyper/h11",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/httpcore/1.0.9/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "httptools",
+      "version": "0.9.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/httptools/0.9.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "httpx",
+      "version": "0.29.0",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/httpx/0.29.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/idna/3.20/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "license": "MIT",
+      "source": "https://pypi.org/project/iniconfig/2.3.1/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "Mako",
+      "version": "1.4.3",
+      "license": "MIT",
+      "source": "https://pypi.org/project/Mako/1.4.3/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/MarkupSafe/3.0.4/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.45.2",
+      "license": "Apache-2.0",
+      "source": "https://pypi.org/project/opentelemetry-api/1.45.2/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "license": "Apache-2.0 OR BSD-2-Clause",
+      "source": "https://pypi.org/project/packaging/26.4/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/pluggy/1.7.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "license": "MIT",
+      "source": "https://pypi.org/project/pydantic/2.14.4/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "pydantic-settings",
+      "version": "2.16.3",
+      "license": "MIT",
+      "source": "https://pypi.org/project/pydantic-settings/2.16.3/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "license": "MIT",
+      "source": "https://github.com/pydantic/pydantic",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "license": "BSD-2-Clause",
+      "source": "https://pypi.org/project/Pygments/2.21.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/pytest/9.2.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "pytest-asyncio",
+      "version": "1.5.0",
+      "license": "Apache-2.0",
+      "source": "https://pypi.org/project/pytest-asyncio/1.5.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/python-dotenv/1.2.4/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4",
+      "license": "MIT",
+      "source": "https://pyyaml.org/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "redis",
+      "version": "8.2.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/redis/8.2.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "ruff",
+      "version": "0.17.6",
+      "license": "MIT",
+      "source": "https://docs.astral.sh/ruff",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "SQLAlchemy",
+      "version": "2.1.9",
+      "license": "MIT",
+      "source": "https://pypi.org/project/SQLAlchemy/2.1.9/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/starlette/1.10.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "license": "MIT",
+      "source": "https://pypi.org/project/typing-inspection/0.4.5/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "license": "PSF-2.0",
+      "source": "https://pypi.org/project/typing_extensions/4.16.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.55.0",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/uvicorn/0.55.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "watchfiles",
+      "version": "1.3.0",
+      "license": "MIT",
+      "source": "https://github.com/samuelcolvin/watchfiles",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "websockets",
+      "version": "17.4",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/websockets/17.4/",
+      "ecosystem": "PyPI"
+    }
+  ]
+}
