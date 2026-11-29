@@ -1,6 +1,6 @@
 # AI 短剧创作 SaaS 平台
 
-面向商业化运营的 AI 短剧创作平台。路线图第一阶段工程基座与第二阶段 AI 短剧创作工作台已完成；当前进入路线图第三阶段“无限画布与节点工作流”。画布只作为可视化编辑器，持久化事实源统一为 Workflow 业务模型。本阶段不实现 Agent、Tool/Skill/MCP 执行、任务队列、真实模型、GPU/ComfyUI、自动分镜、视频合成或计费。
+面向商业化运营的 AI 短剧创作平台。路线图第一阶段至第三阶段已合并 `main`；当前正在执行跨阶段 UI/UX 设计基础，采用“深色片场工作台 + 琥珀主操作 + 青绿成功 + 砖红风险”方向，为后续页面建立统一 Token、组件、工作台布局和无障碍基线。完整全站改版安排在后续第十阶段，第四阶段 Agent 系统暂不启动。画布仍只是可视化编辑器，持久化事实源统一为 Workflow 业务模型。
 
 ## 当前能力
 
@@ -100,6 +100,15 @@ Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指
 - [工程底座搭建执行报告](docs/工程底座搭建执行报告.md)
 - [第六阶段 AI 短剧创作工作台执行报告](docs/第六阶段AI短剧创作工作台执行报告.md)
 - [第三阶段无限画布与节点工作流执行报告](docs/第三阶段无限画布与节点工作流执行报告.md)
+- [UI/UX 升级阶段规划](docs/UIUX升级阶段规划.md)
+- [设计系统开发说明](docs/design-system/README.md)
+- [视觉方向与原则](docs/design-system/01-视觉方向与原则.md)
+- [设计 Token](docs/design-system/02-设计Token.md)
+- [基础组件](docs/design-system/03-基础组件.md)
+- [工作台布局](docs/design-system/04-工作台布局.md)
+- [交互与无障碍](docs/design-system/05-交互与无障碍.md)
+- [响应式规则](docs/design-system/06-响应式规则.md)
+- [UI/UX 设计基础执行报告](docs/UIUX设计基础执行报告.md)
 - [双电脑协同开发规范](docs/双电脑协同开发规范.md)
 - [家庭电脑接入指南](docs/家庭电脑接入指南.md)
 - [双电脑协同开发环境搭建任务书](docs/双电脑协同开发环境搭建任务书.md)
@@ -116,7 +125,7 @@ Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指
 
 ## 当前阶段
 
-路线图第三阶段代码、迁移、API、画布页面、真实浏览器流程、Compose 四服务、Docker/PostgreSQL 重启恢复和隔离迁移回滚已完成，并通过项目负责人功能与运行验收。实现已提交到独立分支 `phase3/canvas-workflow`，未合并 `main`；详细提交和 CI 记录见第三阶段执行报告。历史“第六阶段工作台”只保留为任务编号，正式编号为路线图第二阶段。Agent、Tool/Skill/MCP 执行、任务队列、真实模型、GPU/ComfyUI、视频合成和计费仍禁止提前开发。
+路线图第一至第三阶段已通过 PR 合并到 `main`。当前分支为 `design/ui-foundation`，只建立跨阶段 UI/UX 设计基础、`/design-system` 预览页和两个低风险页面的小范围试点，不改变后端 API、数据库或画布核心交互。完整改版留待后续第十阶段；Agent、Tool/Skill/MCP 执行、任务队列、真实模型、GPU/ComfyUI、视频合成和计费仍禁止提前开发。
 
 ## 安全原则
 

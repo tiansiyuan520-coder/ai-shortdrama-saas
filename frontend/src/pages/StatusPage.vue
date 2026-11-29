@@ -2,6 +2,7 @@
 import { computed, onMounted } from "vue";
 import { storeToRefs } from "pinia";
 
+import { UiButton, UiErrorState, UiLoadingState, UiPanel, UiStatusBadge } from "../design-system";
 import { useSystemStatusStore } from "../features/system/store";
 
 const systemStatus = useSystemStatusStore();
@@ -30,25 +31,27 @@ onMounted(() => {
       <h1>服务状态</h1>
       <p>该页面只展示脱敏后的依赖健康状态，不返回连接串、密码或内部地址。</p>
     </div>
-    <el-button :loading="loading" type="primary" @click="systemStatus.refresh()">
+    <UiButton :loading="loading" @click="systemStatus.refresh()"> 重新检查 </UiButton>
+  </section>
+
+  <UiErrorState v-if="error" title="无法连接后端 API" :description="error">
+    <UiButton variant="secondary" :loading="loading" @click="systemStatus.refresh()">
       重新检查
-    </el-button>
-  </section>
+    </UiButton>
+  </UiErrorState>
 
-  <section v-if="error" class="status-error">
-    <h2>无法连接后端 API</h2>
-    <p>{{ error }}</p>
-  </section>
+  <UiLoadingState v-else-if="loading && !health" title="正在检查服务依赖" />
 
-  <section v-else-if="health" class="status-panel" :class="`status-${health.status}`">
+  <UiPanel v-else-if="health" title="依赖健康状态" eyebrow="Runtime check">
     <div class="status-summary">
       <div>
         <p class="card-label">整体状态</p>
         <h2>{{ health.status === "healthy" ? "服务正常" : "依赖降级" }}</h2>
       </div>
-      <el-tag :type="health.status === 'healthy' ? 'success' : 'warning'" effect="dark">
-        {{ health.status }}
-      </el-tag>
+      <UiStatusBadge
+        :tone="health.status === 'healthy' ? 'success' : 'warning'"
+        :label="health.status"
+      />
     </div>
 
     <div class="dependency-grid">
@@ -58,9 +61,7 @@ onMounted(() => {
           <strong>{{ item.status === "up" ? "连接正常" : "不可用" }}</strong>
         </div>
         <span v-if="item.latency_ms !== null" class="latency">{{ item.latency_ms }} ms</span>
-        <el-tag :type="item.status === 'up' ? 'success' : 'danger'" effect="plain">
-          {{ item.status }}
-        </el-tag>
+        <UiStatusBadge :tone="item.status === 'up' ? 'success' : 'danger'" :label="item.status" />
       </article>
     </div>
 
@@ -68,5 +69,5 @@ onMounted(() => {
       API 版本 {{ health.version }} · 环境 {{ health.environment }}
       <span v-if="lastCheckedAt"> · 检查时间 {{ lastCheckedAt.toLocaleString() }}</span>
     </p>
-  </section>
+  </UiPanel>
 </template>

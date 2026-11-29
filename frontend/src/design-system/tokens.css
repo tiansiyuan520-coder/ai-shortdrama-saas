@@ -1,0 +1,169 @@
+/*
+ * Design tokens are the only source of truth for new UI work.
+ * Components and future pages must consume semantic tokens rather than raw values.
+ */
+:root {
+  /* Color: dark production workspace */
+  --color-bg-app: #08090b;
+  --color-bg-deep: #0c0e11;
+  --color-surface-panel: #111317;
+  --color-surface-raised: #16191e;
+  --color-surface-editor: #0b0d10;
+  --color-surface-canvas: #090b0d;
+  --color-surface-glass: rgba(17, 19, 23, 0.94);
+  --color-backdrop: rgba(0, 0, 0, 0.76);
+  --color-page: var(--color-bg-app);
+  --color-page-context: var(--color-bg-deep);
+  --color-surface-primary: var(--color-surface-panel);
+  --color-surface-secondary: var(--color-bg-deep);
+
+  /* Color: text and structure */
+  --color-text-primary: #f4efe6;
+  --color-text-secondary: #a8a196;
+  --color-text-tertiary: #726c63;
+  --color-text-inverse: #090a0c;
+  --color-border-subtle: rgba(244, 239, 230, 0.1);
+  --color-border-strong: rgba(244, 239, 230, 0.2);
+  --color-border: var(--color-border-subtle);
+  --color-divider: var(--color-border-subtle);
+  --color-focus-ring: #f0c082;
+
+  /* Color: action */
+  --color-action-primary: #e2a55d;
+  --color-action-primary-hover: #f0c082;
+  --color-action-hover: var(--color-action-primary-hover);
+  --color-action-pressed: #ce8c43;
+  --color-action-soft: rgba(226, 165, 93, 0.12);
+  --color-action-soft-strong: rgba(226, 165, 93, 0.22);
+  --color-accent: var(--color-action-primary);
+  --color-accent-strong: var(--color-action-primary-hover);
+  --color-accent-soft: var(--color-action-soft);
+  --color-text-on-accent: #0b0c0e;
+
+  /* Color: semantic states */
+  --color-status-success: #87b392;
+  --color-status-warning: #d4ab6f;
+  --color-status-danger: #cc7f70;
+  --color-status-info: #8ea8b7;
+  --color-neutral-text: #a8a196;
+  --color-neutral-background: rgba(168, 161, 150, 0.1);
+  --color-neutral-border: rgba(168, 161, 150, 0.24);
+  --color-success-text: var(--color-status-success);
+  --color-success-background: rgba(135, 179, 146, 0.11);
+  --color-success-border: rgba(135, 179, 146, 0.28);
+  --color-warning-text: var(--color-status-warning);
+  --color-warning-background: rgba(212, 171, 111, 0.11);
+  --color-warning-border: rgba(212, 171, 111, 0.28);
+  --color-danger-text: var(--color-status-danger);
+  --color-danger-background: rgba(204, 127, 112, 0.11);
+  --color-danger-border: rgba(204, 127, 112, 0.28);
+  --color-info-text: var(--color-status-info);
+  --color-info-background: rgba(142, 168, 183, 0.11);
+  --color-info-border: rgba(142, 168, 183, 0.28);
+
+  /* Paper and poster accents only */
+  --color-paper: #eee5d6;
+  --color-paper-deep: #dfd2be;
+  --color-paper-text: #17130e;
+  --color-paper-muted: #655b4e;
+
+  /* Typography */
+  --font-ui: "Segoe UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --font-editorial:
+    "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", Georgia, serif;
+  --font-code: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-display: clamp(2.25rem, 4vw, 3.75rem);
+
+  --leading-xs: 1.15rem;
+  --leading-sm: 1.35rem;
+  --leading-md: 1.5rem;
+  --leading-lg: 1.55rem;
+  --leading-xl: 1.9rem;
+  --leading-2xl: 2.3rem;
+  --leading-display: 1.02;
+
+  --weight-regular: 400;
+  --weight-medium: 550;
+  --weight-semibold: 650;
+  --weight-bold: 750;
+  --weight-heavy: 800;
+
+  /* Spacing: 4px base grid */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* Control and layout sizing */
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+  --panel-width-narrow: 280px;
+  --panel-width-default: 340px;
+  --dialog-width-sm: 480px;
+  --dialog-width-md: 620px;
+  --dialog-width-lg: 920px;
+  --content-width-default: 1360px;
+  --inspector-width: 292px;
+  --sidebar-width: 218px;
+
+  /* Elevation */
+  --shadow-float: 0 6px 18px rgba(0, 0, 0, 0.18);
+  --shadow-dropdown: 0 14px 34px rgba(0, 0, 0, 0.3);
+  --shadow-dialog: 0 28px 88px rgba(0, 0, 0, 0.58);
+  --shadow-canvas-toolbar: 0 8px 24px rgba(0, 0, 0, 0.24);
+
+  /* Motion */
+  --motion-fast: 120ms;
+  --motion-standard: 180ms;
+  --motion-slow: 280ms;
+  --motion-easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Layers */
+  --layer-content: 0;
+  --layer-float: 20;
+  --layer-dropdown: 60;
+  --layer-dialog: 80;
+  --layer-notification: 100;
+
+  /* Responsive breakpoints (documented values for JS/tests; media queries repeat literals) */
+  --breakpoint-desktop: 1440px;
+  --breakpoint-laptop: 1280px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-phone: 390px;
+
+  /* Compatibility aliases for legacy pages not yet migrated */
+  --ink: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --canvas: var(--color-bg-app);
+  --surface: var(--color-surface-glass);
+  --line: var(--color-border-subtle);
+  --accent: var(--color-action-primary);
+  --accent-dark: var(--color-action-primary-hover);
+  --green: var(--color-action-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+    --motion-standard: 0.01ms;
+    --motion-slow: 0.01ms;
+    --motion-easing: linear;
+  }
+}
