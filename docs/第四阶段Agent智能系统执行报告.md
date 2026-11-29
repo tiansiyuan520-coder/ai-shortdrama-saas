@@ -11,7 +11,7 @@
 - Base URL：`https://api.deepseek.com`
 - 思考模式：`thinking=False`
 - 密钥：仅保存在未跟踪的本机 `.env`；没有写入源码、文档、日志、API 响应、验收 JSON 或截图。
-- Git：本阶段未自动 commit、未自动 push；停止等待负责人人工验收。
+- Git：实现提交 `b4eb50a27dc4d6d655db41dace4deb33d7444349` 已推送至 `origin/phase4/agent-system`；GitHub Actions run `46256425536` 三项 CI 均成功。
 
 本报告中的真实业务结果全部来自正式 `agent-worker` 和 DeepSeek 模型。测试专用 `ScriptedRuntime` 只用于回归自动化，没有参与本节真实端到端结果。
 
@@ -305,4 +305,24 @@ IAB 截图本身不包含浏览器外框，因此源图尺寸会小于 DOM 视�
 | 自动化、Compose、浏览器验收 | 通过 |
 | 测试数据库隔离与真实 Worker 并行执行 | 通过 |
 
-第四阶段达到完成条件。审计数据、真实临时项目、剧本、三集、角色资产和 Workflow 节点均保留，等待负责人验收。
+第四阶段达到完成条件。项目负责人已确认功能、真实模型和运行验收通过；审计数据、真实临时项目、剧本、三集、角色资产和 Workflow 节点均保留。
+
+## 12. 提交、推送与 CI 收口
+
+- 实现提交：`b4eb50a27dc4d6d655db41dace4deb33d7444349`
+- 提交信息：`feat: add controlled agent runtime`
+- 分支：`phase4/agent-system`
+- 父提交：`a9c3134595db7051fe3db32f111eaff210f9cdb0`（最新已合并 `main`）
+- 提交规模：80 个文件，10,235 行新增、35 行删除
+- 独立测试库：`ai_shortdrama_test`
+- 测试结果：后端 `34 passed`、Agent 专项 `15 passed`、测试隔离专项 `6 passed`、前端 6 个文件 19 项测试通过
+- 测试数据隔离：开发库 Run 数与 Token 前后不变；测试库活动 Run `0`、活动项目 `0`；测试进程无真实模型凭据
+- 迁移：最终 `20261130_0005 (head)`
+- GitHub Actions：run `46256425536`
+- CI URL：https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/actions/runs/46256425536
+- Job：Frontend `success`、Backend `success`、Compose configuration `success`
+- Backend CI：使用独立 PostgreSQL `ai_shortdrama_test`，先 `upgrade -> downgrade -> upgrade`，执行 Ruff、格式检查与全量 pytest；未配置真实模型 Key，未调用真实 DeepSeek
+- 远端状态：`origin/phase4/agent-system` 与本地实现提交一致；`main` 保持 `a9c3134`，未合并
+- 推送通道：标准 Git HTTPS 两次因网络连接重置失败；随后通过 GitHub Git Database API 上传完全相同的 tree/父提交/提交元数据，创建同一 SHA 的阶段分支引用，未 force push，未修改 `main`
+- 文档收口：`docs: record phase 4 delivery and CI` 提交及其最新 CI 将作为本阶段最终收尾
+- 边界：未进入第五阶段，未开始 V1 工作区信息架构调整，未删除历史分支
