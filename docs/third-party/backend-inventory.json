@@ -1,18 +1,24 @@
 {
-  "generated_at": "2026-11-28T16:59:05.404011+00:00",
+  "generated_at": "2026-11-29T07:35:32.644435+00:00",
   "python": "3.12.10",
   "notice": "License strings come from installed package metadata. A NOASSERTION value requires manual review before commercial release.",
   "ecosystem": "PyPI",
-  "package_count": 40,
+  "package_count": 69,
   "licenses": {
-    "Apache-2.0": 4,
+    "Apache-2.0": 6,
+    "Apache-2.0 AND CNRI-Python": 1,
     "Apache-2.0 OR BSD-2-Clause": 1,
+    "Apache-2.0 OR BSD-3-Clause": 1,
     "BSD-2-Clause": 1,
-    "BSD-3-Clause": 9,
-    "MIT": 21,
+    "BSD-3-Clause": 13,
+    "ISC": 1,
+    "MIT": 38,
     "MIT AND PSF-2.0": 1,
+    "MIT OR Apache-2.0": 1,
+    "MIT-0": 1,
     "MPL-2.0": 1,
     "OSI Approved :: BSD License": 1,
+    "PSF": 1,
     "PSF-2.0": 1
   },
   "uv_lock_matches_installed_versions": {
@@ -21,30 +27,58 @@
     "annotated-types": true,
     "anyio": true,
     "asyncpg": true,
+    "attrs": true,
     "certifi": true,
+    "cffi": true,
+    "charset-normalizer": true,
     "click": true,
     "colorama": true,
+    "cryptography": true,
     "fastapi": true,
+    "genai-prices": true,
     "greenlet": true,
+    "griffelib": true,
     "h11": true,
     "httpcore": true,
+    "httpcore2": true,
     "httptools": true,
     "httpx": true,
+    "httpx2": true,
     "idna": true,
     "iniconfig": true,
+    "jiter": true,
+    "jsonschema": true,
+    "jsonschema-specifications": true,
+    "logfire-api": true,
+    "mcp": true,
+    "mcp-types": true,
+    "openai": true,
     "opentelemetry-api": true,
     "packaging": true,
     "pluggy": true,
+    "pycparser": true,
     "pydantic": true,
+    "pydantic-ai-slim": true,
+    "pydantic-graph": true,
     "pydantic-settings": true,
     "pytest": true,
     "pytest-asyncio": true,
     "python-dotenv": true,
     "python-multipart": true,
+    "pywin32": true,
     "redis": true,
+    "referencing": true,
+    "regex": true,
+    "requests": true,
+    "rpds-py": true,
     "ruff": true,
+    "sniffio": true,
+    "sse-starlette": true,
     "starlette": true,
+    "tiktoken": true,
+    "truststore": true,
     "typing-inspection": true,
+    "urllib3": true,
     "uvicorn": true,
     "watchfiles": true,
     "websockets": true
@@ -86,10 +120,31 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "attrs",
+      "version": "26.1.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/attrs/26.1.0/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "certifi",
       "version": "2026.11.20",
       "license": "MPL-2.0",
       "source": "https://github.com/certifi/python-certifi",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "license": "MIT-0",
+      "source": "https://pypi.org/project/cffi/2.1.1/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "license": "MIT",
+      "source": "https://pypi.org/project/charset-normalizer/3.5.3/",
       "ecosystem": "PyPI"
     },
     {
@@ -107,6 +162,13 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "cryptography",
+      "version": "50.0.2",
+      "license": "Apache-2.0 OR BSD-3-Clause",
+      "source": "https://pypi.org/project/cryptography/50.0.2/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "fastapi",
       "version": "0.165.0",
       "license": "MIT",
@@ -114,10 +176,24 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "genai-prices",
+      "version": "0.2.5",
+      "license": "MIT",
+      "source": "https://pypi.org/project/genai-prices/0.2.5/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "greenlet",
       "version": "3.5.6",
       "license": "MIT AND PSF-2.0",
       "source": "https://pypi.org/project/greenlet/3.5.6/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "griffelib",
+      "version": "2.4.1",
+      "license": "ISC",
+      "source": "https://pypi.org/project/griffelib/2.4.1/",
       "ecosystem": "PyPI"
     },
     {
@@ -135,6 +211,13 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "httpcore2",
+      "version": "2.16.2",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/httpcore2/2.16.2/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "httptools",
       "version": "0.9.0",
       "license": "MIT",
@@ -146,6 +229,13 @@
       "version": "0.29.0",
       "license": "BSD-3-Clause",
       "source": "https://pypi.org/project/httpx/0.29.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "httpx2",
+      "version": "2.16.2",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/httpx2/2.16.2/",
       "ecosystem": "PyPI"
     },
     {
@@ -163,6 +253,34 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "jiter",
+      "version": "0.19.0",
+      "license": "MIT",
+      "source": "https://github.com/pydantic/jiter/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/jsonschema/4.26.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "license": "MIT",
+      "source": "https://pypi.org/project/jsonschema-specifications/2025.9.1/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "logfire-api",
+      "version": "6.0.1",
+      "license": "MIT",
+      "source": "https://pypi.org/project/logfire-api/6.0.1/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "Mako",
       "version": "1.4.3",
       "license": "MIT",
@@ -174,6 +292,27 @@
       "version": "3.0.4",
       "license": "BSD-3-Clause",
       "source": "https://pypi.org/project/MarkupSafe/3.0.4/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "mcp",
+      "version": "2.3.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/mcp/2.3.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.3.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/mcp-types/2.3.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "openai",
+      "version": "3.60.0",
+      "license": "Apache-2.0",
+      "source": "https://pypi.org/project/openai/3.60.0/",
       "ecosystem": "PyPI"
     },
     {
@@ -205,10 +344,31 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "pycparser",
+      "version": "3.12",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/pycparser/3.12/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "pydantic",
       "version": "2.14.4",
       "license": "MIT",
       "source": "https://pypi.org/project/pydantic/2.14.4/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "pydantic-ai-slim",
+      "version": "2.77.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/pydantic-ai-slim/2.77.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "pydantic-graph",
+      "version": "2.77.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/pydantic-graph/2.77.0/",
       "ecosystem": "PyPI"
     },
     {
@@ -230,6 +390,13 @@
       "version": "2.21.0",
       "license": "BSD-2-Clause",
       "source": "https://pypi.org/project/Pygments/2.21.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "PyJWT",
+      "version": "2.15.1",
+      "license": "MIT",
+      "source": "https://pypi.org/project/PyJWT/2.15.1/",
       "ecosystem": "PyPI"
     },
     {
@@ -261,6 +428,13 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "pywin32",
+      "version": "312",
+      "license": "PSF",
+      "source": "https://pypi.org/project/pywin32/312/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "PyYAML",
       "version": "6.0.4",
       "license": "MIT",
@@ -275,10 +449,45 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "referencing",
+      "version": "0.37.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/referencing/0.37.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "regex",
+      "version": "2026.11.25",
+      "license": "Apache-2.0 AND CNRI-Python",
+      "source": "https://pypi.org/project/regex/2026.11.25/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "license": "Apache-2.0",
+      "source": "https://pypi.org/project/requests/2.34.2/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "license": "MIT",
+      "source": "https://pypi.org/project/rpds-py/2026.9.1/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "ruff",
       "version": "0.17.6",
       "license": "MIT",
       "source": "https://docs.astral.sh/ruff",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1",
+      "license": "MIT OR Apache-2.0",
+      "source": "https://pypi.org/project/sniffio/1.3.1/",
       "ecosystem": "PyPI"
     },
     {
@@ -289,10 +498,31 @@
       "ecosystem": "PyPI"
     },
     {
+      "name": "sse-starlette",
+      "version": "3.7.1",
+      "license": "BSD-3-Clause",
+      "source": "https://pypi.org/project/sse-starlette/3.7.1/",
+      "ecosystem": "PyPI"
+    },
+    {
       "name": "starlette",
       "version": "1.10.0",
       "license": "BSD-3-Clause",
       "source": "https://pypi.org/project/starlette/1.10.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "tiktoken",
+      "version": "0.14.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/tiktoken/0.14.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "license": "MIT",
+      "source": "https://pypi.org/project/truststore/0.10.5/",
       "ecosystem": "PyPI"
     },
     {
@@ -307,6 +537,13 @@
       "version": "4.16.0",
       "license": "PSF-2.0",
       "source": "https://pypi.org/project/typing_extensions/4.16.0/",
+      "ecosystem": "PyPI"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "license": "MIT",
+      "source": "https://pypi.org/project/urllib3/2.8.0/",
       "ecosystem": "PyPI"
     },
     {

@@ -1,0 +1,11 @@
+skill_id: episode-planning
+version: 1.0.0
+name: 分集规划
+summary: 将剧本主线拆分为有因果推进和结尾钩子的分集计划。
+source: 本项目原创
+license: Project-Internal-Use
+required_tool_ids:
+  - episode.create_draft
+references:
+  - references/continuity.md
+schema: schema.json

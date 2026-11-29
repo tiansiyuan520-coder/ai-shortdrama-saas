@@ -1,6 +1,6 @@
 # AI 短剧创作 SaaS 平台
 
-面向商业化运营的 AI 短剧创作平台。路线图第一阶段至第三阶段已合并 `main`；当前正在执行跨阶段 UI/UX 设计基础，采用“深色片场工作台 + 琥珀主操作 + 青绿成功 + 砖红风险”方向，为后续页面建立统一 Token、组件、工作台布局和无障碍基线。完整全站改版安排在后续第十阶段，第四阶段 Agent 系统暂不启动。画布仍只是可视化编辑器，持久化事实源统一为 Workflow 业务模型。
+面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段与深色 UI/UX 基础已合并 `main`；当前在 `phase4/agent-system` 交付 Agent 最小闭环。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录，工作区仍未提交，等待负责人验收。画布仍只是 Workflow 的可视化编辑器。
 
 ## 当前能力
 
@@ -14,6 +14,13 @@
 - 统一节点注册、业务引用、参数 Schema、端口类型、连接校验、循环策略和结构校验。
 - 节点布局与节点配置独立持久化；1,000 节点和 1,000 边保存、读取与恢复门禁。
 - 不可变工作流版本、版本说明、恢复记录和恢复后业务引用重新校验。
+- Agent Definition/Profile 版本、项目 Session、自然语言任务和持久 Run/Step。
+- 模型 Runtime Adapter、服务端 Tool Registry、Policy Gate 和持久人工审批。
+- 三个版本化创作 Skill；只按需加载名称、摘要、正文和必要 references。
+- 独立 `agent-worker`、PostgreSQL lease/心跳、恢复、取消、超时和最大尝试控制。
+- 10 个真实 Tool Manifest，包括业务读取、剧本/分集/角色写入和 Canvas Command 引用节点。
+- 最小出站 MCP Client：工具发现、调用、超时和断开由独立 Worker 处理，结果按不可信内容返回。
+- Agent SSE 事件、深色 Agent 工作区和 AI 运行中心。
 - PostgreSQL 业务事实源、Alembic 双向迁移、统一错误和 OpenAPI。
 - 本地 Storage Adapter 持久卷；可替换为未来 S3 兼容对象存储。
 
@@ -66,15 +73,34 @@ docker compose up --build
 
 ```powershell
 docker compose up -d postgres redis
+
+# 终端 1：API
 Set-Location backend
 uv run alembic upgrade head
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 
-Set-Location ../frontend
+# 终端 2：Agent Worker
+Set-Location backend
+uv run python -m app.agent.worker
+
+# 终端 3：前端
+Set-Location frontend
 pnpm dev --host 127.0.0.1
 ```
 
 Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指南.md)。
+
+真实模型凭据只通过环境变量或密钥系统注入：
+
+```powershell
+$env:AGENT_PROVIDER="deepseek"
+$env:AGENT_MODEL="deepseek-flash"
+$env:AGENT_BASE_URL="https://api.deepseek.com"
+$env:AGENT_API_KEY="<从密钥系统注入>"
+$env:AGENT_THINKING_ENABLED="false"
+```
+
+后端 pytest 强制使用独立 `TEST_DATABASE_URL` 与 `TEST_REDIS_URL`。数据库名必须包含 `_test`，且不能与 `DATABASE_URL` 相同；pytest 会自动迁移测试库、清空模型凭据，并在成功或失败后取消遗留 Run、撤销 lease 和软删除测试项目。真实 `agent-worker` 可以保持运行，不需要人工停止。
 
 ## 开始开发前
 
@@ -100,7 +126,9 @@ Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指
 - [工程底座搭建执行报告](docs/工程底座搭建执行报告.md)
 - [第六阶段 AI 短剧创作工作台执行报告](docs/第六阶段AI短剧创作工作台执行报告.md)
 - [第三阶段无限画布与节点工作流执行报告](docs/第三阶段无限画布与节点工作流执行报告.md)
+- [第四阶段 Agent 智能系统执行报告](docs/第四阶段Agent智能系统执行报告.md)
 - [UI/UX 升级阶段规划](docs/UIUX升级阶段规划.md)
+- [短剧制作平台交互调研与工作台调整建议](docs/短剧制作平台交互调研与工作台调整建议.md)
 - [设计系统开发说明](docs/design-system/README.md)
 - [视觉方向与原则](docs/design-system/01-视觉方向与原则.md)
 - [设计 Token](docs/design-system/02-设计Token.md)
@@ -125,7 +153,11 @@ Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指
 
 ## 当前阶段
 
-路线图第一至第三阶段已通过 PR 合并到 `main`。当前分支为 `design/ui-foundation`，只建立跨阶段 UI/UX 设计基础、`/design-system` 预览页和两个低风险页面的小范围试点，不改变后端 API、数据库或画布核心交互。完整改版留待后续第十阶段；Agent、Tool/Skill/MCP 执行、任务队列、真实模型、GPU/ComfyUI、视频合成和计费仍禁止提前开发。
+UI/UX 基础已通过 PR #4 合并到 `main`，并从合并后的 `main` 创建 `phase4/agent-system`。第四阶段已经完成数据库、Agent Runtime/Worker、Tool/Skill/Policy/Approval、最小出站 MCP、API、SSE 和深色前端开发，并完成无模型凭据条件下的自动化、Compose、MCP 和浏览器验证。
+
+第四阶段真实端到端已通过：DeepSeek `deepseek-flash` 在正式 Worker 中创建 1 个剧本、3 个分集和 3 个角色，并通过 Canvas Command Service 创建真实业务引用节点；审批、拒绝、取消、跨项目、SSE、Worker 重启和刷新恢复均验证通过。执行报告和验收 JSON 已更新为“通过”。
+
+当前工作区仍未 commit、未 push。CI 尚未在本阶段提交上运行；完成后停止等待项目负责人验收。不进入第五阶段，不开发 GPU/ComfyUI、视频合成或计费。
 
 ## 安全原则
 

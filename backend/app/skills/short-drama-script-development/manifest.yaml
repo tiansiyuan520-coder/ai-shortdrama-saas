@@ -1,0 +1,12 @@
+skill_id: short-drama-script-development
+version: 1.0.0
+name: 短剧剧本开发
+summary: 从项目设定到三集短剧草稿的结构化创作方法。
+source: 本项目原创
+license: Project-Internal-Use
+required_tool_ids:
+  - project.get_context
+  - script.create_draft
+references:
+  - references/structure.md
+schema: schema.json

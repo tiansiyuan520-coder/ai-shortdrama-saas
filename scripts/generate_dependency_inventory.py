@@ -18,6 +18,15 @@ def normalize_license(value: str | None) -> str:
     if not value:
         return "NOASSERTION"
     compact = " ".join(value.split())
+    lower = compact.lower()
+    if lower.startswith("mit license"):
+        return "MIT"
+    if "apache license" in lower and "version 2.0" in lower:
+        return "Apache-2.0"
+    if lower.startswith("bsd 3-clause"):
+        return "BSD-3-Clause"
+    if lower.startswith("bsd 2-clause"):
+        return "BSD-2-Clause"
     if len(compact) > 180 or "\n" in value:
         return "NOASSERTION"
     return compact

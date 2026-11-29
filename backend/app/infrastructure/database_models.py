@@ -3,6 +3,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     Float,
@@ -580,3 +581,443 @@ class WorkflowVersion(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class AgentDefinition(Base, TimestampMixin):
+    __tablename__ = "agent_definitions"
+    __table_args__ = (
+        UniqueConstraint(
+            "organization_id", "project_id", "slug", name="uq_agent_definitions_scope_slug"
+        ),
+        Index("ix_agent_definitions_project", "organization_id", "project_id", "active"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    slug: Mapped[str] = mapped_column(String(80), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    description: Mapped[str] = mapped_column(Text(), nullable=False, default="")
+    active: Mapped[bool] = mapped_column(Boolean(), nullable=False, default=True)
+
+
+class AgentDefinitionVersion(Base):
+    __tablename__ = "agent_definition_versions"
+    __table_args__ = (
+        UniqueConstraint("definition_id", "version", name="uq_agent_definition_versions_number"),
+        Index("ix_agent_definition_versions_definition", "definition_id", "version"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    definition_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_definitions.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    version: Mapped[int] = mapped_column(Integer(), nullable=False)
+    system_prompt: Mapped[str] = mapped_column(Text(), nullable=False)
+    skill_allowlist: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    tool_scope: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    model_policy: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class AgentSession(Base, TimestampMixin):
+    __tablename__ = "agent_sessions"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('created', 'active', 'idle', 'closed', 'archived')",
+            name="ck_agent_sessions_status",
+        ),
+        CheckConstraint("budget_limit_tokens >= 0", name="ck_agent_sessions_budget"),
+        Index("ix_agent_sessions_project_updated", "organization_id", "project_id", "updated_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    user_ref: Mapped[str] = mapped_column(String(120), nullable=False, default="development-user")
+    definition_version_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_definition_versions.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    profile_slug: Mapped[str] = mapped_column(String(80), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False, default="新对话")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="created")
+    model_policy: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    tool_scope_snapshot: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    skill_allowlist: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    budget_limit_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=100_000)
+
+
+class AgentMessage(Base):
+    __tablename__ = "agent_messages"
+    __table_args__ = (
+        CheckConstraint("role IN ('user', 'assistant', 'system')", name="ck_agent_messages_role"),
+        Index("ix_agent_messages_session_created", "session_id", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    session_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_sessions.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    run_id: Mapped[UUID | None] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_runs.id", ondelete="RESTRICT", use_alter=True),
+    )
+    role: Mapped[str] = mapped_column(String(20), nullable=False)
+    content: Mapped[str] = mapped_column(Text(), nullable=False)
+    content_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class AgentRun(Base, TimestampMixin):
+    __tablename__ = "agent_runs"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('queued', 'planning', 'running', 'waiting_approval', "
+            "'waiting_user', 'completed', 'failed', 'cancelled')",
+            name="ck_agent_runs_status",
+        ),
+        CheckConstraint("attempt_count >= 0", name="ck_agent_runs_attempt_count"),
+        CheckConstraint("max_attempts >= 1", name="ck_agent_runs_max_attempts"),
+        CheckConstraint("budget_limit_tokens >= 0", name="ck_agent_runs_budget"),
+        Index("ix_agent_runs_project_status", "organization_id", "project_id", "status"),
+        Index("ix_agent_runs_session_created", "session_id", "created_at"),
+        Index("ix_agent_runs_lease", "status", "available_at", "lease_expires_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    session_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_sessions.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    task_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    parent_run_id: Mapped[UUID | None] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_runs.id", ondelete="RESTRICT"),
+    )
+    definition_version_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_definition_versions.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    profile_slug: Mapped[str] = mapped_column(String(80), nullable=False)
+    goal: Mapped[str] = mapped_column(Text(), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="queued")
+    plan: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    result_summary: Mapped[str] = mapped_column(Text(), nullable=False, default="")
+    model_policy: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    tool_scope_snapshot: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    budget_limit_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=100_000)
+    input_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    output_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    lease_owner: Mapped[str | None] = mapped_column(String(160))
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempt_count: Mapped[int] = mapped_column(Integer(), nullable=False, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer(), nullable=False, default=3)
+    available_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancel_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AgentStep(Base):
+    __tablename__ = "agent_steps"
+    __table_args__ = (
+        UniqueConstraint("run_id", "step_no", name="uq_agent_steps_run_number"),
+        CheckConstraint(
+            "step_type IN ('model_call', 'tool_call', 'approval', 'state', 'handoff')",
+            name="ck_agent_steps_type",
+        ),
+        CheckConstraint(
+            "status IN ('pending', 'running', 'succeeded', 'failed', 'skipped', 'cancelled')",
+            name="ck_agent_steps_status",
+        ),
+        Index("ix_agent_steps_run_order", "run_id", "step_no"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    run_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_runs.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    step_no: Mapped[int] = mapped_column(Integer(), nullable=False)
+    step_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    input_digest: Mapped[str | None] = mapped_column(String(64))
+    output_digest: Mapped[str | None] = mapped_column(String(64))
+    input_summary: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    output_summary: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    model_name: Mapped[str | None] = mapped_column(String(160))
+    input_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    output_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    duration_ms: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    error_code: Mapped[str | None] = mapped_column(String(120))
+    error_summary: Mapped[str | None] = mapped_column(String(500))
+    retry_count: Mapped[int] = mapped_column(Integer(), nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AgentToolInvocation(Base):
+    __tablename__ = "agent_tool_invocations"
+    __table_args__ = (
+        UniqueConstraint(
+            "run_id",
+            "tool_id",
+            "tool_version",
+            "idempotency_key",
+            name="uq_agent_tool_invocations_idempotency",
+        ),
+        CheckConstraint(
+            "status IN ('pending_approval', 'approved', 'running', 'succeeded', 'failed', "
+            "'rejected', 'expired', 'cancelled')",
+            name="ck_agent_tool_invocations_status",
+        ),
+        Index("ix_agent_tool_invocations_run", "run_id", "created_at"),
+        Index("ix_agent_tool_invocations_tool", "tool_id", "tool_version"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    run_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_runs.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    step_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_steps.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    tool_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    tool_version: Mapped[int] = mapped_column(Integer(), nullable=False)
+    category: Mapped[str] = mapped_column(String(30), nullable=False)
+    risk_level: Mapped[str] = mapped_column(String(30), nullable=False)
+    args_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    arguments: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    args_summary: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    status: Mapped[str] = mapped_column(String(30), nullable=False)
+    approval_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    idempotency_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    result_digest: Mapped[str | None] = mapped_column(String(64))
+    result_summary: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    error_code: Mapped[str | None] = mapped_column(String(120))
+    error_summary: Mapped[str | None] = mapped_column(String(500))
+    duration_ms: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AgentSkillVersion(Base):
+    __tablename__ = "agent_skill_versions"
+    __table_args__ = (
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "skill_id",
+            "version",
+            name="uq_agent_skill_versions_scope_number",
+        ),
+        Index("ix_agent_skill_versions_project", "organization_id", "project_id", "skill_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    skill_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    version: Mapped[str] = mapped_column(String(40), nullable=False)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    summary: Mapped[str] = mapped_column(Text(), nullable=False)
+    content_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    source: Mapped[str] = mapped_column(String(240), nullable=False)
+    license: Mapped[str] = mapped_column(String(80), nullable=False)
+    manifest: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class AgentApproval(Base):
+    __tablename__ = "agent_approvals"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected', 'expired', 'cancelled')",
+            name="ck_agent_approvals_status",
+        ),
+        Index("ix_agent_approvals_pending", "status", "expires_at"),
+        Index("ix_agent_approvals_project", "organization_id", "project_id", "status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    run_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_runs.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    invocation_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_tool_invocations.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    tool_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    tool_version: Mapped[int] = mapped_column(Integer(), nullable=False)
+    requested_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    approver_ref: Mapped[str | None] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    risk_level: Mapped[str] = mapped_column(String(30), nullable=False)
+    parameter_summary: Mapped[dict[str, object]] = mapped_column(
+        JSONB, nullable=False, default=dict
+    )
+    impact_summary: Mapped[str] = mapped_column(Text(), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    reason: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AgentRunEvent(Base):
+    __tablename__ = "agent_run_events"
+    __table_args__ = (
+        UniqueConstraint("run_id", "seq", name="uq_agent_run_events_run_seq"),
+        Index("ix_agent_run_events_run_created", "run_id", "seq"),
+        Index("ix_agent_run_events_project_created", "organization_id", "project_id", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    run_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_runs.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    seq: Mapped[int] = mapped_column(Integer(), nullable=False)
+    event_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    payload: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    actor_ref: Mapped[str] = mapped_column(String(120), nullable=False, default="agent-worker")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class AgentMcpConnection(Base, TimestampMixin):
+    __tablename__ = "agent_mcp_connections"
+    __table_args__ = (
+        UniqueConstraint(
+            "organization_id", "project_id", "name", name="uq_agent_mcp_connections_scope_name"
+        ),
+        CheckConstraint("transport IN ('stdio', 'http', 'sse')", name="ck_agent_mcp_transport"),
+        CheckConstraint(
+            "status IN ('enabled', 'disabled', 'unhealthy')", name="ck_agent_mcp_status"
+        ),
+        Index("ix_agent_mcp_connections_project", "organization_id", "project_id", "status"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    transport: Mapped[str] = mapped_column(String(20), nullable=False)
+    server_ref: Mapped[str] = mapped_column(String(240), nullable=False)
+    allowed_tools: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="enabled")
+    config: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
