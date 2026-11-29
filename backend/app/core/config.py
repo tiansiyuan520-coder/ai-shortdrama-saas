@@ -38,6 +38,8 @@ class Settings(BaseSettings):
 
     redis_url: str = Field(default="redis://localhost:6379/0", validation_alias="REDIS_URL")
     redis_connect_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
+    media_root: str = Field(default="./data/media", validation_alias="MEDIA_ROOT")
+    media_max_upload_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, le=1024 * 1024 * 1024)
 
     @cached_property
     def normalized_database_url(self) -> str:

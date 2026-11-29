@@ -1,6 +1,11 @@
 from fastapi import APIRouter
 
-from app.api.v1.routes import health
+from app.api.v1.routes import assets, episodes, health, media, projects, scripts
 
 api_router = APIRouter()
 api_router.include_router(health.router)
+api_router.include_router(projects.router)
+api_router.include_router(scripts.router)
+api_router.include_router(episodes.router)
+api_router.include_router(assets.router)
+api_router.include_router(media.router)

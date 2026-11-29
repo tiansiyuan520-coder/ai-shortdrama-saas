@@ -28,7 +28,7 @@ type RequestOptions = {
   timeoutMs?: number;
 };
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "/api/v1").replace(/\/$/, "");
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const controller = new AbortController();
@@ -59,7 +59,14 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         errorBody?.error?.request_id,
       );
     }
-    return (await response.json()) as T;
+    if (response.status === 204) {
+      return undefined as T;
+    }
+    const text = await response.text();
+    if (!text) {
+      return undefined as T;
+    }
+    return JSON.parse(text) as T;
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
       throw new ApiError(408, "请求超时，请稍后重试");

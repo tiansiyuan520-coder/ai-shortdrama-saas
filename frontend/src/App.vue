@@ -4,7 +4,10 @@ import { useRoute, useRouter } from "vue-router";
 
 const route = useRoute();
 const router = useRouter();
-const activeRoute = computed(() => route.name);
+const activeRoute = computed(() => String(route.name ?? ""));
+const inWorkspace = computed(
+  () => activeRoute.value === "projects" || activeRoute.value.startsWith("project-"),
+);
 
 function navigate(name: string) {
   void router.push({ name });
@@ -18,13 +21,13 @@ function navigate(name: string) {
         <span class="brand-mark">AI</span>
         <div>
           <strong>短剧创作 SaaS</strong>
-          <small>Engineering Foundation</small>
+          <small>Creative Studio</small>
         </div>
       </div>
 
       <nav aria-label="主导航" class="app-nav">
-        <button :class="{ active: activeRoute === 'home' }" type="button" @click="navigate('home')">
-          工程底座
+        <button :class="{ active: inWorkspace }" type="button" @click="navigate('projects')">
+          项目工作台
         </button>
         <button
           :class="{ active: activeRoute === 'status' }"
@@ -39,6 +42,13 @@ function navigate(name: string) {
           @click="navigate('canvas-lab')"
         >
           画布验证
+        </button>
+        <button
+          :class="{ active: activeRoute === 'foundation' }"
+          type="button"
+          @click="navigate('foundation')"
+        >
+          工程说明
         </button>
       </nav>
     </header>

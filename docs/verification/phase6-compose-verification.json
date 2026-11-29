@@ -1,0 +1,60 @@
+{
+  "projectName": "Compose 收口验收 1795886628295",
+  "baseUrl": "http://127.0.0.1:8080",
+  "composeBuild": {
+    "result": "success",
+    "frontendImage": "ai-shortdrama-saas-frontend:latest",
+    "frontendImageId": "sha256:c33869e3b4399324222656bdafe6d8f6c8b6432e009f5e3a2a4193bb0a752bb3",
+    "backendImage": "ai-shortdrama-saas-backend:latest",
+    "backendImageId": "sha256:76011d4ab3f662c76229ec678f7a91bd67189d82dbce5f96bb4f5f2b8f866cc4"
+  },
+  "runtime": {
+    "services": {
+      "frontend": "healthy",
+      "backend": "healthy",
+      "postgres": "healthy",
+      "redis": "healthy"
+    },
+    "alembic": "20261129_0002 (head)",
+    "frontendStatus": 200,
+    "healthReadyStatus": 200,
+    "apiDocsStatus": 200,
+    "openapiStatus": 200,
+    "healthContainsConnectionDetails": false,
+    "activeProjectsAfterCleanup": 0
+  },
+  "checks": [
+    {
+      "name": "Compose 页面加载",
+      "ok": true,
+      "title": "项目工作台 · AI 短剧 SaaS"
+    },
+    {
+      "name": "Compose 页面创建临时项目",
+      "ok": true,
+      "projectId": "187191f0-0205-4d0a-a825-6610fd1402ab"
+    },
+    {
+      "name": "刷新后从数据库重新读取",
+      "ok": true
+    },
+    {
+      "name": "重启 backend 容器后 Compose API 恢复 healthy",
+      "ok": true,
+      "database": "up",
+      "cache": "up"
+    },
+    {
+      "name": "重启 backend 容器后页面数据仍可读取",
+      "ok": true
+    },
+    {
+      "name": "通过 Compose 页面删除临时项目",
+      "ok": true
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "finishedAt": "2026-11-28T17:24:04.258Z",
+  "ok": true
+}

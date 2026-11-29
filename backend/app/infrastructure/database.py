@@ -1,7 +1,13 @@
+from collections.abc import AsyncIterator
 from time import perf_counter
 
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 from app.core.config import Settings
 
@@ -16,6 +22,10 @@ class Database:
             pool_timeout=settings.database_pool_timeout_seconds,
         )
         self.session_factory = async_sessionmaker(self.engine, expire_on_commit=False)
+
+    async def session(self) -> AsyncIterator[AsyncSession]:
+        async with self.session_factory() as session:
+            yield session
 
     async def check(self) -> float:
         started = perf_counter()

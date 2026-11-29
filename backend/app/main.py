@@ -11,6 +11,7 @@ from app.core.logging import configure_logging
 from app.core.request_context import RequestContextMiddleware
 from app.infrastructure.cache import CacheClient
 from app.infrastructure.database import Database
+from app.infrastructure.storage import LocalMediaStorage
 
 
 def create_app(
@@ -26,6 +27,7 @@ def create_app(
         application.state.settings = app_settings
         application.state.database = database or Database(app_settings)
         application.state.cache = cache or CacheClient(app_settings)
+        application.state.storage = LocalMediaStorage(app_settings)
         try:
             yield
         finally:
@@ -43,6 +45,7 @@ def create_app(
     application.state.settings = app_settings
     application.state.database = database or Database(app_settings)
     application.state.cache = cache or CacheClient(app_settings)
+    application.state.storage = LocalMediaStorage(app_settings)
 
     application.add_middleware(RequestContextMiddleware)
     application.add_middleware(
