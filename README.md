@@ -116,7 +116,7 @@ Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指
 
 ## 当前阶段
 
-路线图第三阶段代码、迁移、API、画布页面、真实浏览器流程、Compose 四服务、Docker/PostgreSQL 重启恢复和隔离迁移回滚已完成，等待项目负责人验收。历史“第六阶段工作台”只保留为任务编号，正式编号为路线图第二阶段。Agent、Tool/Skill/MCP 执行、任务队列、真实模型、GPU/ComfyUI、视频合成和计费仍禁止提前开发。
+路线图第三阶段代码、迁移、API、画布页面、真实浏览器流程、Compose 四服务、Docker/PostgreSQL 重启恢复和隔离迁移回滚已完成，并通过项目负责人功能与运行验收。实现已提交到独立分支 `phase3/canvas-workflow`，未合并 `main`；详细提交和 CI 记录见第三阶段执行报告。历史“第六阶段工作台”只保留为任务编号，正式编号为路线图第二阶段。Agent、Tool/Skill/MCP 执行、任务队列、真实模型、GPU/ComfyUI、视频合成和计费仍禁止提前开发。
 
 ## 安全原则
 
