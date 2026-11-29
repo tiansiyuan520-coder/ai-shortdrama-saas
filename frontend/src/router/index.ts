@@ -13,7 +13,7 @@ const router = createRouter({
       path: "/projects/:projectId",
       name: "project-detail",
       component: () => import("../pages/ProjectDetailPage.vue"),
-      meta: { title: "项目详情" },
+      meta: { title: "项目概览" },
     },
     {
       path: "/projects/:projectId/scripts",
@@ -61,13 +61,13 @@ const router = createRouter({
       path: "/projects/:projectId/agent",
       name: "project-agent",
       component: () => import("../pages/AgentPage.vue"),
-      meta: { title: "助手" },
+      meta: { title: "Agent 工作室" },
     },
     {
       path: "/projects/:projectId/agent-admin",
       name: "project-agent-admin",
       component: () => import("../pages/AgentAdminPage.vue"),
-      meta: { title: "AI 运行中心" },
+      meta: { title: "AI 运行诊断" },
     },
     {
       path: "/projects/:projectId/workflows/:workflowId",

@@ -261,7 +261,25 @@ function scriptName(id: string) {
   return scripts.value.find((script) => script.id === id)?.title ?? "未知剧本";
 }
 
-onMounted(load);
+async function applyRouteIntent() {
+  const requestedEpisodeId = typeof route.query.episodeId === "string" ? route.query.episodeId : "";
+  if (requestedEpisodeId) {
+    const requestedEpisode = episodes.value.find((episode) => episode.id === requestedEpisodeId);
+    if (requestedEpisode && route.query.edit === "1") {
+      await openEdit(requestedEpisode);
+      return;
+    }
+  }
+
+  if (route.query.create === "1") {
+    openCreate();
+  }
+}
+
+onMounted(async () => {
+  await load();
+  await applyRouteIntent();
+});
 </script>
 
 <template>

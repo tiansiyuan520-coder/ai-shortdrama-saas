@@ -8,6 +8,10 @@ import StatePanel from "../features/studio/components/StatePanel.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { studioApi } from "../features/studio/api";
 import { errorMessage, formatDate, formatDuration } from "../features/studio/format";
+import {
+  buildProjectOverviewAction,
+  selectCurrentEpisode,
+} from "../features/studio/projectOverview";
 import type {
   Episode,
   MediaAsset,
@@ -18,9 +22,11 @@ import type {
 } from "../features/studio/types";
 import {
   ASSET_TYPE_LABELS,
+  EPISODE_STATUS_LABELS,
   MEDIA_KIND_LABELS,
   PROJECT_STATUS_LABELS,
   PROJECT_TYPE_LABELS,
+  SCRIPT_STATUS_LABELS,
 } from "../features/studio/types";
 
 const route = useRoute();
@@ -54,12 +60,65 @@ const form = reactive<ProjectInput>({
 const cover = computed(
   () => media.value.find((item) => item.id === project.value?.cover_media_id) ?? null,
 );
+const requestedEpisodeId = computed(() => {
+  const value = route.query.episodeId;
+  return typeof value === "string" && value ? value : null;
+});
+const currentEpisode = computed(() =>
+  selectCurrentEpisode(episodes.value, requestedEpisodeId.value),
+);
+const requestedEpisodeMissing = computed(
+  () =>
+    Boolean(requestedEpisodeId.value) &&
+    episodes.value.length > 0 &&
+    !episodes.value.some((episode) => episode.id === requestedEpisodeId.value),
+);
+const nextAction = computed(() =>
+  buildProjectOverviewAction(scripts.value, episodes.value, currentEpisode.value),
+);
+const nextActionTarget = computed(() => {
+  const action = nextAction.value;
+  return {
+    name: action.routeName,
+    params: { projectId: projectId.value },
+    query: action.query,
+  };
+});
+const currentEpisodeEditRoute = computed(() =>
+  currentEpisode.value
+    ? {
+        name: "project-episodes",
+        params: { projectId: projectId.value },
+        query: { episodeId: currentEpisode.value.id, edit: "1" },
+      }
+    : nextActionTarget.value,
+);
 const assetGroups = computed(() =>
   (["character", "scene", "prop"] as const).map((type) => ({
     type,
     label: ASSET_TYPE_LABELS[type],
     items: assets.value.filter((item) => item.asset_type === type),
   })),
+);
+const assetCounts = computed(() => ({
+  character: assets.value.filter((item) => item.asset_type === "character").length,
+  scene: assets.value.filter((item) => item.asset_type === "scene").length,
+  prop: assets.value.filter((item) => item.asset_type === "prop").length,
+  media: media.value.length,
+}));
+const currentEpisodePreview = computed(() => {
+  if (!currentEpisode.value) return "";
+  const text = currentEpisode.value.summary.trim() || currentEpisode.value.content.trim();
+  return text.length > 160 ? `${text.slice(0, 160)}…` : text;
+});
+const currentEpisodeScript = computed(() => {
+  if (!currentEpisode.value) return null;
+  return scripts.value.find((script) => script.id === currentEpisode.value?.script_id) ?? null;
+});
+const unfinishedEpisodeCount = computed(
+  () =>
+    episodes.value.filter((episode) => episode.status !== "final" && episode.status !== "archived")
+      .length,
 );
 
 async function loadProject() {
@@ -141,6 +200,14 @@ function routeFor(name: string) {
   return { name, params: { projectId: projectId.value } };
 }
 
+function episodeRoute(episode: Episode) {
+  return {
+    name: "project-episodes",
+    params: { projectId: projectId.value },
+    query: { episodeId: episode.id },
+  };
+}
+
 onMounted(loadProject);
 </script>
 
@@ -171,86 +238,250 @@ onMounted(loadProject);
       <button type="button" @click="error = ''">关闭</button>
     </div>
 
-    <div class="project-hero">
-      <div class="project-cover">
-        <img v-if="cover" :src="cover.content_url" :alt="project.name" />
-        <div v-else>
-          <span>AI SHORT DRAMA</span>
-          <strong>{{ project.name.slice(0, 2) }}</strong>
+    <section class="overview-summary" aria-label="项目概况">
+      <div class="overview-summary__identity">
+        <div class="overview-summary__cover">
+          <img v-if="cover" :src="cover.content_url" :alt="project.name" />
+          <span v-else aria-hidden="true">{{ project.name.slice(0, 2) }}</span>
+        </div>
+        <div>
+          <p class="eyebrow">PROJECT / CURRENT STATE</p>
+          <div class="overview-summary__status">
+            <span class="status-pill" :data-status="project.status">
+              {{ PROJECT_STATUS_LABELS[project.status] }}
+            </span>
+            <span>{{ PROJECT_TYPE_LABELS[project.project_type] }}</span>
+            <span v-if="project.genre">{{ project.genre }}</span>
+          </div>
+          <p class="overview-summary__copy">
+            {{ project.description || "尚未填写项目简介。" }}
+          </p>
         </div>
       </div>
-      <div class="project-meta">
-        <span class="status-pill" :data-status="project.status">
-          {{ PROJECT_STATUS_LABELS[project.status] }}
-        </span>
-        <dl>
+      <dl class="overview-summary__facts">
+        <div>
+          <dt>预计集数</dt>
+          <dd>{{ project.planned_episode_count }}</dd>
+        </div>
+        <div>
+          <dt>已建分集</dt>
+          <dd>{{ episodes.length }}</dd>
+        </div>
+        <div>
+          <dt>待完成</dt>
+          <dd>{{ unfinishedEpisodeCount }}</dd>
+        </div>
+        <div>
+          <dt>单集时长</dt>
+          <dd>{{ formatDuration(project.episode_duration_seconds) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <div class="overview-focus-grid">
+      <section class="overview-current-episode">
+        <div class="overview-current-episode__head">
           <div>
-            <dt>内容模式</dt>
-            <dd>{{ PROJECT_TYPE_LABELS[project.project_type] }}</dd>
+            <p class="eyebrow">CURRENT EPISODE</p>
+            <h2 v-if="currentEpisode">
+              EP {{ String(currentEpisode.episode_no).padStart(2, "0") }} ·
+              {{ currentEpisode.title }}
+            </h2>
+            <h2 v-else>尚未创建分集</h2>
           </div>
+          <span v-if="currentEpisode" class="status-pill" :data-status="currentEpisode.status">
+            {{ EPISODE_STATUS_LABELS[currentEpisode.status] }}
+          </span>
+          <span v-else class="status-pill">待开始</span>
+        </div>
+
+        <template v-if="currentEpisode">
+          <p v-if="requestedEpisodeMissing" class="overview-inline-note" role="status">
+            指定的分集不存在，已改为显示当前推荐分集。
+          </p>
+          <p class="overview-current-episode__copy">
+            {{ currentEpisodePreview || "当前集尚未填写梗概或正文。" }}
+          </p>
+          <dl class="overview-current-episode__facts">
+            <div>
+              <dt>所属剧本</dt>
+              <dd>{{ currentEpisodeScript?.title || "未知剧本" }}</dd>
+            </div>
+            <div>
+              <dt>正文</dt>
+              <dd>
+                {{
+                  currentEpisode.content.trim() ? `${currentEpisode.content.length} 字` : "尚未填写"
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>时长</dt>
+              <dd>{{ formatDuration(currentEpisode.duration_seconds) }}</dd>
+            </div>
+            <div>
+              <dt>更新</dt>
+              <dd>{{ formatDate(currentEpisode.updated_at) }}</dd>
+            </div>
+          </dl>
+          <div class="overview-current-episode__actions">
+            <RouterLink class="button-primary" :to="currentEpisodeEditRoute">
+              打开当前集
+            </RouterLink>
+            <RouterLink class="button-secondary" :to="routeFor('project-episodes')">
+              全部分集
+            </RouterLink>
+          </div>
+        </template>
+
+        <div v-else class="overview-empty-state">
+          <span class="overview-empty-state__mark" aria-hidden="true">集</span>
           <div>
-            <dt>题材</dt>
-            <dd>{{ project.genre || "未设置" }}</dd>
+            <h3>{{ scripts.length ? "先创建第一集" : "先建立项目剧本" }}</h3>
+            <p>
+              {{
+                scripts.length
+                  ? "剧本已经建立，可以创建分集并填写本集梗概与正文。"
+                  : "分集必须归属于剧本。完成剧本后再创建分集。"
+              }}
+            </p>
           </div>
-          <div>
-            <dt>风格</dt>
-            <dd>{{ project.style || "未设置" }}</dd>
-          </div>
-          <div>
-            <dt>目标受众</dt>
-            <dd>{{ project.target_audience || "未设置" }}</dd>
-          </div>
-          <div>
-            <dt>预计集数</dt>
-            <dd>{{ project.planned_episode_count }} 集</dd>
-          </div>
-          <div>
-            <dt>单集时长</dt>
-            <dd>{{ formatDuration(project.episode_duration_seconds) }}</dd>
-          </div>
-          <div>
-            <dt>创建时间</dt>
-            <dd>{{ formatDate(project.created_at) }}</dd>
-          </div>
-          <div>
-            <dt>最近更新</dt>
-            <dd>{{ formatDate(project.updated_at) }}</dd>
-          </div>
-        </dl>
-      </div>
+          <RouterLink class="button-primary" :to="nextActionTarget">
+            {{ scripts.length ? "创建分集" : "打开剧本" }}
+          </RouterLink>
+        </div>
+      </section>
+
+      <section class="overview-next-action">
+        <div class="overview-next-action__mark" aria-hidden="true">→</div>
+        <p class="eyebrow">NEXT SAFE ACTION</p>
+        <h2>{{ nextAction.title }}</h2>
+        <p>{{ nextAction.description }}</p>
+        <RouterLink class="button-primary" :to="nextActionTarget">
+          {{ nextAction.label }}
+        </RouterLink>
+        <small>根据当前项目的剧本、分集和正文数据计算，不使用虚拟进度。</small>
+      </section>
     </div>
 
-    <div class="workspace-section-grid">
-      <RouterLink class="workspace-section-card" :to="routeFor('project-scripts')">
-        <span class="section-number">{{ String(scripts.length).padStart(2, "0") }}</span>
+    <div class="overview-object-grid">
+      <RouterLink class="overview-object-card" :to="routeFor('project-scripts')">
+        <span class="overview-object-card__count">{{
+          String(scripts.length).padStart(2, "0")
+        }}</span>
         <div>
-          <p class="eyebrow">Scripts</p>
-          <h2>剧本与版本</h2>
-          <p>编辑项目剧本并保存历史版本。</p>
+          <p class="eyebrow">CREATIVE / SCRIPT</p>
+          <h2>剧本</h2>
+          <p>
+            {{
+              scripts.length
+                ? `${scripts.length} 本 · 最近修订 ${scripts[0]?.current_revision ?? 0}`
+                : "尚未创建剧本"
+            }}
+          </p>
         </div>
       </RouterLink>
-      <RouterLink class="workspace-section-card" :to="routeFor('project-episodes')">
-        <span class="section-number">{{ String(episodes.length).padStart(2, "0") }}</span>
+      <RouterLink class="overview-object-card" :to="routeFor('project-episodes')">
+        <span class="overview-object-card__count">{{
+          String(episodes.length).padStart(2, "0")
+        }}</span>
         <div>
-          <p class="eyebrow">Episodes</p>
-          <h2>分集内容</h2>
-          <p>管理多集顺序、正文、状态和资产关联。</p>
+          <p class="eyebrow">CREATIVE / EPISODE</p>
+          <h2>分集</h2>
+          <p>{{ unfinishedEpisodeCount }} 集待完成 · 计划 {{ project.planned_episode_count }} 集</p>
         </div>
       </RouterLink>
-      <RouterLink class="workspace-section-card" :to="routeFor('project-media')">
-        <span class="section-number">{{ String(media.length).padStart(2, "0") }}</span>
+      <RouterLink class="overview-object-card" :to="routeFor('project-characters')">
+        <span class="overview-object-card__count">{{
+          String(assets.length).padStart(2, "0")
+        }}</span>
         <div>
-          <p class="eyebrow">Materials</p>
-          <h2>项目素材</h2>
-          <p>统一管理图片、视频、音频和文档。</p>
+          <p class="eyebrow">ASSET / LIBRARY</p>
+          <h2>资产</h2>
+          <p>
+            {{ assetCounts.character }} 角色 · {{ assetCounts.scene }} 场景 ·
+            {{ assetCounts.prop }} 道具
+          </p>
+        </div>
+      </RouterLink>
+      <RouterLink class="overview-object-card" :to="routeFor('project-media')">
+        <span class="overview-object-card__count">{{ String(media.length).padStart(2, "0") }}</span>
+        <div>
+          <p class="eyebrow">ASSET / MEDIA</p>
+          <h2>素材</h2>
+          <p>{{ media.length ? "图片、视频、音频和文档" : "尚未上传项目素材" }}</p>
         </div>
       </RouterLink>
     </div>
 
-    <section class="content-band">
+    <div class="overview-content-grid">
+      <section class="content-band overview-panel">
+        <div class="content-band__heading">
+          <div>
+            <p class="eyebrow">EPISODE BOARD</p>
+            <h2>分集状态</h2>
+          </div>
+          <RouterLink :to="routeFor('project-episodes')">管理分集 →</RouterLink>
+        </div>
+        <p v-if="!episodes.length" class="muted-copy">
+          尚无分集。{{
+            scripts.length ? "创建第一集后，这里会显示真实制作状态。" : "请先创建剧本。"
+          }}
+        </p>
+        <div v-else class="project-episode-list">
+          <RouterLink
+            v-for="episode in episodes"
+            :key="episode.id"
+            :to="episodeRoute(episode)"
+            :class="{ active: episode.id === currentEpisode?.id }"
+          >
+            <span class="project-episode-list__number">
+              EP {{ String(episode.episode_no).padStart(2, "0") }}
+            </span>
+            <div>
+              <strong>{{ episode.title }}</strong>
+              <small>{{ episode.content ? `${episode.content.length} 字` : "尚无正文" }}</small>
+            </div>
+            <span class="status-pill" :data-status="episode.status">
+              {{ EPISODE_STATUS_LABELS[episode.status] }}
+            </span>
+          </RouterLink>
+        </div>
+      </section>
+
+      <section class="content-band overview-panel">
+        <div class="content-band__heading">
+          <div>
+            <p class="eyebrow">SCRIPT LIBRARY</p>
+            <h2>项目剧本</h2>
+          </div>
+          <RouterLink :to="routeFor('project-scripts')">管理剧本 →</RouterLink>
+        </div>
+        <p v-if="!scripts.length" class="muted-copy">尚未创建项目剧本。</p>
+        <div v-else class="project-script-list">
+          <RouterLink v-for="script in scripts" :key="script.id" :to="routeFor('project-scripts')">
+            <div>
+              <strong>{{ script.title }}</strong>
+              <small>当前修订 v{{ script.current_revision }}</small>
+            </div>
+            <span class="status-pill" :data-status="script.status">
+              {{ SCRIPT_STATUS_LABELS[script.status] }}
+            </span>
+          </RouterLink>
+        </div>
+        <div class="overview-meta">
+          <span>风格：{{ project.style || "未设置" }}</span>
+          <span>受众：{{ project.target_audience || "未设置" }}</span>
+          <span>创建：{{ formatDate(project.created_at) }}</span>
+          <span>更新：{{ formatDate(project.updated_at) }}</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="content-band overview-panel">
       <div class="content-band__heading">
         <div>
-          <p class="eyebrow">Project materials</p>
+          <p class="eyebrow">PROJECT MATERIALS</p>
           <h2>创作素材</h2>
         </div>
         <RouterLink :to="routeFor('project-media')">管理全部素材 →</RouterLink>
@@ -270,10 +501,10 @@ onMounted(loadProject);
       </div>
     </section>
 
-    <section class="content-band">
+    <section class="content-band overview-panel">
       <div class="content-band__heading">
         <div>
-          <p class="eyebrow">Asset library</p>
+          <p class="eyebrow">ASSET LIBRARY</p>
           <h2>角色、场景与道具</h2>
         </div>
       </div>
@@ -306,27 +537,37 @@ onMounted(loadProject);
       </div>
     </section>
 
-    <section class="content-band">
-      <div class="content-band__heading">
+    <div class="overview-entry-grid">
+      <RouterLink class="overview-entry-card" :to="routeFor('project-agent')">
+        <span class="overview-entry-card__mark">助</span>
         <div>
-          <p class="eyebrow">Episode board</p>
-          <h2>分集进度</h2>
+          <p class="eyebrow">ASSISTANT</p>
+          <h2>Agent 工作室</h2>
+          <p>查看创作会话、执行记录、待确认操作和持久化结果。</p>
         </div>
-        <RouterLink :to="routeFor('project-episodes')">打开分集工作台 →</RouterLink>
+        <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
+      </RouterLink>
+      <RouterLink class="overview-entry-card" :to="routeFor('project-workflows')">
+        <span class="overview-entry-card__mark overview-entry-card__mark--advanced">高</span>
+        <div>
+          <p class="eyebrow">ADVANCED</p>
+          <h2>高级编排与诊断</h2>
+          <p>工作流画布与 AI 运行诊断集中在这里，不占用日常创作入口。</p>
+        </div>
+        <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
+      </RouterLink>
+    </div>
+
+    <section class="overview-task-boundary" aria-label="任务中心能力边界">
+      <div>
+        <p class="eyebrow">TASK CENTER / NOT AVAILABLE</p>
+        <h2>任务中心尚未开放</h2>
+        <p>
+          真实 Task
+          事实源尚未接入。本页只显示业务统计和制作入口，不展示任务进度、成功率、耗时或虚拟成本。
+        </p>
       </div>
-      <p v-if="!episodes.length" class="muted-copy">创建剧本后即可添加分集。</p>
-      <div v-else class="episode-strip">
-        <RouterLink
-          v-for="episode in episodes"
-          :key="episode.id"
-          :to="routeFor('project-episodes')"
-          class="episode-chip"
-        >
-          <span>EP {{ String(episode.episode_no).padStart(2, "0") }}</span>
-          <strong>{{ episode.title }}</strong>
-          <small>{{ episode.content ? `${episode.content.length} 字` : "尚无正文" }}</small>
-        </RouterLink>
-      </div>
+      <span class="status-pill">未开放</span>
     </section>
 
     <AppDialog
@@ -428,3 +669,572 @@ onMounted(loadProject);
     </button>
   </StatePanel>
 </template>
+
+<style scoped>
+.overview-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.62fr);
+  gap: var(--space-lg);
+  align-items: center;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(600px 220px at 0 0, var(--color-action-soft), transparent 70%),
+    var(--color-surface-panel);
+}
+
+.overview-summary__identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.overview-summary__cover {
+  display: grid;
+  width: 76px;
+  aspect-ratio: 9 / 16;
+  flex: 0 0 76px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-paper-muted);
+  background: var(--color-paper);
+  font-family: var(--font-editorial);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+}
+
+.overview-summary__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.overview-summary__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.overview-summary__copy {
+  max-width: 680px;
+  margin: var(--space-sm) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-md);
+}
+
+.overview-summary__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.overview-summary__facts div {
+  min-width: 0;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+}
+
+.overview-summary__facts dt {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-summary__facts dd {
+  overflow: hidden;
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-primary);
+  font-family: var(--font-code);
+  font-size: var(--text-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-focus-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.55fr);
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.overview-current-episode,
+.overview-next-action {
+  min-width: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-panel);
+}
+
+.overview-current-episode {
+  padding: var(--space-lg);
+}
+
+.overview-current-episode__head {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.overview-current-episode__head h2 {
+  overflow: hidden;
+  margin: var(--space-sm) 0 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+}
+
+.overview-current-episode__copy {
+  display: -webkit-box;
+  max-width: 760px;
+  overflow: hidden;
+  margin: var(--space-md) 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
+  line-height: var(--leading-lg);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.overview-inline-note {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-status-warning);
+  font-size: var(--text-xs);
+}
+
+.overview-current-episode__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+}
+
+.overview-current-episode__facts div {
+  min-width: 0;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+}
+
+.overview-current-episode__facts dt {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.overview-current-episode__facts dd {
+  overflow: hidden;
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-current-episode__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.overview-empty-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 160px;
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+}
+
+.overview-empty-state__mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-text-inverse);
+  background: var(--color-action-primary);
+  font-family: var(--font-editorial);
+  font-weight: var(--weight-heavy);
+}
+
+.overview-empty-state > div {
+  flex: 1;
+  min-width: 220px;
+}
+
+.overview-empty-state h3 {
+  margin: 0;
+}
+
+.overview-empty-state p {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-md);
+}
+
+.overview-next-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--space-lg);
+  background:
+    radial-gradient(320px 220px at 90% 0, var(--color-action-soft), transparent 76%),
+    linear-gradient(160deg, #17130e, var(--color-surface-panel) 64%);
+}
+
+.overview-next-action__mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin-bottom: var(--space-md);
+  place-items: center;
+  border: 1px solid var(--color-action-soft-strong);
+  border-radius: 50%;
+  color: var(--color-action-primary);
+  background: var(--color-action-soft);
+  font-family: var(--font-code);
+  font-size: var(--text-lg);
+}
+
+.overview-next-action h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+  letter-spacing: -0.025em;
+}
+
+.overview-next-action > p {
+  margin: var(--space-sm) 0 var(--space-lg);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-md);
+}
+
+.overview-next-action .button-primary {
+  margin-top: auto;
+}
+
+.overview-next-action small {
+  margin-top: var(--space-md);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+}
+
+.overview-object-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.overview-object-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-sm);
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  background: var(--color-surface-panel);
+  text-decoration: none;
+}
+
+.overview-object-card:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-raised);
+}
+
+.overview-object-card__count {
+  color: var(--color-action-primary);
+  font-family: var(--font-code);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heavy);
+}
+
+.overview-object-card h2 {
+  margin: 2px 0;
+  font-size: var(--text-md);
+}
+
+.overview-object-card p {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-object-card .eyebrow {
+  font-size: 0.62rem;
+}
+
+.overview-content-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.overview-panel {
+  min-width: 0;
+}
+
+.project-episode-list,
+.project-script-list {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.project-episode-list a,
+.project-script-list a {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  background: var(--color-bg-deep);
+  text-decoration: none;
+}
+
+.project-episode-list a:hover,
+.project-episode-list a.active,
+.project-script-list a:hover {
+  border-color: var(--color-action-soft-strong);
+  background: var(--color-surface-raised);
+}
+
+.project-episode-list__number {
+  flex: 0 0 auto;
+  color: var(--color-action-primary);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+}
+
+.project-episode-list a > div,
+.project-script-list a > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-episode-list strong,
+.project-episode-list small,
+.project-script-list strong,
+.project-script-list small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-episode-list small,
+.project-script-list small {
+  margin-top: 2px;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.overview-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.overview-entry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.overview-entry-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-primary);
+  background: linear-gradient(150deg, var(--color-surface-panel), var(--color-bg-deep));
+  text-decoration: none;
+}
+
+.overview-entry-card:hover {
+  border-color: var(--color-action-soft-strong);
+  background: var(--color-surface-raised);
+}
+
+.overview-entry-card__mark {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--color-action-soft-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-action-primary);
+  background: var(--color-action-soft);
+  font-family: var(--font-editorial);
+  font-weight: var(--weight-heavy);
+}
+
+.overview-entry-card__mark--advanced {
+  border-color: var(--color-info-border);
+  color: var(--color-info-text);
+  background: var(--color-info-background);
+}
+
+.overview-entry-card h2 {
+  margin: 2px 0 var(--space-xs);
+  font-size: var(--text-lg);
+}
+
+.overview-entry-card p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-md);
+}
+
+.overview-entry-card__arrow {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xl);
+}
+
+.overview-task-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-deep);
+}
+
+.overview-task-boundary h2 {
+  margin: 2px 0 var(--space-xs);
+  color: var(--color-text-primary);
+  font-size: var(--text-lg);
+}
+
+.overview-task-boundary p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-md);
+}
+
+@media (max-width: 1120px) {
+  .overview-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-focus-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-object-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .overview-summary,
+  .overview-current-episode,
+  .overview-next-action,
+  .overview-entry-card,
+  .overview-task-boundary {
+    padding: var(--space-md);
+  }
+
+  .overview-summary__identity {
+    align-items: flex-start;
+  }
+
+  .overview-summary__cover {
+    width: 58px;
+    flex-basis: 58px;
+  }
+
+  .overview-summary__facts,
+  .overview-current-episode__facts,
+  .overview-object-grid,
+  .overview-content-grid,
+  .overview-entry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-current-episode__head,
+  .overview-task-boundary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .overview-empty-state {
+    align-items: flex-start;
+  }
+
+  .overview-entry-card {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .overview-entry-card__arrow {
+    display: none;
+  }
+
+  .project-episode-list a,
+  .project-script-list a {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .overview-summary__facts,
+  .overview-current-episode__facts,
+  .overview-object-grid,
+  .overview-content-grid,
+  .overview-entry-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-episode-list a,
+  .project-script-list a {
+    flex-wrap: wrap;
+  }
+}
+</style>

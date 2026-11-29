@@ -1,0 +1,43 @@
+{
+  "database": "ai_shortdrama",
+  "targets": [
+    {
+      "id": "91273f2b-9dc0-422c-872f-5936c5534a1e",
+      "name": "V1工作区产品化验收-20261129-223552"
+    },
+    {
+      "id": "e8374147-a143-4df2-8f23-cff985e4fb3d",
+      "name": "V1工作区产品化验收-20261129-224324"
+    }
+  ],
+  "deleted": {
+    "agent_approvals": 2,
+    "agent_tool_invocations": 2,
+    "agent_steps": 4,
+    "agent_messages": 2,
+    "agent_run_events": 20,
+    "agent_runs": 2,
+    "agent_sessions": 2,
+    "agent_definition_versions": 8,
+    "agent_definitions": 8,
+    "agent_skill_versions": 0,
+    "agent_mcp_connections": 2,
+    "workflow_versions": 0,
+    "workflow_edges": 0,
+    "workflow_node_configs": 0,
+    "workflow_nodes": 0,
+    "workflows": 2,
+    "episode_media_links": 0,
+    "episode_asset_links": 0,
+    "asset_media_links": 0,
+    "assets": 0,
+    "episodes": 4,
+    "media_assets": 0,
+    "script_revisions": 2,
+    "scripts": 2,
+    "projects": 2
+  },
+  "remainingProjectScopedRows": 0,
+  "remainingProjects": 0,
+  "verified": true
+}
