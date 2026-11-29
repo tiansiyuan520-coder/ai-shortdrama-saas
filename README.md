@@ -161,7 +161,9 @@ UI/UX 基础已通过 PR #4 合并到 `main`，并从合并后的 `main` 创建 
 
 第四阶段真实端到端已通过：DeepSeek `deepseek-flash` 在正式 Worker 中创建 1 个剧本、3 个分集和 3 个角色，并通过 Canvas Command Service 创建真实业务引用节点；审批、拒绝、取消、跨项目、SSE、Worker 重启和刷新恢复均验证通过。执行报告和验收 JSON 已更新为“通过”。
 
-第四阶段通过 [PR #5](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/5) 普通 merge commit `0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4` 合并到 `main`。PR CI run `46257276039` 和合并后 `main` CI run `46257413290` 的 Frontend、Backend、Compose configuration 三项均成功。第四阶段已封板。项目负责人已确认 V1 五组项目导航、默认概览、Agent 三种表面和高级层归属；当前在 `design/v1-workspace-wireframe` 完成设计材料封板、CI 和 PR 收口，尚未进入正式 V1 页面实现，未投入 Agent 上下文 API 或数据库，未进入第五阶段，不开发 GPU/ComfyUI、视频合成或计费。
+第四阶段通过 [PR #5](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/5) 普通 merge commit `0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4` 合并到 `main`。PR CI run `46257276039` 和合并后 `main` CI run `46257413290` 的 Frontend、Backend、Compose configuration 三项均成功。第四阶段已封板。
+
+V1 工作区线框 A/B 与交互基线已获项目负责人确认，并通过 [PR #6](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/6) 普通 merge commit `2128902e5e6f5dce739cb9adfc6262ba7b990529` 合并到 `main`。PR CI run `46270425084` 和合并后 `main` CI run `46270593147` 的 Frontend、Backend、Compose configuration 三项均成功。本次只合并设计、评审和截图材料，未修改业务代码、API、数据库、Agent 状态机或工作流数据模型；正式 V1 页面、对象级 Agent 上下文和第五阶段生产引擎仍未开始。
 
 ## 安全原则
 
