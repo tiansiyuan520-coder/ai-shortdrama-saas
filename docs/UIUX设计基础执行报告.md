@@ -5,8 +5,8 @@
 - 日期：2026-11-29（Asia/Shanghai）
 - 分支：`design/ui-foundation`
 - 基线：阶段一至第三阶段 `main` 提交 `c6da4d9`
-- 状态：导航修正完成，待负责人验收
-- Git：未执行 commit，未执行 push
+- 状态：代码、构建、浏览器和运行复核已通过；实现提交已推送且 CI 全绿，待负责人验收
+- Git：实现提交 `0509b07` 已推送至 `origin/design/ui-foundation`；文档收口提交待创建
 
 ## 2. 补充视觉基线
 
@@ -269,3 +269,22 @@
 ## 11. 下一步
 
 导航修正已停止开发，等待项目负责人人工验收。未验收前不 commit、不 push、不合并 `main`，也不启动第四阶段 Agent 系统。
+
+## 12. 提交与 CI 收口
+
+- 基线：`origin/main` 提交 `c6da4d95b2de6f1efa0dee8a9ae72cc6c70fde99`
+- 分支：`design/ui-foundation`
+- 实现提交：`0509b075ff7dbc759cf916a768d1761d3eced698`
+- 提交信息：`feat: add dark production UI foundation`
+- 提交规模：72 个文件，5,273 行新增、397 行删除
+- 推送：标准 `git push -u origin design/ui-foundation` 成功
+- 远端 head：`0509b075ff7dbc759cf916a768d1761d3eced698`
+- GitHub Actions run：`46229118523`
+- CI URL：https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/actions/runs/46229118523
+- 总体结果：`completed / success`
+- Frontend：`success`
+- Backend：`success`
+- Compose configuration：`success`
+- 文档收口提交：待创建
+- 未合并 `main`，未 force push，未创建或合并 Pull Request
+- 第四阶段 Agent 系统和第十阶段全面 UI/UX 改版均未启动
