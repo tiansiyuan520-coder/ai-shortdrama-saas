@@ -168,6 +168,15 @@ V1 工作区线框 A/B 与交互基线已获项目负责人确认，并通过 [P
 
 V1 工作区第一轮产品化前端已完成五组项目导航、当前集与下一动作概览、Agent 业务化文案和审批/结果展示，并通过 [PR #7](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/7) 普通 merge commit `a2ef903a33f3838db6fa80e6a1a9f239ad266976` 合并到 `main`。分支 CI `46277666300`、PR CI `46278181787` 和合并后 `main` CI `46278345388` 的 Frontend、Backend、Compose configuration 三项均成功。阶段分支保留，等待项目负责人最终验收。
 
+第五阶段第一批已基于 `e683211cca32252406a18b017fc85175723bf5a4` 完成源码审计与架构设计，并完成负责人指出的文档一致性修订：内容模式只使用 `projects.project_type` 物理列，Profile 不重复保存；current 只由稳定父对象 `current_version_id` 表示；Phase 5 Task 使用 PostgreSQL Task/Attempt/Event/lease/polling，不引入 Outbox。审计结论建议采用统一 Asset 主干、结构化剧本增量兼容、Artifact Basis、项目级任务中心和两个单集低成本纵切；完整 3D 动漫、PDF/DOCX/OCR、ComfyUI/GPU 和正式多租户保持 HOLD，等待项目负责人确认。
+
+### 第五阶段文档
+
+- [第五阶段生产引擎审计与架构设计报告](docs/第五阶段生产引擎审计与架构设计报告.md)
+- [第五阶段生产引擎数据模型与迁移设计](docs/第五阶段生产引擎数据模型与迁移设计.md)
+- [第五阶段生产引擎分批实施计划](docs/第五阶段生产引擎分批实施计划.md)
+- [第五阶段待负责人确认问题](docs/第五阶段待负责人确认问题.md)
+
 ## 安全原则
 
 不得提交 API Key、数据库密码、用户个人数据、私有证书、GPU 服务凭据、真实 `.env` 文件或公司内部资料。配置模板统一维护在 `.env.example`。跨 Windows 版本同步时使用 `.gitattributes` 统一文本行尾。
