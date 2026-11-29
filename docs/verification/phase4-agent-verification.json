@@ -448,9 +448,25 @@
     "backend_ci_real_model_key": false,
     "backend_ci_real_deepseek_call": false,
     "final_migration": "20261130_0005",
-    "main_merged": false,
-    "main_commit": "a9c3134595db7051fe3db32f111eaff210f9cdb0",
+    "pull_request": 5,
+    "pull_request_url": "https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/5",
+    "pull_request_ci_run": 46257276039,
+    "pull_request_ci_conclusion": "success",
+    "merge_method": "merge_commit",
+    "merge_commit": "0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4",
+    "merge_conflicts": false,
+    "main_merged": true,
+    "main_commit_at_record": "0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4",
+    "main_ci_run": 46257413290,
+    "main_ci_conclusion": "success",
+    "main_ci_jobs": {
+      "frontend": "success",
+      "backend": "success",
+      "compose_configuration": "success"
+    },
+    "phase_sealed": true,
     "phase_five_started": false,
+    "v1_information_architecture_started": false,
     "stopped_for_delivery": true
   }
 }

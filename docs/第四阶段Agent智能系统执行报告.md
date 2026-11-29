@@ -11,7 +11,7 @@
 - Base URL：`https://api.deepseek.com`
 - 思考模式：`thinking=False`
 - 密钥：仅保存在未跟踪的本机 `.env`；没有写入源码、文档、日志、API 响应、验收 JSON 或截图。
-- Git：实现提交 `b4eb50a27dc4d6d655db41dace4deb33d7444349` 已推送至 `origin/phase4/agent-system`；GitHub Actions run `46256425536` 三项 CI 均成功。
+- Git：实现提交 `b4eb50a27dc4d6d655db41dace4deb33d7444349` 与文档收口提交 `7f7d6bd847678891b7d28fc24c64ee7807d88e60` 已推送；PR #5 经普通 merge commit `0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4` 合并到 `main`，PR CI 与合并后 `main` CI 均全绿。
 
 本报告中的真实业务结果全部来自正式 `agent-worker` 和 DeepSeek 模型。测试专用 `ScriptedRuntime` 只用于回归自动化，没有参与本节真实端到端结果。
 
@@ -322,7 +322,27 @@ IAB 截图本身不包含浏览器外框，因此源图尺寸会小于 DOM 视�
 - CI URL：https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/actions/runs/46256425536
 - Job：Frontend `success`、Backend `success`、Compose configuration `success`
 - Backend CI：使用独立 PostgreSQL `ai_shortdrama_test`，先 `upgrade -> downgrade -> upgrade`，执行 Ruff、格式检查与全量 pytest；未配置真实模型 Key，未调用真实 DeepSeek
-- 远端状态：`origin/phase4/agent-system` 与本地实现提交一致；`main` 保持 `a9c3134`，未合并
+- 远端状态：`origin/phase4/agent-system` 保留；PR #5 已合并，`main` 为 `0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4`
 - 推送通道：标准 Git HTTPS 两次因网络连接重置失败；随后通过 GitHub Git Database API 上传完全相同的 tree/父提交/提交元数据，创建同一 SHA 的阶段分支引用，未 force push，未修改 `main`
-- 文档收口：`docs: record phase 4 delivery and CI` 提交及其最新 CI 将作为本阶段最终收尾
+- 文档收口：`7f7d6bd847678891b7d28fc24c64ee7807d88e60`（`docs: record phase 4 delivery and CI`），run `46256784686` 三项成功
 - 边界：未进入第五阶段，未开始 V1 工作区信息架构调整，未删除历史分支
+
+### 12.1 PR 与 main 合并
+
+- PR：[#5](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/5)
+- head：`phase4/agent-system`
+- base：`main`
+- 合并前 base：`a9c3134595db7051fe3db32f111eaff210f9cdb0`
+- PR diff：80 个文件，10,309 行新增、35 行删除
+- PR 状态：`MERGEABLE` / `CLEAN`，无冲突
+- PR CI run：`46257276039`
+- PR CI URL：https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/actions/runs/46257276039
+- PR Job：Frontend `success`、Backend `success`、Compose configuration `success`
+- 合并方式：普通 merge commit，未 squash，未 force push
+- Merge commit：`0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4`
+- 合并后 `main` CI run：`46257413290`
+- `main` CI URL：https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/actions/runs/46257413290
+- `main` Job：Frontend `success`、Backend `success`、Compose configuration `success`
+- 本地与远端：`main` 均为 `0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4`，工作区干净
+- 运行：frontend/backend/postgres/redis healthy，agent-worker running；Alembic `20261130_0005 (head)`
+- **第四阶段已封板。**

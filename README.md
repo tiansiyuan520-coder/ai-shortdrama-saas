@@ -1,6 +1,6 @@
 # AI 短剧创作 SaaS 平台
 
-面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段与深色 UI/UX 基础已合并 `main`；当前在 `phase4/agent-system` 交付 Agent 最小闭环。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；实现提交已推送并通过首轮 CI。画布仍只是 Workflow 的可视化编辑器。
+面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段、深色 UI/UX 基础与第四阶段 Agent 智能系统已合并 `main`。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；PR #5 已通过普通 merge commit 合并，PR CI 与合并后 `main` CI 均全绿。画布仍只是 Workflow 的可视化编辑器。
 
 ## 当前能力
 
@@ -157,7 +157,7 @@ UI/UX 基础已通过 PR #4 合并到 `main`，并从合并后的 `main` 创建 
 
 第四阶段真实端到端已通过：DeepSeek `deepseek-flash` 在正式 Worker 中创建 1 个剧本、3 个分集和 3 个角色，并通过 Canvas Command Service 创建真实业务引用节点；审批、拒绝、取消、跨项目、SSE、Worker 重启和刷新恢复均验证通过。执行报告和验收 JSON 已更新为“通过”。
 
-实现提交 `b4eb50a27dc4d6d655db41dace4deb33d7444349` 已推送至 `origin/phase4/agent-system`，GitHub Actions run `46256425536` 的 Frontend、Backend、Compose configuration 三项均成功。文档收口提交触发的最新 CI 待验证；未合并 `main`，不进入第五阶段，不开发 GPU/ComfyUI、视频合成或计费。
+第四阶段通过 [PR #5](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/5) 普通 merge commit `0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4` 合并到 `main`。PR CI run `46257276039` 和合并后 `main` CI run `46257413290` 的 Frontend、Backend、Compose configuration 三项均成功。第四阶段已封板；未进入第五阶段，未开始 V1 工作区信息架构调整，不开发 GPU/ComfyUI、视频合成或计费。
 
 ## 安全原则
 
