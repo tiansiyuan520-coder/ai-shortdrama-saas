@@ -1,0 +1,404 @@
+{
+  "verifiedAt": "2026-11-29T13:32:08.317Z",
+  "source": "docs/prototypes/v1-workspace-wireframe.html",
+  "designPreviewOnly": true,
+  "connectedToBusinessApi": false,
+  "captures": [
+    {
+      "name": "wireframe-a-project-default-1440x900.png",
+      "intendedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "query": "frame=A&view=overview&agent=collapsed&phase=plan",
+      "frame": "A",
+      "view": "overview",
+      "phase": "plan",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "none",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-project-default-1280x800.png",
+      "intendedSize": {
+        "width": 1280,
+        "height": 800
+      },
+      "actualSize": {
+        "width": 1280,
+        "height": 800
+      },
+      "query": "frame=A&view=overview&agent=collapsed&phase=plan",
+      "frame": "A",
+      "view": "overview",
+      "phase": "plan",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 1280,
+        "height": 800
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "none",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-project-default-768x1024.png",
+      "intendedSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "query": "frame=A&view=overview&agent=collapsed&phase=plan",
+      "frame": "A",
+      "view": "overview",
+      "phase": "plan",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 768,
+        "height": 1024
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "none",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-project-default-390x844.png",
+      "intendedSize": {
+        "width": 390,
+        "height": 844
+      },
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "query": "frame=A&view=overview&agent=collapsed&phase=plan",
+      "frame": "A",
+      "view": "overview",
+      "phase": "plan",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "none",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-agent-collapsed-1280x800.png",
+      "intendedSize": {
+        "width": 1280,
+        "height": 800
+      },
+      "actualSize": {
+        "width": 1280,
+        "height": 800
+      },
+      "query": "frame=A&view=create&agent=collapsed&phase=plan",
+      "frame": "A",
+      "view": "create",
+      "phase": "plan",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 1280,
+        "height": 800
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "none",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-agent-expanded-1440x900.png",
+      "intendedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "query": "frame=A&view=create&agent=expanded&phase=plan",
+      "frame": "A",
+      "view": "create",
+      "phase": "plan",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "block",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-agent-approval-1440x900.png",
+      "intendedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "query": "frame=A&view=create&agent=expanded&phase=approval",
+      "frame": "A",
+      "view": "create",
+      "phase": "approval",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "block",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-agent-completed-1440x900.png",
+      "intendedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "query": "frame=A&view=create&agent=expanded&phase=completed",
+      "frame": "A",
+      "view": "create",
+      "phase": "completed",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "block",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-agent-expanded-390x844.png",
+      "intendedSize": {
+        "width": 390,
+        "height": 844
+      },
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "query": "frame=A&view=overview&agent=expanded&phase=approval",
+      "frame": "A",
+      "view": "overview",
+      "phase": "approval",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 390,
+        "height": 844
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "block",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    },
+    {
+      "name": "wireframe-a-no-project-1440x900.png",
+      "intendedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "query": "frame=A&view=overview&agent=collapsed&phase=plan&context=none",
+      "frame": "A",
+      "view": "overview",
+      "phase": "plan",
+      "context": "none",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "none",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": false
+    },
+    {
+      "name": "wireframe-b-agent-studio-approval-1440x900.png",
+      "intendedSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "query": "frame=B&agent=collapsed&phase=approval",
+      "frame": "B",
+      "view": "overview",
+      "phase": "approval",
+      "context": "project",
+      "navLabels": [
+        "概览",
+        "创作",
+        "资产",
+        "助手",
+        "高级"
+      ],
+      "document": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "taskProgressCount": 0,
+      "agentPanelDisplay": "none",
+      "apiExtensionMarkers": true,
+      "designPreviewMarkers": true,
+      "hasCurrentProjectText": true
+    }
+  ],
+  "interactionChecks": {
+    "objectShortcutExpandsContextPanel": true,
+    "contextIncludesProjectEpisodeAndAssets": true,
+    "approvalUsesBusinessLanguage": true,
+    "approvalTechnicalJsonIsFolded": true,
+    "completedHasObjectLinks": true,
+    "workflowMarkedAdvanced": true,
+    "assistantStudioShowsFullContext": true
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "checks": {
+    "allExactSizes": true,
+    "allFiveGroups": true,
+    "noHorizontalOverflow": true,
+    "noVerticalOverflow": true,
+    "extensionMarkersPresent": true,
+    "designPreviewPresent": true,
+    "noProjectStateIsTruthful": true,
+    "taskProgressCount": 0
+  },
+  "passed": true
+}

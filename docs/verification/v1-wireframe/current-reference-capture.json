@@ -1,0 +1,53 @@
+{
+  "capturedAt": "2026-11-29T12:01:00.875Z",
+  "viewport": "1440x900",
+  "projectId": "4837c331-5d5f-4cba-91f7-5ee09b1f1b87",
+  "designPreview": false,
+  "captures": [
+    {
+      "name": "current-project-1440x900.png",
+      "path": "/projects/4837c331-5d5f-4cba-91f7-5ee09b1f1b87",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "document": {
+        "width": 1440,
+        "height": 1674
+      },
+      "horizontalOverflow": false,
+      "title": "项目详情 · AI 短剧 SaaS"
+    },
+    {
+      "name": "current-workflows-1440x900.png",
+      "path": "/projects/4837c331-5d5f-4cba-91f7-5ee09b1f1b87/workflows",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "document": {
+        "width": 1440,
+        "height": 900
+      },
+      "horizontalOverflow": false,
+      "title": "工作流 · AI 短剧 SaaS"
+    },
+    {
+      "name": "current-agent-1440x900.png",
+      "path": "/projects/4837c331-5d5f-4cba-91f7-5ee09b1f1b87/agent",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "document": {
+        "width": 1440,
+        "height": 3640
+      },
+      "horizontalOverflow": false,
+      "title": "助手 · AI 短剧 SaaS"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "passed": true
+}

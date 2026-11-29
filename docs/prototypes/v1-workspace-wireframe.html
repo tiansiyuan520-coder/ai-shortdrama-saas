@@ -1,0 +1,3733 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>V1 工作区线框评审 · 设计预览</title>
+    <style>
+      :root {
+        --bg: #08090b;
+        --bg-deep: #0c0e11;
+        --panel: #111317;
+        --raised: #16191e;
+        --editor: #0b0d10;
+        --line: rgba(244, 239, 230, 0.1);
+        --line-strong: rgba(244, 239, 230, 0.2);
+        --text: #f4efe6;
+        --muted: #a8a196;
+        --dim: #726c63;
+        --amber: #e2a55d;
+        --amber-bright: #f0c082;
+        --success: #87b392;
+        --warning: #d4ab6f;
+        --danger: #cc7f70;
+        --info: #8ea8b7;
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+        --font-ui:
+          "Segoe UI", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+        --font-editorial:
+          "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC",
+          Georgia, serif;
+        --font-code: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+        --shadow-float: 0 6px 18px rgba(0, 0, 0, 0.2);
+        --shadow-panel: 0 18px 50px rgba(0, 0, 0, 0.34);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-ui);
+      }
+
+      button,
+      select,
+      summary {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--amber-bright);
+        outline-offset: 2px;
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .app-shell {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        min-height: 720px;
+        flex-direction: column;
+        background:
+          radial-gradient(
+            860px 460px at 6% -12%,
+            rgba(226, 165, 93, 0.09),
+            transparent 66%
+          ),
+          radial-gradient(
+            800px 460px at 106% 112%,
+            rgba(142, 168, 183, 0.06),
+            transparent 64%
+          ),
+          linear-gradient(180deg, #090a0d, #07080a 58%, #08090b);
+      }
+
+      .commandbar {
+        z-index: 10;
+        display: flex;
+        min-height: 60px;
+        align-items: center;
+        gap: var(--space-3);
+        padding: 0 var(--space-4);
+        border-bottom: 1px solid var(--line);
+        background: rgba(9, 10, 12, 0.9);
+        backdrop-filter: blur(16px);
+      }
+
+      .brand {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid rgba(226, 165, 93, 0.4);
+        border-radius: 7px;
+        color: var(--amber);
+        background: linear-gradient(160deg, #17130e, #0c0d10);
+        font-family: var(--font-editorial);
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .brand-name strong,
+      .brand-name small {
+        display: block;
+        white-space: nowrap;
+      }
+
+      .brand-name strong {
+        font-family: var(--font-editorial);
+        font-size: 15px;
+        letter-spacing: 0.06em;
+      }
+
+      .brand-name small {
+        margin-top: 1px;
+        color: var(--dim);
+        font-size: 8px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .command-divider {
+        width: 1px;
+        height: 28px;
+        background: var(--line);
+      }
+
+      .project-switcher {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 4px 7px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        background: transparent;
+        text-align: left;
+      }
+
+      .project-switcher:hover {
+        border-color: var(--line);
+        background: var(--panel);
+      }
+
+      .project-avatar {
+        display: grid;
+        width: 29px;
+        height: 29px;
+        flex: 0 0 29px;
+        place-items: center;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        color: var(--amber-bright);
+        background: #12141a;
+        font-size: 9px;
+        font-weight: 700;
+      }
+
+      .project-switcher b,
+      .project-switcher span {
+        display: block;
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .project-switcher b {
+        font-size: 12px;
+      }
+
+      .project-switcher span {
+        margin-top: 2px;
+        color: var(--dim);
+        font-size: 9px;
+      }
+
+      .current-episode {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 10px;
+        white-space: nowrap;
+      }
+
+      .current-episode span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .current-episode::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--amber);
+      }
+
+      .command-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-left: auto;
+      }
+
+      .preview-pill,
+      .status-pill,
+      .context-pill {
+        display: inline-flex;
+        min-height: 26px;
+        align-items: center;
+        gap: 6px;
+        padding: 0 9px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        background: var(--panel);
+        font-size: 9px;
+        white-space: nowrap;
+      }
+
+      .preview-pill {
+        border-color: rgba(226, 165, 93, 0.3);
+        color: var(--amber-bright);
+        background: rgba(226, 165, 93, 0.08);
+      }
+
+      .preview-short {
+        display: none;
+      }
+
+      .status-pill {
+        border-color: rgba(135, 179, 146, 0.3);
+        color: var(--success);
+        background: rgba(135, 179, 146, 0.08);
+      }
+
+      .context-pill.warning {
+        border-color: rgba(212, 171, 111, 0.34);
+        color: var(--warning);
+        background: rgba(212, 171, 111, 0.08);
+      }
+
+      .context-pill.info {
+        border-color: rgba(142, 168, 183, 0.32);
+        color: var(--info);
+        background: rgba(142, 168, 183, 0.08);
+      }
+
+      .context-pill.success {
+        border-color: rgba(135, 179, 146, 0.32);
+        color: var(--success);
+        background: rgba(135, 179, 146, 0.08);
+      }
+
+      .icon-button {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        color: var(--muted);
+        background: var(--raised);
+        font-size: 12px;
+      }
+
+      .review-switch {
+        display: flex;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--editor);
+      }
+
+      .review-switch button {
+        min-height: 24px;
+        padding: 0 8px;
+        border-radius: 999px;
+        color: var(--dim);
+        background: transparent;
+        font-size: 8px;
+      }
+
+      .review-switch button.active {
+        color: var(--text);
+        background: var(--raised);
+      }
+
+      .disabled-action {
+        display: inline-flex;
+        min-height: 28px;
+        align-items: center;
+        gap: 6px;
+        padding: 0 9px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        color: var(--dim);
+        background: transparent;
+        font-size: 9px;
+        white-space: nowrap;
+      }
+
+      .avatar-button {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        color: var(--dim);
+        background: var(--raised);
+        font-size: 8px;
+      }
+
+      .workspace-nav {
+        z-index: 9;
+        display: flex;
+        min-height: 49px;
+        align-items: stretch;
+        gap: 2px;
+        padding: 0 var(--space-4);
+        border-bottom: 1px solid var(--line);
+        background: rgba(10, 11, 14, 0.92);
+      }
+
+      .nav-group {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .nav-button {
+        position: relative;
+        display: inline-flex;
+        min-width: 66px;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 7px 0;
+        padding: 0 12px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        color: var(--muted);
+        background: transparent;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .nav-button:hover {
+        color: var(--text);
+        background: var(--raised);
+      }
+
+      .nav-button.active {
+        border-color: rgba(226, 165, 93, 0.25);
+        color: var(--amber-bright);
+        background: rgba(226, 165, 93, 0.09);
+      }
+
+      .nav-button .badge {
+        display: inline-grid;
+        min-width: 17px;
+        height: 17px;
+        place-items: center;
+        border-radius: 999px;
+        color: var(--text-on-accent, #111);
+        background: var(--amber);
+        font-family: var(--font-code);
+        font-size: 8px;
+      }
+
+      .nav-tail {
+        display: flex;
+        min-width: 0;
+        flex: 1;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--space-2);
+        overflow: hidden;
+      }
+
+      .nav-tail small {
+        overflow: hidden;
+        color: var(--dim);
+        font-size: 8px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .subnav {
+        display: flex;
+        gap: var(--space-1);
+        padding: 8px var(--space-4);
+        border-bottom: 1px solid var(--line);
+        background: var(--bg-deep);
+      }
+
+      .subnav[hidden] {
+        display: none;
+      }
+
+      .subnav button {
+        min-height: 28px;
+        padding: 0 10px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--dim);
+        background: transparent;
+        font-size: 9px;
+        white-space: nowrap;
+      }
+
+      .subnav button.active {
+        border-color: var(--line);
+        color: var(--text);
+        background: var(--raised);
+      }
+
+      .workspace-shell {
+        display: grid;
+        min-height: 0;
+        flex: 1;
+        grid-template-columns: 234px minmax(0, 1fr) 54px;
+        transition: grid-template-columns 180ms ease;
+      }
+
+      .no-project-shell {
+        display: none;
+        min-height: 0;
+        flex: 1;
+        place-items: center;
+        padding: var(--space-6);
+        background:
+          radial-gradient(
+            620px 340px at 50% 24%,
+            rgba(226, 165, 93, 0.08),
+            transparent 70%
+          ),
+          var(--editor);
+      }
+
+      [data-context="none"] .workspace-nav,
+      [data-context="none"] .subnav,
+      [data-context="none"] .workspace-shell,
+      [data-context="none"] .agent-studio {
+        display: none;
+      }
+
+      [data-context="none"] .no-project-shell {
+        display: grid;
+      }
+
+      [data-context="none"] .current-episode {
+        display: none;
+      }
+
+      .no-project-card {
+        display: grid;
+        width: min(620px, 100%);
+        justify-items: start;
+        gap: var(--space-3);
+        padding: var(--space-8);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        background: var(--panel);
+        box-shadow: var(--shadow-panel);
+      }
+
+      .no-project-mark {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 1px solid rgba(226, 165, 93, 0.34);
+        border-radius: var(--radius-md);
+        color: var(--amber-bright);
+        background: rgba(226, 165, 93, 0.08);
+        font-family: var(--font-editorial);
+        font-size: 18px;
+      }
+
+      .no-project-card h1 {
+        margin: 0;
+        font-family: var(--font-editorial);
+        font-size: clamp(30px, 4vw, 44px);
+        font-weight: 600;
+      }
+
+      .no-project-card p {
+        max-width: 510px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.75;
+      }
+
+      .no-project-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .no-project-rules {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--line);
+      }
+
+      .no-project-rules span {
+        padding: 4px 7px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .workspace-shell.agent-open {
+        grid-template-columns: 234px minmax(0, 1fr) 432px;
+      }
+
+      .context-panel {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        overflow: auto;
+        border-right: 1px solid var(--line);
+        background: rgba(11, 12, 15, 0.94);
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: var(--amber);
+        font-family: var(--font-code);
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .context-title {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 9px;
+      }
+
+      .project-card {
+        position: relative;
+        overflow: hidden;
+        padding: var(--space-3);
+        border: 1px solid rgba(226, 165, 93, 0.19);
+        border-radius: var(--radius-md);
+        background: linear-gradient(150deg, #15120d, #0d0f13);
+      }
+
+      .project-card::after {
+        content: "A";
+        position: absolute;
+        right: 7px;
+        bottom: -18px;
+        color: rgba(226, 165, 93, 0.08);
+        font-family: var(--font-editorial);
+        font-size: 62px;
+      }
+
+      .project-card h2 {
+        position: relative;
+        z-index: 1;
+        margin: 7px 0 4px;
+        font-family: var(--font-editorial);
+        font-size: 20px;
+        line-height: 1.25;
+      }
+
+      .project-card p,
+      .project-card small {
+        position: relative;
+        z-index: 1;
+        display: block;
+        margin: 0;
+        color: var(--dim);
+        font-size: 9px;
+        line-height: 1.6;
+      }
+
+      .project-card .status-pill {
+        position: relative;
+        z-index: 1;
+      }
+
+      .context-section {
+        display: grid;
+        gap: var(--space-2);
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--line);
+      }
+
+      .context-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--dim);
+        font-size: 8px;
+        letter-spacing: 0.08em;
+      }
+
+      .episode-picker {
+        display: grid;
+        gap: 5px;
+      }
+
+      .episode-item {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        padding: 7px 8px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--muted);
+        background: transparent;
+        text-align: left;
+        font-size: 10px;
+      }
+
+      .episode-item:hover,
+      .episode-item.active {
+        border-color: rgba(226, 165, 93, 0.22);
+        color: var(--text);
+        background: var(--raised);
+      }
+
+      .episode-item .num {
+        color: var(--dim);
+        font-family: var(--font-code);
+        font-size: 8px;
+      }
+
+      .episode-item.active .num {
+        color: var(--amber);
+      }
+
+      .episode-item .ep-title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .episode-item small {
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .relation-list {
+        display: grid;
+        gap: 6px;
+      }
+
+      .relation-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        color: var(--muted);
+        font-size: 9px;
+      }
+
+      .relation-item span:first-child {
+        color: var(--dim);
+      }
+
+      .next-card {
+        padding: var(--space-3);
+        border: 1px solid rgba(226, 165, 93, 0.28);
+        border-radius: var(--radius-md);
+        background: rgba(226, 165, 93, 0.08);
+      }
+
+      .next-card strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 11px;
+      }
+
+      .next-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.55;
+      }
+
+      .next-card button {
+        margin-top: 9px;
+        padding: 0;
+        color: var(--amber-bright);
+        background: transparent;
+        font-size: 9px;
+        font-weight: 600;
+      }
+
+      .context-callout {
+        margin-top: auto;
+        padding: 10px;
+        border: 1px dashed rgba(212, 171, 111, 0.38);
+        border-radius: var(--radius-md);
+        color: var(--warning);
+        background: rgba(212, 171, 111, 0.06);
+        font-size: 8px;
+        line-height: 1.55;
+      }
+
+      .context-callout b {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--warning);
+        font-size: 9px;
+      }
+
+      .workspace-main {
+        min-width: 0;
+        overflow: auto;
+        background: var(--editor);
+      }
+
+      .view-panel {
+        display: none;
+        min-height: 100%;
+        padding: var(--space-6);
+      }
+
+      .view-panel.active {
+        display: block;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-4);
+      }
+
+      .page-head h1 {
+        margin: 5px 0 5px;
+        font-family: var(--font-editorial);
+        font-size: clamp(28px, 3vw, 38px);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+
+      .page-head p {
+        max-width: 700px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.65;
+      }
+
+      .head-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-2);
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 34px;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-md);
+        color: var(--text);
+        background: var(--raised);
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .button:hover {
+        border-color: rgba(226, 165, 93, 0.4);
+        background: #191b21;
+      }
+
+      .button.primary {
+        border-color: #b9823f;
+        color: #201408;
+        background: linear-gradient(180deg, var(--amber-bright), var(--amber));
+      }
+
+      .button.ghost {
+        border-color: transparent;
+        color: var(--amber-bright);
+        background: rgba(226, 165, 93, 0.08);
+      }
+
+      .button.disabled {
+        color: var(--dim);
+        background: transparent;
+      }
+
+      .button.tiny {
+        min-height: 28px;
+        padding: 0 9px;
+        font-size: 9px;
+      }
+
+      .episode-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 210px;
+        gap: var(--space-4);
+        padding: var(--space-4);
+        overflow: hidden;
+        border: 1px solid rgba(226, 165, 93, 0.18);
+        border-radius: var(--radius-lg);
+        background: linear-gradient(145deg, #14110d, #0c0e12 68%);
+      }
+
+      .episode-hero h2 {
+        margin: 6px 0 5px;
+        font-family: var(--font-editorial);
+        font-size: clamp(22px, 2.2vw, 30px);
+        font-weight: 500;
+      }
+
+      .episode-hero p {
+        max-width: 660px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.75;
+      }
+
+      .hero-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 11px;
+      }
+
+      .stage-track {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 16px;
+        color: var(--dim);
+        font-size: 9px;
+      }
+
+      .stage-track span {
+        display: inline-flex;
+        min-height: 25px;
+        align-items: center;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--panel);
+      }
+
+      .stage-track .done {
+        border-color: rgba(135, 179, 146, 0.28);
+        color: var(--success);
+      }
+
+      .stage-track .current {
+        border-color: rgba(226, 165, 93, 0.3);
+        color: var(--amber-bright);
+        background: rgba(226, 165, 93, 0.08);
+      }
+
+      .stage-track .pending {
+        color: var(--dim);
+      }
+
+      .hero-side {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: rgba(11, 13, 16, 0.78);
+      }
+
+      .hero-side span {
+        color: var(--dim);
+        font-size: 8px;
+        letter-spacing: 0.08em;
+      }
+
+      .hero-side strong {
+        display: block;
+        margin: 7px 0;
+        font-size: 12px;
+      }
+
+      .hero-side p {
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.55;
+      }
+
+      .hero-side .button {
+        width: 100%;
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+        gap: var(--space-3);
+        margin-top: var(--space-3);
+      }
+
+      .extension-inline {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        margin-top: var(--space-2);
+        padding: 8px 10px;
+        border: 1px dashed rgba(212, 171, 111, 0.38);
+        border-radius: var(--radius-sm);
+        color: var(--muted);
+        background: rgba(212, 171, 111, 0.05);
+        font-size: 8px;
+        line-height: 1.55;
+      }
+
+      .extension-inline b {
+        flex: 0 0 auto;
+        color: var(--warning);
+        font-size: 8px;
+      }
+
+      .card {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--panel);
+      }
+
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .card-head strong {
+        font-size: 10px;
+      }
+
+      .card-head small {
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .card-body {
+        padding: 12px;
+      }
+
+      .next-action-card {
+        border-color: rgba(226, 165, 93, 0.28);
+        background: linear-gradient(
+          150deg,
+          rgba(226, 165, 93, 0.08),
+          var(--panel) 58%
+        );
+      }
+
+      .next-action-layout {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+
+      .next-action-layout .big-mark {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 38px;
+        place-items: center;
+        border: 1px solid rgba(226, 165, 93, 0.35);
+        border-radius: var(--radius-md);
+        color: var(--amber-bright);
+        background: rgba(226, 165, 93, 0.08);
+        font-size: 18px;
+      }
+
+      .next-action-layout h3 {
+        margin: 0 0 4px;
+        font-size: 12px;
+      }
+
+      .next-action-layout p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.6;
+      }
+
+      .next-action-layout .button {
+        margin-left: auto;
+      }
+
+      .object-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .object-card {
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg-deep);
+        text-align: left;
+      }
+
+      .object-card:hover {
+        border-color: rgba(226, 165, 93, 0.35);
+        background: var(--raised);
+      }
+
+      .object-card b,
+      .object-card span {
+        display: block;
+      }
+
+      .object-card b {
+        margin-bottom: 4px;
+        font-size: 10px;
+      }
+
+      .object-card span {
+        overflow: hidden;
+        color: var(--dim);
+        font-size: 8px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .quick-action {
+        display: inline-flex;
+        min-height: 28px;
+        align-items: center;
+        gap: 5px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        background: var(--raised);
+        font-size: 8px;
+      }
+
+      .quick-action:hover {
+        border-color: rgba(226, 165, 93, 0.35);
+        color: var(--amber-bright);
+      }
+
+      .quick-action em {
+        color: var(--amber);
+        font-style: normal;
+      }
+
+      .agent-summary {
+        display: grid;
+        gap: 9px;
+      }
+
+      .agent-summary > p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.65;
+      }
+
+      .agent-context-mini {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+
+      .agent-context-mini span {
+        padding: 3px 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .agent-context-mini span.warning {
+        border-color: rgba(212, 171, 111, 0.28);
+        color: var(--warning);
+      }
+
+      .workspace-note {
+        display: grid;
+        gap: 9px;
+        margin-top: var(--space-3);
+      }
+
+      .workflow-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .workflow-mark {
+        display: grid;
+        width: 33px;
+        height: 33px;
+        flex: 0 0 33px;
+        place-items: center;
+        border: 1px solid rgba(142, 168, 183, 0.28);
+        border-radius: var(--radius-sm);
+        color: var(--info);
+        background: rgba(142, 168, 183, 0.08);
+        font-family: var(--font-code);
+        font-size: 9px;
+      }
+
+      .workflow-card b {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 10px;
+      }
+
+      .workflow-card p {
+        margin: 0;
+        color: var(--dim);
+        font-size: 8px;
+        line-height: 1.5;
+      }
+
+      .workflow-card .button {
+        margin-left: auto;
+      }
+
+      .task-empty {
+        padding: 10px 12px;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius-md);
+        color: var(--dim);
+        background: rgba(17, 19, 23, 0.55);
+        font-size: 8px;
+        line-height: 1.55;
+      }
+
+      .asset-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: var(--space-3);
+      }
+
+      .asset-card {
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--panel);
+      }
+
+      .asset-visual {
+        display: grid;
+        min-height: 86px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        color: rgba(244, 239, 230, 0.16);
+        background:
+          radial-gradient(
+            circle at 72% 30%,
+            rgba(226, 165, 93, 0.16),
+            transparent 28%
+          ),
+          linear-gradient(160deg, #18140f, #0c0e11);
+        font-family: var(--font-editorial);
+        font-size: 32px;
+      }
+
+      .asset-card h3 {
+        margin: 9px 0 4px;
+        font-size: 12px;
+      }
+
+      .asset-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.55;
+      }
+
+      .create-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(270px, 0.56fr);
+        gap: var(--space-3);
+        margin-top: var(--space-3);
+      }
+
+      .script-panel,
+      .episode-panel {
+        min-height: 330px;
+      }
+
+      .script-body {
+        padding: 18px;
+        color: var(--muted);
+        font-family: var(--font-editorial);
+        font-size: 12px;
+        line-height: 2;
+      }
+
+      .script-body p {
+        margin: 0 0 10px;
+      }
+
+      .script-body .scene-cue {
+        color: var(--amber);
+        font-family: var(--font-code);
+        font-size: 8px;
+        letter-spacing: 0.12em;
+      }
+
+      .episode-list {
+        display: grid;
+        gap: 6px;
+        padding: 10px;
+      }
+
+      .episode-list-item {
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg-deep);
+      }
+
+      .episode-list-item.active {
+        border-color: rgba(226, 165, 93, 0.38);
+        background: rgba(226, 165, 93, 0.06);
+      }
+
+      .episode-list-item b {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 10px;
+      }
+
+      .episode-list-item span {
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .advanced-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 0.42fr);
+        gap: var(--space-3);
+        margin-top: var(--space-3);
+      }
+
+      .advanced-main {
+        min-height: 310px;
+        padding: var(--space-4);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background:
+          radial-gradient(
+              circle,
+              rgba(244, 239, 230, 0.12) 0.6px,
+              transparent 0.8px
+            )
+            0 0 / 16px 16px,
+          var(--editor);
+      }
+
+      .advanced-main h3 {
+        margin: 0 0 4px;
+        font-size: 13px;
+      }
+
+      .advanced-main p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.6;
+      }
+
+      .flow-preview {
+        display: flex;
+        min-height: 205px;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        margin-top: 14px;
+      }
+
+      .flow-node {
+        width: 132px;
+        padding: 11px;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-md);
+        background: var(--raised);
+        box-shadow: var(--shadow-float);
+      }
+
+      .flow-node.highlight {
+        border-color: rgba(226, 165, 93, 0.42);
+      }
+
+      .flow-node small {
+        color: var(--amber);
+        font-family: var(--font-code);
+        font-size: 7px;
+      }
+
+      .flow-node b {
+        display: block;
+        margin: 5px 0 3px;
+        font-size: 10px;
+      }
+
+      .flow-node span {
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .flow-line {
+        width: 28px;
+        height: 1px;
+        background: var(--line-strong);
+      }
+
+      .advanced-side {
+        display: grid;
+        align-content: start;
+        gap: var(--space-3);
+        padding: var(--space-3);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--panel);
+      }
+
+      .advanced-side article {
+        padding: var(--space-3);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg-deep);
+      }
+
+      .advanced-side b {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 10px;
+      }
+
+      .advanced-side p {
+        margin: 0;
+        color: var(--dim);
+        font-size: 8px;
+        line-height: 1.5;
+      }
+
+      .agent-rail {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border-left: 1px solid var(--line);
+        color: var(--muted);
+        background: var(--bg-deep);
+        writing-mode: vertical-rl;
+      }
+
+      .agent-rail button {
+        padding: 8px 6px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        color: var(--amber-bright);
+        background: var(--raised);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+      }
+
+      .agent-rail span {
+        display: grid;
+        width: 18px;
+        height: 18px;
+        place-items: center;
+        border-radius: 50%;
+        color: #1a1208;
+        background: var(--amber);
+        font-family: var(--font-code);
+        font-size: 8px;
+        writing-mode: horizontal-tb;
+      }
+
+      .agent-panel {
+        display: none;
+        min-width: 0;
+        overflow: auto;
+        border-left: 1px solid var(--line);
+        background: var(--bg-deep);
+      }
+
+      .workspace-shell.agent-open .agent-panel {
+        display: block;
+      }
+
+      .workspace-shell.agent-open .agent-rail {
+        display: none;
+      }
+
+      .agent-panel-head {
+        position: sticky;
+        z-index: 2;
+        top: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: 14px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(12, 14, 17, 0.94);
+        backdrop-filter: blur(12px);
+      }
+
+      .agent-panel-head h2 {
+        margin: 3px 0 0;
+        font-family: var(--font-editorial);
+        font-size: 18px;
+      }
+
+      .agent-panel-body {
+        display: grid;
+        gap: var(--space-3);
+        padding: 14px;
+      }
+
+      [data-phase="approval"] .agent-panel-body,
+      [data-phase="completed"] .agent-panel-body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      [data-phase="approval"] .agent-context,
+      [data-phase="completed"] .agent-context {
+        order: 1;
+      }
+
+      [data-phase="approval"] [data-phase-block="approval"],
+      [data-phase="completed"] [data-phase-block="completed"] {
+        order: 2;
+      }
+
+      [data-phase="approval"] [data-plan-summary],
+      [data-phase="completed"] [data-plan-summary] {
+        order: 3;
+      }
+
+      [data-phase="approval"] [data-skill-summary],
+      [data-phase="completed"] [data-skill-summary] {
+        order: 4;
+      }
+
+      [data-phase="approval"] [data-plan-summary] > .panel-actions,
+      [data-phase="completed"] [data-plan-summary] > .panel-actions {
+        display: none;
+      }
+
+      .agent-context {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 10px;
+        border: 1px dashed rgba(212, 171, 111, 0.35);
+        border-radius: var(--radius-md);
+        background: rgba(212, 171, 111, 0.05);
+      }
+
+      .agent-context-title {
+        width: 100%;
+        margin-bottom: 3px;
+        color: var(--warning);
+        font-size: 8px;
+      }
+
+      .agent-context span {
+        padding: 3px 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        background: var(--panel);
+        font-size: 8px;
+      }
+
+      .agent-context span.extension {
+        border-color: rgba(212, 171, 111, 0.3);
+        color: var(--warning);
+      }
+
+      .panel-section {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: var(--panel);
+      }
+
+      .panel-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-section-head b {
+        font-size: 9px;
+      }
+
+      .panel-section-head small {
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .plan-list {
+        display: grid;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .plan-list li {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: start;
+        padding: 10px;
+        border-bottom: 1px solid rgba(244, 239, 230, 0.05);
+      }
+
+      .plan-list li:last-child {
+        border-bottom: 0;
+      }
+
+      .plan-list .step-mark {
+        display: grid;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        color: var(--dim);
+        font-family: var(--font-code);
+        font-size: 8px;
+      }
+
+      .plan-list .step-mark.done {
+        border-color: rgba(135, 179, 146, 0.34);
+        color: var(--success);
+        background: rgba(135, 179, 146, 0.08);
+      }
+
+      .plan-list .step-mark.current {
+        border-color: rgba(226, 165, 93, 0.4);
+        color: var(--amber-bright);
+        background: rgba(226, 165, 93, 0.08);
+      }
+
+      .plan-list b {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 9px;
+      }
+
+      .plan-list p {
+        margin: 0;
+        color: var(--dim);
+        font-size: 8px;
+        line-height: 1.5;
+      }
+
+      .plan-list em {
+        color: var(--dim);
+        font-size: 8px;
+        font-style: normal;
+      }
+
+      .skill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 9px 10px;
+      }
+
+      .skill-row span {
+        padding: 4px 7px;
+        border: 1px solid rgba(226, 165, 93, 0.25);
+        border-radius: 999px;
+        color: var(--amber-bright);
+        background: rgba(226, 165, 93, 0.06);
+        font-size: 8px;
+      }
+
+      .panel-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--space-2);
+        padding: 10px;
+        border-top: 1px solid var(--line);
+      }
+
+      .phase-block[data-phase-block] {
+        display: none;
+      }
+
+      .phase-block.visible {
+        display: grid;
+        gap: var(--space-3);
+      }
+
+      .approval-card {
+        border-color: rgba(226, 165, 93, 0.34);
+        background: linear-gradient(
+          150deg,
+          rgba(226, 165, 93, 0.08),
+          var(--panel) 70%
+        );
+      }
+
+      .approval-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding: 11px;
+        border-bottom: 1px solid rgba(226, 165, 93, 0.18);
+      }
+
+      .approval-head b {
+        font-size: 11px;
+      }
+
+      .approval-head p {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 8px;
+        line-height: 1.5;
+      }
+
+      .approval-facts {
+        display: grid;
+        gap: 0;
+      }
+
+      .approval-fact {
+        display: grid;
+        grid-template-columns: 32% 1fr;
+        gap: 8px;
+        padding: 9px 11px;
+        border-bottom: 1px solid rgba(244, 239, 230, 0.05);
+        font-size: 8px;
+        line-height: 1.55;
+      }
+
+      .approval-fact span {
+        color: var(--dim);
+      }
+
+      .approval-fact strong {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .approval-fact a {
+        color: var(--amber-bright);
+        text-decoration: none;
+      }
+
+      .approval-note {
+        padding: 9px 11px;
+        color: var(--muted);
+        font-size: 8px;
+        line-height: 1.55;
+      }
+
+      .approval-actions {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+        padding: 10px 11px;
+        border-top: 1px solid rgba(244, 239, 230, 0.05);
+      }
+
+      details.technical-details {
+        margin: 0 11px 11px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--bg-deep);
+      }
+
+      details.technical-details summary {
+        padding: 8px 9px;
+        color: var(--dim);
+        cursor: pointer;
+        font-size: 8px;
+      }
+
+      details.technical-details pre {
+        margin: 0;
+        padding: 9px;
+        overflow: auto;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font: 8px/1.55 var(--font-code);
+        white-space: pre-wrap;
+      }
+
+      .result-card {
+        border-color: rgba(135, 179, 146, 0.34);
+        background: linear-gradient(
+          150deg,
+          rgba(135, 179, 146, 0.08),
+          var(--panel) 70%
+        );
+      }
+
+      .result-body {
+        display: grid;
+        gap: 9px;
+        padding: 11px;
+      }
+
+      .result-body h3 {
+        margin: 0;
+        font-size: 11px;
+      }
+
+      .result-body p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 8px;
+        line-height: 1.6;
+      }
+
+      .jump-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .jump-links a {
+        padding: 5px 7px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        color: var(--amber-bright);
+        background: var(--raised);
+        font-size: 8px;
+        text-decoration: none;
+      }
+
+      .extension-note {
+        padding: 8px;
+        border: 1px dashed rgba(212, 171, 111, 0.32);
+        border-radius: var(--radius-sm);
+        color: var(--warning);
+        font-size: 8px;
+        line-height: 1.5;
+      }
+
+      .agent-studio {
+        display: none;
+        min-height: 0;
+        flex: 1;
+        grid-template-columns: 278px minmax(0, 1fr) 332px;
+        overflow: hidden;
+        background: var(--editor);
+      }
+
+      [data-frame="B"] .workspace-shell,
+      [data-frame="B"] .subnav {
+        display: none;
+      }
+
+      [data-frame="B"] .agent-studio {
+        display: grid;
+      }
+
+      [data-frame="A"] .agent-studio {
+        display: none;
+      }
+
+      .studio-context {
+        min-width: 0;
+        padding: var(--space-4);
+        overflow: auto;
+        border-right: 1px solid var(--line);
+        background: var(--bg-deep);
+      }
+
+      .studio-context h2 {
+        margin: 5px 0 3px;
+        font-family: var(--font-editorial);
+        font-size: 21px;
+      }
+
+      .studio-context p {
+        margin: 0;
+        color: var(--dim);
+        font-size: 9px;
+        line-height: 1.6;
+      }
+
+      .context-object {
+        display: grid;
+        gap: 4px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--panel);
+      }
+
+      .context-object span {
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .context-object b {
+        overflow: hidden;
+        font-size: 10px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .context-object small {
+        color: var(--amber-bright);
+        font-size: 8px;
+      }
+
+      .studio-main {
+        min-width: 0;
+        overflow: auto;
+        padding: var(--space-6);
+      }
+
+      .studio-page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-4);
+      }
+
+      .studio-page-head h1 {
+        margin: 5px 0 4px;
+        font-family: var(--font-editorial);
+        font-size: 32px;
+        font-weight: 600;
+      }
+
+      .studio-page-head p {
+        max-width: 710px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.65;
+      }
+
+      .goal-card {
+        padding: 13px;
+        border: 1px solid rgba(226, 165, 93, 0.25);
+        border-radius: var(--radius-md);
+        background: linear-gradient(
+          150deg,
+          rgba(226, 165, 93, 0.08),
+          var(--panel) 72%
+        );
+      }
+
+      .goal-card h2 {
+        margin: 0 0 5px;
+        font-size: 13px;
+      }
+
+      .goal-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 9px;
+        line-height: 1.65;
+      }
+
+      .studio-content {
+        display: grid;
+        gap: var(--space-3);
+        margin-top: var(--space-3);
+      }
+
+      .studio-context-banner {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        padding: 10px;
+        border: 1px dashed rgba(212, 171, 111, 0.35);
+        border-radius: var(--radius-md);
+        background: rgba(212, 171, 111, 0.05);
+      }
+
+      .studio-context-banner span {
+        padding: 3px 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        background: var(--panel);
+        font-size: 8px;
+      }
+
+      .studio-context-banner .wide {
+        width: 100%;
+        padding: 0;
+        border: 0;
+        color: var(--warning);
+        background: transparent;
+      }
+
+      .studio-trace {
+        min-width: 0;
+        overflow: auto;
+        border-left: 1px solid var(--line);
+        background: var(--bg-deep);
+      }
+
+      .trace-head {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(12, 14, 17, 0.94);
+      }
+
+      .trace-head h2 {
+        margin: 3px 0 0;
+        font-family: var(--font-editorial);
+        font-size: 17px;
+      }
+
+      .trace-body {
+        display: grid;
+        gap: var(--space-3);
+        padding: 12px;
+      }
+
+      .run-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .metric {
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--panel);
+      }
+
+      .metric span,
+      .metric b {
+        display: block;
+      }
+
+      .metric span {
+        color: var(--dim);
+        font-size: 8px;
+      }
+
+      .metric b {
+        margin-top: 3px;
+        font-family: var(--font-code);
+        font-size: 10px;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 10px;
+        list-style: none;
+      }
+
+      .timeline li {
+        position: relative;
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr) auto;
+        gap: 7px;
+        align-items: start;
+      }
+
+      .timeline li::before {
+        content: "";
+        position: absolute;
+        top: 15px;
+        bottom: -12px;
+        left: 8px;
+        width: 1px;
+        background: var(--line);
+      }
+
+      .timeline li:last-child::before {
+        display: none;
+      }
+
+      .timeline .dot {
+        width: 7px;
+        height: 7px;
+        margin: 4px;
+        border: 1px solid currentColor;
+        border-radius: 50%;
+        color: var(--dim);
+      }
+
+      .timeline .dot.done {
+        color: var(--success);
+        background: var(--success);
+      }
+
+      .timeline .dot.current {
+        color: var(--amber);
+        background: var(--amber);
+      }
+
+      .timeline b,
+      .timeline span,
+      .timeline time {
+        display: block;
+      }
+
+      .timeline b {
+        font-size: 8px;
+      }
+
+      .timeline span {
+        margin-top: 2px;
+        color: var(--dim);
+        font-size: 7px;
+        line-height: 1.45;
+      }
+
+      .timeline time {
+        color: var(--dim);
+        font-family: var(--font-code);
+        font-size: 7px;
+        white-space: nowrap;
+      }
+
+      .event-log {
+        display: grid;
+        gap: 5px;
+        padding: 9px;
+      }
+
+      .event-row {
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr);
+        gap: 6px;
+        font-size: 7px;
+      }
+
+      .event-row code {
+        color: var(--amber);
+        font-family: var(--font-code);
+      }
+
+      .event-row span {
+        overflow: hidden;
+        color: var(--dim);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .diagnostic-link {
+        display: flex;
+        width: calc(100% - 24px);
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 12px 12px;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        color: var(--muted);
+        background: var(--raised);
+        font-size: 8px;
+      }
+
+      .review-foot {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 10px 12px;
+        border-top: 1px solid var(--line);
+        color: var(--dim);
+        background: var(--bg-deep);
+        font-size: 8px;
+      }
+
+      .review-foot span {
+        padding: 3px 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+      }
+
+      .mobile-agent-button {
+        display: none;
+      }
+
+      @media (max-width: 1180px) {
+        .workspace-shell {
+          grid-template-columns: minmax(0, 1fr) 48px;
+        }
+
+        .context-panel {
+          display: none;
+        }
+
+        .agent-studio {
+          grid-template-columns: 230px minmax(0, 1fr) 300px;
+        }
+      }
+
+      @media (max-width: 960px) {
+        .review-switch,
+        .current-episode {
+          display: none;
+        }
+
+        .episode-hero,
+        .content-grid,
+        .create-grid,
+        .advanced-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-side {
+          min-height: 116px;
+        }
+
+        .agent-studio {
+          grid-template-columns: 1fr;
+          overflow: auto;
+        }
+
+        .studio-context,
+        .studio-trace {
+          border: 0;
+        }
+
+        .studio-context {
+          border-bottom: 1px solid var(--line);
+        }
+
+        .studio-trace {
+          border-top: 1px solid var(--line);
+        }
+
+        .studio-context > *:not(:first-child) {
+          display: none;
+        }
+
+        .studio-context .context-section.mobile-keep {
+          display: grid;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app-shell {
+          min-height: 0;
+        }
+
+        .commandbar {
+          min-height: 58px;
+          gap: var(--space-2);
+          padding: 0 var(--space-3);
+        }
+
+        .brand-name,
+        .command-divider,
+        .review-switch,
+        .status-pill.service,
+        .disabled-action {
+          display: none;
+        }
+
+        .project-switcher {
+          max-width: 156px;
+          padding: 3px 5px;
+        }
+
+        .project-switcher b {
+          max-width: 104px;
+        }
+
+        .project-switcher > span:nth-child(2) > span,
+        .project-switcher > span:last-child {
+          display: none;
+        }
+
+        .preview-full {
+          display: none;
+        }
+
+        .preview-short {
+          display: inline;
+        }
+
+        .workspace-nav {
+          justify-content: space-between;
+          padding: 0 var(--space-2);
+        }
+
+        .nav-button {
+          min-width: 58px;
+          padding: 0 8px;
+          font-size: 10px;
+        }
+
+        .nav-tail {
+          display: none;
+        }
+
+        .workspace-shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .agent-rail {
+          display: none;
+        }
+
+        .agent-panel {
+          position: fixed;
+          z-index: 20;
+          right: 8px;
+          bottom: 8px;
+          left: 8px;
+          max-height: calc(100vh - 84px);
+          border: 1px solid var(--line-strong);
+          border-radius: var(--radius-lg);
+          box-shadow: var(--shadow-panel);
+        }
+
+        .mobile-agent-button {
+          position: fixed;
+          z-index: 15;
+          right: 18px;
+          bottom: 18px;
+          display: inline-flex;
+          min-height: 42px;
+          align-items: center;
+          gap: 7px;
+          padding: 0 13px;
+          border: 1px solid rgba(226, 165, 93, 0.42);
+          border-radius: 999px;
+          color: #201408;
+          background: linear-gradient(
+            180deg,
+            var(--amber-bright),
+            var(--amber)
+          );
+          box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+          font-size: 10px;
+          font-weight: 700;
+        }
+
+        .mobile-agent-button b {
+          display: grid;
+          width: 17px;
+          height: 17px;
+          place-items: center;
+          border-radius: 50%;
+          color: #201408;
+          background: rgba(32, 20, 8, 0.16);
+          font-family: var(--font-code);
+          font-size: 8px;
+        }
+
+        .workspace-shell.agent-open .mobile-agent-button {
+          display: none;
+        }
+
+        .view-panel,
+        .studio-main {
+          padding: var(--space-3);
+        }
+
+        .no-project-shell {
+          padding: var(--space-3);
+        }
+
+        .no-project-card {
+          padding: var(--space-6) var(--space-4);
+        }
+
+        .page-head,
+        .studio-page-head {
+          align-items: stretch;
+          flex-direction: column;
+          gap: var(--space-2);
+        }
+
+        .head-actions {
+          justify-content: flex-start;
+        }
+
+        .episode-hero {
+          padding: var(--space-3);
+        }
+
+        .episode-hero h2 {
+          font-size: 24px;
+        }
+
+        .content-grid,
+        .object-grid,
+        .asset-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .next-action-layout {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+
+        .next-action-layout .button {
+          width: 100%;
+          margin-left: 0;
+        }
+
+        .flow-preview {
+          flex-direction: column;
+          gap: 7px;
+        }
+
+        .flow-line {
+          width: 1px;
+          height: 20px;
+        }
+
+        .flow-node {
+          width: min(180px, 100%);
+        }
+
+        .agent-panel-head,
+        .agent-panel-body {
+          padding: var(--space-3);
+        }
+
+        .approval-fact {
+          grid-template-columns: 1fr;
+          gap: 3px;
+        }
+
+        .approval-actions {
+          flex-direction: column-reverse;
+        }
+
+        .approval-actions .button {
+          width: 100%;
+        }
+
+        .review-foot {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body
+    data-frame="A"
+    data-view="overview"
+    data-agent="collapsed"
+    data-phase="plan"
+    data-context="project"
+  >
+    <div class="app-shell">
+      <header class="commandbar">
+        <div class="brand">
+          <span class="brand-mark">AI</span>
+          <span class="brand-name">
+            <strong>短剧片场</strong>
+            <small>AI Drama Studio</small>
+          </span>
+        </div>
+        <span class="command-divider" aria-hidden="true"></span>
+        <button class="project-switcher" type="button" aria-label="切换项目">
+          <span class="project-avatar">雨</span>
+          <span>
+            <b id="project-name">雨幕档案</b>
+            <span id="project-meta">剧情短剧 · 12 集 · 90 秒</span>
+          </span>
+          <span aria-hidden="true">⌄</span>
+        </button>
+        <span class="current-episode"><span>EP03 · 雨夜电梯</span></span>
+        <div class="command-actions">
+          <span class="preview-pill">
+            <span class="preview-full">设计预览 · 静态示意</span>
+            <span class="preview-short">设计预览</span>
+          </span>
+          <span class="status-pill service">服务在线</span>
+          <button
+            class="disabled-action"
+            type="button"
+            disabled
+            title="任务中心尚未实现"
+          >
+            ◇ 任务中心 · 未开放
+          </button>
+          <div class="review-switch" aria-label="线框选择">
+            <button class="active" type="button" data-review-frame="A">
+              线框 A
+            </button>
+            <button type="button" data-review-frame="B">线框 B</button>
+          </div>
+          <button
+            class="avatar-button"
+            type="button"
+            disabled
+            title="账户系统未开放"
+          >
+            PL
+          </button>
+        </div>
+      </header>
+
+      <nav class="workspace-nav" aria-label="项目一级导航">
+        <div class="nav-group">
+          <button class="nav-button active" type="button" data-nav="overview">
+            概览
+          </button>
+          <button class="nav-button" type="button" data-nav="create">
+            创作
+          </button>
+          <button class="nav-button" type="button" data-nav="assets">
+            资产
+          </button>
+          <button class="nav-button" type="button" data-nav="assistant">
+            助手 <span class="badge">1</span>
+          </button>
+          <button class="nav-button" type="button" data-nav="advanced">
+            高级
+          </button>
+        </div>
+        <div class="nav-tail">
+          <small>收起的高级能力不会占用日常创作路径</small>
+        </div>
+      </nav>
+
+      <nav class="subnav" data-subnav="create" hidden aria-label="创作子项">
+        <button class="active" type="button">剧本</button>
+        <button type="button">分集</button>
+      </nav>
+      <nav class="subnav" data-subnav="assets" hidden aria-label="资产子项">
+        <button class="active" type="button">角色</button>
+        <button type="button">场景</button>
+        <button type="button">道具</button>
+        <button type="button">素材</button>
+      </nav>
+      <nav class="subnav" data-subnav="advanced" hidden aria-label="高级子项">
+        <button class="active" type="button">工作流</button>
+        <button type="button">AI 运行诊断</button>
+      </nav>
+
+      <section class="no-project-shell" aria-label="未选择项目">
+        <div class="no-project-card">
+          <span class="no-project-mark">项</span>
+          <p class="eyebrow">WORKSPACE / NO PROJECT</p>
+          <h1>从项目库打开一个项目</h1>
+          <p>
+            没有当前项目时，不显示项目内导航、当前集、资产上下文或 Agent
+            会话。助手需要明确项目作用域，任务中心仍未开放。
+          </p>
+          <div class="no-project-actions">
+            <button class="button primary" type="button">打开项目库</button>
+            <button class="button" type="button" disabled>
+              助手 · 需先选择项目
+            </button>
+            <button class="button" type="button" disabled>
+              任务中心 · 未开放
+            </button>
+          </div>
+          <div class="no-project-rules">
+            <span>不继承上一次项目</span>
+            <span>不显示空白 Session</span>
+            <span>不显示虚拟任务进度</span>
+            <span>需要 API/持久化扩展时明确提示</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace-shell">
+        <aside class="context-panel" aria-label="当前项目上下文">
+          <div>
+            <p class="eyebrow">PROJECT / CONTEXT</p>
+            <p class="context-title">当前项目上下文</p>
+          </div>
+          <section class="project-card">
+            <span class="status-pill">制作中</span>
+            <h2>雨幕档案</h2>
+            <p>都市悬疑 · 12 集 × 90 秒</p>
+            <small>最近更新：今天 18:42</small>
+          </section>
+
+          <section class="context-section">
+            <div class="context-section-head">
+              <span>当前集</span><span>EP03 / 12</span>
+            </div>
+            <div class="episode-picker">
+              <button class="episode-item" type="button">
+                <span class="num">01</span
+                ><span class="ep-title">电梯里的旧录音</span><small>定稿</small>
+              </button>
+              <button class="episode-item" type="button">
+                <span class="num">02</span
+                ><span class="ep-title">不存在的十三层</span><small>定稿</small>
+              </button>
+              <button class="episode-item active" type="button">
+                <span class="num">03</span><span class="ep-title">雨夜电梯</span
+                ><small>待制作</small>
+              </button>
+              <button class="episode-item" type="button">
+                <span class="num">04</span
+                ><span class="ep-title">停摆的时钟</span><small>草稿</small>
+              </button>
+            </div>
+          </section>
+
+          <section class="context-section">
+            <div class="context-section-head">
+              <span>业务对象</span><span>当前集引用</span>
+            </div>
+            <div class="relation-list">
+              <div class="relation-item">
+                <span>剧本</span><span>当前 v7</span>
+              </div>
+              <div class="relation-item">
+                <span>角色</span><span>3 个</span>
+              </div>
+              <div class="relation-item">
+                <span>场景</span><span>1 个</span>
+              </div>
+              <div class="relation-item">
+                <span>道具</span><span>1 个</span>
+              </div>
+              <div class="relation-item">
+                <span>素材</span><span>0 个</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="next-card">
+            <strong>下一动作</strong>
+            <p>补齐 EP03 的角色、场景和道具关联，再进入后续制作。</p>
+            <button type="button" data-nav="create">打开 EP03 →</button>
+          </section>
+
+          <div class="context-callout">
+            <b>上下文扩展待确认</b>
+            当前 Agent Session
+            只持久化项目级信息。剧本、分集与所选角色/场景/道具的传递需要
+            API/持久化扩展。
+          </div>
+        </aside>
+
+        <main class="workspace-main">
+          <section class="view-panel" data-view-panel="overview">
+            <header class="page-head">
+              <div>
+                <p class="eyebrow">OVERVIEW / NEXT ACTION</p>
+                <h1>概览</h1>
+                <p>
+                  用当前集、制作状态和下一动作组织日常创作；高级编排与运行诊断退居后层。
+                </p>
+              </div>
+              <div class="head-actions">
+                <button
+                  class="button ghost"
+                  type="button"
+                  data-quick-object="EP03"
+                >
+                  ✦ 从当前集询问助手
+                </button>
+                <button class="button" type="button">编辑项目资料</button>
+              </div>
+            </header>
+
+            <section class="episode-hero" aria-label="当前集">
+              <div>
+                <p class="eyebrow">CURRENT EPISODE · EP03</p>
+                <h2>雨夜电梯</h2>
+                <p>
+                  江舟在停摆的电梯里找到第二段录音。本集剧本已定稿，角色关系已齐备；场景与道具关联仍待补齐。
+                </p>
+                <div class="hero-tags">
+                  <span class="context-pill success">剧本定稿</span>
+                  <span class="context-pill warning">分集待制作</span>
+                  <span class="context-pill">90 秒</span>
+                  <span class="context-pill">3 个角色</span>
+                </div>
+                <div class="stage-track" aria-label="当前集制作状态">
+                  <span class="done">剧本定稿</span>
+                  <span class="current">分集准备</span>
+                  <span class="pending">分镜未开始</span>
+                  <span class="pending">任务中心未接入</span>
+                </div>
+              </div>
+              <div class="hero-side">
+                <div>
+                  <span>NEXT SAFE ACTION</span>
+                  <strong>补齐 EP03 对象关联</strong>
+                  <p>使用现有分集与资产能力，不展示模拟任务进度。</p>
+                </div>
+                <button class="button primary" type="button" data-nav="create">
+                  打开 EP03
+                </button>
+              </div>
+            </section>
+            <div class="extension-inline">
+              <b>需要 API/持久化扩展</b>
+              <span
+                >当前 Agent Session
+                只保存项目级信息，剧本、分集与所选资产的上下文传递尚未落地。</span
+              >
+            </div>
+
+            <div class="content-grid">
+              <section class="card next-action-card">
+                <div class="card-head">
+                  <strong>下一步制作动作</strong>
+                  <small>来自真实业务对象的可执行项</small>
+                </div>
+                <div class="card-body">
+                  <div class="next-action-layout">
+                    <span class="big-mark">03</span>
+                    <div>
+                      <h3>确认第 3 集的场景与道具关联</h3>
+                      <p>
+                        当前剧本与 3
+                        个角色已就绪；缺失的关联会阻塞后续分镜读取。
+                      </p>
+                    </div>
+                    <button
+                      class="button primary"
+                      type="button"
+                      data-nav="create"
+                    >
+                      继续制作
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <strong>助手与当前上下文</strong>
+                  <small>轻量入口，不展示大聊天框</small>
+                </div>
+                <div class="card-body agent-summary">
+                  <p>
+                    助手围绕当前集工作：先检查对象关联，再提出受控写入计划。
+                  </p>
+                  <div class="agent-context-mini">
+                    <span>项目 · 雨幕档案</span>
+                    <span>EP03</span>
+                    <span>剧本 v7</span>
+                    <span class="warning">对象上下文 · 需扩展</span>
+                  </div>
+                  <div class="quick-actions">
+                    <button
+                      class="quick-action"
+                      type="button"
+                      data-quick-object="EP03"
+                    >
+                      ✦ 整理 EP03 资产清单
+                    </button>
+                    <button
+                      class="quick-action"
+                      type="button"
+                      data-quick-object="江舟"
+                    >
+                      ✦ 检查角色一致性
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="workspace-note">
+              <section class="card">
+                <div class="card-head">
+                  <strong>主要业务对象</strong>
+                  <small>进入创作、资产与高级分组</small>
+                </div>
+                <div class="card-body">
+                  <div class="object-grid">
+                    <button class="object-card" type="button" data-nav="create">
+                      <b>剧本 · 编写</b><span>1 本 · 当前 v7 · 定稿</span>
+                    </button>
+                    <button class="object-card" type="button" data-nav="create">
+                      <b>分集 · 制作</b><span>12 集 · EP03 待制作</span>
+                    </button>
+                    <button class="object-card" type="button" data-nav="assets">
+                      <b>资产 · 统一库</b><span>3 角色 · 1 场景 · 1 道具</span>
+                    </button>
+                  </div>
+                  <div class="quick-actions">
+                    <button
+                      class="quick-action"
+                      type="button"
+                      data-quick-object="EP03"
+                    >
+                      ✦ EP03 → 检查关联
+                    </button>
+                    <button
+                      class="quick-action"
+                      type="button"
+                      data-quick-object="江舟"
+                    >
+                      ✦ 江舟 → 检查设定
+                    </button>
+                    <button
+                      class="quick-action"
+                      type="button"
+                      data-quick-object="旧电梯间"
+                    >
+                      ✦ 旧电梯间 → 生成场景说明
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">
+                  <strong>高级编排</strong>
+                  <small>不作为默认创作入口</small>
+                </div>
+                <div class="workflow-card">
+                  <span class="workflow-mark">WF</span>
+                  <div>
+                    <b>V1 制作依赖图</b>
+                    <p>节点只保存业务引用；画布用于依赖追踪与复用。</p>
+                  </div>
+                  <button class="button tiny" type="button" data-nav="advanced">
+                    打开工作流
+                  </button>
+                </div>
+              </section>
+
+              <section class="task-empty">
+                任务中心尚未实现。当前不显示任务进度、成功率、预估耗时或虚拟成本；后续需等持久
+                Task 事实源接入。
+              </section>
+            </div>
+
+            <div class="review-foot">
+              <span>评审点：一级入口 5 个</span>
+              <span>下一动作在首屏可见</span>
+              <span>工作流标记为高级</span>
+              <span>Agent 与 EP03 上下文相连</span>
+            </div>
+          </section>
+
+          <section class="view-panel" data-view-panel="create">
+            <header class="page-head">
+              <div>
+                <p class="eyebrow">CREATE / SCRIPT + EPISODE</p>
+                <h1>创作</h1>
+                <p>
+                  剧本与分集是同一创作组的一级子项；进入页面后保留当前集，并提供对象级快捷动作。
+                </p>
+              </div>
+              <div class="head-actions">
+                <button
+                  class="button ghost"
+                  type="button"
+                  data-quick-object="EP03"
+                >
+                  ✦ 从 EP03 启动助手
+                </button>
+                <button class="button primary" type="button">
+                  保存当前修改
+                </button>
+              </div>
+            </header>
+            <div class="create-grid">
+              <section class="card script-panel">
+                <div class="card-head">
+                  <strong>雨幕档案 · 当前剧本 v7</strong>
+                  <span class="context-pill success">定稿</span>
+                </div>
+                <div class="script-body">
+                  <p class="scene-cue">INT. 旧公寓电梯 / 夜 / 雨声</p>
+                  <p>
+                    电梯停在两个楼层之间。江舟按下警铃，金属门缝里传出一段不属于今天的录音。
+                  </p>
+                  <p class="scene-cue">江舟</p>
+                  <p>“如果听见我的声音，不要按下十三层。”</p>
+                  <div class="quick-actions">
+                    <button
+                      class="quick-action"
+                      type="button"
+                      data-quick-object="剧本 v7"
+                    >
+                      ✦ 核对本场人物动机
+                    </button>
+                    <button
+                      class="quick-action"
+                      type="button"
+                      data-quick-object="EP03"
+                    >
+                      ✦ 从本场整理资产引用
+                    </button>
+                  </div>
+                </div>
+              </section>
+              <section class="card episode-panel">
+                <div class="card-head">
+                  <strong>分集</strong>
+                  <small>当前 EP03</small>
+                </div>
+                <div class="episode-list">
+                  <div class="episode-list-item">
+                    <b>EP01 · 电梯里的旧录音</b><span>已完成 · 剧本定稿</span>
+                  </div>
+                  <div class="episode-list-item">
+                    <b>EP02 · 不存在的十三层</b><span>已完成 · 剧本定稿</span>
+                  </div>
+                  <div class="episode-list-item active">
+                    <b>EP03 · 雨夜电梯</b><span>待制作 · 缺场景/道具关联</span>
+                    <div class="quick-actions">
+                      <button
+                        class="quick-action"
+                        type="button"
+                        data-quick-object="EP03"
+                      >
+                        ✦ 用助手补齐关联
+                      </button>
+                    </div>
+                  </div>
+                  <div class="episode-list-item">
+                    <b>EP04 · 停摆的时钟</b><span>草稿</span>
+                  </div>
+                </div>
+              </section>
+            </div>
+            <div class="review-foot">
+              <span>剧本与分集归入“创作”</span>
+              <span>对象快捷动作仅在相关对象旁出现</span>
+              <span>页面不以大聊天框覆盖编辑区</span>
+            </div>
+          </section>
+
+          <section class="view-panel" data-view-panel="assets">
+            <header class="page-head">
+              <div>
+                <p class="eyebrow">ASSETS / SHARED REFERENCES</p>
+                <h1>资产</h1>
+                <p>
+                  角色、场景、道具和素材同属资产层；当前集关联与资产版本保持可见。
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="button" type="button">新建资产</button>
+              </div>
+            </header>
+            <section class="episode-hero">
+              <div>
+                <p class="eyebrow">CURRENT EPISODE CONTEXT</p>
+                <h2>EP03 引用的资产</h2>
+                <p>
+                  对象上下文在资产页仍保持
+                  EP03；资产版本变化后可指出受影响的分集。
+                </p>
+              </div>
+              <div class="hero-side">
+                <div>
+                  <span>CONTEXT</span>
+                  <strong>EP03 · 雨夜电梯</strong>
+                  <p>来自当前项目与选集状态。</p>
+                </div>
+                <span class="context-pill warning">跨页持久化 · 需扩展</span>
+              </div>
+            </section>
+            <div class="asset-grid">
+              <article class="asset-card">
+                <div class="asset-visual">江</div>
+                <h3>江舟 · 角色 v2</h3>
+                <p>已关联 EP01–EP03；外观与声音版本已确认。</p>
+                <div class="quick-actions">
+                  <button
+                    class="quick-action"
+                    type="button"
+                    data-quick-object="江舟"
+                  >
+                    ✦ 检查角色一致性
+                  </button>
+                </div>
+              </article>
+              <article class="asset-card">
+                <div class="asset-visual">梯</div>
+                <h3>旧电梯间 · 场景 v1</h3>
+                <p>已存在于资产库；尚未关联 EP03。</p>
+                <div class="quick-actions">
+                  <button
+                    class="quick-action"
+                    type="button"
+                    data-quick-object="旧电梯间"
+                  >
+                    ✦ 补齐场景说明
+                  </button>
+                </div>
+              </article>
+              <article class="asset-card">
+                <div class="asset-visual">钥</div>
+                <h3>铜钥匙 · 道具 v1</h3>
+                <p>已存在于资产库；尚未关联 EP03。</p>
+                <div class="quick-actions">
+                  <button
+                    class="quick-action"
+                    type="button"
+                    data-quick-object="铜钥匙"
+                  >
+                    ✦ 检查使用连续性
+                  </button>
+                </div>
+              </article>
+            </div>
+            <div class="review-foot">
+              <span>四类资产收在同一组</span>
+              <span>对象快捷动作局部出现</span>
+              <span>跨页当前对象持久化仍需后端扩展</span>
+            </div>
+          </section>
+
+          <section class="view-panel" data-view-panel="advanced">
+            <header class="page-head">
+              <div>
+                <p class="eyebrow">ADVANCED / WORKFLOW + DIAGNOSTICS</p>
+                <h1>高级</h1>
+                <p>
+                  工作流用于依赖编排与复用；AI
+                  运行中心继续作为诊断入口，不抢占日常创作路径。
+                </p>
+              </div>
+              <div class="head-actions">
+                <button class="button ghost" type="button">AI 运行诊断</button>
+                <button class="button primary" type="button">新建工作流</button>
+              </div>
+            </header>
+            <div class="advanced-grid">
+              <section class="advanced-main">
+                <h3>V1 制作依赖图</h3>
+                <p>节点引用真实剧本、分集和资产；画布不保存完整业务正文。</p>
+                <div class="flow-preview">
+                  <article class="flow-node">
+                    <small>SCRIPT · v7</small><b>雨幕档案</b
+                    ><span>业务引用</span>
+                  </article>
+                  <span class="flow-line" aria-hidden="true"></span>
+                  <article class="flow-node highlight">
+                    <small>EPISODE · EP03</small><b>雨夜电梯</b
+                    ><span>当前集</span>
+                  </article>
+                  <span class="flow-line" aria-hidden="true"></span>
+                  <article class="flow-node">
+                    <small>ASSET · 3</small><b>江舟 / 电梯间 / 钥匙</b
+                    ><span>引用集合</span>
+                  </article>
+                </div>
+                <button class="button primary" type="button">打开画布</button>
+              </section>
+              <aside class="advanced-side">
+                <article>
+                  <b>工作流边界</b>
+                  <p>
+                    画布仅保存节点坐标、视图配置和业务引用；真实对象仍在业务数据库。
+                  </p>
+                </article>
+                <article>
+                  <b>AI 运行诊断</b>
+                  <p>
+                    查看 Profile、Tool Manifest、Skill 与 MCP
+                    健康状态；不承担日常创作入口。
+                  </p>
+                  <button class="button ghost tiny" type="button">
+                    打开运行诊断
+                  </button>
+                </article>
+                <article>
+                  <b>任务中心</b>
+                  <p>未实现时保持禁用，不在画布或概览中伪造执行进度。</p>
+                </article>
+              </aside>
+            </div>
+            <div class="review-foot">
+              <span>工作流明确标为高级编排</span>
+              <span>AI 运行中心是诊断页</span>
+              <span>无假任务进度</span>
+            </div>
+          </section>
+        </main>
+
+        <aside class="agent-rail" aria-label="收起状态的助手">
+          <button type="button" data-open-agent>助手</button>
+          <span>1</span>
+        </aside>
+
+        <aside class="agent-panel" aria-label="项目上下文助手">
+          <header class="agent-panel-head">
+            <div>
+              <p class="eyebrow">CONTEXT ASSISTANT</p>
+              <h2>当前对象助手</h2>
+            </div>
+            <button
+              class="icon-button"
+              type="button"
+              aria-label="收起助手"
+              data-close-agent
+            >
+              ×
+            </button>
+          </header>
+          <div class="agent-panel-body">
+            <section class="agent-context">
+              <span class="agent-context-title"
+                >当前上下文 · 页面选择会随请求带到服务端</span
+              >
+              <span>项目 · 雨幕档案</span>
+              <span>剧本 v7</span>
+              <span>EP03</span>
+              <span>江舟 v2</span>
+              <span>旧电梯间 v1</span>
+              <span>铜钥匙 v1</span>
+              <span class="extension">需 API/持久化扩展</span>
+            </section>
+
+            <section class="panel-section" data-plan-summary>
+              <div class="panel-section-head">
+                <b>计划摘要</b>
+                <small>2 个读取 · 1 个写入</small>
+              </div>
+              <ol class="plan-list">
+                <li>
+                  <span class="step-mark done">✓</span>
+                  <div>
+                    <b>读取 EP03 剧本与资产关联</b>
+                    <p>只读取当前项目对象，不序列化整个项目。</p>
+                  </div>
+                  <em>已完成</em>
+                </li>
+                <li>
+                  <span class="step-mark current">2</span>
+                  <div>
+                    <b>创建角色草案并关联 EP03</b>
+                    <p>写入会暂停并生成业务化审批卡。</p>
+                  </div>
+                  <em>待确认</em>
+                </li>
+                <li>
+                  <span class="step-mark">3</span>
+                  <div>
+                    <b>建立工作流引用节点</b>
+                    <p>仅保存业务引用，结果可回到角色对象。</p>
+                  </div>
+                  <em>未开始</em>
+                </li>
+              </ol>
+              <div class="panel-actions">
+                <button class="button tiny" type="button" data-close-agent>
+                  稍后处理
+                </button>
+                <button
+                  class="button primary tiny"
+                  type="button"
+                  data-show-phase="approval"
+                >
+                  检查并开始
+                </button>
+              </div>
+            </section>
+
+            <section class="panel-section" data-skill-summary>
+              <div class="panel-section-head">
+                <b>已选 Skill</b><small>1 项</small>
+              </div>
+              <div class="skill-row"><span>角色提取</span></div>
+            </section>
+
+            <section class="phase-block" data-phase-block="approval">
+              <div class="panel-section approval-card">
+                <div class="approval-head">
+                  <div>
+                    <b>批准：为 EP03 创建角色草案</b>
+                    <p>审批只覆盖本次已声明的两次写入，不扩大 Tool Scope。</p>
+                  </div>
+                  <span class="context-pill warning">等待审批</span>
+                </div>
+                <div class="approval-facts">
+                  <div class="approval-fact">
+                    <span>将创建什么</span>
+                    <strong
+                      >2 个角色草案，并关联到 EP03；不覆盖现有角色版本。</strong
+                    >
+                  </div>
+                  <div class="approval-fact">
+                    <span>影响哪些对象</span>
+                    <strong>
+                      <a href="#">EP03 雨夜电梯</a> · <a href="#">剧本 v7</a> ·
+                      <a href="#">角色「林遥」「周岑」</a>
+                    </strong>
+                  </div>
+                  <div class="approval-fact">
+                    <span>是否产生额外成本</span>
+                    <strong
+                      >可能产生文本模型用量；当前没有计费/额度事实源，因此不显示金额。</strong
+                    >
+                  </div>
+                  <div class="approval-fact">
+                    <span>是否可撤销</span>
+                    <strong
+                      >批准后创建的是新草稿；可从对象版本撤回，不覆盖已定稿内容。</strong
+                    >
+                  </div>
+                </div>
+                <div class="approval-note">
+                  拒绝后本次写入不会发生；工作流节点也不会创建。
+                </div>
+                <details class="technical-details">
+                  <summary>查看技术参数（只读，不影响业务决策）</summary>
+                  <pre>
+{
+  "project_id": "design-preview",
+  "episode_ref": { "type": "episode", "id": "EP03" },
+  "tool": "asset.create_character",
+  "count": 2
+}</pre>
+                </details>
+                <div class="approval-actions">
+                  <button
+                    class="button tiny"
+                    type="button"
+                    data-show-phase="plan"
+                  >
+                    拒绝（预览）
+                  </button>
+                  <button
+                    class="button primary tiny"
+                    type="button"
+                    data-show-phase="completed"
+                  >
+                    批准当前操作（预览）
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="phase-block" data-phase-block="completed">
+              <div class="panel-section result-card">
+                <div class="panel-section-head">
+                  <b>完成结果</b>
+                  <span class="context-pill success">已完成</span>
+                </div>
+                <div class="result-body">
+                  <h3>已创建 2 个角色草案并关联 EP03</h3>
+                  <p>
+                    林遥、周岑的角色草案已写入；画布新增 2
+                    个业务引用节点。没有覆盖旧版本。
+                  </p>
+                  <div class="jump-links">
+                    <a href="#">打开 EP03 →</a>
+                    <a href="#">查看林遥 →</a>
+                    <a href="#">查看周岑 →</a>
+                    <a href="#">打开工作流 →</a>
+                  </div>
+                  <div class="extension-note">
+                    结果对象跳转需要服务端持久化结构化 result refs；当前 Agent
+                    返回只有文本摘要。
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </aside>
+      </div>
+
+      <section class="agent-studio" aria-label="Agent 独立工作室">
+        <aside class="studio-context">
+          <p class="eyebrow">AGENT / CONTEXT</p>
+          <h2>创作上下文</h2>
+          <p>
+            这里展示本次运行所引用的真实业务对象；对象由页面和服务端共同构造。
+          </p>
+          <div class="context-section mobile-keep">
+            <div class="context-section-head">
+              <span>当前项目</span><span>已授权</span>
+            </div>
+            <article class="context-object">
+              <span>项目</span><b>雨幕档案</b><small>剧情短剧 · 12 集</small>
+            </article>
+            <article class="context-object">
+              <span>当前剧本</span><b>雨幕档案 · v7</b><small>定稿</small>
+            </article>
+            <article class="context-object">
+              <span>当前分集</span><b>EP03 · 雨夜电梯</b><small>待制作</small>
+            </article>
+          </div>
+          <div class="context-section">
+            <div class="context-section-head">
+              <span>当前资产</span><span>3 项</span>
+            </div>
+            <article class="context-object">
+              <span>角色</span><b>江舟 · v2</b><small>已选</small>
+            </article>
+            <article class="context-object">
+              <span>场景</span><b>旧电梯间 · v1</b><small>已选</small>
+            </article>
+            <article class="context-object">
+              <span>道具</span><b>铜钥匙 · v1</b><small>已选</small>
+            </article>
+          </div>
+          <section class="context-section">
+            <div class="context-section-head">
+              <span>已选 Skill</span><span>版本化</span>
+            </div>
+            <article class="context-object">
+              <span>character-extraction</span><b>角色提取</b
+              ><small>v1 · 允许</small>
+            </article>
+          </section>
+          <div class="context-callout">
+            <b>需要 API/持久化扩展</b>
+            Agent Session 当前仅保存 project_id、Profile、Tool Scope、Skill
+            allowlist 与预算，没有当前剧本、分集或资产引用字段。
+          </div>
+        </aside>
+
+        <main class="studio-main">
+          <header class="studio-page-head">
+            <div>
+              <p class="eyebrow">AGENT STUDIO / RUN + STEP + APPROVAL</p>
+              <h1>助手工作室</h1>
+              <p>
+                深度查看计划、步骤、审批、事件与恢复；日常页面只保留对象快捷动作和可收起面板。
+              </p>
+            </div>
+            <div class="head-actions">
+              <button class="button ghost" type="button">运行诊断 →</button>
+              <button class="button" type="button" data-close-agent>
+                返回项目
+              </button>
+            </div>
+          </header>
+
+          <section class="goal-card">
+            <h2>目标：补齐 EP03 角色档案并建立引用节点</h2>
+            <p>
+              基于当前剧本、EP03
+              与所选资产生成受控计划。写入和高成本动作会暂停并请求审批。
+            </p>
+          </section>
+
+          <div class="studio-content">
+            <section class="studio-context-banner">
+              <span class="wide"
+                >上下文来自左侧选择；模型不能伪造项目、租户或权限字段。</span
+              >
+              <span>雨幕档案</span>
+              <span>剧本 v7</span>
+              <span>EP03</span>
+              <span>江舟</span>
+              <span>旧电梯间</span>
+              <span>铜钥匙</span>
+              <span>角色提取 · Skill</span>
+              <span class="extension">对象级持久化待扩展</span>
+            </section>
+
+            <section class="panel-section">
+              <div class="panel-section-head">
+                <b>执行计划摘要</b>
+                <small>仅展示可观察步骤，不展示隐式思维链</small>
+              </div>
+              <ol class="plan-list">
+                <li>
+                  <span class="step-mark done">✓</span>
+                  <div>
+                    <b>读取项目上下文</b>
+                    <p>项目、剧本、EP03 与资产引用已完成读取。</p>
+                  </div>
+                  <em>已完成</em>
+                </li>
+                <li>
+                  <span class="step-mark current">2</span>
+                  <div>
+                    <b>创建 2 个角色草案并关联 EP03</b>
+                    <p>写操作受 Policy Gate 控制，当前等待人工审批。</p>
+                  </div>
+                  <em>待审批</em>
+                </li>
+                <li>
+                  <span class="step-mark">3</span>
+                  <div>
+                    <b>创建 Workflow 业务引用节点</b>
+                    <p>通过授权命令服务写入，不修改 Canvas JSON。</p>
+                  </div>
+                  <em>未开始</em>
+                </li>
+                <li>
+                  <span class="step-mark">4</span>
+                  <div>
+                    <b>汇总结果并返回业务对象</b>
+                    <p>完成后可定位到角色、分集、场景、道具与工作流。</p>
+                  </div>
+                  <em>未开始</em>
+                </li>
+              </ol>
+            </section>
+
+            <section class="phase-block" data-phase-block="approval">
+              <div class="panel-section approval-card">
+                <div class="approval-head">
+                  <div>
+                    <b>批准：创建 2 个角色草案并关联 EP03</b>
+                    <p>
+                      业务语言优先；详细 JSON
+                      收起，审批只覆盖当前已声明的两次写入。
+                    </p>
+                  </div>
+                  <span class="context-pill warning">等待审批</span>
+                </div>
+                <div class="approval-facts">
+                  <div class="approval-fact">
+                    <span>将创建什么</span>
+                    <strong
+                      >角色「林遥」「周岑」的草稿档案，并加入 EP03
+                      引用。</strong
+                    >
+                  </div>
+                  <div class="approval-fact">
+                    <span>影响哪些对象</span>
+                    <strong
+                      >EP03 · 剧本 v7 · 角色草案 2 个 · Workflow 引用节点 2
+                      个</strong
+                    >
+                  </div>
+                  <div class="approval-fact">
+                    <span>是否产生额外成本</span>
+                    <strong
+                      >可能产生文本模型用量；金额与额度差额尚未接入，不在原型中虚构。</strong
+                    >
+                  </div>
+                  <div class="approval-fact">
+                    <span>是否可撤销</span>
+                    <strong
+                      >可拒绝；批准后生成新草稿，不覆盖已定稿对象，可从版本记录撤回。</strong
+                    >
+                  </div>
+                </div>
+                <details class="technical-details">
+                  <summary>技术参数与 Tool Manifest（折叠）</summary>
+                  <pre>
+tool: asset.create_character
+tool_version: v1
+risk: guarded_write
+context_extension_required: true
+parameter_summary: design-preview</pre>
+                </details>
+                <div class="approval-actions">
+                  <button
+                    class="button tiny"
+                    type="button"
+                    data-show-phase="plan"
+                  >
+                    拒绝（预览）
+                  </button>
+                  <button
+                    class="button primary tiny"
+                    type="button"
+                    data-show-phase="completed"
+                  >
+                    批准当前操作（预览）
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <section class="phase-block" data-phase-block="completed">
+              <div class="panel-section result-card">
+                <div class="panel-section-head">
+                  <b>完成结果与对象跳转</b>
+                  <span class="context-pill success">已完成</span>
+                </div>
+                <div class="result-body">
+                  <h3>2 个角色草案已创建，EP03 引用已更新</h3>
+                  <p>
+                    Workflow 新增 2 个业务引用节点；业务对象与画布引用保持一致。
+                  </p>
+                  <div class="jump-links">
+                    <a href="#">EP03 雨夜电梯 →</a>
+                    <a href="#">林遥 · 角色草案 →</a>
+                    <a href="#">周岑 · 角色草案 →</a>
+                    <a href="#">旧电梯间 →</a>
+                    <a href="#">铜钥匙 →</a>
+                    <a href="#">工作流引用 →</a>
+                  </div>
+                  <div class="extension-note">
+                    需要 Result Reference：当前 Run 只有文本
+                    result_summary，无法可靠生成对象级跳转链接。
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <aside class="studio-trace">
+          <header class="trace-head">
+            <div>
+              <p class="eyebrow">RUN / TRACE</p>
+              <h2>执行记录</h2>
+            </div>
+            <span class="context-pill info">尝试 1 / 2</span>
+          </header>
+          <div class="trace-body">
+            <div class="run-metrics">
+              <div class="metric"><span>运行状态</span><b>等待审批</b></div>
+              <div class="metric"><span>Steps</span><b>4 / 7</b></div>
+              <div class="metric"><span>Token</span><b>设计预览</b></div>
+              <div class="metric"><span>取消</span><b>可用</b></div>
+            </div>
+
+            <section class="panel-section">
+              <div class="panel-section-head">
+                <b>步骤</b><small>持久记录</small>
+              </div>
+              <ol class="timeline">
+                <li>
+                  <span class="dot done"></span>
+                  <div>
+                    <b>读取项目上下文</b><span>project.get_context</span>
+                  </div>
+                  <time>18:41:02</time>
+                </li>
+                <li>
+                  <span class="dot done"></span>
+                  <div>
+                    <b>读取 EP03 与资产</b><span>script / episode / asset</span>
+                  </div>
+                  <time>18:41:04</time>
+                </li>
+                <li>
+                  <span class="dot done"></span>
+                  <div><b>生成计划</b><span>模型步骤 · 摘要可见</span></div>
+                  <time>18:41:10</time>
+                </li>
+                <li>
+                  <span class="dot current"></span>
+                  <div>
+                    <b>等待人工审批</b><span>asset.create_character</span>
+                  </div>
+                  <time>18:41:12</time>
+                </li>
+              </ol>
+            </section>
+
+            <section class="panel-section">
+              <div class="panel-section-head">
+                <b>事件</b><small>只追加</small>
+              </div>
+              <div class="event-log">
+                <div class="event-row">
+                  <code>07</code><span>approval.requested</span>
+                </div>
+                <div class="event-row">
+                  <code>06</code><span>step.succeeded</span>
+                </div>
+                <div class="event-row">
+                  <code>05</code><span>model.completed</span>
+                </div>
+                <div class="event-row">
+                  <code>04</code><span>project.context.loaded</span>
+                </div>
+                <div class="event-row">
+                  <code>03</code><span>episode.context.loaded</span>
+                </div>
+                <div class="event-row">
+                  <code>02</code><span>asset.context.loaded</span>
+                </div>
+                <div class="event-row">
+                  <code>01</code><span>run.queued</span>
+                </div>
+              </div>
+            </section>
+
+            <button class="diagnostic-link" type="button">
+              <span>AI 运行中心 · Profile / Tool / MCP 诊断</span>
+              <span>→</span>
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <button class="mobile-agent-button" type="button" data-open-agent>
+        助手 <b>1</b>
+      </button>
+    </div>
+
+    <script>
+      (() => {
+        const body = document.body;
+        const workspaceShell = document.querySelector(".workspace-shell");
+        const validFrames = new Set(["A", "B"]);
+        const validViews = new Set([
+          "overview",
+          "create",
+          "assets",
+          "advanced",
+        ]);
+        const validPhases = new Set(["plan", "approval", "completed"]);
+        const query = new URLSearchParams(window.location.search);
+
+        function readChoice(key, fallback, valid) {
+          const value = query.get(key);
+          return value && valid.has(value) ? value : fallback;
+        }
+
+        const state = {
+          frame: readChoice("frame", "A", validFrames),
+          view: readChoice("view", "overview", validViews),
+          agent: query.get("agent") === "expanded" ? "expanded" : "collapsed",
+          phase: readChoice("phase", "plan", validPhases),
+          context: query.get("context") === "none" ? "none" : "project",
+        };
+
+        function syncNavigation() {
+          const activeNav = state.frame === "B" ? "assistant" : state.view;
+          document.querySelectorAll("[data-nav]").forEach((button) => {
+            const active = button.dataset.nav === activeNav;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-current", active ? "page" : "false");
+          });
+          document.querySelectorAll("[data-review-frame]").forEach((button) => {
+            button.classList.toggle(
+              "active",
+              button.dataset.reviewFrame === state.frame,
+            );
+          });
+        }
+
+        function render() {
+          body.dataset.frame = state.frame;
+          body.dataset.view = state.view;
+          body.dataset.agent = state.agent;
+          body.dataset.phase = state.phase;
+          body.dataset.context = state.context;
+          workspaceShell.classList.toggle(
+            "agent-open",
+            state.agent === "expanded",
+          );
+          document.getElementById("project-name").textContent =
+            state.context === "none" ? "选择项目" : "雨幕档案";
+          document.getElementById("project-meta").textContent =
+            state.context === "none"
+              ? "尚未进入项目工作区"
+              : "剧情短剧 · 12 集 · 90 秒";
+
+          document.querySelectorAll("[data-view-panel]").forEach((panel) => {
+            panel.classList.toggle(
+              "active",
+              panel.dataset.viewPanel === state.view,
+            );
+          });
+
+          document.querySelectorAll("[data-subnav]").forEach((nav) => {
+            const visible =
+              state.frame === "A" &&
+              state.view === nav.dataset.subnav &&
+              body.dataset.agent !== "expanded";
+            nav.hidden = !visible;
+          });
+
+          document.querySelectorAll(".phase-block").forEach((block) => {
+            block.classList.toggle(
+              "visible",
+              block.dataset.phaseBlock === state.phase,
+            );
+          });
+          syncNavigation();
+        }
+
+        function navigate(nextView) {
+          state.frame = "A";
+          state.view = nextView;
+          if (nextView === "assistant") {
+            state.frame = "B";
+            state.view = "overview";
+          }
+          render();
+        }
+
+        document.querySelectorAll("[data-review-frame]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.frame = button.dataset.reviewFrame;
+            state.view = state.frame === "B" ? "overview" : state.view;
+            state.agent = state.frame === "B" ? "collapsed" : state.agent;
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-nav]").forEach((button) => {
+          button.addEventListener("click", () => navigate(button.dataset.nav));
+        });
+
+        document.querySelectorAll("[data-quick-object]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.frame = "A";
+            state.agent = "expanded";
+            state.phase = "plan";
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-open-agent]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.agent = "expanded";
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-close-agent]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (state.frame === "B") {
+              state.frame = "A";
+              state.view = "overview";
+            }
+            state.agent = "collapsed";
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-show-phase]").forEach((button) => {
+          button.addEventListener("click", () => {
+            state.phase = button.dataset.showPhase;
+            if (state.frame === "A") state.agent = "expanded";
+            render();
+          });
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

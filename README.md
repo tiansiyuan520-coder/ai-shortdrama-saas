@@ -129,6 +129,10 @@ $env:AGENT_THINKING_ENABLED="false"
 - [第四阶段 Agent 智能系统执行报告](docs/第四阶段Agent智能系统执行报告.md)
 - [UI/UX 升级阶段规划](docs/UIUX升级阶段规划.md)
 - [短剧制作平台交互调研与工作台调整建议](docs/短剧制作平台交互调研与工作台调整建议.md)
+- [V1 工作区交互参考清单](docs/V1工作区交互参考清单.md)
+- [V1 工作区信息架构审计](docs/V1工作区信息架构审计.md)
+- [V1 工作区交互线框评审](docs/V1工作区交互线框评审.md)
+- [V1 工作区交互线框（设计预览）](docs/prototypes/v1-workspace-wireframe.html)
 - [设计系统开发说明](docs/design-system/README.md)
 - [视觉方向与原则](docs/design-system/01-视觉方向与原则.md)
 - [设计 Token](docs/design-system/02-设计Token.md)
@@ -157,7 +161,7 @@ UI/UX 基础已通过 PR #4 合并到 `main`，并从合并后的 `main` 创建 
 
 第四阶段真实端到端已通过：DeepSeek `deepseek-flash` 在正式 Worker 中创建 1 个剧本、3 个分集和 3 个角色，并通过 Canvas Command Service 创建真实业务引用节点；审批、拒绝、取消、跨项目、SSE、Worker 重启和刷新恢复均验证通过。执行报告和验收 JSON 已更新为“通过”。
 
-第四阶段通过 [PR #5](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/5) 普通 merge commit `0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4` 合并到 `main`。PR CI run `46257276039` 和合并后 `main` CI run `46257413290` 的 Frontend、Backend、Compose configuration 三项均成功。第四阶段已封板；未进入第五阶段，未开始 V1 工作区信息架构调整，不开发 GPU/ComfyUI、视频合成或计费。
+第四阶段通过 [PR #5](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/5) 普通 merge commit `0e9a0c8301e784f1afaeec8ec5a555a4f7cd04b4` 合并到 `main`。PR CI run `46257276039` 和合并后 `main` CI run `46257413290` 的 Frontend、Backend、Compose configuration 三项均成功。第四阶段已封板。项目负责人已确认 V1 五组项目导航、默认概览、Agent 三种表面和高级层归属；当前在 `design/v1-workspace-wireframe` 完成设计材料封板、CI 和 PR 收口，尚未进入正式 V1 页面实现，未投入 Agent 上下文 API 或数据库，未进入第五阶段，不开发 GPU/ComfyUI、视频合成或计费。
 
 ## 安全原则
 
