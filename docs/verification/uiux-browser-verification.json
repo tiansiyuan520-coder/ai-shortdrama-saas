@@ -1,0 +1,200 @@
+{
+  "generated_at": "2026-11-29T13:18:00+08:00",
+  "branch": "design/ui-foundation",
+  "visual_direction": "dark-production-studio",
+  "reference_files": [
+    "D:\\AI片场\\prototype\\片场工作台.html",
+    "C:\\Users\\Administrator\\.codex\\visualizations\\2026\\11\\28\\01a22224-a13f-7310-8768-a2948203e41d\\studio-production-dark.html"
+  ],
+  "reference_usage": "visual-analysis-only",
+  "viewports": {
+    "1440x900": {
+      "inner_width": 1440,
+      "scroll_width": 1425,
+      "screenshot": "docs/verification/uiux-design-system-1440x900.png",
+      "navigation_screenshot": "docs/verification/uiux-nav-projects-1440x900.png"
+    },
+    "1280x800": {
+      "inner_width": 1280,
+      "scroll_width": 1265,
+      "screenshot": "docs/verification/uiux-design-system-1280x800.png",
+      "navigation_screenshot": "docs/verification/uiux-nav-projects-1280x800.png"
+    },
+    "768x1024": {
+      "inner_width": 768,
+      "scroll_width": 753,
+      "screenshot": "docs/verification/uiux-design-system-768x1024.png",
+      "navigation_screenshot": "docs/verification/uiux-nav-projects-768x1024.png",
+      "capture_note": "The in-app-browser capture is limited to its visible panel height; the exact 768x1024 viewport was verified through innerWidth/innerHeight and DOM overflow metrics."
+    },
+    "390x844": {
+      "inner_width": 390,
+      "inner_height": 844,
+      "scroll_width": 375,
+      "commandbar_height": 60,
+      "screenshot": "docs/verification/uiux-design-system-390x844.png",
+      "workspace_screenshot": "docs/verification/uiux-design-system-workspace-390x844.png",
+      "navigation_screenshot": "docs/verification/uiux-nav-projects-390x844.png",
+      "navigation_main_top": 131.68,
+      "navigation_rail_height": 71.68
+    }
+  },
+  "overflows": {
+    "desktop": false,
+    "laptop": false,
+    "tablet": false,
+    "phone": false
+  },
+  "responsive_rules": {
+    "desktop_context_rail": "visible",
+    "laptop_context_rail": "visible",
+    "tablet_context_rail": "hidden",
+    "phone_context_rail": "hidden",
+    "phone_ai_entry": "hidden",
+    "phone_rail": "sticky horizontal navigation"
+  },
+  "product_navigation": {
+    "without_project": [
+      "项目",
+      "任务：即将开放",
+      "助手：第四阶段",
+      "账户：未开放"
+    ],
+    "with_project": [
+      "项目",
+      "资产",
+      "工作流",
+      "任务：即将开放",
+      "助手：第四阶段",
+      "账户：未开放"
+    ],
+    "assets_route": "project-characters",
+    "workflows_route": "project-workflows",
+    "assets_navigation_result": "http://127.0.0.1:5173/projects/f2ef31c8-f197-4541-8e06-0e5d7c052746/characters",
+    "workflows_navigation_result": "http://127.0.0.1:5173/projects/f2ef31c8-f197-4541-8e06-0e5d7c052746/workflows",
+    "project_return_result": "http://127.0.0.1:5173/",
+    "disabled_items_have_visible_text": true,
+    "development_pages_in_product_navigation": false,
+    "production_navigation": "项目 / 任务：即将开放 / 助手：第四阶段 / 账户：未开放",
+    "desktop_scroll_width": 1440,
+    "laptop_scroll_width": 1280,
+    "tablet_scroll_width": 768,
+    "phone_scroll_width": 375
+  },
+  "development_direct_routes": {
+    "/status": "accessible",
+    "/foundation": "accessible",
+    "/canvas-lab": "accessible",
+    "/design-system": "accessible"
+  },
+  "contrast": {
+    "primary_text_on_app_background": 17.39,
+    "secondary_text_on_panel": 7.26,
+    "tertiary_text_on_panel": 3.58,
+    "primary_button_text_on_amber": 9.11,
+    "secondary_button_text_on_raised_surface": 15.38,
+    "error_alert_text": 5.79,
+    "warning_alert_text": 8.06,
+    "success_alert_text": 7.34,
+    "info_alert_text": 6.99,
+    "focus_ring_on_background": 11.92,
+    "focus_ring_on_panel": 11.13,
+    "empty_state_title": 16.24,
+    "loading_state_title": 16.24,
+    "error_state_description": 6.32
+  },
+  "keyboard": {
+    "focus_visible": {
+      "active_element": "新建 button",
+      "outline_color": "rgb(240, 192, 130)",
+      "outline_width": "2.66667px",
+      "outline_offset": "2px"
+    },
+    "dialog": {
+      "aria_modal": "true",
+      "initial_focus": "关闭弹窗",
+      "shift_tab_wraps_to": "确认",
+      "tab_wraps_to": "关闭弹窗",
+      "escape_closes": true,
+      "focus_returns_to": "打开示例弹窗"
+    },
+    "tabs_arrow_right": "分集",
+    "closable_alert": {
+      "before": 4,
+      "after": 3
+    }
+  },
+  "reduced_motion": {
+    "css_media_rules_detected": 2,
+    "animation_disabled_by_media_query": true
+  },
+  "browser_console": {
+    "console_errors": [],
+    "page_errors": []
+  },
+  "build": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "5 files / 17 tests passed",
+    "production_build": "passed / 129 modules transformed",
+    "product_navigation_tests": "5 passed"
+  },
+  "page_regression": {
+    "projects": {
+      "create": "passed",
+      "edit": "passed",
+      "refresh": "passed",
+      "delete_confirmation_opened": true,
+      "delete_confirmation_cancelled": true,
+      "empty_state": "component verified",
+      "error_state": "component verified"
+    },
+    "workflows": {
+      "empty": "passed and screenshot captured",
+      "create": "passed",
+      "editor_load": "passed",
+      "edit": "passed",
+      "refresh": "passed",
+      "delete_confirmation_opened": true,
+      "delete_confirmation_cancelled": true,
+      "error_state": "passed and screenshot captured"
+    },
+    "status_page": "loaded",
+    "canvas_lab": "loaded",
+    "workflow_editor": "loaded without console errors"
+  },
+  "temporary_data": {
+    "project_id": "5e6ec317-db39-46cb-b02c-bdcda9031d91",
+    "project_delete_http_status": 204,
+    "projects_remaining": 2,
+    "cleanup_passed": true
+  },
+  "compose": {
+    "frontend": "healthy",
+    "backend": "healthy",
+    "postgres": "healthy",
+    "redis": "healthy",
+    "design_system_http": 200,
+    "alembic": "20261129_0004 (head)"
+  },
+  "screenshots": [
+    "docs/verification/uiux-before-projects.png",
+    "docs/verification/uiux-before-workflows.png",
+    "docs/verification/uiux-after-projects.png",
+    "docs/verification/uiux-after-projects-1280x800.png",
+    "docs/verification/uiux-after-workflows.png",
+    "docs/verification/uiux-after-workflows-1280x800.png",
+    "docs/verification/uiux-dark-components.png",
+    "docs/verification/uiux-dark-workflow-editor.png",
+    "docs/verification/uiux-focus-visible.png",
+    "docs/verification/uiux-workflows-empty.png",
+    "docs/verification/uiux-workflows-error.png",
+    "docs/verification/uiux-nav-projects-1440x900.png",
+    "docs/verification/uiux-nav-projects-1280x800.png",
+    "docs/verification/uiux-nav-projects-768x1024.png",
+    "docs/verification/uiux-nav-projects-390x844.png",
+    "docs/verification/uiux-nav-project-context-1440x900.png",
+    "docs/verification/uiux-nav-project-context-390x844.png",
+    "docs/verification/uiux-nav-production-projects.png"
+  ]
+}

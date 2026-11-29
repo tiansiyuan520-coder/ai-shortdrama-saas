@@ -81,6 +81,12 @@ const router = createRouter({
       component: () => import("../pages/CanvasLabPage.vue"),
       meta: { title: "画布验证" },
     },
+    {
+      path: "/design-system",
+      name: "design-system",
+      component: () => import("../pages/DesignSystemPage.vue"),
+      meta: { title: "设计系统预览" },
+    },
   ],
   scrollBehavior: () => ({ top: 0 }),
 });

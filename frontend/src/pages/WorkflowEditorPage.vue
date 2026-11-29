@@ -1776,8 +1776,8 @@ watch(
   padding: 0.8rem 0.9rem;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 12px 36px rgba(25, 42, 35, 0.08);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-float);
 }
 
 .workflow-title-block {
@@ -1815,8 +1815,9 @@ watch(
   margin-right: 0.35rem;
   padding: 0.35rem 0.65rem;
   border-radius: 999px;
-  color: var(--green);
-  background: rgba(31, 122, 90, 0.08);
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success-text);
+  background: var(--color-success-background);
   font-size: 0.76rem;
 }
 
@@ -1829,13 +1830,15 @@ watch(
 
 .save-state--busy,
 .save-state--dirty {
-  color: #9a5a1b;
-  background: rgba(232, 111, 58, 0.1);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning-text);
+  background: var(--color-warning-background);
 }
 
 .save-state--error {
-  color: #b42318;
-  background: #fff0ee;
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-text);
+  background: var(--color-danger-background);
 }
 
 .toolbar-button {
@@ -1847,12 +1850,12 @@ watch(
   border: 1px solid var(--line);
   border-radius: 9px;
   color: var(--ink);
-  background: white;
+  background: var(--color-surface-panel);
   cursor: pointer;
 }
 
 .toolbar-button:hover {
-  border-color: rgba(232, 111, 58, 0.42);
+  border-color: var(--color-focus-ring);
 }
 
 .toolbar-button--text {
@@ -1884,17 +1887,17 @@ watch(
   gap: 0.75rem;
   max-width: 420px;
   padding: 0.75rem 0.9rem;
-  border: 1px solid rgba(31, 122, 90, 0.2);
+  border: 1px solid var(--color-success-border);
   border-radius: 12px;
-  background: #193f32;
-  color: white;
-  box-shadow: 0 16px 40px rgba(11, 35, 27, 0.28);
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-dropdown);
   font-size: 0.82rem;
 }
 
 .editor-toast button {
   border: 0;
-  color: white;
+  color: var(--color-text-primary);
   background: transparent;
   cursor: pointer;
 }
@@ -1907,15 +1910,15 @@ watch(
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 22px;
-  background: #fbfcfa;
-  box-shadow: 0 18px 50px rgba(25, 42, 35, 0.1);
+  background: var(--color-surface-editor);
+  box-shadow: var(--shadow-float);
 }
 
 .workflow-palette,
 .workflow-inspector {
   min-height: 0;
   overflow: auto;
-  background: rgba(250, 251, 247, 0.96);
+  background: var(--color-surface-panel);
 }
 
 .workflow-palette {
@@ -1950,7 +1953,7 @@ watch(
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
   color: var(--muted);
-  background: #edf2ea;
+  background: var(--color-bg-deep);
   font-size: 0.72rem;
 }
 
@@ -1962,7 +1965,7 @@ watch(
   padding: 0.55rem 0.65rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: white;
+  background: var(--color-surface-raised);
 }
 
 .palette-search input {
@@ -1994,7 +1997,7 @@ watch(
 }
 
 .palette-category:hover {
-  background: white;
+  background: var(--color-surface-raised);
 }
 
 .palette-category span {
@@ -2025,13 +2028,13 @@ watch(
   padding: 0.55rem;
   border: 1px solid transparent;
   border-radius: 10px;
-  background: white;
+  background: var(--color-surface-raised);
   text-align: left;
   cursor: pointer;
 }
 
 .palette-node:hover {
-  border-color: rgba(232, 111, 58, 0.36);
+  border-color: var(--color-focus-ring);
   transform: translateX(1px);
 }
 
@@ -2041,8 +2044,8 @@ watch(
   height: 1.8rem;
   place-items: center;
   border-radius: 7px;
-  color: white;
-  background: #1f7a5a;
+  color: var(--color-text-on-accent);
+  background: var(--color-action-primary);
   font-size: 0.78rem;
   font-weight: 750;
 }
@@ -2083,33 +2086,34 @@ watch(
 .workflow-canvas {
   position: relative;
   min-width: 0;
-  background: #f7f9f5;
+  background: var(--color-surface-canvas);
 }
 
 .workflow-canvas :deep(.vue-flow) {
   background:
-    radial-gradient(circle at 50% 20%, rgba(31, 122, 90, 0.05), transparent 25rem), #f7f9f5;
+    radial-gradient(circle at 50% 20%, var(--color-action-soft), transparent 25rem),
+    var(--color-surface-canvas);
 }
 
 .workflow-node-card {
   width: 270px;
   overflow: visible;
-  border: 1px solid rgba(24, 34, 31, 0.16);
+  border: 1px solid var(--color-border-strong);
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.97);
-  box-shadow: 0 12px 28px rgba(25, 42, 35, 0.12);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-float);
 }
 
 .workflow-node-card.selected {
   border-color: var(--accent);
   box-shadow:
-    0 0 0 2px rgba(232, 111, 58, 0.18),
-    0 16px 34px rgba(25, 42, 35, 0.15);
+    0 0 0 2px var(--color-action-soft-strong),
+    var(--shadow-float);
 }
 
 .workflow-node-card.orphaned {
-  border-color: #d64545;
-  background: #fff9f8;
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-background);
 }
 
 .workflow-node-card__header {
@@ -2119,7 +2123,7 @@ watch(
   padding: 0.75rem;
   border-bottom: 1px solid var(--line);
   border-radius: 15px 15px 0 0;
-  background: linear-gradient(135deg, rgba(31, 122, 90, 0.1), rgba(255, 255, 255, 0.9));
+  background: var(--color-surface-panel);
 }
 
 .workflow-node-card__header small,
@@ -2148,8 +2152,8 @@ watch(
   height: 1.85rem;
   place-items: center;
   border-radius: 7px;
-  color: white;
-  background: #1f7a5a;
+  color: var(--color-text-on-accent);
+  background: var(--color-action-primary);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -2158,7 +2162,7 @@ watch(
   width: 0.55rem;
   height: 0.55rem;
   border-radius: 50%;
-  background: #1f7a5a;
+  background: var(--color-status-success);
 }
 
 .workflow-node-card__body {
@@ -2227,12 +2231,12 @@ watch(
 .workflow-handle {
   width: 9px;
   height: 9px;
-  border: 2px solid white;
-  background: #1f7a5a;
+  border: 2px solid var(--color-text-primary);
+  background: var(--color-status-success);
 }
 
 .workflow-handle--source {
-  background: #e86f3a;
+  background: var(--color-action-primary);
 }
 
 .canvas-statusbar {
@@ -2246,7 +2250,7 @@ watch(
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--color-surface-raised);
   font-size: 0.65rem;
 }
 
@@ -2377,8 +2381,8 @@ watch(
   padding: 0.35rem;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.98);
-  box-shadow: 0 18px 40px rgba(18, 35, 28, 0.18);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-dropdown);
 }
 
 .workflow-context-menu button {
@@ -2391,11 +2395,11 @@ watch(
 }
 
 .workflow-context-menu button:hover {
-  background: #f3f6f1;
+  background: var(--color-bg-deep);
 }
 
 .workflow-context-menu button.danger {
-  color: #b42318;
+  color: var(--color-danger-text);
 }
 
 .workflow-context-menu hr {
@@ -2412,13 +2416,15 @@ watch(
   margin-bottom: 0.8rem;
   padding: 0.8rem;
   border-radius: 10px;
-  color: #166534;
-  background: #ecfdf3;
+  border: 1px solid var(--color-success-border);
+  color: var(--color-success-text);
+  background: var(--color-success-background);
 }
 
 .validation-summary.invalid {
-  color: #b42318;
-  background: #fff1f0;
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-text);
+  background: var(--color-danger-background);
 }
 
 .issue-list {
@@ -2433,25 +2439,25 @@ watch(
   grid-template-columns: auto 1fr;
   gap: 0.25rem 0.7rem;
   padding: 0.7rem;
-  border: 1px solid #f1c7c3;
+  border: 1px solid var(--color-danger-border);
   border-radius: 10px;
-  background: #fffafa;
+  background: var(--color-danger-background);
   text-align: left;
   cursor: pointer;
 }
 
 .issue-list button.warning {
-  border-color: #ead6ad;
-  background: #fffcf3;
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-background);
 }
 
 .issue-list button span {
-  color: #b42318;
+  color: var(--color-danger-text);
   font-size: 0.68rem;
 }
 
 .issue-list button.warning span {
-  color: #9a5a1b;
+  color: var(--color-warning-text);
 }
 
 .issue-list button strong {

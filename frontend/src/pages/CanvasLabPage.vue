@@ -16,6 +16,8 @@ import {
 } from "@xyflow/vue";
 import { computed, ref } from "vue";
 
+import { UiButton } from "../design-system";
+
 type LabNodeData = {
   label: string;
   kind: "source" | "business" | "task";
@@ -113,8 +115,8 @@ function clearCanvas() {
       <p>仅验证节点创建、拖拽、连线、缩放和平移，以及业务引用数据读取。这里不是正式业务画布。</p>
     </div>
     <div class="hero-actions">
-      <el-button type="primary" @click="addDemoNode">添加节点</el-button>
-      <el-button @click="clearCanvas">清空验证画布</el-button>
+      <UiButton @click="addDemoNode">添加节点</UiButton>
+      <UiButton variant="secondary" @click="clearCanvas">清空验证画布</UiButton>
     </div>
   </section>
 

@@ -2,9 +2,16 @@
 import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import AppDialog from "../features/studio/components/AppDialog.vue";
+import {
+  UiAlert,
+  UiButton,
+  UiDialog,
+  UiEmptyState,
+  UiErrorState,
+  UiLoadingState,
+  UiStatusBadge,
+} from "../design-system";
 import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
-import StatePanel from "../features/studio/components/StatePanel.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { studioApi } from "../features/studio/api";
 import { errorMessage, formatDate } from "../features/studio/format";
@@ -19,7 +26,8 @@ const project = ref<Project | null>(null);
 const workflows = ref<Workflow[]>([]);
 const loading = ref(true);
 const saving = ref(false);
-const error = ref("");
+const loadError = ref("");
+const actionError = ref("");
 const createOpen = ref(false);
 const editOpen = ref(false);
 const copyOpen = ref(false);
@@ -29,7 +37,7 @@ const form = reactive({ name: "", description: "" });
 
 async function load() {
   loading.value = true;
-  error.value = "";
+  loadError.value = "";
   try {
     const [projectData, workflowData] = await Promise.all([
       studioApi.getProject(projectId.value),
@@ -38,7 +46,7 @@ async function load() {
     project.value = projectData;
     workflows.value = workflowData.items;
   } catch (cause) {
-    error.value = errorMessage(cause);
+    loadError.value = errorMessage(cause);
   } finally {
     loading.value = false;
   }
@@ -46,11 +54,13 @@ async function load() {
 
 function openCreate() {
   Object.assign(form, { name: "", description: "" });
+  actionError.value = "";
   createOpen.value = true;
 }
 
 function openCopy(workflow: Workflow) {
   selected.value = workflow;
+  actionError.value = "";
   Object.assign(form, {
     name: `${workflow.name} · 副本`,
     description: workflow.description,
@@ -60,17 +70,18 @@ function openCopy(workflow: Workflow) {
 
 function openEdit(workflow: Workflow) {
   selected.value = workflow;
+  actionError.value = "";
   Object.assign(form, { name: workflow.name, description: workflow.description });
   editOpen.value = true;
 }
 
 async function createWorkflow() {
   if (!form.name.trim()) {
-    error.value = "请输入工作流名称";
+    actionError.value = "请输入工作流名称";
     return;
   }
   saving.value = true;
-  error.value = "";
+  actionError.value = "";
   try {
     const created = await workflowApi.createWorkflow(projectId.value, {
       name: form.name.trim(),
@@ -82,7 +93,7 @@ async function createWorkflow() {
       params: { projectId: projectId.value, workflowId: created.id },
     });
   } catch (cause) {
-    error.value = errorMessage(cause);
+    actionError.value = errorMessage(cause);
   } finally {
     saving.value = false;
   }
@@ -100,7 +111,7 @@ async function updateWorkflow() {
     if (index >= 0) workflows.value[index] = updated;
     editOpen.value = false;
   } catch (cause) {
-    error.value = errorMessage(cause);
+    actionError.value = errorMessage(cause);
   } finally {
     saving.value = false;
   }
@@ -117,7 +128,7 @@ async function copyWorkflow() {
       params: { projectId: projectId.value, workflowId: copied.id },
     });
   } catch (cause) {
-    error.value = errorMessage(cause);
+    actionError.value = errorMessage(cause);
   } finally {
     saving.value = false;
   }
@@ -131,10 +142,23 @@ async function deleteWorkflow() {
     workflows.value = workflows.value.filter((workflow) => workflow.id !== selected.value?.id);
     deleteOpen.value = false;
   } catch (cause) {
-    error.value = errorMessage(cause);
+    actionError.value = errorMessage(cause);
   } finally {
     saving.value = false;
   }
+}
+
+function openWorkflow(workflow: Workflow) {
+  void router.push({
+    name: "project-workflow-editor",
+    params: { projectId: projectId.value, workflowId: workflow.id },
+  });
+}
+
+function requestDelete(workflow: Workflow) {
+  selected.value = workflow;
+  actionError.value = "";
+  deleteOpen.value = true;
 }
 
 onMounted(load);
@@ -155,30 +179,27 @@ onMounted(load);
       description="用无限画布定义创作流程。节点只引用现有项目业务对象，不复制剧本、角色、场景或素材正文。"
     >
       <template #actions>
-        <button class="button-primary" type="button" :disabled="loading" @click="openCreate">
-          新建工作流
-        </button>
+        <UiButton :disabled="loading" @click="openCreate">新建工作流</UiButton>
       </template>
     </StudioPageHeader>
 
-    <div v-if="error" class="inline-alert inline-alert--error" role="alert">
-      <span>{{ error }}</span>
-      <button type="button" @click="error = ''">关闭</button>
-    </div>
-    <StatePanel v-if="loading" kind="loading" title="正在读取工作流" />
-    <StatePanel
+    <UiLoadingState v-if="loading" title="正在读取工作流" />
+    <UiErrorState v-else-if="loadError" title="工作流列表加载失败" :description="loadError">
+      <UiButton variant="secondary" @click="load">重新加载</UiButton>
+    </UiErrorState>
+    <UiEmptyState
       v-else-if="!workflows.length"
       title="这个项目还没有工作流"
-      message="先建立工作流定义，再在画布中添加项目、剧本、分集、角色、场景、道具和素材节点。"
+      description="先建立工作流定义，再在画布中添加项目、剧本、分集、角色、场景、道具和素材节点。"
     >
-      <button class="button-primary" type="button" @click="openCreate">创建工作流</button>
-    </StatePanel>
+      <UiButton @click="openCreate">创建工作流</UiButton>
+    </UiEmptyState>
 
     <div v-else class="workflow-card-grid">
       <article v-for="workflow in workflows" :key="workflow.id" class="workflow-card">
         <div class="workflow-card__top">
           <span class="workflow-mark">WF</span>
-          <span class="workflow-revision">结构修订 r{{ workflow.revision }}</span>
+          <UiStatusBadge tone="neutral" :label="`结构修订 r${workflow.revision}`" />
         </div>
         <div>
           <p class="eyebrow">无限画布 · 节点定义</p>
@@ -203,39 +224,36 @@ onMounted(load);
           <span>创建于 {{ formatDate(workflow.created_at) }}</span>
         </div>
         <div class="workflow-actions">
-          <RouterLink
-            class="button-primary"
-            :to="{
-              name: 'project-workflow-editor',
-              params: { projectId, workflowId: workflow.id },
-            }"
-          >
-            打开画布
-          </RouterLink>
-          <button class="button-secondary" type="button" @click="openEdit(workflow)">
-            编辑信息
-          </button>
-          <button class="text-button" type="button" @click="openCopy(workflow)">复制</button>
-          <button
-            class="text-button text-button--danger"
-            type="button"
-            @click="
-              selected = workflow;
-              deleteOpen = true;
-            "
+          <UiButton size="sm" @click="openWorkflow(workflow)">打开画布</UiButton>
+          <UiButton variant="secondary" size="sm" @click="openEdit(workflow)">编辑信息</UiButton>
+          <UiButton variant="ghost" size="sm" @click="openCopy(workflow)">复制</UiButton>
+          <UiButton
+            variant="ghost"
+            size="sm"
+            class="danger-text-button"
+            @click="requestDelete(workflow)"
           >
             删除
-          </button>
+          </UiButton>
         </div>
       </article>
     </div>
 
-    <AppDialog
+    <UiDialog
       :open="createOpen"
       title="新建工作流"
       description="一个项目可以拥有多个工作流；业务节点引用当前项目中的真实业务对象。"
       @close="createOpen = false"
     >
+      <UiAlert
+        v-if="actionError"
+        class="dialog-alert"
+        tone="error"
+        title="无法创建工作流"
+        :message="actionError"
+        closable
+        @close="actionError = ''"
+      />
       <form class="studio-form" @submit.prevent="createWorkflow">
         <label class="field field--full">
           <span>工作流名称 *</span>
@@ -246,15 +264,24 @@ onMounted(load);
           <textarea v-model="form.description" rows="4" maxlength="20000" />
         </label>
         <div class="form-actions">
-          <button class="button-secondary" type="button" @click="createOpen = false">取消</button>
-          <button class="button-primary" type="submit" :disabled="saving">
+          <UiButton variant="secondary" type="button" @click="createOpen = false">取消</UiButton>
+          <UiButton type="submit" :loading="saving">
             {{ saving ? "创建中…" : "创建并打开" }}
-          </button>
+          </UiButton>
         </div>
       </form>
-    </AppDialog>
+    </UiDialog>
 
-    <AppDialog :open="editOpen" title="编辑工作流信息" @close="editOpen = false">
+    <UiDialog :open="editOpen" title="编辑工作流信息" @close="editOpen = false">
+      <UiAlert
+        v-if="actionError"
+        class="dialog-alert"
+        tone="error"
+        title="无法保存工作流信息"
+        :message="actionError"
+        closable
+        @close="actionError = ''"
+      />
       <form class="studio-form" @submit.prevent="updateWorkflow">
         <label class="field field--full">
           <span>工作流名称 *</span>
@@ -265,13 +292,22 @@ onMounted(load);
           <textarea v-model="form.description" rows="4" maxlength="20000" />
         </label>
         <div class="form-actions">
-          <button class="button-secondary" type="button" @click="editOpen = false">取消</button>
-          <button class="button-primary" type="submit" :disabled="saving">保存信息</button>
+          <UiButton variant="secondary" type="button" @click="editOpen = false">取消</UiButton>
+          <UiButton type="submit" :loading="saving">保存信息</UiButton>
         </div>
       </form>
-    </AppDialog>
+    </UiDialog>
 
-    <AppDialog :open="copyOpen" title="复制工作流" @close="copyOpen = false">
+    <UiDialog :open="copyOpen" title="复制工作流" @close="copyOpen = false">
+      <UiAlert
+        v-if="actionError"
+        class="dialog-alert"
+        tone="error"
+        title="无法复制工作流"
+        :message="actionError"
+        closable
+        @close="actionError = ''"
+      />
       <form class="studio-form" @submit.prevent="copyWorkflow">
         <label class="field field--full">
           <span>新工作流名称 *</span>
@@ -279,45 +315,54 @@ onMounted(load);
         </label>
         <p class="dialog-note">节点、配置和连接都会生成新 ID，业务对象仍使用原有引用。</p>
         <div class="form-actions">
-          <button class="button-secondary" type="button" @click="copyOpen = false">取消</button>
-          <button class="button-primary" type="submit" :disabled="saving">创建副本</button>
+          <UiButton variant="secondary" type="button" @click="copyOpen = false">取消</UiButton>
+          <UiButton type="submit" :loading="saving">创建副本</UiButton>
         </div>
       </form>
-    </AppDialog>
+    </UiDialog>
 
-    <AppDialog :open="deleteOpen" title="删除工作流？" @close="deleteOpen = false">
+    <UiDialog :open="deleteOpen" title="删除工作流？" size="sm" @close="deleteOpen = false">
+      <UiAlert
+        v-if="actionError"
+        class="dialog-alert"
+        tone="error"
+        title="无法删除工作流"
+        :message="actionError"
+        closable
+        @close="actionError = ''"
+      />
       <div class="danger-confirm">
         <p>
           确认删除 <strong>{{ selected?.name }}</strong> 吗？只删除工作流及其节点、配置和连接，
           不会删除被引用的项目、剧本、分集、资产或素材。
         </p>
         <div class="form-actions">
-          <button class="button-secondary" type="button" @click="deleteOpen = false">取消</button>
-          <button class="button-danger" type="button" :disabled="saving" @click="deleteWorkflow">
+          <UiButton variant="secondary" type="button" @click="deleteOpen = false">取消</UiButton>
+          <UiButton variant="danger" type="button" :loading="saving" @click="deleteWorkflow">
             确认删除
-          </button>
+          </UiButton>
         </div>
       </div>
-    </AppDialog>
+    </UiDialog>
   </section>
 </template>
 
 <style scoped>
 .workflow-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--panel-width-default)), 1fr));
+  gap: var(--space-md);
 }
 
 .workflow-card {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-md);
   min-height: 300px;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: 0 14px 36px rgba(25, 42, 35, 0.07);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-primary);
+  box-shadow: var(--shadow-float);
 }
 
 .workflow-card__top,
@@ -326,7 +371,7 @@ onMounted(load);
 .workflow-stats {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: var(--space-sm);
 }
 
 .workflow-card__top {
@@ -335,67 +380,63 @@ onMounted(load);
 
 .workflow-mark {
   display: grid;
-  width: 2.7rem;
-  height: 2.7rem;
+  width: var(--control-md);
+  height: var(--control-md);
   place-items: center;
-  border-radius: 0.9rem;
-  color: white;
-  background: linear-gradient(145deg, #1f7a5a, #194733);
-  font-weight: 800;
-}
-
-.workflow-revision {
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  color: var(--muted);
-  background: #f2f5ef;
-  font-size: 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-text-inverse);
+  background: var(--color-action-primary);
+  font-weight: var(--weight-heavy);
 }
 
 .workflow-card h2 {
-  margin: 0.2rem 0 0.5rem;
-  font-size: 1.35rem;
+  margin: var(--space-xs) 0 var(--space-sm);
+  font-size: var(--text-lg);
 }
 
 .workflow-description {
   min-height: 3rem;
   margin: 0;
-  color: var(--muted);
-  line-height: 1.6;
+  color: var(--color-text-secondary);
+  line-height: var(--leading-md);
 }
 
 .workflow-stats {
   flex-wrap: wrap;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 0.85rem;
+  padding: var(--space-sm) 0;
+  border-top: 1px solid var(--color-divider);
+  border-bottom: 1px solid var(--color-divider);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 
 .workflow-stats strong {
-  color: var(--ink);
+  color: var(--color-text-primary);
 }
 
 .workflow-meta {
   flex-wrap: wrap;
   justify-content: space-between;
-  color: var(--muted);
-  font-size: 0.75rem;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
 }
 
 .workflow-actions {
   flex-wrap: wrap;
 }
 
-.workflow-actions .button-primary {
-  text-decoration: none;
+.danger-text-button {
+  color: var(--color-danger-text);
 }
 
 .dialog-note {
   grid-column: 1 / -1;
   margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.dialog-alert {
+  margin-bottom: var(--space-md);
 }
 </style>

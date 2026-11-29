@@ -1,20 +1,29 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from "vue";
-import { useRouter } from "vue-router";
+import { onMounted, reactive, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
 
+import {
+  UiAlert,
+  UiButton,
+  UiDialog,
+  UiEmptyState,
+  UiErrorState,
+  UiLoadingState,
+  UiStatusBadge,
+} from "../design-system";
 import { errorMessage, formatDate } from "../features/studio/format";
 import { studioApi } from "../features/studio/api";
 import type { ProjectInput, Project } from "../features/studio/types";
 import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from "../features/studio/types";
-import AppDialog from "../features/studio/components/AppDialog.vue";
-import StatePanel from "../features/studio/components/StatePanel.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 
 const router = useRouter();
+const route = useRoute();
 const projects = ref<Project[]>([]);
 const loading = ref(true);
 const saving = ref(false);
-const error = ref("");
+const loadError = ref("");
+const createError = ref("");
 const createOpen = ref(false);
 
 const form = reactive<ProjectInput>({
@@ -32,11 +41,11 @@ const form = reactive<ProjectInput>({
 
 async function loadProjects() {
   loading.value = true;
-  error.value = "";
+  loadError.value = "";
   try {
     projects.value = (await studioApi.listProjects()).items;
   } catch (cause) {
-    error.value = errorMessage(cause);
+    loadError.value = errorMessage(cause);
   } finally {
     loading.value = false;
   }
@@ -54,28 +63,51 @@ function openCreate() {
     status: "planning",
     project_type: "drama",
   } satisfies Record<string, unknown>);
+  createError.value = "";
   createOpen.value = true;
 }
 
 async function createProject() {
   if (!form.name.trim()) {
-    error.value = "请输入项目名称";
+    createError.value = "请输入项目名称";
     return;
   }
   saving.value = true;
-  error.value = "";
+  createError.value = "";
   try {
     const project = await studioApi.createProject(form);
     createOpen.value = false;
     await router.push({ name: "project-detail", params: { projectId: project.id } });
   } catch (cause) {
-    error.value = errorMessage(cause);
+    createError.value = errorMessage(cause);
   } finally {
     saving.value = false;
   }
 }
 
-onMounted(loadProjects);
+function projectStatusTone(status: Project["status"]) {
+  if (status === "completed") return "success";
+  if (status === "in_production") return "info";
+  if (status === "planning") return "warning";
+  return "neutral";
+}
+
+function consumeCreateRequest() {
+  if (route.query.create === "1") {
+    openCreate();
+    void router.replace({ name: "projects" });
+  }
+}
+
+watch(
+  () => route.query.create,
+  () => consumeCreateRequest(),
+);
+
+onMounted(async () => {
+  await loadProjects();
+  consumeCreateRequest();
+});
 </script>
 
 <template>
@@ -86,23 +118,21 @@ onMounted(loadProjects);
       description="管理项目、剧本、分集、角色、场景、道具与素材。所有创作资料都保存在项目数据库中。"
     >
       <template #actions>
-        <ElButton type="primary" size="large" @click="openCreate">新建短剧项目</ElButton>
+        <UiButton size="lg" @click="openCreate">新建短剧项目</UiButton>
       </template>
     </StudioPageHeader>
 
-    <div v-if="error" class="inline-alert inline-alert--error" role="alert">
-      <span>{{ error }}</span>
-      <button type="button" @click="error = ''">关闭</button>
-    </div>
-
-    <StatePanel v-if="loading" kind="loading" title="正在读取项目" message="从业务数据库加载中。" />
-    <StatePanel
+    <UiLoadingState v-if="loading" title="正在读取项目" description="从业务数据库加载项目资料。" />
+    <UiErrorState v-else-if="loadError" title="项目列表加载失败" :description="loadError">
+      <UiButton variant="secondary" @click="loadProjects">重新加载</UiButton>
+    </UiErrorState>
+    <UiEmptyState
       v-else-if="!projects.length"
       title="还没有短剧项目"
-      message="创建第一个项目后，就可以建立剧本、分集和创作资产。"
+      description="创建第一个项目后，就可以建立剧本、分集和创作资产。"
     >
-      <ElButton type="primary" @click="openCreate">创建项目</ElButton>
-    </StatePanel>
+      <UiButton @click="openCreate">创建项目</UiButton>
+    </UiEmptyState>
     <div v-else class="project-grid">
       <article
         v-for="(project, index) in projects"
@@ -111,9 +141,10 @@ onMounted(loadProjects);
         :style="{ '--delay': `${index * 40}ms` }"
       >
         <div class="project-card__topline">
-          <span class="status-pill" :data-status="project.status">
-            {{ PROJECT_STATUS_LABELS[project.status] }}
-          </span>
+          <UiStatusBadge
+            :tone="projectStatusTone(project.status)"
+            :label="PROJECT_STATUS_LABELS[project.status]"
+          />
           <span>{{ PROJECT_TYPE_LABELS[project.project_type] }}</span>
         </div>
         <h2>{{ project.name }}</h2>
@@ -142,12 +173,21 @@ onMounted(loadProjects);
       </article>
     </div>
 
-    <AppDialog
+    <UiDialog
       :open="createOpen"
       title="创建短剧项目"
       description="先建立项目容器，之后可继续添加剧本、分集和资产。"
       @close="createOpen = false"
     >
+      <UiAlert
+        v-if="createError"
+        class="dialog-alert"
+        tone="error"
+        title="无法创建项目"
+        :message="createError"
+        closable
+        @close="createError = ''"
+      />
       <form class="studio-form" @submit.prevent="createProject">
         <label class="field field--full">
           <span>项目名称 *</span>
@@ -204,12 +244,18 @@ onMounted(loadProjects);
           <input v-model.number="form.episode_duration_seconds" type="number" min="10" max="3600" />
         </label>
         <div class="form-actions">
-          <button class="button-secondary" type="button" @click="createOpen = false">取消</button>
-          <button class="button-primary" type="submit" :disabled="saving">
+          <UiButton variant="secondary" type="button" @click="createOpen = false">取消</UiButton>
+          <UiButton type="submit" :loading="saving">
             {{ saving ? "正在创建…" : "创建并进入工作台" }}
-          </button>
+          </UiButton>
         </div>
       </form>
-    </AppDialog>
+    </UiDialog>
   </section>
 </template>
+
+<style scoped>
+.dialog-alert {
+  margin-bottom: var(--space-md);
+}
+</style>
