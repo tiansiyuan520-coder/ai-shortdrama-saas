@@ -3,6 +3,7 @@ type ApiErrorBody = {
     code?: string;
     message?: string;
     request_id?: string;
+    details?: Record<string, unknown>;
   };
 };
 
@@ -10,13 +11,21 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly requestId: string | undefined;
+  readonly details: Record<string, unknown>;
 
-  constructor(status: number, message: string, code = "API_ERROR", requestId?: string) {
+  constructor(
+    status: number,
+    message: string,
+    code = "API_ERROR",
+    requestId?: string,
+    details: Record<string, unknown> = {},
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.requestId = requestId;
+    this.details = details;
   }
 }
 
@@ -57,6 +66,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         errorBody?.error?.message ?? `请求失败（HTTP ${response.status}）`,
         errorBody?.error?.code,
         errorBody?.error?.request_id,
+        errorBody?.error?.details,
       );
     }
     if (response.status === 204) {

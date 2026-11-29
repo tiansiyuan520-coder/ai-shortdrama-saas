@@ -2,9 +2,9 @@
 
 ## 1. 状态
 
-- 状态：通用约定草案
-- 更新日期：2026-11-28
-- 协议风格与实现框架待确认；本文不构成正式 API 定稿
+- 状态：通用约定 + 路线图第三阶段实际实现契约
+- 更新日期：2026-11-29
+- 协议风格：FastAPI `/api/v1` + OpenAPI；工作流章节描述当前已实现接口
 
 ## 2. 通用原则
 
@@ -60,3 +60,72 @@
 - 完成任务状态机、ComfyUI 双模式协议和计费规则评审。
 - 形成 OpenAPI 或其他机器可读接口契约（若最终选型采用）。
 - 完成后端自动化测试与权限矩阵验证方案。
+
+## 8. 路线图第三阶段工作流接口
+
+### 8.1 术语与边界
+
+- `/workflows` 是唯一持久化资源；Canvas 只指前端编辑器视图。
+- 节点布局使用 `workflow_nodes`，参数和端口配置使用 `workflow_node_configs`，连接使用 `workflow_edges`。
+- API 返回的 `execution_status` 是只读投影。本阶段统一为 `not_executable`，不存在模拟运行接口。
+- 业务引用只保存 `kind + id`；名称和状态从现有项目业务 API 读取。
+
+### 8.2 工作流管理
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/projects/{project_id}/workflows` | 查询项目工作流列表 |
+| POST | `/api/v1/projects/{project_id}/workflows` | 创建项目工作流 |
+| GET | `/api/v1/workflows/{workflow_id}` | 查询工作流摘要 |
+| PATCH | `/api/v1/workflows/{workflow_id}` | 修改名称/说明 |
+| DELETE | `/api/v1/workflows/{workflow_id}` | 软删除工作流及其布局/配置/连接 |
+| POST | `/api/v1/workflows/{workflow_id}/copy` | 复制工作流并重新映射节点、配置和边 ID |
+
+### 8.3 画布保存与读取
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/workflows/{workflow_id}/canvas` | 分页读取画布；节点页大小最大 500，边页大小最大 1,000 |
+| PUT | `/api/v1/workflows/{workflow_id}/canvas` | 乐观锁保存节点、配置、边和视口 |
+| GET | `/api/v1/workflows/{workflow_id}/validate` | 后端结构、参数、端口、引用和循环校验 |
+
+保存请求必须同时包含：
+
+- `base_revision`：服务端 revision 乐观锁。
+- `client_sequence`：客户端单调递增保存序号。
+- `idempotency_key`：单次保存幂等键。
+
+服务端按规范化 JSON 计算 SHA-256 请求摘要，覆盖除 `idempotency_key` 外的 `base_revision`、`client_sequence`、viewport、节点、配置和边。相同键且摘要一致时返回幂等成功；相同键但摘要不同返回 `409 IDEMPOTENCY_KEY_REUSED`，不会静默返回旧成功结果。不同键再检查客户端序号和 revision。
+
+### 8.4 节点类型与参数
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/workflow-node-categories` | 查询 17 类节点分类 |
+| GET | `/api/v1/workflow-node-types` | 查询节点定义，可按分类或搜索过滤 |
+| GET | `/api/v1/workflow-node-types/{node_type_id}` | 查询指定节点定义和版本 |
+| POST | `/api/v1/workflow-node-types/{node_type_id}/validate-parameters` | 按参数 Schema 校验节点参数 |
+
+节点定义和循环策略由后端注册表驱动。画布组件不拥有业务定义或最终连接合法性。
+
+### 8.5 版本
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/workflows/{workflow_id}/versions` | 查询版本列表 |
+| POST | `/api/v1/workflows/{workflow_id}/versions` | 显式创建不可变快照 |
+| GET | `/api/v1/workflows/{workflow_id}/versions/{version_no}` | 查询版本详情 |
+| POST | `/api/v1/workflows/{workflow_id}/versions/{version_no}/restore` | 恢复历史版本并生成新恢复记录 |
+
+恢复请求包含 `base_revision` 和 `reason`。恢复不删除原版本。恢复使用专用校验模式：同项目内不存在或已删除的业务对象允许恢复并返回 `resolved=false` / `orphaned · 引用已失效`；跨项目引用仍返回 422，不能借恢复绕过项目边界。普通画布保存仍拒绝所有失效引用。
+
+### 8.6 错误码
+
+| 错误码 | 说明 |
+| --- | --- |
+| `WORKFLOW_NOT_FOUND` | 工作流不存在/无权访问 |
+| `WORKFLOW_REVISION_CONFLICT` | 服务端 revision 已变化 |
+| `STALE_CLIENT_SEQUENCE` | 较早客户端保存请求被拒绝 |
+| `WORKFLOW_INVALID` | 结构/参数/引用/端口/循环校验失败，`details.issues` 返回明细 |
+| `IDEMPOTENCY_KEY_REUSED` | 相同幂等键被不同保存内容复用，未覆盖也未丢弃，要求客户端使用新键 |
+| `NODE_TYPE_NOT_FOUND` | 节点类型或版本不存在 |

@@ -33,6 +33,7 @@ asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 markers = [
   "integration: requires real PostgreSQL and Redis-compatible services",
+    "performance: exercises persistence and graph-scale acceptance thresholds",
 ]
 
 [tool.ruff]

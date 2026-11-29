@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "verified_at": "2026-11-29T09:59:00+08:00",
+  "database": "phase3_migration_verify_0004",
+  "migration": "20261129_0004",
+  "steps": {
+    "upgrade_head": true,
+    "downgrade_base": true,
+    "upgrade_head_again": true
+  },
+  "development_database_current": "20261129_0004 (head)",
+  "temporary_database_removed": true,
+  "initial_retry_note": "The 0004 chain was executed as separate processes and completed upgrade head, downgrade base, upgrade head without blocked steps."
+}
