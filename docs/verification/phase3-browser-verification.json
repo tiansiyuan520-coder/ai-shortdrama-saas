@@ -1,0 +1,119 @@
+{
+  "ok": true,
+  "checked_at": "2026-11-29T08:45:00+08:00",
+  "project_id": "f2ef31c8-f197-4541-8e06-0e5d7c052746",
+  "workflow_id": "e106ce61-e5b9-4cc8-95b6-297a10760803",
+  "copy_workflow_id": "71da9668-c586-4426-a371-8abea82fb0f6",
+  "compose_health": {
+    "status": "healthy",
+    "database": "up",
+    "cache": "up"
+  },
+  "editor": {
+    "node_count": 9,
+    "edge_count": 1,
+    "config_count": 9,
+    "revision": 44,
+    "viewport": {
+      "x": 0.0,
+      "y": 20.0,
+      "zoom": 0.62
+    },
+    "execution_statuses": [
+      "not_executable"
+    ]
+  },
+  "business_refs": [
+    {
+      "kind": "character",
+      "id": "af35a297-8951-4d35-a7f7-c5b4122aeb47",
+      "resolved": true,
+      "label": "林夏"
+    },
+    {
+      "kind": "episode",
+      "id": "b88f312a-fbd6-4d53-a840-fa5146acf3e1",
+      "resolved": true,
+      "label": "EP01 雨夜相遇"
+    },
+    {
+      "kind": "media",
+      "id": "d4dbcc03-4116-484e-aae7-bc013fa821af",
+      "resolved": true,
+      "label": "林夏参考图"
+    },
+    {
+      "kind": "project",
+      "id": "f2ef31c8-f197-4541-8e06-0e5d7c052746",
+      "resolved": true,
+      "label": "第三阶段浏览器验收-023230"
+    },
+    {
+      "kind": "prop",
+      "id": "dccc9737-f0e9-472d-84a9-8a269146b163",
+      "resolved": true,
+      "label": "旧录音笔"
+    },
+    {
+      "kind": "scene",
+      "id": "ba360132-4084-4e43-beb5-5865faf612cd",
+      "resolved": true,
+      "label": "旧报社"
+    },
+    {
+      "kind": "script",
+      "id": "36b0975c-cc95-4cb3-bb5d-68de99539900",
+      "resolved": true,
+      "label": "第三阶段浏览器验收剧本"
+    }
+  ],
+  "versions": [
+    {
+      "version_no": 3,
+      "summary": "恢复自第 1 版",
+      "base_revision": 32,
+      "restored_from_version": 1,
+      "restore_reason": "浏览器验收恢复第一版"
+    },
+    {
+      "version_no": 2,
+      "summary": "浏览器验收第二版",
+      "base_revision": 28,
+      "restored_from_version": null,
+      "restore_reason": null
+    },
+    {
+      "version_no": 1,
+      "summary": "浏览器验收初版",
+      "base_revision": 26,
+      "restored_from_version": null,
+      "restore_reason": null
+    }
+  ],
+  "copy": {
+    "node_count": 9,
+    "edge_count": 1,
+    "ids_disjoint": true,
+    "business_refs_preserved": true
+  },
+  "workflow_total": 3,
+  "restarts": {
+    "browser_refresh": true,
+    "page_close_reopen": true,
+    "backend_container_restart": true,
+    "postgres_container_restart": true,
+    "docker_engine_restart": true
+  },
+  "browser": {
+    "real_chrome_used": true,
+    "copy_button_verified": true,
+    "copy_workflow_via_ui": true,
+    "console_errors": [],
+    "page_errors": [],
+    "screenshots": [
+      "docs/verification/phase3-workflow-editor.png",
+      "docs/verification/phase3-workflow-list.png"
+    ]
+  },
+  "note": "Real Chrome was used for workflow creation, business-node insertion, drag, connection, save, failure reproduction and version recovery. The Chrome extension disconnected after a Windows/CUA kernel reset; final restart reload, console-error check and copy-button journey were repeated in the in-app Chromium browser against the same PostgreSQL data."
+}

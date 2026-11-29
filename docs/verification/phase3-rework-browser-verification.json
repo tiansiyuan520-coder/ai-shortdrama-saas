@@ -1,0 +1,114 @@
+{
+  "ok": true,
+  "checked_at": "2026-11-29T10:08:00+08:00",
+  "browser": "ChatGPT in-app Chromium at 1440x900; real Chrome also used for the original Phase 3 acceptance flow",
+  "temporary_project": {
+    "project_id": "357a08de-1b2f-4296-a65f-ac22eac93d4d",
+    "project_name": "第三阶段返工验收-11290921",
+    "orphan_workflow_id": "daa0c911-05c6-46f3-a40f-ac4287e41ac6",
+    "conflict_workflow_id": "2aaa0d28-5cdd-4217-a97e-3a89d0c619cf",
+    "cleanup_completed": true,
+    "cleanup_http_status": 204,
+    "demo_workflows_preserved": 3
+  },
+  "selection": {
+    "box_selected_node_ids": [
+      "15222817-69d2-432a-88ed-87e9b0007b5b",
+      "e910f771-0433-49d9-97f4-1aea9f5a2086"
+    ],
+    "ctrl_multi_selected_node_ids": [
+      "15222817-69d2-432a-88ed-87e9b0007b5b",
+      "6f3b46d6-8522-4131-ac16-68f61fba9efc",
+      "e910f771-0433-49d9-97f4-1aea9f5a2086"
+    ]
+  },
+  "copy_paste": {
+    "copied_node_ids": [
+      "15222817-69d2-432a-88ed-87e9b0007b5b",
+      "e910f771-0433-49d9-97f4-1aea9f5a2086"
+    ],
+    "pasted_node_ids": [
+      "2ec826d8-b52f-4e7e-bb97-bae44547d343",
+      "6d07588c-496e-44b0-8fb6-57fb28126bbc"
+    ],
+    "pasted_edge_id": "1d757006-ed8f-40e8-8e9c-795012c5fb33",
+    "copied_edge_id": "3ab6879f-4870-4abe-9c96-1f8db04454c1",
+    "new_ids_disjoint": true,
+    "edge_endpoints_mapped_to_new_nodes": true,
+    "node_counts": {
+      "before": 5,
+      "after_paste": 7,
+      "after_undo": 5,
+      "after_redo": 7
+    },
+    "edge_counts": {
+      "before": 2,
+      "after_paste": 3,
+      "after_undo": 2,
+      "after_redo": 3
+    }
+  },
+  "undo_redo_reload": {
+    "undo_then_save_then_reload_node_count": 5,
+    "undo_then_save_then_reload_edge_count": 2,
+    "state_matches_undo": true
+  },
+  "context_menus": {
+    "node_menu_options": [
+      "复制选中节点",
+      "复制并粘贴节点",
+      "定位节点",
+      "删除节点"
+    ],
+    "canvas_menu_options": [
+      "在此添加文本",
+      "在此添加输入",
+      "在此添加输出",
+      "粘贴节点",
+      "适应画布"
+    ]
+  },
+  "conflict": {
+    "message": "检测到较早的保存请求，已拒绝覆盖较新编辑",
+    "status_text": "存在版本冲突",
+    "reload_button_visible": true,
+    "server_revision_before_stale_page_save": 6,
+    "server_revision_after_rejected_save": 6,
+    "stale_page_edit_overwrote_server": false,
+    "server_node_position_after_rejection": {
+      "x": 120.0,
+      "y": 120.0
+    }
+  },
+  "orphaned_restore": {
+    "character_id": "2eb4d7a9-9950-4b8d-96b2-886d8de46945",
+    "delete_http_status": 204,
+    "get_after_delete_http_status": 404,
+    "version_before_delete": 1,
+    "restored_version": 2,
+    "restore_record": {
+      "restored_from_version": 1,
+      "restore_reason": "返工验收删除角色后恢复"
+    },
+    "node_reference": {
+      "kind": "character",
+      "id": "2eb4d7a9-9950-4b8d-96b2-886d8de46945",
+      "resolved": false,
+      "label": "orphaned · 引用已失效"
+    },
+    "business_object_remains_deleted": true
+  },
+  "browser_logs": {
+    "console_errors": [],
+    "page_errors": []
+  },
+  "screenshots": [
+    "docs/verification/phase3-rework-orphaned.png"
+  ],
+  "screenshot_capture": {
+    "project_id": "cea73b62-c272-4f02-876d-50ace895eb04",
+    "workflow_id": "60337841-dcc8-4471-9a99-382914c37302",
+    "cleanup_completed": true,
+    "cleanup_http_status": 204
+  }
+}

@@ -13,6 +13,12 @@ const tabs = computed(() => [
   { label: "场景", route: "project-scenes", exact: false },
   { label: "道具", route: "project-props", exact: false },
   { label: "素材", route: "project-media", exact: false },
+  {
+    label: "工作流",
+    route: "project-workflows",
+    exact: false,
+    matches: ["project-workflows", "project-workflow-editor"],
+  },
 ]);
 
 const activeRoute = computed(() => String(route.name ?? ""));
@@ -24,7 +30,9 @@ const activeRoute = computed(() => String(route.name ?? ""));
       v-for="tab in tabs"
       :key="tab.route"
       :to="{ name: tab.route, params: { projectId: props.projectId } }"
-      :class="{ active: tab.exact ? activeRoute === tab.route : activeRoute === tab.route }"
+      :class="{
+        active: tab.matches ? tab.matches.includes(activeRoute) : activeRoute === tab.route,
+      }"
     >
       {{ tab.label }}
     </RouterLink>

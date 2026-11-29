@@ -52,6 +52,18 @@ const router = createRouter({
       meta: { title: "素材管理" },
     },
     {
+      path: "/projects/:projectId/workflows",
+      name: "project-workflows",
+      component: () => import("../pages/WorkflowsPage.vue"),
+      meta: { title: "工作流" },
+    },
+    {
+      path: "/projects/:projectId/workflows/:workflowId",
+      name: "project-workflow-editor",
+      component: () => import("../pages/WorkflowEditorPage.vue"),
+      meta: { title: "无限画布" },
+    },
+    {
       path: "/foundation",
       name: "foundation",
       component: () => import("../pages/HomePage.vue"),

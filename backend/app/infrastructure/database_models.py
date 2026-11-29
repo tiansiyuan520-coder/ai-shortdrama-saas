@@ -5,6 +5,7 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -13,6 +14,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -374,6 +376,207 @@ class EpisodeMediaLink(Base):
         nullable=False,
     )
     role: Mapped[str] = mapped_column(String(80), nullable=False, default="reference")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class Workflow(Base, TimestampMixin):
+    __tablename__ = "workflows"
+    __table_args__ = (
+        CheckConstraint("revision >= 1", name="ck_workflows_revision_positive"),
+        CheckConstraint("schema_version >= 1", name="ck_workflows_schema_version_positive"),
+        CheckConstraint("current_version_no >= 0", name="ck_workflows_version_nonnegative"),
+        Index("ix_workflows_project_updated", "organization_id", "project_id", "updated_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    description: Mapped[str] = mapped_column(Text(), nullable=False, default="")
+    schema_version: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    viewport: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    revision: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    last_save_client_sequence: Mapped[int] = mapped_column(Integer(), nullable=False, default=0)
+    last_save_idempotency_key: Mapped[str | None] = mapped_column(String(80))
+    last_save_request_digest: Mapped[str | None] = mapped_column(String(64))
+    current_version_no: Mapped[int] = mapped_column(Integer(), nullable=False, default=0)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WorkflowNode(Base, TimestampMixin):
+    __tablename__ = "workflow_nodes"
+    __table_args__ = (
+        CheckConstraint("node_type_version >= 1", name="ck_workflow_nodes_type_version_positive"),
+        CheckConstraint("node_revision >= 1", name="ck_workflow_nodes_revision_positive"),
+        CheckConstraint("width > 0 AND height > 0", name="ck_workflow_nodes_positive_size"),
+        CheckConstraint(
+            "ref_type IS NULL OR ref_type IN "
+            "('project', 'script', 'episode', 'character', 'scene', 'prop', 'media')",
+            name="ck_workflow_nodes_ref_kind",
+        ),
+        Index("ix_workflow_nodes_workflow", "workflow_id", "deleted_at"),
+        Index("ix_workflow_nodes_ref", "ref_type", "ref_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    workflow_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("workflows.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    node_type_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    node_type_version: Mapped[int] = mapped_column(Integer(), nullable=False)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    position_x: Mapped[float] = mapped_column(Float(), nullable=False, default=0)
+    position_y: Mapped[float] = mapped_column(Float(), nullable=False, default=0)
+    width: Mapped[float] = mapped_column(Float(), nullable=False, default=260)
+    height: Mapped[float] = mapped_column(Float(), nullable=False, default=120)
+    z_index: Mapped[int] = mapped_column(Integer(), nullable=False, default=0)
+    parent_node_id: Mapped[UUID | None] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("workflow_nodes.id", ondelete="SET NULL", use_alter=True),
+    )
+    ref_type: Mapped[str | None] = mapped_column(String(20))
+    ref_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    node_revision: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WorkflowNodeConfig(Base, TimestampMixin):
+    __tablename__ = "workflow_node_configs"
+    __table_args__ = (
+        CheckConstraint("schema_version >= 1", name="ck_workflow_node_configs_schema_version"),
+        CheckConstraint("config_revision >= 1", name="ck_workflow_node_configs_revision"),
+        CheckConstraint(
+            "pg_column_size(parameters) + pg_column_size(input_config) + "
+            "pg_column_size(output_config) <= 65536 + length(text_content)",
+            name="ck_workflow_node_configs_size",
+        ),
+        Index("ix_workflow_node_configs_workflow", "workflow_id"),
+    )
+
+    node_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("workflow_nodes.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    workflow_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("workflows.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    parameters: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    input_config: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    output_config: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    text_content: Mapped[str] = mapped_column(Text(), nullable=False, default="")
+    schema_version: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    config_revision: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WorkflowEdge(Base):
+    __tablename__ = "workflow_edges"
+    __table_args__ = (
+        CheckConstraint(
+            "edge_type IN ('flow', 'dependency', 'reference')", name="ck_workflow_edges_type"
+        ),
+        Index("ix_workflow_edges_workflow", "workflow_id", "deleted_at"),
+        Index(
+            "ix_workflow_edges_active_ports",
+            "workflow_id",
+            "source_node_id",
+            "source_port_id",
+            "target_node_id",
+            "target_port_id",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    workflow_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("workflows.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    source_node_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("workflow_nodes.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    source_port_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    target_node_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("workflow_nodes.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    target_port_id: Mapped[str] = mapped_column(String(120), nullable=False)
+    edge_type: Mapped[str] = mapped_column(String(40), nullable=False, default="dependency")
+    data_type: Mapped[str] = mapped_column(String(20), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class WorkflowVersion(Base):
+    __tablename__ = "workflow_versions"
+    __table_args__ = (
+        UniqueConstraint("workflow_id", "version_no", name="uq_workflow_versions_number"),
+        Index("ix_workflow_versions_workflow", "workflow_id", "version_no"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    workflow_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("workflows.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    version_no: Mapped[int] = mapped_column(Integer(), nullable=False)
+    summary: Mapped[str] = mapped_column(String(240), nullable=False)
+    base_revision: Mapped[int] = mapped_column(Integer(), nullable=False)
+    restored_from_version: Mapped[int | None] = mapped_column(Integer())
+    operator_ref: Mapped[str | None] = mapped_column(String(80))
+    restore_reason: Mapped[str | None] = mapped_column(String(240))
+    snapshot: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )

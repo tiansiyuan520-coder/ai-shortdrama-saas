@@ -1,5 +1,9 @@
 {
-  "generated_at": "2026-11-28T16:59:05.404011+00:00",
+  "generated_at": "2026-11-29T00:46:00+00:00",
+  "reviewed_for_roadmap_phase": 3,
+  "direct_dependency_highlights": {
+    "@xyflow/vue": "2.0.3 / MIT / formal infinite-canvas editor integration"
+  },
   "python": "3.12.10",
   "notice": "License strings come from installed package metadata. A NOASSERTION value requires manual review before commercial release.",
   "ecosystem": "npm",

@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "tested_at": "2026-11-29T10:13:00+08:00",
+  "database": "PostgreSQL 16 via Docker Compose",
+  "nodes": 1000,
+  "edges": 1000,
+  "save_seconds": 0.884,
+  "paginated_read_seconds": 0.310,
+  "restore_seconds": 0.638,
+  "pagination": {
+    "node_page_size": 500,
+    "edge_page_size": 1000
+  },
+  "verification": {
+    "node_count_preserved": true,
+    "edge_count_preserved": true,
+    "config_count_preserved": true,
+    "version_restore_preserved_graph": true
+  }
+}

@@ -11,6 +11,10 @@ from app.infrastructure.database_models import (
     MediaAsset,
     Project,
     Script,
+    Workflow,
+    WorkflowEdge,
+    WorkflowNode,
+    WorkflowNodeConfig,
 )
 from app.schemas.studio import ProjectCreate, ProjectRead, ProjectUpdate
 
@@ -68,6 +72,12 @@ async def delete_project(session: AsyncSession, project_id: UUID) -> None:
     project = await get_project_or_404(session, project_id)
     deleted_at = utcnow()
     for model in (Script, Episode, Asset):
+        await session.execute(
+            update(model)
+            .where(model.project_id == project_id, model.deleted_at.is_(None))
+            .values(deleted_at=deleted_at)
+        )
+    for model in (WorkflowNodeConfig, WorkflowNode, WorkflowEdge, Workflow):
         await session.execute(
             update(model)
             .where(model.project_id == project_id, model.deleted_at.is_(None))

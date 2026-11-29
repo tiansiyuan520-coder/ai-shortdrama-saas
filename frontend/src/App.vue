@@ -6,7 +6,10 @@ const route = useRoute();
 const router = useRouter();
 const activeRoute = computed(() => String(route.name ?? ""));
 const inWorkspace = computed(
-  () => activeRoute.value === "projects" || activeRoute.value.startsWith("project-"),
+  () =>
+    activeRoute.value === "projects" ||
+    activeRoute.value.startsWith("project-") ||
+    activeRoute.value === "project-workflow-editor",
 );
 
 function navigate(name: string) {
