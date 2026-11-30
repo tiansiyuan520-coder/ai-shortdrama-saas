@@ -55,6 +55,7 @@ const form = reactive<ProjectInput>({
   planned_episode_count: 12,
   episode_duration_seconds: 90,
   status: "planning",
+  production_type: "LIVE_ACTION",
 });
 
 const cover = computed(
@@ -160,6 +161,10 @@ function openEdit() {
     planned_episode_count: project.value.planned_episode_count,
     episode_duration_seconds: project.value.episode_duration_seconds,
     status: project.value.status,
+    production_type:
+      project.value.production_type === "UNSPECIFIED"
+        ? "LIVE_ACTION"
+        : project.value.production_type,
   } satisfies ProjectInput);
   error.value = "";
   editOpen.value = true;

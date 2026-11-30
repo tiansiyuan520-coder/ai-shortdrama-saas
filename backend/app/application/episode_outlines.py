@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.story_content_common import (
@@ -39,24 +40,25 @@ async def get_or_create_episode_outline(
     lock: bool = False,
 ) -> EpisodeOutline:
     episode = await get_episode_or_404(session, episode_id, project_id)
-    statement = select(EpisodeOutline).where(
-        EpisodeOutline.episode_id == episode.id,
-        EpisodeOutline.project_id == project_id,
-    )
-    if lock:
-        statement = statement.with_for_update()
-    outline = await session.scalar(statement)
-    if outline is None:
-        outline = EpisodeOutline(
+    await session.execute(
+        insert(EpisodeOutline)
+        .values(
+            id=uuid4(),
             organization_id=episode.organization_id,
             project_id=episode.project_id,
             episode_id=episode.id,
             revision=1,
             status="DRAFT",
         )
-        session.add(outline)
-        await session.flush()
-    return outline
+        .on_conflict_do_nothing(index_elements=[EpisodeOutline.episode_id])
+    )
+    statement = select(EpisodeOutline).where(
+        EpisodeOutline.episode_id == episode.id,
+        EpisodeOutline.project_id == project_id,
+    )
+    if lock:
+        statement = statement.with_for_update()
+    return await session.scalar(statement)
 
 
 async def _children_for_versions(

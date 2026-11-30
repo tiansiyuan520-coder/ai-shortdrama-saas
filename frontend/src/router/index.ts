@@ -52,6 +52,12 @@ const router = createRouter({
       meta: { title: "分镜工作台" },
     },
     {
+      path: "/projects/:projectId/completeness",
+      name: "project-completeness",
+      component: () => import("../pages/CompletenessPage.vue"),
+      meta: { title: "解析与连续性" },
+    },
+    {
       path: "/projects/:projectId/production-review",
       name: "project-production-review",
       component: () => import("../pages/ProductionReviewPage.vue"),

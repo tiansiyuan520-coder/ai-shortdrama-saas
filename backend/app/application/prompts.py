@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.common import get_project_or_404
+from app.application.production_profiles import get_profile
 from app.application.story_content_common import require_current_mutation
 from app.application.version_governance import (
     digest_value,
@@ -16,6 +17,8 @@ from app.application.version_governance import (
     validate_prompt_target,
 )
 from app.core.errors import ApiError
+from app.domain.prompt_adapters import resolve_prompt_adapter
+from app.infrastructure.database_models import ProductionTask
 from app.infrastructure.production_governance_models import (
     Prompt,
     PromptConstraint,
@@ -97,6 +100,7 @@ async def create_prompt_version(
     payload: PromptVersionCreate,
 ) -> PromptVersionRead:
     prompt = await get_prompt_or_404(session, prompt_id, project_id, lock=True)
+    profile = await get_profile(session, project_id)
     if payload.make_current:
         require_current_mutation(
             prompt,
@@ -144,7 +148,37 @@ async def create_prompt_version(
         "instruction": payload.instruction,
         "negative_prompt": payload.negative_prompt,
         "schema_version": payload.schema_version,
+        "adapter_key": payload.adapter_key,
+        "adapter_version": payload.adapter_version,
+        "generation_purpose": payload.generation_purpose,
+        "generation_task_ref": (
+            str(payload.generation_task_ref) if payload.generation_task_ref else None
+        ),
     }
+    if payload.adapter_key or payload.adapter_version or payload.generation_purpose:
+        try:
+            resolve_prompt_adapter(
+                payload.adapter_key,
+                payload.adapter_version,
+                profile.production_type,
+                payload.generation_purpose,
+            )
+        except ValueError as exc:
+            code = str(exc)
+            raise ApiError(409 if code == "CAPABILITY_UNAVAILABLE" else 422, code, code) from exc
+    if payload.generation_task_ref is not None:
+        task = await session.scalar(
+            select(ProductionTask.id).where(
+                ProductionTask.id == payload.generation_task_ref,
+                ProductionTask.project_id == project_id,
+            )
+        )
+        if task is None:
+            raise ApiError(
+                404,
+                "GENERATION_TASK_NOT_FOUND",
+                "目标生成任务不存在或不属于当前项目",
+            )
     basis = {
         "prompt_id": prompt.id,
         "purpose": prompt.purpose,
@@ -162,6 +196,10 @@ async def create_prompt_version(
         version_no=version_no,
         instruction=payload.instruction,
         negative_prompt=payload.negative_prompt,
+        adapter_key=payload.adapter_key,
+        adapter_version=payload.adapter_version,
+        generation_purpose=payload.generation_purpose,
+        generation_task_ref=payload.generation_task_ref,
         schema_version=payload.schema_version,
         content_digest=digest_value(content),
         basis_digest=digest_value(basis),
@@ -356,6 +394,12 @@ async def validate_prompt_version(
         "instruction": version.instruction,
         "negative_prompt": version.negative_prompt,
         "schema_version": version.schema_version,
+        "adapter_key": version.adapter_key,
+        "adapter_version": version.adapter_version,
+        "generation_purpose": version.generation_purpose,
+        "generation_task_ref": (
+            str(version.generation_task_ref) if version.generation_task_ref else None
+        ),
     }
     basis = {
         "prompt_id": prompt.id,

@@ -1,0 +1,461 @@
+{
+  "projectId": "8440176f-cf37-45aa-b08d-80f5418c231e",
+  "parseDraft": {
+    "id": "bcd1b3cb-07cd-46c8-83da-a7ebd6e5b97f",
+    "project_id": "8440176f-cf37-45aa-b08d-80f5418c231e",
+    "script_id": "f67e6187-d625-4077-8ee9-1f3efb8044da",
+    "script_revision_no": 1,
+    "episode_id": "83c98892-ba37-4bf1-a8f8-66a30978b7a0",
+    "status": "DRAFT",
+    "source_digest": "3792383dcf9e35f68e761201dbf89ba6fe4ab1d291e5c24a4285e494676ef579",
+    "payload": {
+      "episode_id": "83c98892-ba37-4bf1-a8f8-66a30978b7a0",
+      "script_revision_no": 1,
+      "scenes": [
+        {
+          "heading": "内景 档案室 夜",
+          "location_text": "档案室",
+          "interior_exterior": "INTERIOR",
+          "time_text": "夜",
+          "source_excerpt": "内景 档案室 夜。林夏穿黑色长风衣，左手受伤，将红色密卷交给周宁后离开档案室。",
+          "blocks": [
+            {
+              "block_type": "ACTION",
+              "text": "林夏穿黑色长风衣，左手受伤，将红色密卷交给周宁后离开档案室。",
+              "source_excerpt": "林夏穿黑色长风衣，左手受伤，将红色密卷交给周宁后离开档案室。",
+              "lines": [
+                {
+                  "line_type": "ACTION",
+                  "speaker_name_hint": "",
+                  "text": "林夏穿黑色长风衣，左手受伤，将红色密卷交给周宁后离开档案室。",
+                  "source_excerpt": "林夏穿黑色长风衣，左手受伤，将红色密卷交给周宁后离开档案室。",
+                  "estimated_duration_ms": null
+                }
+              ]
+            }
+          ],
+          "source_start_codepoint": 0,
+          "source_end_codepoint": 39
+        },
+        {
+          "heading": "外景 走廊 夜",
+          "location_text": "走廊",
+          "interior_exterior": "EXTERIOR",
+          "time_text": "夜",
+          "source_excerpt": "外景 走廊 夜。林夏穿白色衬衫、双手无伤，手持红色密卷再次出现，并质问周宁为何拿走卷宗。",
+          "blocks": [
+            {
+              "block_type": "ACTION",
+              "text": "林夏穿白色衬衫、双手无伤，手持红色密卷再次出现，并质问周宁为何拿走卷宗。",
+              "source_excerpt": "外景 走廊 夜。林夏穿白色衬衫、双手无伤，手持红色密卷再次出现，并质问周宁为何拿走卷宗。",
+              "lines": [
+                {
+                  "line_type": "ACTION",
+                  "speaker_name_hint": "",
+                  "text": "林夏穿白色衬衫、双手无伤，手持红色密卷再次出现，并质问周宁为何拿走卷宗。",
+                  "source_excerpt": "林夏穿白色衬衫、双手无伤，手持红色密卷再次出现，并质问周宁为何拿走卷宗。",
+                  "estimated_duration_ms": null
+                }
+              ]
+            }
+          ],
+          "source_start_codepoint": 39,
+          "source_end_codepoint": 83
+        }
+      ],
+      "candidates": [
+        {
+          "candidate_type": "CHARACTER",
+          "name_hint": "林夏",
+          "matched_asset_id": "37625d16-774c-40bf-bfcc-1d2b47867fdd",
+          "unresolved": false,
+          "evidence": "林夏穿黑色长风衣，左手受伤，将红色密卷交给周宁后离开档案室。"
+        },
+        {
+          "candidate_type": "CHARACTER",
+          "name_hint": "周宁",
+          "matched_asset_id": "7f750b9e-e27b-46d0-be97-c1a4de2fdff0",
+          "unresolved": false,
+          "evidence": "将红色密卷交给周宁后离开档案室"
+        },
+        {
+          "candidate_type": "SCENE",
+          "name_hint": "档案室",
+          "matched_asset_id": null,
+          "unresolved": true,
+          "evidence": "内景 档案室 夜。"
+        },
+        {
+          "candidate_type": "SCENE",
+          "name_hint": "走廊",
+          "matched_asset_id": null,
+          "unresolved": true,
+          "evidence": "外景 走廊 夜。"
+        },
+        {
+          "candidate_type": "PROP",
+          "name_hint": "红色密卷",
+          "matched_asset_id": null,
+          "unresolved": true,
+          "evidence": "将红色密卷交给周宁后离开档案室"
+        },
+        {
+          "candidate_type": "PROP",
+          "name_hint": "卷宗",
+          "matched_asset_id": null,
+          "unresolved": true,
+          "evidence": "并质问周宁为何拿走卷宗"
+        },
+        {
+          "candidate_type": "COSTUME",
+          "name_hint": "黑色长风衣",
+          "matched_asset_id": null,
+          "unresolved": true,
+          "evidence": "林夏穿黑色长风衣，左手受伤"
+        },
+        {
+          "candidate_type": "COSTUME",
+          "name_hint": "白色衬衫",
+          "matched_asset_id": null,
+          "unresolved": true,
+          "evidence": "林夏穿白色衬衫、双手无伤"
+        },
+        {
+          "candidate_type": "EVENT",
+          "name_hint": "林夏将红色密卷交给周宁",
+          "matched_asset_id": null,
+          "unresolved": true,
+          "evidence": "将红色密卷交给周宁后离开档案室"
+        },
+        {
+          "candidate_type": "EVENT",
+          "name_hint": "林夏再次出现并质问周宁拿走卷宗",
+          "matched_asset_id": null,
+          "unresolved": true,
+          "evidence": "手持红色密卷再次出现，并质问周宁为何拿走卷宗"
+        }
+      ],
+      "source_excerpt": "内景 档案室 夜。林夏穿黑色长风衣，左手受伤，将红色密卷交给周宁后离开档案室。外景 走廊 夜。林夏穿白色衬衫、双手无伤，手持红色密卷再次出现，并质问周宁为何拿走卷宗。"
+    },
+    "model_name": "deepseek-flash",
+    "input_tokens": 1275,
+    "output_tokens": 1209,
+    "duration_ms": 4510,
+    "confirmed_version_id": null,
+    "created_at": "2026-11-30T08:08:11.624247Z",
+    "confirmed_at": null
+  },
+  "structuredVersion": {
+    "id": "1fd86b7f-60dd-4c5a-aa4e-e19b9a178d24",
+    "version_no": 1,
+    "scene_count": 2
+  },
+  "sceneRows": [
+    {
+      "scene_id": "496d5333-4ae3-4130-803b-d262e787642a",
+      "scene_version_id": "ac017da2-00a4-4686-b85b-8f7d12200fbb",
+      "shot_id": "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+      "shot_version_id": "100f720e-2fea-440c-b360-2bc420df5731"
+    },
+    {
+      "scene_id": "fdb5ccc4-c610-4d93-ab33-7b9062507654",
+      "scene_version_id": "b0edbdc4-9d35-40ac-b1eb-4d8b81740e57",
+      "shot_id": "6bfbd925-7947-4105-93cd-901b30fe7db3",
+      "shot_version_id": "5644a4f7-bb64-4b38-93e7-6a4d8fb97aec"
+    }
+  ],
+  "continuityDraft": {
+    "id": "d897a175-985b-456c-9204-09a75d3aec1f",
+    "project_id": "8440176f-cf37-45aa-b08d-80f5418c231e",
+    "episode_id": "83c98892-ba37-4bf1-a8f8-66a30978b7a0",
+    "status": "DRAFT",
+    "input_digest": "b88e90941ca4cc2123d0a94e7838da2b0e3a5fde3f6a57da3f75e6df4435bb90",
+    "findings": [
+      {
+        "episode_id": null,
+        "scene_id": null,
+        "shot_id": null,
+        "asset_id": null,
+        "issue_type": "COSTUME",
+        "severity": "HIGH",
+        "description": "档案室交接镜头中林夏穿黑色长风衣，紧接着走廊重逢镜头中林夏改为穿白色衬衫，同一夜内无换装交代，服装不连续。",
+        "suggestion": "统一两场林夏的外套，或在走廊镜头前补一个换装/脱外套的过渡动作或台词说明。",
+        "evidence_ids": [
+          "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "6bfbd925-7947-4105-93cd-901b30fe7db3"
+        ]
+      },
+      {
+        "episode_id": null,
+        "scene_id": null,
+        "shot_id": null,
+        "asset_id": null,
+        "issue_type": "CHARACTER",
+        "severity": "HIGH",
+        "description": "档案室交接镜头中林夏左手受伤，走廊重逢镜头中林夏双手无伤，伤势在同一夜内无解释地消失。",
+        "suggestion": "在走廊镜头保留左手包扎/血迹等伤情，或补充处理伤口的时间跳跃说明。",
+        "evidence_ids": [
+          "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "6bfbd925-7947-4105-93cd-901b30fe7db3"
+        ]
+      },
+      {
+        "episode_id": null,
+        "scene_id": null,
+        "shot_id": null,
+        "asset_id": null,
+        "issue_type": "PROP",
+        "severity": "HIGH",
+        "description": "红色密卷在档案室镜头中已交给周宁，林夏离开时手中不应再有；走廊镜头中林夏却手持红色密卷再次出现，道具归属与流转矛盾。",
+        "suggestion": "明确走廊镜头中林夏手持的是另一份卷宗，或改为周宁持卷、林夏质问，避免同一份密卷重复出现。",
+        "evidence_ids": [
+          "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "6bfbd925-7947-4105-93cd-901b30fe7db3"
+        ]
+      },
+      {
+        "episode_id": null,
+        "scene_id": null,
+        "shot_id": null,
+        "asset_id": null,
+        "issue_type": "KNOWLEDGE",
+        "severity": "MEDIUM",
+        "description": "林夏在档案室已亲手将红色密卷交给周宁，走廊中却质问周宁为何拿走卷宗，人物对已发生交接的知情状态自相矛盾。",
+        "suggestion": "调整走廊台词为质问卷宗去向或内容泄露，而非“为何拿走”，或明确林夏不知情的前提。",
+        "evidence_ids": [
+          "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "6bfbd925-7947-4105-93cd-901b30fe7db3"
+        ]
+      },
+      {
+        "episode_id": null,
+        "scene_id": null,
+        "shot_id": null,
+        "asset_id": null,
+        "issue_type": "SPACE",
+        "severity": "LOW",
+        "description": "档案室镜头以“离开”结束，走廊镜头中林夏“再次出现”并手持密卷，两场之间的空间衔接缺少交代（如何从档案室到走廊、是否折返）。",
+        "suggestion": "补一个林夏走出档案室进入走廊的过渡镜头或动作提示，明确折返动机。",
+        "evidence_ids": [
+          "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "6bfbd925-7947-4105-93cd-901b30fe7db3"
+        ]
+      }
+    ],
+    "model_name": "deepseek-flash",
+    "input_tokens": 1225,
+    "output_tokens": 778,
+    "duration_ms": 4195,
+    "confirmed_issue_ids": [],
+    "created_at": "2026-11-30T08:08:16.906784Z",
+    "confirmed_at": null
+  },
+  "confirmedIssues": [
+    {
+      "id": "e76b1668-6712-447a-90c7-9a764df55344",
+      "project_id": "8440176f-cf37-45aa-b08d-80f5418c231e",
+      "episode_id": "83c98892-ba37-4bf1-a8f8-66a30978b7a0",
+      "scene_id": null,
+      "shot_id": null,
+      "asset_id": null,
+      "issue_type": "COSTUME",
+      "severity": "HIGH",
+      "description": "档案室交接镜头中林夏穿黑色长风衣，紧接着走廊重逢镜头中林夏改为穿白色衬衫，同一夜内无换装交代，服装不连续。\n建议：统一两场林夏的外套，或在走廊镜头前补一个换装/脱外套的过渡动作或台词说明。",
+      "status": "OPEN",
+      "source_version_type": null,
+      "source_version_id": null,
+      "downstream_version_type": null,
+      "downstream_version_id": null,
+      "resolved_by": null,
+      "resolution_note": null,
+      "resolved_at": null,
+      "created_at": "2026-11-30T08:08:21.140815Z",
+      "updated_at": "2026-11-30T08:08:21.140815Z",
+      "evidence": [
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "source_version_id": "100f720e-2fea-440c-b360-2bc420df5731",
+          "role": "CONTINUITY",
+          "ordinal": 0,
+          "source_content_digest": "435c561e8d8ee555facd85d865a3931c6bd590665fa09ea029eb3fbf74db7f9d"
+        },
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "6bfbd925-7947-4105-93cd-901b30fe7db3",
+          "source_version_id": "5644a4f7-bb64-4b38-93e7-6a4d8fb97aec",
+          "role": "CONTINUITY",
+          "ordinal": 1,
+          "source_content_digest": "e4b64cd171005d3d3cb3f7cc7cf0e8360929c77672b2ea30f67d0244bf05b8bd"
+        }
+      ]
+    },
+    {
+      "id": "e1fdc5e5-08e5-4ce7-a16b-f17a8beca5b0",
+      "project_id": "8440176f-cf37-45aa-b08d-80f5418c231e",
+      "episode_id": "83c98892-ba37-4bf1-a8f8-66a30978b7a0",
+      "scene_id": null,
+      "shot_id": null,
+      "asset_id": null,
+      "issue_type": "CHARACTER",
+      "severity": "HIGH",
+      "description": "档案室交接镜头中林夏左手受伤，走廊重逢镜头中林夏双手无伤，伤势在同一夜内无解释地消失。\n建议：在走廊镜头保留左手包扎/血迹等伤情，或补充处理伤口的时间跳跃说明。",
+      "status": "OPEN",
+      "source_version_type": null,
+      "source_version_id": null,
+      "downstream_version_type": null,
+      "downstream_version_id": null,
+      "resolved_by": null,
+      "resolution_note": null,
+      "resolved_at": null,
+      "created_at": "2026-11-30T08:08:21.140815Z",
+      "updated_at": "2026-11-30T08:08:21.140815Z",
+      "evidence": [
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "source_version_id": "100f720e-2fea-440c-b360-2bc420df5731",
+          "role": "CONTINUITY",
+          "ordinal": 0,
+          "source_content_digest": "435c561e8d8ee555facd85d865a3931c6bd590665fa09ea029eb3fbf74db7f9d"
+        },
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "6bfbd925-7947-4105-93cd-901b30fe7db3",
+          "source_version_id": "5644a4f7-bb64-4b38-93e7-6a4d8fb97aec",
+          "role": "CONTINUITY",
+          "ordinal": 1,
+          "source_content_digest": "e4b64cd171005d3d3cb3f7cc7cf0e8360929c77672b2ea30f67d0244bf05b8bd"
+        }
+      ]
+    },
+    {
+      "id": "ff97a28d-990a-4fd0-8c37-191602cc0043",
+      "project_id": "8440176f-cf37-45aa-b08d-80f5418c231e",
+      "episode_id": "83c98892-ba37-4bf1-a8f8-66a30978b7a0",
+      "scene_id": null,
+      "shot_id": null,
+      "asset_id": null,
+      "issue_type": "PROP",
+      "severity": "HIGH",
+      "description": "红色密卷在档案室镜头中已交给周宁，林夏离开时手中不应再有；走廊镜头中林夏却手持红色密卷再次出现，道具归属与流转矛盾。\n建议：明确走廊镜头中林夏手持的是另一份卷宗，或改为周宁持卷、林夏质问，避免同一份密卷重复出现。",
+      "status": "OPEN",
+      "source_version_type": null,
+      "source_version_id": null,
+      "downstream_version_type": null,
+      "downstream_version_id": null,
+      "resolved_by": null,
+      "resolution_note": null,
+      "resolved_at": null,
+      "created_at": "2026-11-30T08:08:21.140815Z",
+      "updated_at": "2026-11-30T08:08:21.140815Z",
+      "evidence": [
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "source_version_id": "100f720e-2fea-440c-b360-2bc420df5731",
+          "role": "CONTINUITY",
+          "ordinal": 0,
+          "source_content_digest": "435c561e8d8ee555facd85d865a3931c6bd590665fa09ea029eb3fbf74db7f9d"
+        },
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "6bfbd925-7947-4105-93cd-901b30fe7db3",
+          "source_version_id": "5644a4f7-bb64-4b38-93e7-6a4d8fb97aec",
+          "role": "CONTINUITY",
+          "ordinal": 1,
+          "source_content_digest": "e4b64cd171005d3d3cb3f7cc7cf0e8360929c77672b2ea30f67d0244bf05b8bd"
+        }
+      ]
+    },
+    {
+      "id": "b06d2a51-9c6f-4f0f-8809-ad6fb881cb01",
+      "project_id": "8440176f-cf37-45aa-b08d-80f5418c231e",
+      "episode_id": "83c98892-ba37-4bf1-a8f8-66a30978b7a0",
+      "scene_id": null,
+      "shot_id": null,
+      "asset_id": null,
+      "issue_type": "KNOWLEDGE",
+      "severity": "MEDIUM",
+      "description": "林夏在档案室已亲手将红色密卷交给周宁，走廊中却质问周宁为何拿走卷宗，人物对已发生交接的知情状态自相矛盾。\n建议：调整走廊台词为质问卷宗去向或内容泄露，而非“为何拿走”，或明确林夏不知情的前提。",
+      "status": "OPEN",
+      "source_version_type": null,
+      "source_version_id": null,
+      "downstream_version_type": null,
+      "downstream_version_id": null,
+      "resolved_by": null,
+      "resolution_note": null,
+      "resolved_at": null,
+      "created_at": "2026-11-30T08:08:21.140815Z",
+      "updated_at": "2026-11-30T08:08:21.140815Z",
+      "evidence": [
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "source_version_id": "100f720e-2fea-440c-b360-2bc420df5731",
+          "role": "CONTINUITY",
+          "ordinal": 0,
+          "source_content_digest": "435c561e8d8ee555facd85d865a3931c6bd590665fa09ea029eb3fbf74db7f9d"
+        },
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "6bfbd925-7947-4105-93cd-901b30fe7db3",
+          "source_version_id": "5644a4f7-bb64-4b38-93e7-6a4d8fb97aec",
+          "role": "CONTINUITY",
+          "ordinal": 1,
+          "source_content_digest": "e4b64cd171005d3d3cb3f7cc7cf0e8360929c77672b2ea30f67d0244bf05b8bd"
+        }
+      ]
+    },
+    {
+      "id": "bac91eb3-6431-43c3-baa6-64528b3fbb33",
+      "project_id": "8440176f-cf37-45aa-b08d-80f5418c231e",
+      "episode_id": "83c98892-ba37-4bf1-a8f8-66a30978b7a0",
+      "scene_id": null,
+      "shot_id": null,
+      "asset_id": null,
+      "issue_type": "SPACE",
+      "severity": "LOW",
+      "description": "档案室镜头以“离开”结束，走廊镜头中林夏“再次出现”并手持密卷，两场之间的空间衔接缺少交代（如何从档案室到走廊、是否折返）。\n建议：补一个林夏走出档案室进入走廊的过渡镜头或动作提示，明确折返动机。",
+      "status": "OPEN",
+      "source_version_type": null,
+      "source_version_id": null,
+      "downstream_version_type": null,
+      "downstream_version_id": null,
+      "resolved_by": null,
+      "resolution_note": null,
+      "resolved_at": null,
+      "created_at": "2026-11-30T08:08:21.140815Z",
+      "updated_at": "2026-11-30T08:08:21.140815Z",
+      "evidence": [
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "aa183b6a-6af2-4305-bb69-c6baff343a3d",
+          "source_version_id": "100f720e-2fea-440c-b360-2bc420df5731",
+          "role": "CONTINUITY",
+          "ordinal": 0,
+          "source_content_digest": "435c561e8d8ee555facd85d865a3931c6bd590665fa09ea029eb3fbf74db7f9d"
+        },
+        {
+          "source_type": "SHOT_VERSION",
+          "source_id": "6bfbd925-7947-4105-93cd-901b30fe7db3",
+          "source_version_id": "5644a4f7-bb64-4b38-93e7-6a4d8fb97aec",
+          "role": "CONTINUITY",
+          "ordinal": 1,
+          "source_content_digest": "e4b64cd171005d3d3cb3f7cc7cf0e8360929c77672b2ea30f67d0244bf05b8bd"
+        }
+      ]
+    }
+  ],
+  "parseTokens": {
+    "input": 1275,
+    "output": 1209,
+    "duration_ms": 4510
+  },
+  "continuityTokens": {
+    "input": 1225,
+    "output": 778,
+    "duration_ms": 4195
+  },
+  "passed": true
+}

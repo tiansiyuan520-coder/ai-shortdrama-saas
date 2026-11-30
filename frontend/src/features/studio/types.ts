@@ -1,5 +1,6 @@
 export type ProjectStatus = "planning" | "in_production" | "completed" | "archived";
 export type ProjectType = "drama" | "narration" | "ad";
+export type ProductionType = "LIVE_ACTION" | "ANIME_2D" | "ANIME_3D" | "MOTION_COMIC";
 export type ScriptStatus = "draft" | "writing" | "review" | "final" | "archived";
 export type EpisodeStatus = "draft" | "ready" | "review" | "final" | "archived";
 export type AssetType = "character" | "scene" | "prop";
@@ -20,9 +21,14 @@ export type Project = {
   status: ProjectStatus;
   created_at: string;
   updated_at: string;
+  production_type: ProductionType | "UNSPECIFIED";
+  capability_status: "READY" | "SCHEMA_ONLY" | "UNAVAILABLE";
 };
 
-export type ProjectInput = Omit<Project, "id" | "created_at" | "updated_at">;
+export type ProjectInput = Omit<
+  Project,
+  "id" | "created_at" | "updated_at" | "capability_status" | "production_type"
+> & { production_type: ProductionType };
 
 export type Script = {
   id: string;

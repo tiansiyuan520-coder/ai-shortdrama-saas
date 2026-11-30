@@ -56,6 +56,17 @@ def test_tool_manifests_and_argument_validation_are_server_owned() -> None:
         "anime.create_character_design",
         "motion_comic.create_panel",
         "motion_comic.create_sequence",
+        "story_bible.create_version",
+        "character_bible.create_version",
+        "character_relationship.create_version",
+        "episode_outline.create_version",
+        "script.parse_draft.create",
+        "structured_script.create_from_parse_draft",
+        "continuity.scan",
+        "continuity.create_issue",
+        "professional_assets.live_action_character_profile",
+        "professional_assets.anime_character_design",
+        "professional_assets.motion_comic_panel",
         "prompt.create_version",
         "review.approve_and_lock",
         "artifact.record_version",
@@ -114,6 +125,12 @@ def test_policy_denies_identity_override_and_dangerous_categories() -> None:
     assert denied.outcome == "deny"
     denied_path = policy.authorize(write_tool, context, {"path": "../../etc/passwd"})
     assert denied_path.outcome == "deny"
+    domain_secret = policy.authorize(
+        write_tool,
+        context,
+        {"version": {"secret": "角色尚未公开的剧情秘密"}},
+    )
+    assert domain_secret.outcome == "approval"
 
 
 def test_skill_registry_loads_three_immutable_packages_on_demand() -> None:

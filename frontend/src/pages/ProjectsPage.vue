@@ -37,6 +37,7 @@ const form = reactive<ProjectInput>({
   planned_episode_count: 12,
   episode_duration_seconds: 90,
   status: "planning",
+  production_type: "LIVE_ACTION",
 });
 
 async function loadProjects() {
@@ -62,6 +63,7 @@ function openCreate() {
     episode_duration_seconds: 90,
     status: "planning",
     project_type: "drama",
+    production_type: "LIVE_ACTION",
   } satisfies Record<string, unknown>);
   createError.value = "";
   createOpen.value = true;
@@ -70,6 +72,10 @@ function openCreate() {
 async function createProject() {
   if (!form.name.trim()) {
     createError.value = "请输入项目名称";
+    return;
+  }
+  if (!form.production_type) {
+    createError.value = "请选择制作类型";
     return;
   }
   saving.value = true;
@@ -213,6 +219,15 @@ onMounted(async () => {
             <option value="drama">剧情短剧</option>
             <option value="narration">旁白解说</option>
             <option value="ad">广告短片</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>制作类型 *</span>
+          <select v-model="form.production_type" required>
+            <option value="LIVE_ACTION">真人短剧</option>
+            <option value="ANIME_2D">2D 动漫</option>
+            <option value="ANIME_3D">3D 动漫（结构预研、不可生产）</option>
+            <option value="MOTION_COMIC">动态漫</option>
           </select>
         </label>
         <label class="field">

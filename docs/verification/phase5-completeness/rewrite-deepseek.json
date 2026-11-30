@@ -1,0 +1,35 @@
+{
+  "project_id": "39a13a26-9c1e-4e57-b6b1-acdd1988cb15",
+  "episode_id": "424df8a7-f063-4751-ab7e-93c0515e34d1",
+  "structured_script_id": "80b6e660-9962-4646-9b71-145df916db2d",
+  "source_version_id": "f3f926f9-d053-4c3e-94ae-dd76bbb3cd38",
+  "rewrite_draft_id": "cb5c4048-aa5f-4093-a763-8ad4f315e990",
+  "confirmed_version_id": "e2cd8015-781b-48fc-a4ba-94b735adac94",
+  "model_name": "deepseek-flash",
+  "input_tokens": 864,
+  "output_tokens": 115,
+  "duration_ms": 1456,
+  "summary": "将林夏的台词压缩为更短、更克制的表达，保留“门外有人、脚步很近”的事实与紧张感。",
+  "patches": [
+    {
+      "target_line_id": "8bec3ef1-010c-40a1-9874-a9dff68e0987",
+      "original_text": "门外有人，脚步声很近。",
+      "proposed_text": "门外有人。很近。"
+    }
+  ],
+  "confirmed_text": "门外有人。很近。",
+  "version_count": 2,
+  "diff": {
+    "added_lines": 1,
+    "removed_lines": 1,
+    "impact": {
+      "source_version_id": "f3f926f9-d053-4c3e-94ae-dd76bbb3cd38",
+      "shots": 1,
+      "prompts": 1,
+      "artifacts": 1,
+      "downstream_artifacts": 1
+    }
+  },
+  "scene_version_id": "3c5337a5-5e2e-48c9-bd22-06f96f4b8491",
+  "passed": true
+}

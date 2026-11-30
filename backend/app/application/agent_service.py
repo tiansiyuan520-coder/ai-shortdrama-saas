@@ -14,6 +14,7 @@ from app.application.agent_business_links import (
     persist_session_contexts,
 )
 from app.application.agent_tools import ToolRegistry
+from app.application.authorization import actor_from_session
 from app.application.common import get_project_or_404, utcnow
 from app.application.production_profiles import get_profile
 from app.core.config import Settings
@@ -184,6 +185,7 @@ async def create_session(
         raise ApiError(400, "AGENT_PROFILE_NOT_FOUND", "Agent Profile 不存在")
     await ensure_project_registry(session, project_id)
     project = await get_project_or_404(session, project_id)
+    actor = actor_from_session(session)
     profile = PROFILES[payload.profile_slug]
     production_profile = await get_profile(session, project_id)
     definition_version = await session.scalar(
@@ -207,7 +209,7 @@ async def create_session(
     agent_session = AgentSession(
         organization_id=project.organization_id,
         project_id=project.id,
-        user_ref="development-user",
+        user_ref=actor.user_ref,
         definition_version_id=definition_version.id,
         profile_slug=profile.slug,
         production_type=production_profile.production_type,

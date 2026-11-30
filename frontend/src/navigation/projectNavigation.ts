@@ -33,6 +33,7 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
       "project-episode-outline",
       "project-episode-script",
       "project-storyboard",
+      "project-completeness",
     ],
     children: [
       {
@@ -49,6 +50,11 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
         label: "分集",
         routeName: "project-episodes",
         activeRoutes: ["project-episodes", "project-episode-outline", "project-episode-script"],
+      },
+      {
+        label: "解析与连续性",
+        routeName: "project-completeness",
+        activeRoutes: ["project-completeness"],
       },
       {
         label: "分镜",

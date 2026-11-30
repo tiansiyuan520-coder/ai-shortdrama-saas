@@ -14,10 +14,12 @@ import type {
   ScriptBlock,
   ScriptLine,
   ScriptScene,
+  ScriptVersionDiff,
   SourceAnchor,
   SourceDocument,
   SourceVersion,
   StructuredScript,
+  StructuredScriptRewriteDraft,
   StructuredScriptVersion,
 } from "../features/story/types";
 
@@ -48,11 +50,47 @@ const selectedSourceDocumentId = ref("");
 const selectedSourceVersionId = ref("");
 const selectedOutlineVersionId = ref("");
 const scenes = ref<EditableScene[]>([]);
+const diffFromVersionId = ref("");
+const diffToVersionId = ref("");
+const scriptDiff = ref<ScriptVersionDiff | null>(null);
+const diffLoading = ref(false);
+const rewriteDrafts = ref<StructuredScriptRewriteDraft[]>([]);
+const rewriteTargetType = ref<"SCENE" | "CHARACTER" | "DIALOGUE">("DIALOGUE");
+const rewriteTargetId = ref("");
+const rewriteInstruction = ref("");
+const rewriteBusy = ref(false);
 
 const currentVersion = computed(
   () =>
     versions.value.find((version) => version.id === structuredScript.value?.current_version_id) ??
     null,
+);
+const rewriteSceneTargets = computed(() => currentVersion.value?.scenes ?? []);
+const rewriteCharacterTargets = computed(() => {
+  const used = new Set<string>();
+  for (const scene of currentVersion.value?.scenes ?? []) {
+    for (const block of scene.blocks) {
+      for (const line of block.lines) {
+        if (line.speaker_asset_id) used.add(line.speaker_asset_id);
+      }
+    }
+  }
+  return characters.value.filter((character) => used.has(character.id));
+});
+const rewriteDialogueTargets = computed(() =>
+  (currentVersion.value?.scenes ?? []).flatMap((scene) =>
+    scene.blocks.flatMap((block) =>
+      block.lines
+        .filter((line) => ["DIALOGUE", "VOICE_OVER"].includes(line.line_type))
+        .map((line) => ({
+          id: line.id,
+          label: `${scene.heading} · ${characterName(line.speaker_asset_id)}：${line.text}`,
+        })),
+    ),
+  ),
+);
+const selectedRewriteDraft = computed(
+  () => rewriteDrafts.value.find((draft) => draft.status === "DRAFT") ?? null,
 );
 
 function emptyBinding() {
@@ -104,7 +142,7 @@ async function load() {
   loading.value = true;
   error.value = "";
   try {
-    const [projectData, episodes, characterData, sourceData, structured, versionData] =
+    const [projectData, episodes, characterData, sourceData, structured, versionData, rewriteData] =
       await Promise.all([
         studioApi.getProject(projectId.value),
         studioApi.listEpisodes(projectId.value),
@@ -112,6 +150,7 @@ async function load() {
         storyApi.listSourceDocuments(projectId.value),
         storyApi.getStructuredScript(projectId.value, episodeId.value),
         storyApi.listStructuredScriptVersions(projectId.value, episodeId.value),
+        storyApi.listStructuredScriptRewriteDrafts(projectId.value, episodeId.value),
       ]);
     project.value = projectData;
     episode.value = episodes.items.find((item) => item.id === episodeId.value) ?? null;
@@ -119,6 +158,9 @@ async function load() {
     sources.value = sourceData.items;
     structuredScript.value = structured;
     versions.value = versionData;
+    rewriteDrafts.value = rewriteData;
+    diffFromVersionId.value = versionData[1]?.id ?? versionData[0]?.id ?? "";
+    diffToVersionId.value = structured.current_version_id ?? versionData[0]?.id ?? "";
     if (episode.value) {
       const scripts = await studioApi.listScripts(projectId.value);
       legacyScript.value =
@@ -133,6 +175,7 @@ async function load() {
       await loadSourceVersions();
     }
     if (!scenes.value.length) scenes.value = [emptyScene(0), emptyScene(1)];
+    resetRewriteTarget();
   } catch (cause) {
     error.value = errorMessage(cause);
   } finally {
@@ -195,6 +238,94 @@ function removeLine(block: EditableBlock, index: number) {
 async function refreshStructured() {
   structuredScript.value = await storyApi.getStructuredScript(projectId.value, episodeId.value);
   versions.value = await storyApi.listStructuredScriptVersions(projectId.value, episodeId.value);
+  rewriteDrafts.value = await storyApi.listStructuredScriptRewriteDrafts(
+    projectId.value,
+    episodeId.value,
+  );
+  diffFromVersionId.value = versions.value[1]?.id ?? versions.value[0]?.id ?? "";
+  diffToVersionId.value = structuredScript.value.current_version_id ?? versions.value[0]?.id ?? "";
+  scriptDiff.value = null;
+}
+
+function resetRewriteTarget() {
+  if (rewriteTargetType.value === "SCENE") {
+    rewriteTargetId.value = rewriteSceneTargets.value[0]?.id ?? "";
+  } else if (rewriteTargetType.value === "CHARACTER") {
+    rewriteTargetId.value = rewriteCharacterTargets.value[0]?.id ?? "";
+  } else {
+    rewriteTargetId.value = rewriteDialogueTargets.value[0]?.id ?? "";
+  }
+}
+
+async function generateRewrite() {
+  if (!currentVersion.value || !rewriteTargetId.value || !rewriteInstruction.value.trim()) {
+    error.value = "请选择当前版本中的有效目标并填写重写要求";
+    return;
+  }
+  rewriteBusy.value = true;
+  error.value = "";
+  try {
+    await storyApi.generateStructuredScriptRewriteDraft(projectId.value, {
+      source_version_id: currentVersion.value.id,
+      target_type: rewriteTargetType.value,
+      target_id: rewriteTargetId.value,
+      instruction: rewriteInstruction.value,
+    });
+    rewriteDrafts.value = await storyApi.listStructuredScriptRewriteDrafts(
+      projectId.value,
+      episodeId.value,
+    );
+  } catch (cause) {
+    error.value = errorMessage(cause);
+  } finally {
+    rewriteBusy.value = false;
+  }
+}
+
+async function confirmRewrite() {
+  const draft = selectedRewriteDraft.value;
+  if (!draft || !structuredScript.value) return;
+  rewriteBusy.value = true;
+  error.value = "";
+  try {
+    await storyApi.confirmStructuredScriptRewriteDraft(
+      projectId.value,
+      draft.id,
+      structuredScript.value.revision,
+      structuredScript.value.current_version_id,
+    );
+    await refreshStructured();
+    rewriteInstruction.value = "";
+    resetRewriteTarget();
+  } catch (cause) {
+    error.value = errorMessage(cause);
+  } finally {
+    rewriteBusy.value = false;
+  }
+}
+
+async function loadDiff() {
+  if (!diffFromVersionId.value || !diffToVersionId.value) {
+    error.value = "至少需要两个剧本版本才能比较";
+    return;
+  }
+  if (diffFromVersionId.value === diffToVersionId.value) {
+    error.value = "请选择两个不同版本";
+    return;
+  }
+  diffLoading.value = true;
+  error.value = "";
+  try {
+    scriptDiff.value = await storyApi.diffStructuredScriptVersions(
+      projectId.value,
+      diffFromVersionId.value,
+      diffToVersionId.value,
+    );
+  } catch (cause) {
+    error.value = errorMessage(cause);
+  } finally {
+    diffLoading.value = false;
+  }
 }
 
 async function createPlainVersion() {
@@ -459,6 +590,140 @@ onMounted(load);
           <h2>版本与旧文本</h2>
           <span>当前版本唯一</span>
         </header>
+        <div class="diff-controls">
+          <label
+            >基准版本
+            <select v-model="diffFromVersionId">
+              <option v-for="version in versions" :key="version.id" :value="version.id">
+                v{{ version.version_no }} · {{ version.format_tier }}
+              </option>
+            </select>
+          </label>
+          <label
+            >目标版本
+            <select v-model="diffToVersionId">
+              <option v-for="version in versions" :key="version.id" :value="version.id">
+                v{{ version.version_no }} · {{ version.format_tier }}
+              </option>
+            </select>
+          </label>
+          <button
+            class="button-secondary"
+            type="button"
+            :disabled="diffLoading || versions.length < 2"
+            @click="loadDiff"
+          >
+            {{ diffLoading ? "正在比较" : "查看版本差异" }}
+          </button>
+        </div>
+        <div v-if="scriptDiff" class="script-diff">
+          <header>
+            <strong>版本差异</strong>
+            <span>+{{ scriptDiff.added_lines }} / -{{ scriptDiff.removed_lines }}</span>
+          </header>
+          <pre>{{ scriptDiff.unified_diff || "两个版本内容一致" }}</pre>
+          <small class="impact-summary">
+            受影响 · Shot {{ scriptDiff.impact.shots }} · Prompt {{ scriptDiff.impact.prompts }} ·
+            Artifact {{ scriptDiff.impact.artifacts }} · 下游
+            {{ scriptDiff.impact.downstream_artifacts }}
+          </small>
+        </div>
+        <section class="rewrite-panel">
+          <header>
+            <strong>局部重写草稿</strong>
+            <span>仅当前版本 · 人工确认后生成新版本</span>
+          </header>
+          <div class="rewrite-controls">
+            <label
+              >目标类型
+              <select v-model="rewriteTargetType" @change="resetRewriteTarget">
+                <option value="DIALOGUE">指定对白</option>
+                <option value="CHARACTER">指定角色</option>
+                <option value="SCENE">指定 Scene</option>
+              </select>
+            </label>
+            <label
+              >目标
+              <select v-model="rewriteTargetId">
+                <template v-if="rewriteTargetType === 'SCENE'">
+                  <option v-for="scene in rewriteSceneTargets" :key="scene.id" :value="scene.id">
+                    {{ scene.heading }}
+                  </option>
+                </template>
+                <template v-else-if="rewriteTargetType === 'CHARACTER'">
+                  <option
+                    v-for="character in rewriteCharacterTargets"
+                    :key="character.id"
+                    :value="character.id"
+                  >
+                    {{ character.name }}
+                  </option>
+                </template>
+                <template v-else>
+                  <option v-for="line in rewriteDialogueTargets" :key="line.id" :value="line.id">
+                    {{ line.label }}
+                  </option>
+                </template>
+              </select>
+            </label>
+            <label class="wide"
+              >重写要求
+              <textarea
+                v-model="rewriteInstruction"
+                rows="3"
+                maxlength="20000"
+                placeholder="例如：让这句对白更克制，保留原事实与人物关系"
+              />
+            </label>
+            <button
+              class="button-secondary"
+              type="button"
+              :disabled="
+                rewriteBusy ||
+                !currentVersion ||
+                currentVersion.format_tier !== 'STRUCTURED' ||
+                !rewriteTargetId ||
+                !rewriteInstruction.trim()
+              "
+              @click="generateRewrite"
+            >
+              {{ rewriteBusy ? "正在生成" : "生成局部重写草稿" }}
+            </button>
+          </div>
+          <article v-if="selectedRewriteDraft" class="rewrite-draft">
+            <header>
+              <strong>{{ selectedRewriteDraft.target_type }} 重写草稿</strong>
+              <span>{{ selectedRewriteDraft.model_name }}</span>
+            </header>
+            <p>{{ selectedRewriteDraft.summary }}</p>
+            <p v-if="selectedRewriteDraft.scene_heading" class="scene-heading-change">
+              场景标题 → {{ selectedRewriteDraft.scene_heading }}
+            </p>
+            <div
+              v-for="patch in selectedRewriteDraft.patches"
+              :key="patch.target_line_id"
+              class="patch-card"
+            >
+              <span>原文：{{ patch.original_text }}</span>
+              <span>建议：{{ patch.proposed_text }}</span>
+            </div>
+            <small class="impact-summary">
+              草稿影响 · Shot {{ selectedRewriteDraft.impact.shots }} · Prompt
+              {{ selectedRewriteDraft.impact.prompts }} · Artifact
+              {{ selectedRewriteDraft.impact.artifacts }} · 下游
+              {{ selectedRewriteDraft.impact.downstream_artifacts }}
+            </small>
+            <button
+              class="button-primary"
+              type="button"
+              :disabled="rewriteBusy"
+              @click="confirmRewrite"
+            >
+              人工确认并生成新版本
+            </button>
+          </article>
+          <p v-else class="rewrite-empty">尚无待确认草稿；确认前不会写入正式版本。</p>
+        </section>
         <button
           class="button-secondary full"
           type="button"
@@ -632,6 +897,121 @@ onMounted(load);
   white-space: pre-wrap;
   color: var(--color-text-secondary);
 }
+.diff-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.diff-controls label {
+  display: grid;
+  gap: 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+.diff-controls button {
+  grid-column: 1 / -1;
+}
+.script-diff {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+}
+.script-diff header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.script-diff pre {
+  max-height: 320px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+}
+.impact-summary {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+.rewrite-panel {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+}
+.rewrite-panel > header,
+.rewrite-draft > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rewrite-controls {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(100px, 0.6fr) minmax(0, 1.4fr);
+  gap: 8px;
+}
+.rewrite-controls label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+.rewrite-controls select,
+.rewrite-controls textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.rewrite-controls .wide {
+  grid-column: 1 / -1;
+}
+.rewrite-controls button {
+  grid-column: 1 / -1;
+}
+.rewrite-draft {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+}
+.rewrite-draft p,
+.rewrite-draft span {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.patch-card {
+  display: grid;
+  gap: 3px;
+  padding: 8px;
+  border-left: 2px solid var(--color-action-soft-strong);
+  background: var(--color-surface-raised);
+}
+.patch-card span:first-child {
+  color: var(--color-text-tertiary);
+}
+.scene-heading-change {
+  color: var(--color-action-soft-strong);
+}
+.rewrite-empty {
+  margin: 0;
+  color: var(--color-text-tertiary);
+}
 .current-preview {
   margin-top: 14px;
 }
@@ -653,7 +1033,9 @@ onMounted(load);
   .source-context,
   .scene-fields,
   .block-fields,
-  .line-fields {
+  .line-fields,
+  .diff-controls,
+  .rewrite-controls {
     grid-template-columns: minmax(0, 1fr);
   }
 

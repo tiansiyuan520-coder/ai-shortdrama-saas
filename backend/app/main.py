@@ -16,6 +16,7 @@ from app.infrastructure.cache import CacheClient
 from app.infrastructure.database import Database
 from app.infrastructure.pydantic_ai_runtime import PydanticAIRuntimeAdapter
 from app.infrastructure.storage import LocalMediaStorage
+from app.infrastructure.structured_extraction import StructuredExtractionAdapter
 
 
 def create_app(
@@ -62,6 +63,7 @@ def create_app(
     application.state.agent_tool_registry = tool_registry
     application.state.agent_skill_registry = skill_registry
     application.state.storage = LocalMediaStorage(app_settings)
+    application.state.structured_extraction = StructuredExtractionAdapter(app_settings)
 
     application.add_middleware(RequestContextMiddleware)
     application.add_middleware(

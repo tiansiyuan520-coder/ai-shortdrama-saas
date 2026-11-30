@@ -1,0 +1,21 @@
+{
+  "source_dump": ".codex-local/phase5-completeness-dev-before-0022.dump",
+  "replay_database": "ai_shortdrama_completeness_replay_0022",
+  "before_version": "20261130_0021",
+  "after_version": "20261130_0022",
+  "existing_table_count": 155,
+  "existing_total_rows": 51442,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "new_tables": [
+    "continuity_scan_drafts",
+    "motion_comic_panel_dialogues",
+    "motion_comic_panel_layers",
+    "motion_comic_panel_motions",
+    "organization_memberships",
+    "project_memberships",
+    "project_type_conversion_events",
+    "script_parse_drafts"
+  ],
+  "before_aggregate_sha256": "D634404DCEAB64B1EF4F175659FAE724222FA46CF9906782CCA7430698A56C3C"
+}

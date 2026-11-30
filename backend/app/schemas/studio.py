@@ -11,6 +11,7 @@ EpisodeStatus = Literal["draft", "ready", "review", "final", "archived"]
 AssetType = Literal["character", "scene", "prop"]
 AssetStatus = Literal["draft", "active", "archived"]
 MediaKind = Literal["image", "video", "audio", "document", "other"]
+ProductionType = Literal["LIVE_ACTION", "ANIME_2D", "ANIME_3D", "MOTION_COMIC"]
 
 
 class StudioModel(BaseModel):
@@ -29,6 +30,7 @@ class ProjectCreate(StudioModel):
     episode_duration_seconds: int = Field(default=90, ge=10, le=3600)
     status: ProjectStatus = "planning"
     cover_media_id: UUID | None = None
+    production_type: ProductionType | None = None
 
     @model_validator(mode="after")
     def validate_content_mode(self) -> "ProjectCreate":
@@ -83,6 +85,8 @@ class ProjectRead(StudioModel):
     status: ProjectStatus
     created_at: datetime
     updated_at: datetime
+    production_type: str = "UNSPECIFIED"
+    capability_status: str = "UNAVAILABLE"
 
 
 class ProjectListRead(StudioModel):

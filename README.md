@@ -2,6 +2,8 @@
 
 面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段、深色 UI/UX 基础与第四阶段 Agent 智能系统已合并 `main`。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；PR #5 已通过普通 merge commit 合并，PR CI 与合并后 `main` CI 均全绿。画布仍只是 Workflow 的可视化编辑器。
 
+当前补充完善分支 `phase5/completeness-hardening` 已补齐制作类型受控转换、剧本解析/连续性草稿确认、指定 Scene/角色/对白局部重写草稿、Agent 创作 Tool、PromptAdapter、动态漫结构、分镜编辑与最小组织/项目成员 Scope。Production 在没有可信认证 Adapter 前失败关闭；该能力不是完整登录/RBAC/RLS。等待总控复核，不 commit、push、PR 或 merge。
+
 ## 当前能力
 
 - 项目创建、编辑、状态、封面、删除和完整资料详情。
@@ -29,6 +31,11 @@
 - 第五阶段第六批 PromptVersion、ReviewDecision/独立锁、ContinuityIssue、Artifact/Basis 和两层以上 stale 传播。
 - 第五阶段第七批独立 `production-worker`、四类真实非媒体 Executor、PostgreSQL claim/lease/heartbeat/timeout/cancel/retry/checkpoint。
 - 项目级制作任务工作台、依赖/blocker、可恢复 Event SSE 和只读 Canvas Task 投影。
+- 第五阶段补充完善：四种制作类型创建与受控转换、Organization/Project Membership、Production 认证失败关闭。
+- 真实 DeepSeek 剧本解析/连续性草稿、人工确认写入；StoryBible/CharacterBible/Relationship/Outline/StructuredScript Agent Tool 纵深。
+- PromptAdapter、动态漫气泡/裁切/图层/局部动作、Shot 复制/拆分/合并、故事板/表格双视图和 StructuredScript diff。
+- 指定 Scene/角色/对白局部重写：真实模型只生成 Draft，确认后经既有 Use Case 创建不可变版本；锁定版本、跨项目、无效目标、幂等和 current 冲突均拒绝。
+- OrganizationMembership 与 ProjectMembership 同时进入项目列表、项目访问、成员添加及 Agent/Worker 授权链；`DISABLED` 成员无法靠另一层 membership 绕过。
 - PostgreSQL 业务事实源、Alembic 双向迁移、统一错误和 OpenAPI。
 - 本地 Storage Adapter 持久卷；可替换为未来 S3 兼容对象存储。
 
@@ -203,6 +210,8 @@ V1 工作区第一轮产品化前端已完成五组项目导航、当前集与�
 
 第五阶段第九批已完成版本化项目导出与最终硬化：稳定 Export、不可变 Version、有序 Item、规范 manifest、真实 ZIP、MediaStoragePort 持久化、CRC/hash/路径/大小/压缩比复验、manifest/ZIP 下载、版本激活、并发幂等和媒体删除保护。新增迁移 `20261130_0021`，当前 Alembic head 为 `20261130_0021`；SQLAlchemy metadata 155 张表。真实 PostgreSQL 完成 1,000 项导出，ZIP 1,001 个条目（含 manifest），门槛内完成并记录耗时、峰值内存和 SHA-256；全部迁移在空库执行 `upgrade head → downgrade base → upgrade head`，开发备份回放 152 张既有表、51,394 行 mismatch 0。真实 Chrome 三档完成创建、完整性验证、manifest/ZIP 下载和刷新恢复，9 张截图哈希全部唯一。真实 PostgreSQL/Valkey 全量 `83 passed`，前端 27 tests / 179 modules，OpenAPI 225 paths / 339 operations；Compose 六服务健康，Agent Worker 与 production-worker 保持运行，浏览器进程 0，`5174/8001` 无监听。阶段分支仍不 commit、push、PR 或合并，等待总控最终复核。
 
+第五阶段补充完善已在 `phase5/completeness-hardening` 完成返工验收：四制作类型受控转换、Organization/Project Membership 双层授权、Production fail-closed、DeepSeek 解析/连续性/局部重写草稿确认、31 个 Agent Tool、PromptAdapter、动态漫独立结构、Shot 编辑和 StructuredScript diff。迁移 `20261130_0022` 新增 8 表，`20261130_0023` 新增局部重写 Draft 表，metadata 164；后端 `89 passed in 103.80s`，前端 27 tests / 183 modules，OpenAPI 242 paths / 359 operations；真实 `deepseek-flash` 局部重写 `864/115` Token 并确认生成第 2 个不可变版本，diff 返回真实 `Shot=1 / Prompt=1 / Artifact=1 / 下游=1`；24 张三档截图哈希唯一。当前等待总控复核，不 commit、push、PR 或 merge。
+
 ### 第五阶段文档
 
 - [第五阶段生产引擎审计与架构设计报告](docs/第五阶段生产引擎审计与架构设计报告.md)
@@ -218,6 +227,7 @@ V1 工作区第一轮产品化前端已完成五组项目导航、当前集与�
 - [第五阶段第七批 Task Worker 与任务工作台执行报告](docs/第五阶段第七批TaskWorker与任务工作台执行报告.md)
 - [第五阶段第八批 Agent Tool 与单集纵切执行报告](docs/第五阶段第八批AgentTool与单集纵切执行报告.md)
 - [第五阶段第九批导出硬化与封板执行报告](docs/第五阶段第九批导出硬化与封板执行报告.md)
+- [第五阶段补充完善生产闭环补齐执行报告](docs/第五阶段补充完善生产闭环补齐执行报告.md)
 - [第五阶段生产引擎最终验收报告](docs/第五阶段生产引擎最终验收报告.md)
 - [第五阶段生产引擎最终能力与限制](docs/第五阶段生产引擎最终能力与限制.md)
 - [第五阶段开发总进度与任务追踪](docs/第五阶段开发进度与任务追踪.md)

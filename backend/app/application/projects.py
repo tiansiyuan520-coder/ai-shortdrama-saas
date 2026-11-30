@@ -3,6 +3,11 @@ from uuid import UUID
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.authorization import (
+    actor_from_session,
+    add_project_owner,
+    ensure_organization_owner,
+)
 from app.application.common import get_media_or_404, get_project_or_404, utcnow
 from app.application.production_profiles import ensure_profile
 from app.core.errors import ApiError
@@ -12,6 +17,7 @@ from app.infrastructure.database_models import (
     Episode,
     MediaAsset,
     Project,
+    ProjectProductionProfile,
     Script,
     Workflow,
     WorkflowEdge,
@@ -21,7 +27,7 @@ from app.infrastructure.database_models import (
 from app.schemas.studio import ProjectCreate, ProjectRead, ProjectUpdate
 
 
-def project_dto(project: Project) -> ProjectRead:
+def project_dto(project: Project, profile: ProjectProductionProfile | None = None) -> ProjectRead:
     data = {
         field: getattr(project, field)
         for field in (
@@ -41,15 +47,38 @@ def project_dto(project: Project) -> ProjectRead:
         )
     }
     data["content_mode"] = project.project_type
+    data["production_type"] = profile.production_type if profile else "UNSPECIFIED"
+    data["capability_status"] = profile.capability_status if profile else "UNAVAILABLE"
     return ProjectRead.model_validate(data)
 
 
 async def list_projects(
     session: AsyncSession, *, limit: int = 100, offset: int = 0
 ) -> tuple[list[ProjectRead], int]:
-    query = select(Project).where(
-        Project.organization_id == DEFAULT_ORGANIZATION_ID,
-        Project.deleted_at.is_(None),
+    from app.infrastructure.completeness_models import (
+        OrganizationMembership,
+        ProjectMembership,
+    )
+
+    actor = actor_from_session(session)
+    query = (
+        select(Project)
+        .join(
+            ProjectMembership,
+            (ProjectMembership.project_id == Project.id)
+            & (ProjectMembership.organization_id == Project.organization_id),
+        )
+        .join(
+            OrganizationMembership,
+            (OrganizationMembership.organization_id == Project.organization_id)
+            & (OrganizationMembership.user_ref == actor.user_ref),
+        )
+        .where(
+            Project.deleted_at.is_(None),
+            ProjectMembership.user_ref == actor.user_ref,
+            ProjectMembership.status == "ACTIVE",
+            OrganizationMembership.status == "ACTIVE",
+        )
     )
     total = (
         await session.scalar(select(func.count()).select_from(query.order_by(None).subquery())) or 0
@@ -61,7 +90,17 @@ async def list_projects(
             )
         ).all()
     )
-    return [project_dto(project) for project in projects], total
+    profiles = {
+        row.project_id: row
+        for row in (
+            await session.scalars(
+                select(ProjectProductionProfile).where(
+                    ProjectProductionProfile.project_id.in_([item.id for item in projects])
+                )
+            )
+        ).all()
+    }
+    return [project_dto(project, profiles.get(project.id)) for project in projects], total
 
 
 async def create_project(session: AsyncSession, payload: ProjectCreate) -> ProjectRead:
@@ -71,13 +110,26 @@ async def create_project(session: AsyncSession, payload: ProjectCreate) -> Proje
             "PROJECT_COVER_REQUIRES_MEDIA",
             "请先创建项目并上传素材，再选择封面",
         )
-    changes = payload.model_dump(exclude={"content_mode"})
+    actor = actor_from_session(session)
+    await ensure_organization_owner(
+        session,
+        organization_id=DEFAULT_ORGANIZATION_ID,
+        user_ref=actor.user_ref,
+    )
+    changes = payload.model_dump(exclude={"content_mode", "production_type"})
     changes["project_type"] = payload.resolved_content_mode()
     project = Project(organization_id=DEFAULT_ORGANIZATION_ID, **changes)
     session.add(project)
     await session.flush()
-    await ensure_profile(session, project)
-    return project_dto(project)
+    profile = await ensure_profile(session, project, payload.production_type or "UNSPECIFIED")
+    await add_project_owner(
+        session,
+        organization_id=project.organization_id,
+        project_id=project.id,
+        user_ref=actor.user_ref,
+    )
+    await session.flush()
+    return project_dto(project, profile)
 
 
 async def update_project(
@@ -102,7 +154,8 @@ async def update_project(
         setattr(project, field, value)
     await session.flush()
     await session.refresh(project)
-    return project_dto(project)
+    profile = await ensure_profile(session, project)
+    return project_dto(project, profile)
 
 
 async def delete_project(session: AsyncSession, project_id: UUID) -> None:

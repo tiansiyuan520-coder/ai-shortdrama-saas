@@ -1,0 +1,39 @@
+{
+  "verifiedAt": "2026-11-30T17:35:00+08:00",
+  "databaseMode": "real PostgreSQL + Valkey",
+  "testDatabase": "ai_shortdrama_test",
+  "modelCredentials": "disabled during pytest",
+  "backend": {
+    "pytest": {
+      "passed": 89,
+      "failed": 0,
+      "durationSeconds": 103.8
+    },
+    "ruffCheck": "passed",
+    "ruffFormat": "176 files formatted"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "testFiles": 9,
+    "tests": 27,
+    "productionBuildModules": 183
+  },
+  "independentReview": {
+    "verifiedAt": "2026-11-30T18:58:00+08:00",
+    "pytest": {
+      "passed": 89,
+      "durationSeconds": 215.99
+    },
+    "ruffFormatFiles": 176,
+    "frontendTests": 27,
+    "frontendBuildModules": 183,
+    "openapiPaths": 242,
+    "openapiOperations": 359,
+    "migrationChain": "0023 -> 0022 -> 0023",
+    "screenshotHashesVerified": 24,
+    "screenshotHashesUnique": 24,
+    "temporaryPortsListening": false,
+    "result": "passed"
+  }
+}

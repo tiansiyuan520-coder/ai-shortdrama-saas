@@ -1,0 +1,10 @@
+{
+  "title": "AI Short Drama SaaS API",
+  "paths": 242,
+  "operations": 359,
+  "previous": {
+    "paths": 239,
+    "operations": 356
+  },
+  "validated": true
+}

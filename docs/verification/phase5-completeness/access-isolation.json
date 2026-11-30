@@ -1,0 +1,38 @@
+{
+  "organizationMembershipRoles": [
+    "OWNER",
+    "EDITOR",
+    "REVIEWER",
+    "VIEWER"
+  ],
+  "projectMembershipRoles": [
+    "OWNER",
+    "EDITOR",
+    "REVIEWER",
+    "VIEWER"
+  ],
+  "projectCreationOwnerMembership": true,
+  "organizationMembershipRequiredForProjectAccess": true,
+  "crossOrganizationProjectListAndReadSupportedWithBothMemberships": true,
+  "crossOrganizationWithoutProjectMembershipDenied": true,
+  "disabledOrganizationMembershipDenied": true,
+  "disabledProjectMembershipDenied": true,
+  "disabledOrganizationTargetCannotBeAddedToProject": true,
+  "workerAuthorizationUsesSharedOrganizationAndProjectChain": true,
+  "crossProjectReadDenied": true,
+  "crossProjectModelGenerationDeniedBeforeProviderCall": true,
+  "duplicateMembershipConflict": "PROJECT_MEMBERSHIP_EXISTS",
+  "productionAnonymous": {
+    "status": 401,
+    "code": "AUTHENTICATION_REQUIRED"
+  },
+  "productionForgedActorHeader": {
+    "status": 401,
+    "code": "AUTHENTICATION_REQUIRED"
+  },
+  "trustedActorHeaderScope": [
+    "development",
+    "test"
+  ],
+  "completeRbacOrRlsClaimed": false
+}

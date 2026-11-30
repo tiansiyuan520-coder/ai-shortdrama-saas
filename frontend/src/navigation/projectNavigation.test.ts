@@ -26,6 +26,7 @@ describe("project workspace navigation", () => {
       ["project-episode-outline", "create", "分集"],
       ["project-episode-script", "create", "分集"],
       ["project-storyboard", "create", "分镜"],
+      ["project-completeness", "create", "解析与连续性"],
       ["project-characters", "assets", "角色"],
       ["project-scenes", "assets", "场景"],
       ["project-props", "assets", "道具"],

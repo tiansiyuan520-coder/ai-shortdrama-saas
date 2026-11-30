@@ -1,0 +1,16 @@
+{
+  "replay_database": "ai_shortdrama_rewrite_replay_0023",
+  "before_version": "20261130_0022",
+  "after_version": "20261130_0023",
+  "existing_table_count": 163,
+  "existing_total_rows": 52530,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "new_tables": [
+    "structured_script_rewrite_drafts"
+  ],
+  "before_aggregate_sha256": "C52E0BE85897E807E82C041E6284494AE43325AB837B77874CC6064AB7D248F0",
+  "after_existing_aggregate_sha256": "C52E0BE85897E807E82C041E6284494AE43325AB837B77874CC6064AB7D248F0",
+  "passed": true,
+  "source_dump": ".codex-local/phase5-rewrite-dev-before-0023.dump"
+}

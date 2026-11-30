@@ -11,13 +11,19 @@ from app.infrastructure.database_models import Project, ProjectProductionProfile
 from app.schemas.production import ProductionProfileRead, ProductionProfileUpdate
 
 
-def default_profile(project: Project) -> ProjectProductionProfile:
+def default_profile(
+    project: Project, production_type: str = "UNSPECIFIED"
+) -> ProjectProductionProfile:
+    is_3d = production_type == "ANIME_3D"
+    is_unspecified = production_type == "UNSPECIFIED"
     return ProjectProductionProfile(
         organization_id=project.organization_id,
         project_id=project.id,
-        production_type="UNSPECIFIED",
-        generation_route="UNSPECIFIED",
-        capability_status="UNAVAILABLE",
+        production_type=production_type,
+        generation_route="UNSPECIFIED" if is_unspecified else "STORYBOARD",
+        capability_status=(
+            "UNAVAILABLE" if is_unspecified else "SCHEMA_ONLY" if is_3d else "READY"
+        ),
         target_platform="",
         aspect_ratio="9:16",
         default_language="zh-CN",
@@ -28,7 +34,11 @@ def default_profile(project: Project) -> ProjectProductionProfile:
     )
 
 
-async def ensure_profile(session: AsyncSession, project: Project) -> ProjectProductionProfile:
+async def ensure_profile(
+    session: AsyncSession,
+    project: Project,
+    production_type: str = "UNSPECIFIED",
+) -> ProjectProductionProfile:
     profile = await session.scalar(
         select(ProjectProductionProfile).where(
             ProjectProductionProfile.project_id == project.id,
@@ -36,7 +46,7 @@ async def ensure_profile(session: AsyncSession, project: Project) -> ProjectProd
         )
     )
     if profile is None:
-        profile = default_profile(project)
+        profile = default_profile(project, production_type)
         session.add(profile)
         await session.flush()
     return profile
@@ -99,6 +109,17 @@ async def update_profile(
     changes = payload.model_dump(exclude_unset=True, exclude={"base_revision"})
     if not changes:
         return profile
+    target_type = changes.get("production_type")
+    if (
+        target_type is not None
+        and profile.production_type != "UNSPECIFIED"
+        and target_type != profile.production_type
+    ):
+        raise ApiError(
+            409,
+            "CONTROLLED_CONVERSION_REQUIRED",
+            "已有制作类型必须通过预览和受控转换接口变更",
+        )
     for field, value in changes.items():
         setattr(profile, field, value.value if hasattr(value, "value") else value)
     _validate_profile_combination(profile)

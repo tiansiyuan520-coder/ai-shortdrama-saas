@@ -9,10 +9,14 @@ from sqlalchemy import select
 
 from app.application import (
     artifacts,
+    character_bibles,
+    episode_outlines,
+    parse_drafts,
     production_tasks,
     professional_assets,
     prompts,
     reviews,
+    story_bibles,
     storyboard_workspace,
 )
 from app.application.agent_tools import (
@@ -31,9 +35,12 @@ from app.domain.production import (
 )
 from app.domain.version_contract import content_digest
 from app.infrastructure.asset_models import AssetVersion
+from app.infrastructure.completeness_models import ContinuityScanDraft, ScriptParseDraft
 from app.infrastructure.database_models import (
     AgentRun,
     Asset,
+    CharacterBible,
+    CharacterRelationship,
     Episode,
     ProductionTask,
     Workflow,
@@ -63,6 +70,12 @@ from app.infrastructure.story_models import (
     StructuredScript,
     StructuredScriptVersion,
 )
+from app.schemas.completeness import (
+    ContinuityScanConfirmRequest,
+    ContinuityScanDraftCreate,
+    ScriptParseConfirmRequest,
+    ScriptParseDraftCreate,
+)
 from app.schemas.governance import (
     ArtifactCreate,
     ArtifactDependencyCreate,
@@ -83,8 +96,21 @@ from app.schemas.professional import (
     AnimeModelSheetVersionCreate,
     AnimeModelSheetViewInput,
     AnimeStyleBibleVersionCreate,
+    LiveActionCharacterProfileCreate,
+    LiveActionCharacterProfileVersionCreate,
+    MotionComicDialogueInput,
+    MotionComicLayerInput,
+    MotionComicMotionInput,
     MotionComicPanelCreate,
     MotionComicPanelVersionCreate,
+)
+from app.schemas.story_content import (
+    CharacterBibleCreate,
+    CharacterBibleVersionCreate,
+    CharacterRelationshipCreate,
+    CharacterRelationshipVersionCreate,
+    EpisodeOutlineVersionCreate,
+    StoryBibleVersionCreate,
 )
 from app.schemas.storyboard import (
     MotionComicSequenceCreate,
@@ -213,6 +239,14 @@ class MotionPanelInput(ProductionInput):
     camera_hint: str = Field(default="", max_length=20_000)
     subtitle_hint: str = Field(default="", max_length=20_000)
     sound_hint: str = Field(default="", max_length=20_000)
+    crop_x: int = Field(default=0, ge=0)
+    crop_y: int = Field(default=0, ge=0)
+    crop_width: int | None = Field(default=None, gt=0)
+    crop_height: int | None = Field(default=None, gt=0)
+    transition: str = Field(default="", max_length=80)
+    dialogues: list[MotionComicDialogueInput] = Field(default_factory=list, max_length=50)
+    layers: list[MotionComicLayerInput] = Field(default_factory=list, max_length=50)
+    motions: list[MotionComicMotionInput] = Field(default_factory=list, max_length=100)
 
 
 class MotionSequencePanelInput(ProductionInput):
@@ -280,6 +314,10 @@ class PromptVersionInput(ProductionInput):
     target_id: UUID | None = None
     instruction: str = Field(min_length=1, max_length=50_000)
     negative_prompt: str = Field(default="", max_length=20_000)
+    adapter_key: str = Field(default="", max_length=80)
+    adapter_version: int = Field(default=0, ge=0)
+    generation_purpose: str = Field(default="", max_length=40)
+    generation_task_ref: UUID | None = None
     references: list[PromptReferencePlan] = Field(min_length=1, max_length=20)
     constraints: list[PromptConstraintPlan] = Field(default_factory=list, max_length=20)
 
@@ -358,6 +396,40 @@ class ArtifactVersionInput(ProductionInput):
     payload_type: str = Field(default="EPISODE_MANIFEST", min_length=1, max_length=80)
     payload: dict[str, object] = Field(default_factory=dict)
     inputs: list[ArtifactInputPlan] = Field(min_length=1, max_length=20)
+
+
+class CharacterBiblePlanInput(ProductionInput):
+    asset_id: UUID
+    version: CharacterBibleVersionCreate
+
+
+class RelationshipPlanInput(ProductionInput):
+    from_character_asset_id: UUID
+    to_character_asset_id: UUID
+    relation_key: str = Field(min_length=1, max_length=80)
+    direction_type: Literal["DIRECTED", "BIDIRECTIONAL"] = "DIRECTED"
+    version: CharacterRelationshipVersionCreate
+
+
+class OutlinePlanInput(ProductionInput):
+    episode_id: UUID
+    version: EpisodeOutlineVersionCreate
+
+
+class ParseConfirmToolInput(ProductionInput):
+    draft_id: UUID
+    base_revision: int = Field(ge=1)
+    expected_current_version_id: UUID | None
+
+
+class ContinuityConfirmToolInput(ProductionInput):
+    draft_id: UUID
+    selected_indexes: list[int] = Field(min_length=1, max_length=100)
+
+
+class LiveCharacterProfilePlanInput(ProductionInput):
+    profile: LiveActionCharacterProfileCreate
+    version: LiveActionCharacterProfileVersionCreate
 
 
 class ScheduleChecksInput(ProductionInput):
@@ -1107,6 +1179,14 @@ async def _create_motion_panel(ctx: ToolContext, raw: BaseModel) -> dict[str, ob
             camera_hint=payload.camera_hint,
             subtitle_hint=payload.subtitle_hint,
             sound_hint=payload.sound_hint,
+            crop_x=payload.crop_x,
+            crop_y=payload.crop_y,
+            crop_width=payload.crop_width,
+            crop_height=payload.crop_height,
+            transition=payload.transition,
+            dialogues=payload.dialogues,
+            layers=payload.layers,
+            motions=payload.motions,
             make_current=True,
             base_revision=1,
             expected_current_version_id=None,
@@ -1231,6 +1311,10 @@ async def _create_prompt_version(ctx: ToolContext, raw: BaseModel) -> dict[str, 
         PromptVersionCreate(
             instruction=payload.instruction,
             negative_prompt=payload.negative_prompt,
+            adapter_key=payload.adapter_key,
+            adapter_version=payload.adapter_version,
+            generation_purpose=payload.generation_purpose,
+            generation_task_ref=payload.generation_task_ref,
             references=references,
             constraints=constraints,
             make_current=True,
@@ -1386,6 +1470,273 @@ async def _record_artifact_version(ctx: ToolContext, raw: BaseModel) -> dict[str
                 f"/projects/{ctx.project_id}/production-review",
                 version_id=version.id,
             )
+        ],
+    }
+
+
+async def _create_story_bible(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = StoryBibleVersionCreate.model_validate(raw)
+    _require_production(ctx)
+    version = await story_bibles.create_story_version(
+        ctx.session, ctx.project_id, payload, actor_ref=f"agent:{ctx.user_ref}"
+    )
+    return {
+        "story_bible_id": str(version.story_bible_id),
+        "version_id": str(version.id),
+        "version_no": version.version_no,
+        "_business_links": [
+            _link(
+                "STORY_BIBLE_VERSION",
+                version.id,
+                f"Story Bible v{version.version_no}",
+                f"/projects/{ctx.project_id}/story",
+            )
+        ],
+    }
+
+
+async def _create_character_bible(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = CharacterBiblePlanInput.model_validate(raw)
+    _require_production(ctx)
+    bible = await ctx.session.scalar(
+        select(CharacterBible).where(
+            CharacterBible.project_id == ctx.project_id,
+            CharacterBible.asset_id == payload.asset_id,
+        )
+    )
+    if bible is None:
+        bible = await character_bibles.create_character_bible(
+            ctx.session,
+            ctx.project_id,
+            CharacterBibleCreate(asset_id=payload.asset_id),
+        )
+    version = await character_bibles.create_character_bible_version(
+        ctx.session,
+        bible.id,
+        ctx.project_id,
+        payload.version,
+        actor_ref=f"agent:{ctx.user_ref}",
+    )
+    return {
+        "character_bible_id": str(bible.id),
+        "version_id": str(version.id),
+        "version_no": version.version_no,
+        "_business_links": [
+            _link(
+                "CHARACTER_BIBLE_VERSION",
+                version.id,
+                f"Character Bible v{version.version_no}",
+                f"/projects/{ctx.project_id}/story",
+            )
+        ],
+    }
+
+
+async def _create_relationship(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = RelationshipPlanInput.model_validate(raw)
+    _require_production(ctx)
+    relationship = await ctx.session.scalar(
+        select(CharacterRelationship).where(
+            CharacterRelationship.project_id == ctx.project_id,
+            CharacterRelationship.relation_key == payload.relation_key,
+        )
+    )
+    if relationship is None:
+        relationship = await character_bibles.create_character_relationship(
+            ctx.session,
+            ctx.project_id,
+            CharacterRelationshipCreate(
+                from_character_asset_id=payload.from_character_asset_id,
+                to_character_asset_id=payload.to_character_asset_id,
+                relation_key=payload.relation_key,
+                direction_type=payload.direction_type,
+            ),
+        )
+    version = await character_bibles.create_character_relationship_version(
+        ctx.session,
+        relationship.id,
+        ctx.project_id,
+        payload.version,
+        actor_ref=f"agent:{ctx.user_ref}",
+    )
+    return {
+        "relationship_id": str(relationship.id),
+        "version_id": str(version.id),
+        "version_no": version.version_no,
+        "_business_links": [
+            _link(
+                "CHARACTER_RELATIONSHIP_VERSION",
+                version.id,
+                f"角色关系 v{version.version_no}",
+                f"/projects/{ctx.project_id}/story",
+            )
+        ],
+    }
+
+
+async def _create_outline(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = OutlinePlanInput.model_validate(raw)
+    _require_production(ctx)
+    version = await episode_outlines.create_outline_version(
+        ctx.session,
+        payload.episode_id,
+        ctx.project_id,
+        payload.version,
+        actor_ref=f"agent:{ctx.user_ref}",
+    )
+    return {
+        "episode_outline_id": str(version.episode_outline_id),
+        "version_id": str(version.id),
+        "version_no": version.version_no,
+        "_business_links": [
+            _link(
+                "EPISODE_OUTLINE_VERSION",
+                version.id,
+                f"分集大纲 v{version.version_no}",
+                f"/projects/{ctx.project_id}/episodes?episodeId={payload.episode_id}",
+            )
+        ],
+    }
+
+
+async def _create_parse_draft(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = ScriptParseDraftCreate.model_validate(raw)
+    draft = await parse_drafts.create_script_parse_draft(
+        ctx.session,
+        ctx.project_id,
+        payload,
+        idempotency_key=f"agent-parse-{ctx.run_id}",
+        actor_ref=f"agent:{ctx.user_ref}",
+        model_name="agent-approved-structure",
+    )
+    return {
+        "draft_id": str(draft.id),
+        "status": draft.status,
+        "scenes": len(payload.scenes),
+        "_business_links": [
+            _link(
+                "SCRIPT_PARSE_DRAFT",
+                draft.id,
+                "剧本解析草稿",
+                f"/projects/{ctx.project_id}/episodes?episodeId={draft.episode_id}",
+            )
+        ],
+    }
+
+
+async def _confirm_parse_draft(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = ParseConfirmToolInput.model_validate(raw)
+    _require_production(ctx)
+    draft = await ctx.session.get(ScriptParseDraft, payload.draft_id)
+    if draft is None or draft.project_id != ctx.project_id:
+        raise ToolExecutionError("PARSE_DRAFT_NOT_FOUND", "剧本解析草稿不存在")
+    version = await parse_drafts.confirm_script_parse_draft(
+        ctx.session,
+        payload.draft_id,
+        ctx.project_id,
+        ScriptParseConfirmRequest(
+            base_revision=payload.base_revision,
+            expected_current_version_id=payload.expected_current_version_id,
+        ),
+        actor_ref=f"agent:{ctx.user_ref}",
+    )
+    return {
+        "draft_id": str(payload.draft_id),
+        "structured_script_version_id": str(version.id),
+        "_business_links": [
+            _link(
+                "STRUCTURED_SCRIPT_VERSION",
+                version.id,
+                f"结构化剧本 v{version.version_no}",
+                f"/projects/{ctx.project_id}/episodes/{version.episode_id}/script",
+            )
+        ],
+    }
+
+
+async def _create_continuity_draft(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = ContinuityScanDraftCreate.model_validate(raw)
+    draft = await parse_drafts.create_continuity_scan_draft(
+        ctx.session,
+        ctx.project_id,
+        payload,
+        idempotency_key=f"agent-continuity-{ctx.run_id}",
+        actor_ref=f"agent:{ctx.user_ref}",
+        model_name="agent-approved-continuity",
+    )
+    return {
+        "draft_id": str(draft.id),
+        "status": draft.status,
+        "findings": len(draft.findings),
+        "_business_links": [
+            _link(
+                "CONTINUITY_SCAN_DRAFT",
+                draft.id,
+                "连续性扫描草稿",
+                f"/projects/{ctx.project_id}/production-review",
+            )
+        ],
+    }
+
+
+async def _create_live_character_profile(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = LiveCharacterProfilePlanInput.model_validate(raw)
+    _require_production(ctx, allowed=frozenset({"LIVE_ACTION"}))
+    stable = await professional_assets.create_asset_stable(
+        ctx.session,
+        professional_assets.LiveActionCharacterProfile,
+        ctx.project_id,
+        payload.profile,
+        production_type="LIVE_ACTION",
+        asset_type="character",
+        asset_field="character_asset_id",
+    )
+    version = await professional_assets.create_live_character_profile_version(
+        ctx.session,
+        stable.id,
+        ctx.project_id,
+        payload.version,
+    )
+    return {
+        "profile_id": str(stable.id),
+        "version_id": str(version.id),
+        "version_no": version.version_no,
+        "_business_links": [
+            _link(
+                "ASSET",
+                payload.profile.asset_id,
+                payload.profile.name,
+                f"/projects/{ctx.project_id}/professional-assets",
+                version_id=version.id,
+            )
+        ],
+    }
+
+
+async def _confirm_continuity_draft(ctx: ToolContext, raw: BaseModel) -> dict[str, object]:
+    payload = ContinuityConfirmToolInput.model_validate(raw)
+    _require_production(ctx)
+    draft = await ctx.session.get(ContinuityScanDraft, payload.draft_id)
+    if draft is None or draft.project_id != ctx.project_id:
+        raise ToolExecutionError("CONTINUITY_SCAN_DRAFT_NOT_FOUND", "连续性扫描草稿不存在")
+    issues = await parse_drafts.confirm_continuity_scan(
+        ctx.session,
+        payload.draft_id,
+        ctx.project_id,
+        ContinuityScanConfirmRequest(selected_indexes=payload.selected_indexes),
+        actor_ref=f"agent:{ctx.user_ref}",
+    )
+    return {
+        "draft_id": str(payload.draft_id),
+        "issue_ids": [item["id"] for item in issues],
+        "_business_links": [
+            _link(
+                "CONTINUITY_ISSUE",
+                UUID(item["id"]),
+                "连续性 Issue",
+                f"/projects/{ctx.project_id}/production-review",
+            )
+            for item in issues
         ],
     }
 
@@ -1639,6 +1990,193 @@ def register_production_tools(
                 ),
                 MotionSequenceInput,
                 _create_motion_sequence,
+            ),
+            "professional_assets.live_action_character_profile": RegisteredTool(
+                _manifest(
+                    "professional_assets.live_action_character_profile",
+                    "创建真人角色专业档案",
+                    "创建 LIVE_ACTION CharacterProfile 与不可变版本。",
+                    "write",
+                    LiveCharacterProfilePlanInput,
+                    required_scopes=["professional_assets:write"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=30,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                LiveCharacterProfilePlanInput,
+                _create_live_character_profile,
+            ),
+            "professional_assets.anime_character_design": RegisteredTool(
+                _manifest(
+                    "professional_assets.anime_character_design",
+                    "创建 2D 角色设计",
+                    "受控复用 ANIME_2D 角色设计 Use Case。",
+                    "write",
+                    AnimeDesignInput,
+                    required_scopes=["professional_assets:write"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=30,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                AnimeDesignInput,
+                _create_anime_design,
+            ),
+            "professional_assets.motion_comic_panel": RegisteredTool(
+                _manifest(
+                    "professional_assets.motion_comic_panel",
+                    "创建动态漫 Panel",
+                    "受控复用 MOTION_COMIC Panel Use Case。",
+                    "write",
+                    MotionPanelInput,
+                    required_scopes=["professional_assets:write"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=20,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                MotionPanelInput,
+                _create_motion_panel,
+            ),
+            "story_bible.create_version": RegisteredTool(
+                _manifest(
+                    "story_bible.create_version",
+                    "创建 Story Bible 版本",
+                    "通过既有 Story Bible Use Case 创建不可变版本。",
+                    "write",
+                    StoryBibleVersionCreate,
+                    required_scopes=["story:write"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=20,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                StoryBibleVersionCreate,
+                _create_story_bible,
+            ),
+            "character_bible.create_version": RegisteredTool(
+                _manifest(
+                    "character_bible.create_version",
+                    "创建角色圣经版本",
+                    "为真实同项目角色创建 Character Bible 不可变版本。",
+                    "write",
+                    CharacterBiblePlanInput,
+                    required_scopes=["story:write", "asset:read"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=20,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                CharacterBiblePlanInput,
+                _create_character_bible,
+            ),
+            "character_relationship.create_version": RegisteredTool(
+                _manifest(
+                    "character_relationship.create_version",
+                    "创建角色关系版本",
+                    "通过既有 Character Relationship Use Case 创建不可变关系版本。",
+                    "write",
+                    RelationshipPlanInput,
+                    required_scopes=["story:write", "asset:read"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=20,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                RelationshipPlanInput,
+                _create_relationship,
+            ),
+            "episode_outline.create_version": RegisteredTool(
+                _manifest(
+                    "episode_outline.create_version",
+                    "创建分集大纲版本",
+                    "通过既有 Episode Outline Use Case 创建不可变版本。",
+                    "write",
+                    OutlinePlanInput,
+                    required_scopes=["story:write"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=20,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                OutlinePlanInput,
+                _create_outline,
+            ),
+            "script.parse_draft.create": RegisteredTool(
+                _manifest(
+                    "script.parse_draft.create",
+                    "创建剧本解析草稿",
+                    "保存可校正的模型结构草稿；不直接创建 StructuredScript 版本。",
+                    "write",
+                    ScriptParseDraftCreate,
+                    required_scopes=["script:write"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=20,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                ScriptParseDraftCreate,
+                _create_parse_draft,
+            ),
+            "structured_script.create_from_parse_draft": RegisteredTool(
+                _manifest(
+                    "structured_script.create_from_parse_draft",
+                    "确认剧本解析草稿",
+                    "由用户确认的解析草稿创建不可变 StructuredScriptVersion。",
+                    "write",
+                    ParseConfirmToolInput,
+                    required_scopes=["script:write"],
+                    risk_level="high",
+                    approval_policy="always",
+                    timeout_seconds=30,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                ParseConfirmToolInput,
+                _confirm_parse_draft,
+            ),
+            "continuity.scan": RegisteredTool(
+                _manifest(
+                    "continuity.scan",
+                    "创建连续性扫描草稿",
+                    "保存模型的连续性问题结构草稿，确认后才创建 Issue。",
+                    "write",
+                    ContinuityScanDraftCreate,
+                    required_scopes=["review:write"],
+                    risk_level="medium",
+                    approval_policy="always",
+                    timeout_seconds=20,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                ContinuityScanDraftCreate,
+                _create_continuity_draft,
+            ),
+            "continuity.create_issue": RegisteredTool(
+                _manifest(
+                    "continuity.create_issue",
+                    "确认连续性扫描问题",
+                    "从用户选中的扫描草稿 findings 创建 ContinuityIssue。",
+                    "write",
+                    ContinuityConfirmToolInput,
+                    required_scopes=["review:write"],
+                    risk_level="high",
+                    approval_policy="always",
+                    timeout_seconds=20,
+                    idempotency="required",
+                    audit_level="full",
+                ),
+                ContinuityConfirmToolInput,
+                _confirm_continuity_draft,
             ),
             "prompt.create_version": RegisteredTool(
                 _manifest(

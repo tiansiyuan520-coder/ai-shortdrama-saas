@@ -861,3 +861,100 @@ ZIP 固定包含 `manifest.json` 与全部 Items；条目时间、权限和排�
 - `EXPORT_STORAGE_MISMATCH`
 - `EXPORT_PACKAGE_MISSING`
 - `MEDIA_IN_USE`
+
+## 19. 第五阶段补充完善：制作类型、解析、连续性与编辑增强
+
+当前 OpenAPI 共 239 paths / 356 operations。所有项目内接口统一经过 Project Membership Scope；Production 环境在可信认证 Adapter 缺失时无条件返回 401。
+
+### 19.1 项目制作类型与成员
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/projects/{project_id}/production-type-conversion-preview?target_type=` | 统计资产/Scene/Shot/Prompt/Artifact/Task/Lock 并返回阻断项、警告和 preview digest |
+| POST | `/projects/{project_id}/production-type-conversion` | 显式确认转换；要求 profile revision、expected type、digest 和 Owner 角色 |
+| GET/POST | `/projects/{project_id}/memberships` | 当前项目成员列表/增加成员；写操作要求 Owner |
+
+转换在有正式资产、Scene、Shot、Prompt、Artifact 或 ACTIVE Lock 时返回 409，不自动重写旧专业资料。Project Membership 角色为 `OWNER / EDITOR / REVIEWER / VIEWER`。
+
+### 19.2 剧本解析草稿
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET/POST | `/projects/{project_id}/script-parse-drafts` | 列出/创建结构草稿；POST 需要 Idempotency-Key |
+| POST | `/projects/{project_id}/script-parse-drafts/generate` | 通过真实 DeepSeek 生成结构草稿；授权检查先于 Provider 调用 |
+| POST | `/projects/{project_id}/script-parse-drafts/{draft_id}/confirm` | 人工确认后创建 StructuredScriptVersion |
+
+草稿保存 Scene/Block/Line、候选 Asset、Source Excerpt、模型与 Token/耗时。显式 Asset ID 必须属于同项目；来源片段必须能在 ScriptRevision 定位；Draft 确认后才成为正式不可变剧本版本。
+
+### 19.3 连续性扫描草稿
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET/POST | `/projects/{project_id}/continuity-scan-drafts` | 列出/创建扫描草稿 |
+| POST | `/projects/{project_id}/continuity-scan-drafts/generate?episode_id=` | 通过真实 DeepSeek 扫描当前 Scene/Shot |
+| POST | `/projects/{project_id}/continuity-scan-drafts/{draft_id}/confirm` | 按选中索引创建真实 ContinuityIssue + Evidence |
+
+确认时重新校验 selected index、Episode、Scene、Shot 和 evidence 同项目归属；重复/越界索引与跨项目证据返回 422。
+
+### 19.4 PromptAdapter 与编辑增强
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/prompt-adapters` | 已注册 Adapter、版本、制作类型、用途和 capability snapshot |
+| POST | `/shots/{shot_id}/copy?project_id=` | 创建新稳定 Shot 与不可变版本 |
+| POST | `/shots/{shot_id}/split?project_id=` | 在指定毫秒拆分并创建后半 Shot/Version |
+| POST | `/shots/{shot_id}/merge?project_id=` | 合并同场景 Shot，创建新稳定对象/Version |
+| GET | `/structured-script-versions/diff?project_id=&from_version_id=&to_version_id=` | 返回统一文本差异、增删行数和真实受影响 Shot/Prompt/Artifact/下游数量 |
+| GET | `/projects/{project_id}/structured-script-rewrite-drafts?episode_id=` | 列出分集局部重写草稿 |
+| POST | `/projects/{project_id}/structured-script-rewrite-drafts/generate` | 通过真实模型生成指定 Scene/角色/对白重写草稿；要求 `Idempotency-Key` |
+| POST | `/projects/{project_id}/structured-script-rewrite-drafts/{draft_id}/confirm` | 人工确认后创建新不可变 StructuredScriptVersion |
+
+Shot 编辑保留 ScriptLine、Asset、Continuity 引用；写操作使用 revision + expected current，拆分点越界或 revision 过期返回 409/422。
+
+局部重写请求接受 `source_version_id`、`target_type`、`target_id` 和 `instruction`。源必须为当前 STRUCTURED 版本且未锁定；模型返回的 `target_line_id` 必须来自服务端提供的目标 Line 白名单，角色/对白目标不得改 Scene 标题。确认时不接受模型自由正文，只校验保存的 patch 原文、current revision/version、内容锁后复用既有版本 Use Case。
+
+### 19.5 动态漫独立结构
+
+MotionComicPanelVersion API 现返回并保存：
+
+- 裁切 `crop_x/y/width/height`。
+- 转场和阅读节奏。
+- 独立 `dialogues` 气泡。
+- 独立 `layers` 角色/背景/前景/特效层。
+- 独立 `motions` 平移、推拉、局部动作、表情及时间范围。
+
+所有子行按 PanelVersion + ordinal 唯一，并受同项目复合 Scope 约束。
+
+### 19.6 稳定错误码
+
+- `AUTHENTICATION_REQUIRED`
+- `PROJECT_ACCESS_DENIED`
+- `PROJECT_ROLE_INSUFFICIENT`
+- `PROJECT_MEMBERSHIP_EXISTS`
+- `PRODUCTION_TYPE_INVALID`
+- `PRODUCTION_TYPE_CONFLICT`
+- `PRODUCTION_TYPE_CONVERSION_BLOCKED`
+- `CONVERSION_PREVIEW_STALE`
+- `PARSE_DRAFT_NOT_FOUND`
+- `PARSE_DRAFT_NOT_EDITABLE`
+- `PARSE_DRAFT_ASSET_SCOPE_INVALID`
+- `PARSE_DRAFT_SOURCE_NOT_TRACEABLE`
+- `PARSE_DRAFT_UNRESOLVED_SPEAKER`
+- `CONTINUITY_SCAN_DRAFT_NOT_FOUND`
+- `CONTINUITY_SCAN_DRAFT_NOT_EDITABLE`
+- `CONTINUITY_EVIDENCE_INVALID`
+- `CONTINUITY_SELECTION_INVALID`
+- `SHOT_SPLIT_POINT_INVALID`
+- `SHOT_MERGE_INVALID`
+- `PROMPT_ADAPTER_TYPE_MISMATCH`
+- `ORGANIZATION_ACCESS_DENIED`
+- `ORGANIZATION_MEMBERSHIP_DISABLED`
+- `PROJECT_MEMBERSHIP_DISABLED`
+- `REWRITE_SOURCE_NOT_CURRENT`
+- `REWRITE_SOURCE_STALE`
+- `REWRITE_TARGET_INVALID`
+- `REWRITE_TARGET_EMPTY`
+- `REWRITE_TARGET_SCOPE_TOO_BROAD`
+- `REWRITE_TARGET_OUT_OF_SCOPE`
+- `REWRITE_PATCH_STALE`
+- `STRUCTURED_SCRIPT_REWRITE_DRAFT_NOT_EDITABLE`
