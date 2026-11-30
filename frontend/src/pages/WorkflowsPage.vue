@@ -77,7 +77,7 @@ function openEdit(workflow: Workflow) {
 
 async function createWorkflow() {
   if (!form.name.trim()) {
-    actionError.value = "请输入工作流名称";
+    actionError.value = "请输入画布名称";
     return;
   }
   saving.value = true;
@@ -174,25 +174,25 @@ onMounted(load);
     </div>
 
     <StudioPageHeader
-      eyebrow="Workflow definitions"
-      title="工作流"
-      description="用无限画布定义创作流程。节点只引用现有项目业务对象，不复制剧本、角色、场景或素材正文。"
+      eyebrow="Infinite canvas"
+      title="无限画布"
+      description="自由组织创作关系与制作依赖。画布节点只引用现有项目业务对象，不复制剧本、角色、场景或素材正文。"
     >
       <template #actions>
-        <UiButton :disabled="loading" @click="openCreate">新建工作流</UiButton>
+        <UiButton :disabled="loading" @click="openCreate">新建画布</UiButton>
       </template>
     </StudioPageHeader>
 
-    <UiLoadingState v-if="loading" title="正在读取工作流" />
-    <UiErrorState v-else-if="loadError" title="工作流列表加载失败" :description="loadError">
+    <UiLoadingState v-if="loading" title="正在读取画布" />
+    <UiErrorState v-else-if="loadError" title="画布列表加载失败" :description="loadError">
       <UiButton variant="secondary" @click="load">重新加载</UiButton>
     </UiErrorState>
     <UiEmptyState
       v-else-if="!workflows.length"
-      title="这个项目还没有工作流"
-      description="先建立工作流定义，再在画布中添加项目、剧本、分集、角色、场景、道具和素材节点。"
+      title="这个项目还没有画布"
+      description="先建立一张无限画布，再添加项目、剧本、分集、角色、场景、道具和素材节点。"
     >
-      <UiButton @click="openCreate">创建工作流</UiButton>
+      <UiButton @click="openCreate">创建画布</UiButton>
     </UiEmptyState>
 
     <div v-else class="workflow-card-grid">
@@ -205,7 +205,7 @@ onMounted(load);
           <p class="eyebrow">无限画布 · 节点定义</p>
           <h2>{{ workflow.name }}</h2>
           <p class="workflow-description">
-            {{ workflow.description || "尚未填写工作流说明。" }}
+            {{ workflow.description || "尚未填写画布说明。" }}
           </p>
         </div>
         <div class="workflow-stats">
@@ -241,22 +241,22 @@ onMounted(load);
 
     <UiDialog
       :open="createOpen"
-      title="新建工作流"
-      description="一个项目可以拥有多个工作流；业务节点引用当前项目中的真实业务对象。"
+      title="新建无限画布"
+      description="一个项目可以拥有多张画布；业务节点引用当前项目中的真实业务对象。"
       @close="createOpen = false"
     >
       <UiAlert
         v-if="actionError"
         class="dialog-alert"
         tone="error"
-        title="无法创建工作流"
+        title="无法创建画布"
         :message="actionError"
         closable
         @close="actionError = ''"
       />
       <form class="studio-form" @submit.prevent="createWorkflow">
         <label class="field field--full">
-          <span>工作流名称 *</span>
+          <span>画布名称 *</span>
           <input v-model="form.name" required maxlength="160" placeholder="例如：第一集生产流程" />
         </label>
         <label class="field field--full">
@@ -272,19 +272,19 @@ onMounted(load);
       </form>
     </UiDialog>
 
-    <UiDialog :open="editOpen" title="编辑工作流信息" @close="editOpen = false">
+    <UiDialog :open="editOpen" title="编辑画布信息" @close="editOpen = false">
       <UiAlert
         v-if="actionError"
         class="dialog-alert"
         tone="error"
-        title="无法保存工作流信息"
+        title="无法保存画布信息"
         :message="actionError"
         closable
         @close="actionError = ''"
       />
       <form class="studio-form" @submit.prevent="updateWorkflow">
         <label class="field field--full">
-          <span>工作流名称 *</span>
+          <span>画布名称 *</span>
           <input v-model="form.name" required maxlength="160" />
         </label>
         <label class="field field--full">
@@ -298,19 +298,19 @@ onMounted(load);
       </form>
     </UiDialog>
 
-    <UiDialog :open="copyOpen" title="复制工作流" @close="copyOpen = false">
+    <UiDialog :open="copyOpen" title="复制画布" @close="copyOpen = false">
       <UiAlert
         v-if="actionError"
         class="dialog-alert"
         tone="error"
-        title="无法复制工作流"
+        title="无法复制画布"
         :message="actionError"
         closable
         @close="actionError = ''"
       />
       <form class="studio-form" @submit.prevent="copyWorkflow">
         <label class="field field--full">
-          <span>新工作流名称 *</span>
+          <span>新画布名称 *</span>
           <input v-model="form.name" required maxlength="160" />
         </label>
         <p class="dialog-note">节点、配置和连接都会生成新 ID，业务对象仍使用原有引用。</p>
@@ -321,19 +321,19 @@ onMounted(load);
       </form>
     </UiDialog>
 
-    <UiDialog :open="deleteOpen" title="删除工作流？" size="sm" @close="deleteOpen = false">
+    <UiDialog :open="deleteOpen" title="删除画布？" size="sm" @close="deleteOpen = false">
       <UiAlert
         v-if="actionError"
         class="dialog-alert"
         tone="error"
-        title="无法删除工作流"
+        title="无法删除画布"
         :message="actionError"
         closable
         @close="actionError = ''"
       />
       <div class="danger-confirm">
         <p>
-          确认删除 <strong>{{ selected?.name }}</strong> 吗？只删除工作流及其节点、配置和连接，
+          确认删除 <strong>{{ selected?.name }}</strong> 吗？只删除画布及其节点、配置和连接，
           不会删除被引用的项目、剧本、分集、资产或素材。
         </p>
         <div class="form-actions">

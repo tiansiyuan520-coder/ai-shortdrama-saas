@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { UiButton } from "./design-system";
@@ -9,10 +9,15 @@ import {
   isProductNavigationItemActive,
   type ProductNavigationItem,
 } from "./navigation/productNavigation";
+import { resolveProjectWorkspaceGroup } from "./navigation/projectNavigation";
+import { workspaceModeForRoute, workingObjectUpdate } from "./features/studio/projectWorkspace";
+import { WORKSPACE_MODE_LABELS, type ProjectWorkspaceStateUpdate } from "./features/studio/types";
+import { useProjectWorkspaceStore } from "./stores/projectWorkspace";
 
 const route = useRoute();
 const router = useRouter();
 const activeRoute = computed(() => String(route.name ?? ""));
+const activeWorkspaceGroup = computed(() => resolveProjectWorkspaceGroup(activeRoute.value));
 const activeLabel = computed(() =>
   typeof route.meta.title === "string" ? route.meta.title : "项目工作台",
 );
@@ -22,10 +27,14 @@ const projectId = computed(() => {
   return typeof value === "string" && value ? value : null;
 });
 const productNavigation = computed(() => buildProductNavigation(projectId.value));
-
-function navigate(name: string) {
-  void router.push({ name });
-}
+const workspaceStore = useProjectWorkspaceStore();
+const compactContext = computed(
+  () =>
+    activeWorkspaceGroup.value?.key === "director" || activeWorkspaceGroup.value?.key === "canvas",
+);
+const activeWorkspaceLabel = computed(
+  () => activeWorkspaceGroup.value?.label ?? WORKSPACE_MODE_LABELS[workspaceStore.workspaceMode],
+);
 
 function startCreate() {
   void router.push({ name: "projects", query: { create: "1" } });
@@ -38,6 +47,25 @@ function navigateProductItem(item: ProductNavigationItem) {
     params: item.requiresProject && projectId.value ? { projectId: projectId.value } : {},
   });
 }
+
+watch(
+  [projectId, activeRoute, () => route.query, () => route.params],
+  async () => {
+    if (!projectId.value) {
+      await workspaceStore.load("");
+      return;
+    }
+    await workspaceStore.load(projectId.value);
+    const mode = workspaceModeForRoute(activeRoute.value);
+    const objectUpdate = workingObjectUpdate(route);
+    const patch: ProjectWorkspaceStateUpdate = { ...objectUpdate };
+    if (mode && mode !== "OVERVIEW") patch.workspace_mode = mode;
+    if (Object.keys(patch).length) {
+      await workspaceStore.update(patch);
+    }
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -52,20 +80,22 @@ function navigateProductItem(item: ProductNavigationItem) {
       </div>
 
       <div class="app-commandbar__context">
-        <span>{{ hasProjectContext ? "当前项目工作区" : "当前工作区" }}</span>
+        <span>{{ hasProjectContext ? activeWorkspaceLabel : "当前工作区" }}</span>
         <strong>{{ activeLabel }}</strong>
       </div>
 
       <div class="app-commandbar__actions">
-        <button class="service-state" type="button" @click="navigate('status')">
-          <span aria-hidden="true" />
-          本地服务
-        </button>
-        <UiButton size="sm" @click="startCreate">新建</UiButton>
+        <UiButton size="sm" @click="startCreate">开始创作</UiButton>
       </div>
     </header>
 
-    <div class="app-workspace-shell" :class="{ 'app-workspace-shell--context': hasProjectContext }">
+    <div
+      class="app-workspace-shell"
+      :class="{
+        'app-workspace-shell--context': hasProjectContext,
+        'app-workspace-shell--compact-context': hasProjectContext && compactContext,
+      }"
+    >
       <aside class="app-rail">
         <nav aria-label="应用导航">
           <button

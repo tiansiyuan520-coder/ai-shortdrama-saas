@@ -161,9 +161,9 @@ export const PRODUCTION_TASK_STATUS_LABELS: Record<ProductionTaskStatus, string>
 };
 
 export const PRODUCTION_TASK_TYPE_LABELS: Record<string, string> = {
-  PROMPT_VALIDATE: "Prompt 校验",
-  STALE_PROPAGATE: "Stale 传播",
-  ARTIFACT_RECURRENCY_CHECK: "Artifact 重算",
+  PROMPT_VALIDATE: "画面描述校验",
+  STALE_PROPAGATE: "下游结果重新制作",
+  ARTIFACT_RECURRENCY_CHECK: "结果版本复核",
   GOVERNANCE_VALIDATE: "治理一致性校验",
   MEDIA_IMAGE_GENERATE: "AI 图片生成",
   MEDIA_VIDEO_GENERATE: "本地模拟视频生成",

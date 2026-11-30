@@ -24,7 +24,7 @@ const foundations = [
 
 const boundaries = [
   "不提前实现租户、RBAC 或完整登录",
-  "不提前实现 Agent、Tool、Skill 业务",
+  "不提前实现智能助手、操作工具、创作方法业务",
   "不接入真实 GPU、ComfyUI 或模型 API",
   "不把画布或缓存当作业务事实源",
 ];

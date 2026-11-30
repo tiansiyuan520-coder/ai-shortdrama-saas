@@ -77,6 +77,35 @@ const dependencyOptions = Object.entries(PRODUCTION_DEPENDENCY_LABELS).map(([val
   value,
   label,
 }));
+const targetTypeLabels: Record<string, string> = {
+  PROJECT: "项目",
+  SCRIPT: "剧本",
+  EPISODE: "分集",
+  SCENE: "场景",
+  SHOT: "镜头",
+  STORYBOARD: "分镜",
+  ASSET: "资产",
+  ASSET_VERSION: "资产版本",
+  ASSET_VARIANT_VERSION: "资产变体版本",
+  CHARACTER_STATE_VERSION: "角色状态版本",
+  CHARACTER_OUTFIT_VERSION: "角色造型版本",
+  PROMPT: "画面描述",
+  PROMPT_VERSION: "画面描述版本",
+  ARTIFACT: "结果版本",
+  PRODUCTION_ARTIFACT_VERSION: "结果版本记录",
+  STRUCTURED_SCRIPT_VERSION: "结构化剧本版本",
+  VERSION_LOCK: "版本锁",
+};
+const filterTargetTypeOptions = [
+  "PROMPT_VERSION",
+  "ARTIFACT",
+  "VERSION_LOCK",
+  "STRUCTURED_SCRIPT_VERSION",
+  "ASSET_VERSION",
+  "SCENE_VERSION",
+  "SHOT_VERSION",
+  "STORYBOARD_VERSION",
+].map((value) => ({ value, label: targetTypeLabels[value] ?? value }));
 const targetTypeOptionsByTask: Record<string, string[]> = {
   PROMPT_VALIDATE: ["PROMPT_VERSION"],
   STALE_PROPAGATE: [
@@ -162,6 +191,10 @@ function taskTypeLabel(taskType: string): string {
   return PRODUCTION_TASK_TYPE_LABELS[taskType] ?? taskType;
 }
 
+function targetTypeLabel(targetType: string): string {
+  return targetTypeLabels[targetType] ?? targetType;
+}
+
 function statusLabel(status: ProductionTaskStatus): string {
   return PRODUCTION_TASK_STATUS_LABELS[status];
 }
@@ -181,7 +214,7 @@ function eventLabel(eventType: string): string {
   const labels: Record<string, string> = {
     "task.created": "任务创建",
     "task.claimed": "Worker 领取",
-    "task.executor_completed": "Executor 完成",
+    "task.executor_completed": "任务执行完成",
     "task.succeeded": "任务成功",
     "task.failed": "任务失败",
     "task.timeout": "任务超时",
@@ -385,7 +418,7 @@ async function submitTask() {
     return;
   }
   if (targetVersionRequired.value && !isUuid(createForm.targetVersionId)) {
-    formError.value = "该 Executor 需要有效目标版本 ID";
+    formError.value = "该任务类型需要有效目标版本 ID";
     return;
   }
   actionLoading.value = true;
@@ -584,9 +617,9 @@ onBeforeUnmount(() => {
           </select>
         </label>
         <label>
-          <span>Executor</span>
+          <span>任务类型</span>
           <select v-model="filterTaskType" @change="loadTasks">
-            <option value="">全部 Executor</option>
+            <option value="">全部任务类型</option>
             <option v-for="option in taskTypeOptions" :key="option.value" :value="option.value">
               {{ option.label }}
             </option>
@@ -597,20 +630,11 @@ onBeforeUnmount(() => {
           <select v-model="filterTargetType" @change="loadTasks">
             <option value="">全部目标</option>
             <option
-              v-for="targetType in [
-                'PROMPT_VERSION',
-                'ARTIFACT',
-                'VERSION_LOCK',
-                'STRUCTURED_SCRIPT_VERSION',
-                'ASSET_VERSION',
-                'SCENE_VERSION',
-                'SHOT_VERSION',
-                'STORYBOARD_VERSION',
-              ]"
-              :key="targetType"
-              :value="targetType"
+              v-for="option in filterTargetTypeOptions"
+              :key="option.value"
+              :value="option.value"
             >
-              {{ targetType }}
+              {{ option.label }}
             </option>
           </select>
         </label>
@@ -655,7 +679,9 @@ onBeforeUnmount(() => {
               </span>
               <strong>{{ task.title }}</strong>
               <span class="task-card__meta">
-                {{ task.target_type }} · 优先级 {{ task.priority }} · P{{ task.max_attempts }}
+                {{ targetTypeLabel(task.target_type) }} · 优先级 {{ task.priority }} · P{{
+                  task.max_attempts
+                }}
               </span>
               <span class="task-card__time">创建 {{ formatDate(task.created_at) }}</span>
             </span>
@@ -744,7 +770,7 @@ onBeforeUnmount(() => {
 
             <div class="task-detail-grid">
               <div>
-                <span>目标</span><strong>{{ selectedTask.target_type }}</strong>
+                <span>目标</span><strong>{{ targetTypeLabel(selectedTask.target_type) }}</strong>
               </div>
               <div>
                 <span>目标 ID</span><code>{{ selectedTask.target_id }}</code>
@@ -905,14 +931,14 @@ onBeforeUnmount(() => {
     <UiDialog
       :open="createOpen"
       title="新建制作任务"
-      description="只创建服务端注册的非媒体 Executor 任务。目标 ID 和版本必须属于当前项目。"
+      description="只创建服务端已注册的任务。目标编号和版本必须属于当前项目。"
       size="lg"
       @close="createOpen = false"
     >
       <form class="task-create-form" @submit.prevent="submitTask">
         <UiSelect
           v-model="createForm.taskType"
-          label="Executor"
+          label="任务类型"
           :options="taskTypeOptions"
           required
         />
@@ -927,7 +953,7 @@ onBeforeUnmount(() => {
           <span>目标类型</span>
           <select v-model="createForm.targetType" required>
             <option v-for="targetType in targetTypeOptions" :key="targetType" :value="targetType">
-              {{ targetType }}
+              {{ targetTypeLabel(targetType) }}
             </option>
           </select>
         </label>

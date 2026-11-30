@@ -768,7 +768,7 @@ onBeforeUnmount(() => {
             <p class="agent-muted">
               {{
                 businessLinks.length
-                  ? "以上对象入口来自服务端 Tool 结果链接，不从自然语言摘要推断 ID。"
+                  ? "以上对象入口来自服务端返回的业务结果，不从自然语言摘要推断对象编号。"
                   : "本次执行没有产生可定位的业务对象引用。"
               }}
             </p>

@@ -623,8 +623,8 @@ onMounted(load);
           </header>
           <pre>{{ scriptDiff.unified_diff || "两个版本内容一致" }}</pre>
           <small class="impact-summary">
-            受影响 · Shot {{ scriptDiff.impact.shots }} · Prompt {{ scriptDiff.impact.prompts }} ·
-            Artifact {{ scriptDiff.impact.artifacts }} · 下游
+            受影响 · 镜头 {{ scriptDiff.impact.shots }} · 画面描述 {{ scriptDiff.impact.prompts }} ·
+            结果版本 {{ scriptDiff.impact.artifacts }} · 下游
             {{ scriptDiff.impact.downstream_artifacts }}
           </small>
         </div>
@@ -708,8 +708,8 @@ onMounted(load);
               <span>建议：{{ patch.proposed_text }}</span>
             </div>
             <small class="impact-summary">
-              草稿影响 · Shot {{ selectedRewriteDraft.impact.shots }} · Prompt
-              {{ selectedRewriteDraft.impact.prompts }} · Artifact
+              草稿影响 · 镜头 {{ selectedRewriteDraft.impact.shots }} · 画面描述
+              {{ selectedRewriteDraft.impact.prompts }} · 结果版本
               {{ selectedRewriteDraft.impact.artifacts }} · 下游
               {{ selectedRewriteDraft.impact.downstream_artifacts }}
             </small>

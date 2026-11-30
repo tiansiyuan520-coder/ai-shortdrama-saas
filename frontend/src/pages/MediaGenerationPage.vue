@@ -593,12 +593,12 @@ onBeforeUnmount(() => {
     <StudioPageHeader
       eyebrow="CREATE / IMAGE + VIDEO GENERATION"
       title="AI 图片与视频生成"
-      description="图片使用真实已验证 Provider；视频本阶段仅为显式本地模拟。页面只展示 PostgreSQL 中的真实 Job、Attempt、Event、Usage、Media 与 Artifact，不显示随机进度。"
+      description="图片使用真实已验证模型；视频本阶段仅为显式本地模拟。页面只展示数据库中的真实任务、执行尝试、事件、用量、素材与结果版本，不显示随机进度。"
     />
 
     <UiAlert v-if="actionError" tone="error" title="操作未完成" :message="actionError" closable />
     <UiAlert v-if="notice" tone="success" title="已记录" :message="notice" closable />
-    <UiLoadingState v-if="loading" title="正在读取 Provider 与 Prompt" />
+    <UiLoadingState v-if="loading" title="正在读取模型配置与画面描述" />
     <UiErrorState v-else-if="loadError" title="AI 生成页面加载失败" :description="loadError">
       <UiButton variant="secondary" @click="loadContext">重新加载</UiButton>
     </UiErrorState>
@@ -668,18 +668,18 @@ onBeforeUnmount(() => {
           <section class="generation-form-panel" aria-label="创建图片生成任务">
             <header>
               <p class="eyebrow">GENERATION REQUEST</p>
-              <h2>从当前 Prompt 发起</h2>
+              <h2>从当前画面描述发起</h2>
             </header>
             <UiEmptyState
               v-if="!eligiblePrompts.length"
-              title="没有可生成的当前 Prompt"
-              description="先创建目标为 Asset/Scene/Shot/Storyboard 的 Prompt，并使用已注册的图片 Adapter 创建 current 版本。"
+              title="没有可生成的当前画面描述"
+              description="先为目标角色资产、场景、镜头或分镜建立画面描述，并使用已注册的制作方式创建当前版本。"
             >
               <RouterLink
                 class="button-secondary"
                 :to="{ name: 'project-production-review', params: { projectId } }"
               >
-                前往 Prompt 与审核
+                前往画面描述与审核
               </RouterLink>
             </UiEmptyState>
             <template v-else>
@@ -716,7 +716,7 @@ onBeforeUnmount(() => {
                 }}</span>
               </div>
               <label class="field-stack">
-                <span>Prompt</span>
+                <span>画面描述</span>
                 <select
                   :value="selectedPromptId"
                   @change="selectPrompt(($event.target as HTMLSelectElement).value)"
@@ -880,7 +880,7 @@ onBeforeUnmount(() => {
               <span>ProductionTask</span><code>{{ selectedJob.production_task_id }}</code>
             </div>
             <div>
-              <span>PromptVersion</span><code>{{ selectedJob.prompt_version_id }}</code>
+              <span>画面描述版本</span><code>{{ selectedJob.prompt_version_id }}</code>
             </div>
             <div>
               <span>请求摘要</span><code>{{ selectedJob.request_digest }}</code>
@@ -898,7 +898,7 @@ onBeforeUnmount(() => {
             <article class="preview-panel">
               <header>
                 <div>
-                  <p class="eyebrow">AUTHENTIC ARTIFACT OUTPUT</p>
+                  <p class="eyebrow">真实结果版本</p>
                   <h3>真实图片结果</h3>
                 </div>
                 <UiStatusBadge
@@ -921,7 +921,7 @@ onBeforeUnmount(() => {
                 <span>{{ output.mime_type }} · {{ output.width }}×{{ output.height }}</span>
                 <code>SHA-256 {{ output.sha256 }}</code>
                 <code>Media {{ output.media_id }}</code>
-                <code>Artifact {{ output.artifact_version_id }}</code>
+                <code>结果版本 {{ output.artifact_version_id }}</code>
                 <a :href="output.content_url" download>下载真实图片</a>
               </div>
             </article>
@@ -1073,7 +1073,7 @@ onBeforeUnmount(() => {
             <header>
               <div>
                 <p class="eyebrow">SIMULATED VIDEO REQUEST</p>
-                <h2>从当前 Prompt 发起</h2>
+                <h2>从当前画面描述发起</h2>
               </div>
               <UiStatusBadge tone="warning" label="SIMULATED" />
             </header>
@@ -1131,7 +1131,7 @@ onBeforeUnmount(() => {
                 <span>外部网络请求：否</span>
               </div>
               <label class="field-stack">
-                <span>Prompt</span>
+                <span>画面描述</span>
                 <select
                   :value="selectedPromptId"
                   @change="selectPrompt(($event.target as HTMLSelectElement).value)"
@@ -1355,7 +1355,7 @@ onBeforeUnmount(() => {
               <span>ProductionTask</span><code>{{ selectedVideoJob.production_task_id }}</code>
             </div>
             <div>
-              <span>PromptVersion</span><code>{{ selectedVideoJob.prompt_version_id }}</code>
+              <span>画面描述版本</span><code>{{ selectedVideoJob.prompt_version_id }}</code>
             </div>
             <div>
               <span>模式 / 能力</span>
@@ -1407,7 +1407,7 @@ onBeforeUnmount(() => {
                 </span>
                 <code>SHA-256 {{ output.sha256 }}</code>
                 <code>Media {{ output.media_id }}</code>
-                <code>Artifact {{ output.artifact_version_id }}</code>
+                <code>结果版本 {{ output.artifact_version_id }}</code>
                 <a :href="output.content_url" download>下载模拟视频 fixture 副本</a>
               </div>
             </article>

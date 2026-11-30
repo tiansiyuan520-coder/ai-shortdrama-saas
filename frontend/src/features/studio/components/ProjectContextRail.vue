@@ -3,24 +3,51 @@ import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { UiButton, UiStatusBadge } from "../../../design-system";
+import {
+  resolveProjectWorkspaceChild,
+  resolveProjectWorkspaceGroup,
+} from "../../../navigation/projectNavigation";
+import { useProjectWorkspaceStore } from "../../../stores/projectWorkspace";
 import { studioApi } from "../api";
 import { errorMessage } from "../format";
-import type { Project, StudioAsset } from "../types";
-import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from "../types";
+import type { Episode, Project, StudioAsset } from "../types";
+import { PRODUCTION_TYPE_LABELS, PROJECT_STATUS_LABELS, WORKSPACE_MODE_LABELS } from "../types";
 
 const route = useRoute();
 const router = useRouter();
+const workspaceStore = useProjectWorkspaceStore();
 const projectId = computed(() => String(route.params.projectId ?? ""));
+const activeGroup = computed(() => resolveProjectWorkspaceGroup(String(route.name ?? "")));
+const activeChild = computed(() =>
+  resolveProjectWorkspaceChild(activeGroup.value, String(route.name ?? "")),
+);
 const project = ref<Project | null>(null);
+const episodes = ref<Episode[]>([]);
 const assets = ref<StudioAsset[]>([]);
 const loading = ref(false);
 const error = ref("");
 let requestSequence = 0;
 
+const currentEpisode = computed(
+  () =>
+    episodes.value.find((episode) => episode.id === workspaceStore.state?.current_episode_id) ??
+    episodes.value[0] ??
+    null,
+);
+const activeWorkspaceLabel = computed(
+  () =>
+    activeGroup.value?.label ??
+    WORKSPACE_MODE_LABELS[workspaceStore.state?.workspace_mode ?? "STANDARD_WORKBENCH"],
+);
+const activeStageLabel = computed(
+  () => activeChild.value?.label ?? (typeof route.meta.title === "string" ? route.meta.title : ""),
+);
+
 async function loadContext() {
   const currentId = projectId.value;
   if (!currentId) {
     project.value = null;
+    episodes.value = [];
     assets.value = [];
     error.value = "";
     return;
@@ -29,14 +56,17 @@ async function loadContext() {
   loading.value = true;
   error.value = "";
   try {
-    const [projectData, characterData, sceneData, propData] = await Promise.all([
+    await workspaceStore.load(currentId);
+    const [projectData, episodeData, characterData, sceneData, propData] = await Promise.all([
       studioApi.getProject(currentId),
+      studioApi.listEpisodes(currentId),
       studioApi.listAssets(currentId, "character"),
       studioApi.listAssets(currentId, "scene"),
       studioApi.listAssets(currentId, "prop"),
     ]);
     if (sequence !== requestSequence) return;
     project.value = projectData;
+    episodes.value = episodeData.items;
     assets.value = [...characterData.items, ...sceneData.items, ...propData.items];
   } catch (cause) {
     if (sequence !== requestSequence) return;
@@ -64,16 +94,14 @@ watch(projectId, loadContext, { immediate: true });
 <template>
   <aside v-if="projectId" class="project-context-rail" aria-label="项目制作上下文">
     <div class="project-context-rail__heading">
-      <p>PROJECT / CONTEXT</p>
-      <span>制作上下文</span>
+      <p>当前作品</p>
+      <span>{{ activeWorkspaceLabel }}</span>
     </div>
 
-    <template v-if="loading">
-      <div class="context-loading" role="status" aria-live="polite">
-        <span class="context-loading__dot" aria-hidden="true">…</span>
-        正在读取项目
-      </div>
-    </template>
+    <div v-if="loading && !project" class="context-loading" role="status" aria-live="polite">
+      <span class="context-loading__dot" aria-hidden="true">…</span>
+      正在读取项目
+    </div>
 
     <p v-else-if="error" class="context-error">{{ error }}</p>
 
@@ -83,38 +111,206 @@ watch(projectId, loadContext, { immediate: true });
         :label="PROJECT_STATUS_LABELS[project.status]"
       />
       <h2>{{ project.name }}</h2>
-      <p class="context-meta">
-        {{ PROJECT_TYPE_LABELS[project.project_type] }} · {{ project.planned_episode_count }} 集
+      <p class="context-type">
+        {{
+          project.production_type === "UNSPECIFIED"
+            ? "作品类型待确认"
+            : PRODUCTION_TYPE_LABELS[project.production_type]
+        }}
       </p>
 
-      <div class="context-stat">
-        <span>资产</span>
-        <strong>{{ assets.length }}</strong>
-      </div>
-      <div class="context-stat">
-        <span>角色</span>
-        <strong>{{ assets.filter((item) => item.asset_type === "character").length }}</strong>
-      </div>
-      <div class="context-stat">
-        <span>场景 / 道具</span>
-        <strong>{{ assets.filter((item) => item.asset_type !== "character").length }}</strong>
-      </div>
+      <dl class="context-continuation">
+        <div>
+          <dt>当前工作空间</dt>
+          <dd>{{ activeWorkspaceLabel }}</dd>
+        </div>
+        <div>
+          <dt>当前阶段</dt>
+          <dd>{{ activeStageLabel || "项目资料" }}</dd>
+        </div>
+        <div>
+          <dt>当前分集</dt>
+          <dd>
+            {{
+              currentEpisode
+                ? `第 ${currentEpisode.episode_no} 集 · ${currentEpisode.title}`
+                : "尚未创建分集"
+            }}
+          </dd>
+        </div>
+      </dl>
 
-      <section class="context-risk">
-        <span>RISK</span>
-        <strong>制作依赖检查</strong>
-        <p>项目任务页展示真实依赖、blocker、失败和取消事件；不展示模拟进度或虚拟成本。</p>
+      <details class="context-secondary">
+        <summary>更多项目信息</summary>
+        <div class="context-summary-grid">
+          <span>角色</span>
+          <strong>{{ assets.filter((item) => item.asset_type === "character").length }}</strong>
+          <span>场景</span>
+          <strong>{{ assets.filter((item) => item.asset_type === "scene").length }}</strong>
+          <span>道具</span>
+          <strong>{{ assets.filter((item) => item.asset_type === "prop").length }}</strong>
+        </div>
         <RouterLink
           class="context-link"
           :to="{ name: 'project-production-tasks', params: { projectId } }"
         >
-          检查制作任务 →
+          查看任务、阻塞与失败记录
         </RouterLink>
-      </section>
+        <RouterLink
+          class="context-link"
+          :to="{ name: 'project-agent-admin', params: { projectId } }"
+        >
+          打开项目设置与诊断
+        </RouterLink>
+      </details>
 
       <div class="context-actions">
-        <UiButton variant="ghost" size="sm" @click="openProject"> 打开项目概览 </UiButton>
+        <UiButton variant="ghost" size="sm" @click="openProject">返回继续创作</UiButton>
       </div>
     </template>
   </aside>
 </template>
+
+<style scoped>
+.project-context-rail {
+  position: sticky;
+  top: 60px;
+  display: grid;
+  min-height: calc(100vh - 60px);
+  align-content: start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-right: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-deep);
+}
+
+.project-context-rail__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.project-context-rail__heading p {
+  margin: 0;
+  color: var(--color-action-primary);
+  font-family: var(--font-code);
+  font-size: 0.65rem;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+}
+
+.project-context-rail__heading span,
+.context-type {
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-context-rail h2 {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: var(--text-xl);
+  letter-spacing: -0.03em;
+}
+
+.context-type {
+  margin: 0;
+}
+
+.context-continuation {
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-sm) 0 0;
+}
+
+.context-continuation div {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.context-continuation dt {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.context-continuation dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.context-secondary {
+  margin-top: var(--space-xs);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-panel);
+  font-size: var(--text-xs);
+}
+
+.context-secondary summary {
+  cursor: pointer;
+}
+
+.context-summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.context-summary-grid strong {
+  color: var(--color-text-primary);
+  font-family: var(--font-code);
+}
+
+.context-link {
+  display: block;
+  margin-top: var(--space-sm);
+  color: var(--color-action-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.context-loading,
+.context-error {
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  background: var(--color-surface-panel);
+  font-size: var(--text-xs);
+}
+
+.context-loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.context-loading__dot {
+  color: var(--color-action-primary);
+  font-family: var(--font-code);
+}
+
+.context-actions {
+  margin-top: auto;
+  padding-top: var(--space-md);
+}
+
+@media (max-width: 960px) {
+  .project-context-rail {
+    display: none;
+  }
+}
+</style>

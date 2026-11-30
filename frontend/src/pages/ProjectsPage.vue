@@ -11,20 +11,71 @@ import {
   UiLoadingState,
   UiStatusBadge,
 } from "../design-system";
-import { errorMessage, formatDate } from "../features/studio/format";
-import { studioApi } from "../features/studio/api";
-import type { ProjectInput, Project } from "../features/studio/types";
-import { PROJECT_STATUS_LABELS, PROJECT_TYPE_LABELS } from "../features/studio/types";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
+import { studioApi } from "../features/studio/api";
+import { errorMessage, formatDate } from "../features/studio/format";
+import type {
+  ProductionType,
+  Project,
+  ProjectInput,
+  WorkspaceMode,
+} from "../features/studio/types";
+import {
+  PRODUCTION_TYPE_HINTS,
+  PRODUCTION_TYPE_LABELS,
+  PROJECT_STATUS_LABELS,
+  PROJECT_TYPE_LABELS,
+} from "../features/studio/types";
 
-const router = useRouter();
+type StartMethod = "idea" | "script" | "materials" | "canvas";
+
+const startMethods: {
+  key: StartMethod;
+  title: string;
+  description: string;
+  destination: string;
+  workspaceMode: WorkspaceMode;
+}[] = [
+  {
+    key: "idea",
+    title: "我只有一句灵感",
+    description: "进入 AI 导演，从故事方向开始逐步整理。",
+    destination: "AI 导演",
+    workspaceMode: "AI_DIRECTOR",
+  },
+  {
+    key: "script",
+    title: "我有剧本或小说",
+    description: "进入标准制作台，从已有文本和制作阶段继续。",
+    destination: "标准制作台",
+    workspaceMode: "STANDARD_WORKBENCH",
+  },
+  {
+    key: "materials",
+    title: "我有角色、场景或分镜素材",
+    description: "进入标准制作台，先检查已有资料，再补齐缺失阶段。",
+    destination: "标准制作台",
+    workspaceMode: "STANDARD_WORKBENCH",
+  },
+  {
+    key: "canvas",
+    title: "我想自己搭建",
+    description: "进入无限画布，自由组织创作关系和制作依赖。",
+    destination: "无限画布",
+    workspaceMode: "CANVAS",
+  },
+];
+
+const productionTypes: ProductionType[] = ["LIVE_ACTION", "ANIME_2D", "ANIME_3D", "MOTION_COMIC"];
 const route = useRoute();
+const router = useRouter();
 const projects = ref<Project[]>([]);
 const loading = ref(true);
 const saving = ref(false);
 const loadError = ref("");
 const createError = ref("");
 const createOpen = ref(false);
+const startMethod = ref<StartMethod>("idea");
 
 const form = reactive<ProjectInput>({
   name: "",
@@ -39,6 +90,8 @@ const form = reactive<ProjectInput>({
   status: "planning",
   production_type: "LIVE_ACTION",
 });
+
+const selectedStart = () => startMethods.find((item) => item.key === startMethod.value)!;
 
 async function loadProjects() {
   loading.value = true;
@@ -65,25 +118,35 @@ function openCreate() {
     project_type: "drama",
     production_type: "LIVE_ACTION",
   } satisfies Record<string, unknown>);
+  startMethod.value = "idea";
   createError.value = "";
   createOpen.value = true;
 }
 
 async function createProject() {
   if (!form.name.trim()) {
-    createError.value = "请输入项目名称";
-    return;
-  }
-  if (!form.production_type) {
-    createError.value = "请选择制作类型";
+    createError.value = "请输入作品名称";
     return;
   }
   saving.value = true;
   createError.value = "";
   try {
     const project = await studioApi.createProject(form);
+    try {
+      await studioApi.updateProjectWorkspaceState(project.id, {
+        workspace_mode: selectedStart().workspaceMode,
+      });
+    } catch {
+      // Project creation is already committed. Route-level persistence retries the mode.
+    }
     createOpen.value = false;
-    await router.push({ name: "project-detail", params: { projectId: project.id } });
+    const destination =
+      selectedStart().workspaceMode === "AI_DIRECTOR"
+        ? "project-director"
+        : selectedStart().workspaceMode === "CANVAS"
+          ? "project-workflows"
+          : "project-workbench";
+    await router.push({ name: destination, params: { projectId: project.id } });
   } catch (cause) {
     createError.value = errorMessage(cause);
   } finally {
@@ -120,24 +183,24 @@ onMounted(async () => {
   <section>
     <StudioPageHeader
       eyebrow="AI Short Drama Studio"
-      title="从一个项目开始，把故事变成可制作资产。"
-      description="管理项目、剧本、分集、角色、场景、道具与素材。所有创作资料都保存在项目数据库中。"
+      title="从一个起点开始，把想法变成可以制作的短剧。"
+      description="可以选择让 AI 导演带路、直接进入标准制作台，或在无限画布自由搭建。所有入口共用同一个项目和同一套创作资料。"
     >
       <template #actions>
-        <UiButton size="lg" @click="openCreate">新建短剧项目</UiButton>
+        <UiButton size="lg" @click="openCreate">开始创作</UiButton>
       </template>
     </StudioPageHeader>
 
-    <UiLoadingState v-if="loading" title="正在读取项目" description="从业务数据库加载项目资料。" />
-    <UiErrorState v-else-if="loadError" title="项目列表加载失败" :description="loadError">
+    <UiLoadingState v-if="loading" title="正在读取作品" description="从业务数据库加载项目资料。" />
+    <UiErrorState v-else-if="loadError" title="作品列表加载失败" :description="loadError">
       <UiButton variant="secondary" @click="loadProjects">重新加载</UiButton>
     </UiErrorState>
     <UiEmptyState
       v-else-if="!projects.length"
-      title="还没有短剧项目"
-      description="创建第一个项目后，就可以建立剧本、分集和创作资产。"
+      title="还没有作品"
+      description="选择一个与你当前材料最接近的起点。系统会先建立真实项目，再进入对应工作空间。"
     >
-      <UiButton @click="openCreate">创建项目</UiButton>
+      <UiButton @click="openCreate">开始第一个作品</UiButton>
     </UiEmptyState>
     <div v-else class="project-grid">
       <article
@@ -151,10 +214,16 @@ onMounted(async () => {
             :tone="projectStatusTone(project.status)"
             :label="PROJECT_STATUS_LABELS[project.status]"
           />
-          <span>{{ PROJECT_TYPE_LABELS[project.project_type] }}</span>
+          <span>
+            {{
+              project.production_type === "UNSPECIFIED"
+                ? PROJECT_TYPE_LABELS[project.project_type]
+                : PRODUCTION_TYPE_LABELS[project.production_type]
+            }}
+          </span>
         </div>
         <h2>{{ project.name }}</h2>
-        <p>{{ project.description || "尚未填写项目简介。" }}</p>
+        <p>{{ project.description || "尚未填写作品简介。" }}</p>
         <dl class="project-card__facts">
           <div>
             <dt>题材</dt>
@@ -174,29 +243,85 @@ onMounted(async () => {
           type="button"
           @click="router.push({ name: 'project-detail', params: { projectId: project.id } })"
         >
-          打开创作工作台 <span aria-hidden="true">→</span>
+          继续创作 <span aria-hidden="true">→</span>
         </button>
       </article>
     </div>
 
     <UiDialog
       :open="createOpen"
-      title="创建短剧项目"
-      description="先建立项目容器，之后可继续添加剧本、分集和资产。"
+      title="开始创作"
+      description="先选择这次从哪里开始，再选择作品类型。起点不是永久身份，进入项目后可以随时切换工作空间。"
+      size="lg"
       @close="createOpen = false"
     >
       <UiAlert
         v-if="createError"
         class="dialog-alert"
         tone="error"
-        title="无法创建项目"
+        title="无法开始创作"
         :message="createError"
         closable
         @close="createError = ''"
       />
-      <form class="studio-form" @submit.prevent="createProject">
+
+      <section class="start-section" aria-labelledby="start-method-heading">
+        <div class="start-section__heading">
+          <div>
+            <p class="eyebrow">01 / 选择当前起点</p>
+            <h3 id="start-method-heading">你准备怎么开始？</h3>
+          </div>
+          <span>将进入：{{ selectedStart().destination }}</span>
+        </div>
+        <div class="start-card-grid">
+          <button
+            v-for="method in startMethods"
+            :key="method.key"
+            type="button"
+            class="start-card"
+            :class="{ active: startMethod === method.key }"
+            :aria-pressed="startMethod === method.key"
+            @click="startMethod = method.key"
+          >
+            <span>{{ method.destination }}</span>
+            <strong>{{ method.title }}</strong>
+            <small>{{ method.description }}</small>
+          </button>
+          <button type="button" class="start-card start-card--disabled" disabled>
+            <span>后续开放</span>
+            <strong>我有现成视频要重制</strong>
+            <small>视频解析、转绘与重构不在本次范围内，不提供占位流程。</small>
+          </button>
+        </div>
+      </section>
+
+      <form class="studio-form creation-form" @submit.prevent="createProject">
+        <section class="start-section field--full" aria-labelledby="production-type-heading">
+          <div class="start-section__heading">
+            <div>
+              <p class="eyebrow">02 / 选择作品类型</p>
+              <h3 id="production-type-heading">准备制作哪一种作品？</h3>
+            </div>
+          </div>
+          <div class="production-type-grid">
+            <button
+              v-for="type in productionTypes"
+              :key="type"
+              type="button"
+              class="production-type-card"
+              :class="{ active: form.production_type === type }"
+              :aria-pressed="form.production_type === type"
+              @click="form.production_type = type"
+            >
+              <strong>{{ PRODUCTION_TYPE_LABELS[type] }}</strong>
+              <small>{{ PRODUCTION_TYPE_HINTS[type] }}</small>
+              <span v-if="type === 'ANIME_3D'">结构可见，真实渲染未开放</span>
+            </button>
+          </div>
+        </section>
+
         <label class="field field--full">
-          <span>项目名称 *</span>
+          <span>作品名称 *</span>
           <input
             v-model="form.name"
             required
@@ -206,37 +331,12 @@ onMounted(async () => {
           />
         </label>
         <label class="field field--full">
-          <span>项目简介</span>
+          <span>作品简介</span>
           <textarea
             v-model="form.description"
-            rows="4"
+            rows="3"
             placeholder="用几句话说明故事核心、冲突和卖点。"
           />
-        </label>
-        <label class="field">
-          <span>内容模式</span>
-          <select v-model="form.project_type">
-            <option value="drama">剧情短剧</option>
-            <option value="narration">旁白解说</option>
-            <option value="ad">广告短片</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>制作类型 *</span>
-          <select v-model="form.production_type" required>
-            <option value="LIVE_ACTION">真人短剧</option>
-            <option value="ANIME_2D">2D 动漫</option>
-            <option value="ANIME_3D">3D 动漫（结构预研、不可生产）</option>
-            <option value="MOTION_COMIC">动态漫</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>项目状态</span>
-          <select v-model="form.status">
-            <option value="planning">筹备中</option>
-            <option value="in_production">制作中</option>
-            <option value="completed">已完成</option>
-          </select>
         </label>
         <label class="field">
           <span>题材</span>
@@ -261,7 +361,7 @@ onMounted(async () => {
         <div class="form-actions">
           <UiButton variant="secondary" type="button" @click="createOpen = false">取消</UiButton>
           <UiButton type="submit" :loading="saving">
-            {{ saving ? "正在创建…" : "创建并进入工作台" }}
+            {{ saving ? "正在建立作品…" : `创建并进入${selectedStart().destination}` }}
           </UiButton>
         </div>
       </form>
@@ -272,5 +372,109 @@ onMounted(async () => {
 <style scoped>
 .dialog-alert {
   margin-bottom: var(--space-md);
+}
+
+.start-section {
+  display: grid;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.start-section__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.start-section__heading h3 {
+  margin: var(--space-xs) 0 0;
+  font-family: var(--font-editorial);
+  font-size: var(--text-xl);
+  letter-spacing: -0.03em;
+}
+
+.start-section__heading > span {
+  color: var(--color-action-primary);
+  font-size: var(--text-xs);
+}
+
+.start-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.start-card,
+.production-type-card {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-align: left;
+  background: var(--color-bg-deep);
+  cursor: pointer;
+}
+
+.start-card:hover,
+.start-card.active,
+.production-type-card:hover,
+.production-type-card.active {
+  border-color: var(--color-action-soft-strong);
+  background: var(--color-action-soft);
+}
+
+.start-card span,
+.production-type-card span {
+  color: var(--color-action-primary);
+  font-family: var(--font-code);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+}
+
+.start-card strong,
+.production-type-card strong {
+  font-size: var(--text-md);
+}
+
+.start-card small,
+.production-type-card small {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
+}
+
+.start-card--disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.start-card--disabled span {
+  color: var(--color-text-tertiary);
+}
+
+.production-type-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.creation-form {
+  margin-top: var(--space-md);
+}
+
+@media (max-width: 760px) {
+  .start-card-grid,
+  .production-type-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .start-section__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
 </style>

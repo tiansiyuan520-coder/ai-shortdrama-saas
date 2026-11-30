@@ -1,0 +1,252 @@
+{
+  "ok": true,
+  "appBase": "http://127.0.0.1:8080",
+  "apiBase": "http://127.0.0.1:8000/api/v1",
+  "screenshots": [
+    {
+      "name": "start-entry",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\start-entry-1440x900.png",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "metrics": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "scrollHeight": 2477
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "start-entry",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\start-entry-768x1024.png",
+      "viewport": {
+        "name": "tablet",
+        "width": 768,
+        "height": 1024
+      },
+      "metrics": {
+        "innerWidth": 768,
+        "innerHeight": 1024,
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 2643
+      },
+      "png": {
+        "width": 768,
+        "height": 1024
+      }
+    },
+    {
+      "name": "start-entry",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\start-entry-390x844.png",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "metrics": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "scrollHeight": 5924
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "workspace-save-error",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\workspace-save-error-1440x900.png",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "metrics": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "scrollHeight": 1380
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "director-workspace",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\director-workspace-1440x900.png",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "metrics": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "scrollHeight": 1300
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "director-workspace",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\director-workspace-768x1024.png",
+      "viewport": {
+        "name": "tablet",
+        "width": 768,
+        "height": 1024
+      },
+      "metrics": {
+        "innerWidth": 768,
+        "innerHeight": 1024,
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 1781
+      },
+      "png": {
+        "width": 768,
+        "height": 1024
+      }
+    },
+    {
+      "name": "director-workspace",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\director-workspace-390x844.png",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "metrics": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "scrollHeight": 2633
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "name": "overview-continue",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\overview-continue-1440x900.png",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "metrics": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "scrollHeight": 2536
+      },
+      "png": {
+        "width": 1440,
+        "height": 900
+      }
+    },
+    {
+      "name": "overview-continue",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\overview-continue-768x1024.png",
+      "viewport": {
+        "name": "tablet",
+        "width": 768,
+        "height": 1024
+      },
+      "metrics": {
+        "innerWidth": 768,
+        "innerHeight": 1024,
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 3377
+      },
+      "png": {
+        "width": 768,
+        "height": 1024
+      }
+    },
+    {
+      "name": "overview-continue",
+      "path": "D:\\AI短剧平台\\docs\\verification\\phase-ui\\batch1\\overview-continue-390x844.png",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "metrics": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "scrollHeight": 5069
+      },
+      "png": {
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "checks": {
+    "statusDirectUrlOnly": true,
+    "primaryNavigation": [
+      "项目概览",
+      "AI 导演",
+      "标准制作台",
+      "无限画布"
+    ],
+    "scriptsCreated": 2,
+    "episodesCreated": 4,
+    "crossScriptSelectionClearsIncompatibleContext": true,
+    "crossScriptEpisodeSwitchSynchronizesScript": true,
+    "failedSelectionShowsErrorAndPreservesOldState": true,
+    "retryAfterFailurePersists": true,
+    "noForbiddenTechnicalTerms": true,
+    "projectId": "ac7cc5e7-3ae1-4526-b60e-0e938e52af9b",
+    "scripts": {
+      "A": "d86dbd8c-f92c-4aae-9880-584f32d1204d",
+      "B": "db163eff-dcfe-4d13-aade-852b251ffee1"
+    },
+    "episodes": {
+      "A1": "d7e5e863-8fbc-4069-bf44-9a161fcfbd6e",
+      "A2": "e223bdcf-e884-48c3-8234-c2603ecf5028",
+      "B1": "81cd3744-49f9-495c-a542-84cfaca6969d",
+      "B2": "ff9add17-d7a1-43a1-8e5e-568e1da2f0e4"
+    },
+    "finalWorkspaceState": {
+      "project_id": "ac7cc5e7-3ae1-4526-b60e-0e938e52af9b",
+      "workspace_mode": "AI_DIRECTOR",
+      "current_script_id": "db163eff-dcfe-4d13-aade-852b251ffee1",
+      "current_episode_id": "ff9add17-d7a1-43a1-8e5e-568e1da2f0e4",
+      "current_asset_id": null,
+      "current_storyboard_id": null,
+      "current_shot_id": null,
+      "current_workflow_id": null,
+      "updated_at": "2026-11-30T22:13:27.999592Z"
+    },
+    "temporaryProjectDeleted": true
+  },
+  "consoleErrors": [],
+  "expectedControlledErrors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "pageErrors": [],
+  "testedAt": "2026-11-30T22:13:28.324Z"
+}

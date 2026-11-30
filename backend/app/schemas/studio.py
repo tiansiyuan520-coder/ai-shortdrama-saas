@@ -12,6 +12,7 @@ AssetType = Literal["character", "scene", "prop"]
 AssetStatus = Literal["draft", "active", "archived"]
 MediaKind = Literal["image", "video", "audio", "document", "other"]
 ProductionType = Literal["LIVE_ACTION", "ANIME_2D", "ANIME_3D", "MOTION_COMIC"]
+WorkspaceMode = Literal["OVERVIEW", "AI_DIRECTOR", "STANDARD_WORKBENCH", "CANVAS"]
 
 
 class StudioModel(BaseModel):
@@ -92,6 +93,28 @@ class ProjectRead(StudioModel):
 class ProjectListRead(StudioModel):
     items: list[ProjectRead]
     total: int
+
+
+class ProjectWorkspaceStateUpdate(StudioModel):
+    workspace_mode: WorkspaceMode | None = None
+    current_script_id: UUID | None = None
+    current_episode_id: UUID | None = None
+    current_asset_id: UUID | None = None
+    current_storyboard_id: UUID | None = None
+    current_shot_id: UUID | None = None
+    current_workflow_id: UUID | None = None
+
+
+class ProjectWorkspaceStateRead(StudioModel):
+    project_id: UUID
+    workspace_mode: WorkspaceMode
+    current_script_id: UUID | None
+    current_episode_id: UUID | None
+    current_asset_id: UUID | None
+    current_storyboard_id: UUID | None
+    current_shot_id: UUID | None
+    current_workflow_id: UUID | None
+    updated_at: datetime | None
 
 
 class ScriptCreate(StudioModel):

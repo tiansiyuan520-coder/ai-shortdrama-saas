@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Response, status
 
 from app.api.v1.dependencies import SessionDep
-from app.application import completeness, projects
+from app.application import completeness, project_workspaces, projects
 from app.application.production_profiles import ensure_profile
 from app.schemas.completeness import (
     ProjectMembershipCreate,
@@ -18,6 +18,8 @@ from app.schemas.studio import (
     ProjectListRead,
     ProjectRead,
     ProjectUpdate,
+    ProjectWorkspaceStateRead,
+    ProjectWorkspaceStateUpdate,
 )
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -52,6 +54,24 @@ async def update_project(
     project_id: UUID, payload: ProjectUpdate, session: SessionDep
 ) -> ProjectRead:
     result = await projects.update_project(session, project_id, payload)
+    await session.commit()
+    return result
+
+
+@router.get("/{project_id}/workspace-state", response_model=ProjectWorkspaceStateRead)
+async def get_project_workspace_state(
+    project_id: UUID, session: SessionDep
+) -> ProjectWorkspaceStateRead:
+    return await project_workspaces.get_workspace_state(session, project_id)
+
+
+@router.patch("/{project_id}/workspace-state", response_model=ProjectWorkspaceStateRead)
+async def update_project_workspace_state(
+    project_id: UUID,
+    payload: ProjectWorkspaceStateUpdate,
+    session: SessionDep,
+) -> ProjectWorkspaceStateRead:
+    result = await project_workspaces.update_workspace_state(session, project_id, payload)
     await session.commit()
     return result
 

@@ -411,6 +411,7 @@ class Workflow(Base, TimestampMixin):
         CheckConstraint("revision >= 1", name="ck_workflows_revision_positive"),
         CheckConstraint("schema_version >= 1", name="ck_workflows_schema_version_positive"),
         CheckConstraint("current_version_no >= 0", name="ck_workflows_version_nonnegative"),
+        UniqueConstraint("organization_id", "project_id", "id", name="uq_workflows_scope_id"),
         Index("ix_workflows_project_updated", "organization_id", "project_id", "updated_at"),
     )
 
@@ -2003,3 +2004,4 @@ from app.infrastructure.story_models import (  # noqa: E402, F401
     StructuredScript,
     StructuredScriptVersion,
 )
+from app.infrastructure.workspace_models import ProjectWorkspaceState  # noqa: E402, F401

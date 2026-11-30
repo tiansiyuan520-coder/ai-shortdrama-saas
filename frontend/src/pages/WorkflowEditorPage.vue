@@ -359,7 +359,7 @@ async function performSave(force: boolean): Promise<boolean> {
     definitions.value,
   );
   if (localErrors.length) {
-    saveError.value = localErrors[0] ?? "工作流校验失败";
+    saveError.value = localErrors[0] ?? "画布校验失败";
     saveConflict.value = false;
     dirty.value = true;
     return false;
@@ -1143,7 +1143,7 @@ watch(
   <section class="workflow-editor-page">
     <div class="breadcrumb-row editor-breadcrumb">
       <RouterLink :to="{ name: 'project-workflows', params: { projectId } }">
-        ← 工作流列表
+        ← 无限画布列表
       </RouterLink>
       <ProjectTabs :project-id="projectId" />
     </div>
@@ -1152,7 +1152,7 @@ watch(
       <span>{{ loadError }}</span>
       <RouterLink :to="{ name: 'project-workflows', params: { projectId } }">返回列表</RouterLink>
     </div>
-    <StatePanel v-if="loading" kind="loading" title="正在加载工作流画布" />
+    <StatePanel v-if="loading" kind="loading" title="正在加载无限画布" />
 
     <template v-else-if="workflow">
       <header class="workflow-toolbar">
@@ -1160,7 +1160,7 @@ watch(
           <span class="eyebrow">{{ project?.name || "项目" }} · Workflow</span>
           <input
             :value="workflow.name"
-            aria-label="工作流名称"
+            aria-label="画布名称"
             maxlength="160"
             @focus="recordHistory"
             @input="updateWorkflowName"
@@ -1709,7 +1709,7 @@ watch(
 
       <AppDialog
         :open="validationOpen"
-        title="工作流结构校验"
+        title="画布结构校验"
         description="校验由后端节点注册表、端口类型和循环策略统一执行。"
         :wide="true"
         @close="validationOpen = false"
@@ -1736,8 +1736,8 @@ watch(
 
       <AppDialog
         :open="versionsOpen"
-        title="工作流版本"
-        description="自动保存只更新当前工作流；这里显式创建的版本不可变。"
+        title="画布版本"
+        description="自动保存只更新当前画布；这里显式创建的版本不可变。"
         :wide="true"
         @close="versionsOpen = false"
       >

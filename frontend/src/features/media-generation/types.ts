@@ -329,7 +329,7 @@ export const MEDIA_EVENT_LABELS: Record<string, string> = {
   submitted: "Provider 已返回 request id",
   downloading: "开始安全下载",
   committing: "校验图片并提交版本",
-  succeeded: "Media/Artifact 已提交",
+  succeeded: "素材与结果版本已提交",
   download_failed: "保留 Provider 结果，下载失败",
   failed: "真实调用失败",
   cancelled: "任务已取消",

@@ -49,9 +49,9 @@ const TOOL_BUSINESS_LABELS: Record<string, string> = {
   "production.create_storyboard_bundle": "创建场景事件镜头分镜",
   "anime.create_character_design": "创建 2D 角色设计与三视图",
   "motion_comic.create_panel": "创建动态漫 Panel",
-  "prompt.create_version": "创建 Prompt 新版本",
+  "prompt.create_version": "创建画面描述新版本",
   "review.approve_and_lock": "提交审核并锁定版本",
-  "artifact.record_version": "创建 Artifact 与 Basis",
+  "artifact.record_version": "创建结果版本与制作依据",
   "production.schedule_checks": "调度单集生产校验",
   "production.get_task_status": "读取生产任务状态",
 };

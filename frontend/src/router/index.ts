@@ -16,6 +16,18 @@ const router = createRouter({
       meta: { title: "项目概览" },
     },
     {
+      path: "/projects/:projectId/director",
+      name: "project-director",
+      component: () => import("../pages/DirectorWorkspacePage.vue"),
+      meta: { title: "AI 导演" },
+    },
+    {
+      path: "/projects/:projectId/workbench",
+      name: "project-workbench",
+      component: () => import("../pages/StandardWorkbenchPage.vue"),
+      meta: { title: "标准制作台" },
+    },
+    {
       path: "/projects/:projectId/scripts",
       name: "project-scripts",
       component: () => import("../pages/ScriptsPage.vue"),
@@ -121,7 +133,7 @@ const router = createRouter({
       path: "/projects/:projectId/workflows",
       name: "project-workflows",
       component: () => import("../pages/WorkflowsPage.vue"),
-      meta: { title: "工作流" },
+      meta: { title: "无限画布" },
     },
     {
       path: "/projects/:projectId/agent",

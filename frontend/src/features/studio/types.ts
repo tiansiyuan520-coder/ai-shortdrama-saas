@@ -1,6 +1,7 @@
 export type ProjectStatus = "planning" | "in_production" | "completed" | "archived";
 export type ProjectType = "drama" | "narration" | "ad";
 export type ProductionType = "LIVE_ACTION" | "ANIME_2D" | "ANIME_3D" | "MOTION_COMIC";
+export type WorkspaceMode = "OVERVIEW" | "AI_DIRECTOR" | "STANDARD_WORKBENCH" | "CANVAS";
 export type ScriptStatus = "draft" | "writing" | "review" | "final" | "archived";
 export type EpisodeStatus = "draft" | "ready" | "review" | "final" | "archived";
 export type AssetType = "character" | "scene" | "prop";
@@ -29,6 +30,31 @@ export type ProjectInput = Omit<
   Project,
   "id" | "created_at" | "updated_at" | "capability_status" | "production_type"
 > & { production_type: ProductionType };
+
+export type ProjectWorkspaceState = {
+  project_id: string;
+  workspace_mode: WorkspaceMode;
+  current_script_id: string | null;
+  current_episode_id: string | null;
+  current_asset_id: string | null;
+  current_storyboard_id: string | null;
+  current_shot_id: string | null;
+  current_workflow_id: string | null;
+  updated_at: string | null;
+};
+
+export type ProjectWorkspaceStateUpdate = Partial<
+  Pick<
+    ProjectWorkspaceState,
+    | "workspace_mode"
+    | "current_script_id"
+    | "current_episode_id"
+    | "current_asset_id"
+    | "current_storyboard_id"
+    | "current_shot_id"
+    | "current_workflow_id"
+  >
+>;
 
 export type Script = {
   id: string;
@@ -347,6 +373,27 @@ export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
   drama: "剧情短剧",
   narration: "旁白解说",
   ad: "广告短片",
+};
+
+export const PRODUCTION_TYPE_LABELS: Record<ProductionType, string> = {
+  LIVE_ACTION: "AI 真人短剧",
+  ANIME_2D: "2D 动漫短剧",
+  ANIME_3D: "3D 动漫短剧",
+  MOTION_COMIC: "动态漫短剧",
+};
+
+export const PRODUCTION_TYPE_HINTS: Record<ProductionType, string> = {
+  LIVE_ACTION: "真人表演、造型与实拍质感",
+  ANIME_2D: "二维角色、场景与赛璐璐风格",
+  ANIME_3D: "真实 3D 渲染能力开放前仅保留项目结构",
+  MOTION_COMIC: "漫画分格、局部动作与镜头运动",
+};
+
+export const WORKSPACE_MODE_LABELS: Record<WorkspaceMode, string> = {
+  OVERVIEW: "项目概览",
+  AI_DIRECTOR: "AI 导演",
+  STANDARD_WORKBENCH: "标准制作台",
+  CANVAS: "无限画布",
 };
 
 export const SCRIPT_STATUS_LABELS: Record<ScriptStatus, string> = {

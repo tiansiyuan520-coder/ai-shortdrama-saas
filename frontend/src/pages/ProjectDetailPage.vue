@@ -6,8 +6,11 @@ import AppDialog from "../features/studio/components/AppDialog.vue";
 import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StatePanel from "../features/studio/components/StatePanel.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
+import { agentApi } from "../features/agent/api";
+import { tasksApi } from "../features/tasks/api";
 import { studioApi } from "../features/studio/api";
 import { errorMessage, formatDate, formatDuration } from "../features/studio/format";
+import { routeForWorkspace } from "../features/studio/projectWorkspace";
 import {
   buildProjectOverviewAction,
   selectCurrentEpisode,
@@ -25,12 +28,15 @@ import {
   EPISODE_STATUS_LABELS,
   MEDIA_KIND_LABELS,
   PROJECT_STATUS_LABELS,
-  PROJECT_TYPE_LABELS,
+  PRODUCTION_TYPE_LABELS,
   SCRIPT_STATUS_LABELS,
+  WORKSPACE_MODE_LABELS,
 } from "../features/studio/types";
+import { useProjectWorkspaceStore } from "../stores/projectWorkspace";
 
 const route = useRoute();
 const router = useRouter();
+const workspaceStore = useProjectWorkspaceStore();
 const projectId = computed(() => String(route.params.projectId ?? ""));
 const project = ref<Project | null>(null);
 const scripts = ref<Script[]>([]);
@@ -43,6 +49,10 @@ const deleting = ref(false);
 const error = ref("");
 const editOpen = ref(false);
 const deleteOpen = ref(false);
+const pendingApprovalCount = ref(0);
+const failedTaskCount = ref(0);
+const blockedTaskCount = ref(0);
+const waitingApprovalTaskCount = ref(0);
 
 const form = reactive<ProjectInput>({
   name: "",
@@ -63,7 +73,9 @@ const cover = computed(
 );
 const requestedEpisodeId = computed(() => {
   const value = route.query.episodeId;
-  return typeof value === "string" && value ? value : null;
+  return typeof value === "string" && value
+    ? value
+    : (workspaceStore.state?.current_episode_id ?? null);
 });
 const currentEpisode = computed(() =>
   selectCurrentEpisode(episodes.value, requestedEpisodeId.value),
@@ -121,26 +133,47 @@ const unfinishedEpisodeCount = computed(
     episodes.value.filter((episode) => episode.status !== "final" && episode.status !== "archived")
       .length,
 );
+const currentWorkspaceMode = computed(() => workspaceStore.workspaceMode);
+const currentWorkspaceLabel = computed(() => WORKSPACE_MODE_LABELS[currentWorkspaceMode.value]);
+const continueRouteName = computed(() => routeForWorkspace(currentWorkspaceMode.value));
 
 async function loadProject() {
   loading.value = true;
   error.value = "";
   try {
-    const [projectData, scriptData, episodeData, characterData, sceneData, propData, mediaData] =
-      await Promise.all([
-        studioApi.getProject(projectId.value),
-        studioApi.listScripts(projectId.value),
-        studioApi.listEpisodes(projectId.value),
-        studioApi.listAssets(projectId.value, "character"),
-        studioApi.listAssets(projectId.value, "scene"),
-        studioApi.listAssets(projectId.value, "prop"),
-        studioApi.listMedia(projectId.value),
-      ]);
+    await workspaceStore.load(projectId.value, true);
+    const [
+      projectData,
+      scriptData,
+      episodeData,
+      characterData,
+      sceneData,
+      propData,
+      mediaData,
+      taskData,
+      approvalData,
+    ] = await Promise.all([
+      studioApi.getProject(projectId.value),
+      studioApi.listScripts(projectId.value),
+      studioApi.listEpisodes(projectId.value),
+      studioApi.listAssets(projectId.value, "character"),
+      studioApi.listAssets(projectId.value, "scene"),
+      studioApi.listAssets(projectId.value, "prop"),
+      studioApi.listMedia(projectId.value),
+      tasksApi.listTasks(projectId.value),
+      agentApi.listApprovals(projectId.value, "pending"),
+    ]);
     project.value = projectData;
     scripts.value = scriptData.items;
     episodes.value = episodeData.items;
     assets.value = [...characterData.items, ...sceneData.items, ...propData.items];
     media.value = mediaData.items;
+    pendingApprovalCount.value = approvalData.length;
+    failedTaskCount.value = taskData.items.filter((task) => task.status === "FAILED").length;
+    blockedTaskCount.value = taskData.items.filter((task) => task.status === "BLOCKED").length;
+    waitingApprovalTaskCount.value = taskData.items.filter(
+      (task) => task.status === "WAITING_APPROVAL",
+    ).length;
   } catch (cause) {
     error.value = errorMessage(cause);
   } finally {
@@ -226,9 +259,9 @@ onMounted(loadProject);
     </div>
 
     <StudioPageHeader
-      eyebrow="Project workspace"
+      eyebrow="继续创作"
       :title="project.name"
-      :description="project.description || '尚未填写项目简介。'"
+      :description="project.description || '从当前作品状态继续进入 AI 导演、标准制作台或无限画布。'"
     >
       <template #actions>
         <button class="button-secondary" type="button" @click="openEdit">编辑项目</button>
@@ -243,6 +276,67 @@ onMounted(loadProject);
       <button type="button" @click="error = ''">关闭</button>
     </div>
 
+    <section class="continue-strip" aria-label="继续创作">
+      <div class="continue-strip__copy">
+        <p class="eyebrow">CONTINUE CREATING</p>
+        <h2>{{ currentEpisode ? currentEpisode.title : "从项目资料继续" }}</h2>
+        <p>上次使用 {{ currentWorkspaceLabel }}。当前作品的剧本、资产、分镜和创作位置都已保存。</p>
+        <RouterLink
+          class="button-primary"
+          :to="{
+            name: continueRouteName,
+            params: { projectId },
+            query: currentEpisode ? { episodeId: currentEpisode.id } : undefined,
+          }"
+        >
+          继续 {{ currentWorkspaceLabel }}
+        </RouterLink>
+      </div>
+      <div class="continue-strip__workspaces">
+        <RouterLink
+          :to="{
+            name: 'project-director',
+            params: { projectId },
+            query: currentEpisode ? { episodeId: currentEpisode.id } : undefined,
+          }"
+        >
+          <span>AI 导演</span>
+          <strong>由 AI 带路</strong>
+          <small>适合只有灵感或希望逐步确认</small>
+        </RouterLink>
+        <RouterLink
+          :to="{
+            name: 'project-workbench',
+            params: { projectId },
+            query: currentEpisode ? { episodeId: currentEpisode.id } : undefined,
+          }"
+        >
+          <span>标准制作台</span>
+          <strong>连续专业制作</strong>
+          <small>故事、资产、剧本、分镜与交付</small>
+        </RouterLink>
+        <RouterLink :to="{ name: 'project-workflows', params: { projectId } }">
+          <span>无限画布</span>
+          <strong>自由组织关系</strong>
+          <small>使用真实业务引用搭建创作流程</small>
+        </RouterLink>
+      </div>
+      <div class="continue-strip__signals">
+        <div>
+          <span>待确认</span>
+          <strong>{{ pendingApprovalCount + waitingApprovalTaskCount }}</strong>
+        </div>
+        <div>
+          <span>失败任务</span>
+          <strong>{{ failedTaskCount }}</strong>
+        </div>
+        <div>
+          <span>阻塞任务</span>
+          <strong>{{ blockedTaskCount }}</strong>
+        </div>
+      </div>
+    </section>
+
     <section class="overview-summary" aria-label="项目概况">
       <div class="overview-summary__identity">
         <div class="overview-summary__cover">
@@ -255,7 +349,13 @@ onMounted(loadProject);
             <span class="status-pill" :data-status="project.status">
               {{ PROJECT_STATUS_LABELS[project.status] }}
             </span>
-            <span>{{ PROJECT_TYPE_LABELS[project.project_type] }}</span>
+            <span>
+              {{
+                project.production_type === "UNSPECIFIED"
+                  ? "作品类型待确认"
+                  : PRODUCTION_TYPE_LABELS[project.production_type]
+              }}
+            </span>
             <span v-if="project.genre">{{ project.genre }}</span>
           </div>
           <p class="overview-summary__copy">
@@ -547,17 +647,17 @@ onMounted(loadProject);
         <span class="overview-entry-card__mark">助</span>
         <div>
           <p class="eyebrow">ASSISTANT</p>
-          <h2>Agent 工作室</h2>
-          <p>查看创作会话、执行记录、待确认操作和持久化结果。</p>
+          <h2>AI 助手</h2>
+          <p>查看创作会话、执行记录、待确认操作和已经保存的创作结果。</p>
         </div>
         <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
       </RouterLink>
       <RouterLink class="overview-entry-card" :to="routeFor('project-workflows')">
         <span class="overview-entry-card__mark overview-entry-card__mark--advanced">高</span>
         <div>
-          <p class="eyebrow">ADVANCED</p>
-          <h2>高级编排与诊断</h2>
-          <p>工作流画布、项目制作任务与 AI 运行诊断集中在这里，不占用日常创作入口。</p>
+          <p class="eyebrow">CANVAS</p>
+          <h2>无限画布与项目工具</h2>
+          <p>自由编排创作关系，并集中查看制作任务和项目设置。</p>
         </div>
         <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
       </RouterLink>
@@ -567,7 +667,7 @@ onMounted(loadProject);
       <div>
         <p class="eyebrow">PRODUCTION TASKS / PROJECT SCOPE</p>
         <h2>项目制作任务</h2>
-        <p>查看持久化 Task、Attempt、Event、checkpoint、依赖与 blocker；全局任务中心仍保持禁用。</p>
+        <p>查看真实任务状态、失败原因、阻塞关系和执行记录；全局任务中心仍保持禁用。</p>
       </div>
       <RouterLink class="button-secondary" :to="routeFor('project-production-tasks')">
         打开任务工作台 →
@@ -675,6 +775,104 @@ onMounted(loadProject);
 </template>
 
 <style scoped>
+.continue-strip {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(360px, 1.3fr) minmax(150px, 0.45fr);
+  gap: var(--space-md);
+  align-items: stretch;
+  margin-bottom: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-action-soft-strong);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(520px 260px at 0 0, var(--color-action-soft), transparent 74%),
+    var(--color-surface-panel);
+}
+
+.continue-strip__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.continue-strip__copy h2 {
+  margin: var(--space-sm) 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(1.6rem, 3vw, 2.35rem);
+  letter-spacing: -0.04em;
+}
+
+.continue-strip__copy p {
+  margin: 0 0 var(--space-md);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-md);
+}
+
+.continue-strip__copy .button-primary {
+  margin-top: auto;
+}
+
+.continue-strip__workspaces {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.continue-strip__workspaces a {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  background: var(--color-bg-deep);
+  text-decoration: none;
+}
+
+.continue-strip__workspaces a:hover {
+  border-color: var(--color-action-soft-strong);
+  background: var(--color-surface-raised);
+}
+
+.continue-strip__workspaces span,
+.continue-strip__workspaces small {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.continue-strip__workspaces strong {
+  font-size: var(--text-md);
+}
+
+.continue-strip__signals {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+}
+
+.continue-strip__signals div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.continue-strip__signals span {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.continue-strip__signals strong {
+  color: var(--color-text-primary);
+  font-family: var(--font-code);
+}
+
 .overview-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(340px, 0.62fr);
@@ -1164,6 +1362,15 @@ onMounted(loadProject);
 }
 
 @media (max-width: 1120px) {
+  .continue-strip {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr);
+  }
+
+  .continue-strip__signals {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .overview-summary {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1178,6 +1385,16 @@ onMounted(loadProject);
 }
 
 @media (max-width: 760px) {
+  .continue-strip {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-md);
+  }
+
+  .continue-strip__workspaces,
+  .continue-strip__signals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .overview-summary,
   .overview-current-episode,
   .overview-next-action,
@@ -1228,6 +1445,10 @@ onMounted(loadProject);
 }
 
 @media (max-width: 480px) {
+  .continue-strip__workspaces {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .overview-summary__facts,
   .overview-current-episode__facts,
   .overview-object-grid,

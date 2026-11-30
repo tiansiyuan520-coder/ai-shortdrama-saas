@@ -146,11 +146,29 @@ const staleForm = reactive({
   source_version_id: "",
   actor_ref: "director",
 });
+const targetTypeLabels: Record<string, string> = {
+  SCRIPT: "剧本",
+  EPISODE: "分集",
+  SCENE: "场景",
+  SHOT: "镜头",
+  STORYBOARD: "分镜",
+  ASSET: "角色资产",
+  ASSET_VERSION: "资产版本",
+  CHARACTER_STATE: "角色状态",
+  PROMPT: "画面描述",
+  PROMPT_VERSION: "画面描述版本",
+};
+const currencyLabels: Record<string, string> = {
+  CURRENT: "当前有效",
+  STALE: "需要重新制作",
+  BLOCKED: "受阻",
+  MISSING: "版本缺失",
+};
 
 const tabs: Array<{ id: WorkspaceTab; label: string }> = [
-  { id: "prompt-review", label: "Prompt 与审核" },
+  { id: "prompt-review", label: "画面描述与审核" },
   { id: "continuity", label: "连续性问题" },
-  { id: "artifact", label: "Artifact 与失效" },
+  { id: "artifact", label: "结果版本与重新制作" },
 ];
 
 function parseObject(value: string, label: string): Record<string, unknown> {
@@ -254,7 +272,7 @@ async function loadPage() {
 async function createPrompt() {
   await execute(async () => {
     if (!promptForm.name.trim() || !promptForm.target_id.trim()) {
-      throw new Error("Prompt 名称与目标 ID 必填");
+      throw new Error("画面描述名称与目标编号必填");
     }
     const row = await governanceApi.createPrompt(projectId.value, {
       ...promptForm,
@@ -264,14 +282,14 @@ async function createPrompt() {
     selectedPromptId.value = row.id;
     promptVersions[row.id] = [];
     promptForm.name = "";
-  }, "Prompt 已创建");
+  }, "画面描述已创建");
 }
 
 async function createPromptVersion() {
   await execute(async () => {
     const prompt = selectedPrompt.value;
-    if (!prompt) throw new Error("请先选择 Prompt");
-    if (!promptVersionForm.instruction.trim()) throw new Error("Prompt 正文不能为空");
+    if (!prompt) throw new Error("请先选择画面描述");
+    if (!promptVersionForm.instruction.trim()) throw new Error("画面描述正文不能为空");
     const version = await governanceApi.createPromptVersion(projectId.value, prompt.id, {
       instruction: promptVersionForm.instruction,
       negative_prompt: promptVersionForm.negative_prompt,
@@ -314,7 +332,7 @@ function reviewCurrentPrompt() {
   const prompt = selectedPrompt.value;
   const version = selectedCurrentVersion.value;
   if (!prompt || !version) {
-    error.value = "当前 Prompt 还没有版本";
+    error.value = "当前画面描述还没有版本";
     return;
   }
   reviewForm.target_type = "PROMPT_VERSION";
@@ -417,25 +435,25 @@ async function changeIssueStatus(issue: ContinuityIssue) {
 async function createArtifact() {
   await execute(async () => {
     if (!artifactForm.name.trim() || !artifactForm.target_id.trim()) {
-      throw new Error("Artifact 名称与目标 ID 必填");
+      throw new Error("结果版本名称与目标编号必填");
     }
     const row = await governanceApi.createArtifact(projectId.value, artifactForm);
     artifacts.value.push(row);
     artifactVersionForm.artifact_id = row.id;
     await loadArtifactDetails();
-  }, "Artifact 稳定身份已创建");
+  }, "结果版本已创建");
 }
 
 async function createArtifactVersion() {
   await execute(async () => {
     const artifact = artifacts.value.find((item) => item.id === artifactVersionForm.artifact_id);
-    if (!artifact) throw new Error("请选择 Artifact");
+    if (!artifact) throw new Error("请选择结果版本");
     const version = await governanceApi.createArtifactVersion(projectId.value, artifact.id, {
       payload_type: artifactVersionForm.payload_type,
-      payload: parseObject(artifactVersionForm.payload_json, "Artifact payload"),
+      payload: parseObject(artifactVersionForm.payload_json, "结果版本内容"),
       payload_schema_version: 1,
       summary: artifactVersionForm.summary,
-      inputs: parseArray(artifactVersionForm.inputs_json, "Artifact inputs"),
+      inputs: parseArray(artifactVersionForm.inputs_json, "结果依据"),
       media: [],
       make_current: true,
       base_revision: artifact.revision,
@@ -444,7 +462,7 @@ async function createArtifactVersion() {
     artifactDependencies[version.id] = [];
     await loadArtifactDetails();
     await reloadWorkspace();
-  }, "ArtifactVersion 已创建并激活");
+  }, "结果版本记录已创建并激活");
 }
 
 async function activateArtifactVersion(artifact: ArtifactStable, versionId: string) {
@@ -457,13 +475,13 @@ async function activateArtifactVersion(artifact: ArtifactStable, versionId: stri
       artifact.current_version_id,
     );
     await reloadWorkspace();
-  }, "历史 ArtifactVersion 已激活；需重新计算依据");
+  }, "历史结果版本已激活；需重新计算依据");
 }
 
 async function createDependency() {
   await execute(async () => {
     if (!dependencyForm.downstream_artifact_version_id) {
-      throw new Error("下游 ArtifactVersion 必填");
+      throw new Error("下游结果版本必填");
     }
     const payload: Record<string, unknown> = {
       downstream_artifact_version_id: dependencyForm.downstream_artifact_version_id,
@@ -472,7 +490,7 @@ async function createDependency() {
     };
     if (dependencyForm.upstream_kind === "artifact") {
       if (!dependencyForm.upstream_artifact_version_id) {
-        throw new Error("上游 ArtifactVersion 必填");
+        throw new Error("上游结果版本必填");
       }
       payload.upstream_artifact_version_id = dependencyForm.upstream_artifact_version_id;
     } else {
@@ -498,7 +516,7 @@ async function triggerStale() {
       actor_ref: staleForm.actor_ref,
     });
     await reloadWorkspace();
-  }, "Stale 传播已执行");
+  }, "需要重新制作的下游结果已更新");
 }
 
 async function recalculateArtifact(artifact: ArtifactStable) {
@@ -513,6 +531,14 @@ function statusTone(status: string) {
   if (status === "STALE" || status === "CHANGES_REQUESTED") return "warning";
   if (status === "BLOCKED" || status === "REJECTED") return "danger";
   return "neutral";
+}
+
+function targetTypeLabel(targetType: string): string {
+  return targetTypeLabels[targetType] ?? targetType;
+}
+
+function currencyLabel(status: string): string {
+  return currencyLabels[status] ?? status;
 }
 
 function promptLocked(versionId: string | null | undefined) {
@@ -542,8 +568,8 @@ onMounted(loadPage);
   <section class="production-review-page">
     <StudioPageHeader
       eyebrow="第五阶段 · 制作治理"
-      title="Prompt、审核与失效传播"
-      description="所有审核摘要从目标版本读取，内容锁、审核结论和 Artifact 货币状态分别维护。"
+      title="画面描述、审核与重新制作"
+      description="所有审核摘要从目标版本读取，内容锁、审核结论和结果版本状态分别维护。"
     >
       <template #actions>
         <ProjectTabs :project-id="projectId" />
@@ -588,16 +614,16 @@ onMounted(loadPage);
           <article class="governance-card">
             <header>
               <div>
-                <p class="eyebrow">Prompt 稳定对象</p>
-                <h2>Prompt 列表</h2>
+                <p class="eyebrow">画面描述</p>
+                <h2>画面描述列表</h2>
               </div>
               <span class="count">{{ prompts.length }} 个</span>
             </header>
             <StatePanel
               v-if="!prompts.length"
               kind="empty"
-              title="还没有 Prompt"
-              message="创建稳定的 Prompt 身份后，再追加不可变版本。"
+              title="还没有画面描述"
+              message="创建画面描述后，再追加不可变版本。"
             />
             <div v-else class="prompt-list">
               <button
@@ -608,7 +634,7 @@ onMounted(loadPage);
                 @click="selectedPromptId = prompt.id"
               >
                 <span>{{ prompt.name }}</span>
-                <small>{{ prompt.purpose }} · {{ prompt.target_type }}</small>
+                <small>{{ prompt.purpose }} · {{ targetTypeLabel(prompt.target_type) }}</small>
               </button>
             </div>
             <form class="compact-form" @submit.prevent="createPrompt">
@@ -658,7 +684,7 @@ onMounted(loadPage);
                   {{ target.label }}
                 </button>
               </p>
-              <button class="button-primary" type="submit" :disabled="saving">创建 Prompt</button>
+              <button class="button-primary" type="submit" :disabled="saving">创建画面描述</button>
             </form>
           </article>
 
@@ -682,7 +708,7 @@ onMounted(loadPage);
                   <span
                     v-if="version.id === selectedPrompt.current_version_id"
                     class="badge success"
-                    >CURRENT</span
+                    >当前版本</span
                   >
                   <span v-if="promptLocked(version.id)" class="badge warning">LOCKED</span>
                 </div>
@@ -702,11 +728,11 @@ onMounted(loadPage);
             </div>
             <form class="stack-form" @submit.prevent="createPromptVersion">
               <label>
-                <span>Prompt 正文</span>
+                <span>画面描述正文</span>
                 <textarea v-model="promptVersionForm.instruction" rows="4" required />
               </label>
               <label>
-                <span>Negative Prompt</span>
+                <span>排除内容</span>
                 <textarea v-model="promptVersionForm.negative_prompt" rows="2" />
               </label>
               <div class="two-columns">
@@ -760,7 +786,7 @@ onMounted(loadPage);
                       ]"
                       :key="type"
                     >
-                      {{ type }}
+                      {{ targetTypeLabel(type) }}
                     </option>
                   </select>
                 </label>
@@ -829,7 +855,7 @@ onMounted(loadPage);
                   <span :class="['badge', statusTone(review.decision)]">
                     {{ review.decision }}
                   </span>
-                  <strong>{{ review.target_type }}</strong>
+                  <strong>{{ targetTypeLabel(review.target_type) }}</strong>
                   <small>{{ review.reviewer_ref }} · {{ review.reviewer_role }}</small>
                 </div>
                 <code>content {{ review.target_content_digest }}</code>
@@ -869,7 +895,7 @@ onMounted(loadPage);
               <div v-for="lock in locks" :key="lock.id" class="lock-row">
                 <div>
                   <span class="badge warning">LOCKED</span>
-                  <strong>{{ lock.target_type }}</strong>
+                  <strong>{{ targetTypeLabel(lock.target_type) }}</strong>
                 </div>
                 <code>{{ lock.target_version_id }}</code>
                 <p>{{ lock.lock_reason }}</p>
@@ -1046,7 +1072,7 @@ onMounted(loadPage);
           <article class="governance-card">
             <header>
               <div>
-                <p class="eyebrow">ProductionArtifact</p>
+                <p class="eyebrow">结果版本</p>
                 <h2>创建稳定身份</h2>
               </div>
             </header>
@@ -1057,7 +1083,7 @@ onMounted(loadPage);
                   <input v-model="artifactForm.name" required maxlength="160" />
                 </label>
                 <label>
-                  <span>Artifact 类型</span>
+                  <span>结果版本类型</span>
                   <input v-model="artifactForm.artifact_type" required />
                 </label>
                 <label>
@@ -1077,7 +1103,7 @@ onMounted(loadPage);
                       ]"
                       :key="type"
                     >
-                      {{ type }}
+                      {{ targetTypeLabel(type) }}
                     </option>
                   </select>
                 </label>
@@ -1086,21 +1112,21 @@ onMounted(loadPage);
                   <input v-model="artifactForm.target_id" required />
                 </label>
               </div>
-              <button class="button-primary" type="submit" :disabled="saving">创建 Artifact</button>
+              <button class="button-primary" type="submit" :disabled="saving">创建结果版本</button>
             </form>
           </article>
 
           <article class="governance-card">
             <header>
               <div>
-                <p class="eyebrow">Version + Basis</p>
+                <p class="eyebrow">版本与制作依据</p>
                 <h2>创建不可变版本</h2>
               </div>
             </header>
             <form class="stack-form" @submit.prevent="createArtifactVersion">
               <div class="two-columns">
                 <label>
-                  <span>Artifact</span>
+                  <span>结果版本</span>
                   <select v-model="artifactVersionForm.artifact_id">
                     <option value="">请选择</option>
                     <option v-for="artifact in artifacts" :key="artifact.id" :value="artifact.id">
@@ -1109,7 +1135,7 @@ onMounted(loadPage);
                   </select>
                 </label>
                 <label>
-                  <span>Payload 类型</span>
+                  <span>内容类型</span>
                   <input v-model="artifactVersionForm.payload_type" required />
                 </label>
               </div>
@@ -1118,15 +1144,15 @@ onMounted(loadPage);
                 <input v-model="artifactVersionForm.summary" />
               </label>
               <label>
-                <span>Payload JSON（≤16 KB）</span>
+                <span>内容 JSON（≤16 KB）</span>
                 <textarea v-model="artifactVersionForm.payload_json" rows="4" />
               </label>
               <label>
-                <span>Inputs refs JSON</span>
+                <span>依据引用 JSON</span>
                 <textarea v-model="artifactVersionForm.inputs_json" rows="4" />
               </label>
               <button class="button-primary" type="submit" :disabled="saving">
-                创建并激活 Version
+                创建并激活版本
               </button>
             </form>
           </article>
@@ -1135,15 +1161,15 @@ onMounted(loadPage);
         <article class="governance-card">
           <header>
             <div>
-              <p class="eyebrow">Currency 与依赖图</p>
-              <h2>Artifact 列表</h2>
+              <p class="eyebrow">有效状态与依赖关系</p>
+              <h2>结果版本列表</h2>
             </div>
             <span class="count">{{ artifacts.length }} 个</span>
           </header>
           <StatePanel
             v-if="!artifacts.length"
             kind="empty"
-            title="还没有 Artifact"
+            title="还没有结果版本"
             message="只保存结构化 manifest、文本或已有媒体引用。"
           />
           <div v-else class="artifact-grid">
@@ -1156,13 +1182,16 @@ onMounted(loadPage);
               <div class="artifact-card__head">
                 <div>
                   <strong>{{ artifact.name }}</strong>
-                  <small>{{ artifact.artifact_type }} · {{ artifact.target_type }}</small>
+                  <small
+                    >{{ artifact.artifact_type }} ·
+                    {{ targetTypeLabel(artifact.target_type) }}</small
+                  >
                 </div>
                 <span :class="['badge', statusTone(artifact.currency_status)]">
-                  {{ artifact.currency_status }}
+                  {{ currencyLabel(artifact.currency_status) }}
                 </span>
               </div>
-              <code>current {{ artifact.current_version_id ?? "MISSING" }}</code>
+              <code>当前版本 {{ artifact.current_version_id ?? "缺失" }}</code>
               <div class="artifact-version-stack">
                 <div
                   v-for="version in artifactVersions[artifact.id] ?? []"
@@ -1172,7 +1201,7 @@ onMounted(loadPage);
                   <div>
                     <strong>v{{ version.version_no }}</strong>
                     <span v-if="version.id === artifact.current_version_id" class="badge success"
-                      >CURRENT</span
+                      >当前版本</span
                     >
                   </div>
                   <code>content {{ version.content_digest.slice(0, 12) }}…</code>
@@ -1211,7 +1240,7 @@ onMounted(loadPage);
                 :disabled="saving || !artifact.current_version_id"
                 @click="recalculateArtifact(artifact)"
               >
-                受控重新计算 CURRENT
+                受控重新计算当前结果
               </button>
             </div>
           </div>
@@ -1229,12 +1258,12 @@ onMounted(loadPage);
               <label>
                 <span>上游类型</span>
                 <select v-model="dependencyForm.upstream_kind">
-                  <option value="artifact">ArtifactVersion</option>
+                  <option value="artifact">结果版本</option>
                   <option value="business">业务版本</option>
                 </select>
               </label>
               <label v-if="dependencyForm.upstream_kind === 'artifact'">
-                <span>上游 ArtifactVersion</span>
+                <span>上游结果版本</span>
                 <select v-model="dependencyForm.upstream_artifact_version_id">
                   <option value="">请选择</option>
                   <option
@@ -1261,7 +1290,7 @@ onMounted(loadPage);
                 </label>
               </template>
               <label>
-                <span>下游 ArtifactVersion</span>
+                <span>下游结果版本</span>
                 <select v-model="dependencyForm.downstream_artifact_version_id">
                   <option value="">请选择</option>
                   <option
@@ -1284,7 +1313,7 @@ onMounted(loadPage);
           <article class="governance-card" data-testid="stale-panel">
             <header>
               <div>
-                <p class="eyebrow">事务化 stale 传播</p>
+                <p class="eyebrow">下游结果重新制作</p>
                 <h2>触发上游失效</h2>
               </div>
             </header>
@@ -1293,7 +1322,7 @@ onMounted(loadPage);
                 <span>触发来源</span>
                 <select v-model="staleForm.trigger_type">
                   <option value="BUSINESS_VERSION">业务版本</option>
-                  <option value="ARTIFACT_VERSION">ArtifactVersion</option>
+                  <option value="ARTIFACT_VERSION">结果版本</option>
                 </select>
               </label>
               <label>
@@ -1309,10 +1338,10 @@ onMounted(loadPage);
                 <input v-model="staleForm.actor_ref" required />
               </label>
               <p class="form-note">
-                沿真实依赖边递归传播；BLOCKED 和 MISSING 保持原状态，重复触发不重复追加事件。
+                沿真实依赖关系递归更新；受阻和版本缺失保持原状态，重复操作不会重复追加事件。
               </p>
               <button class="button-primary" type="submit" :disabled="saving">
-                触发 stale 传播
+                更新下游重新制作状态
               </button>
             </form>
           </article>

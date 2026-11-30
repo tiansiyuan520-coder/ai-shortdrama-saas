@@ -106,7 +106,7 @@ export const EXPORT_SOURCE_LABELS: Record<ExportSourceType, string> = {
   SCENE_VERSION: "场景",
   SHOT_VERSION: "镜头",
   STORYBOARD_VERSION: "分镜",
-  PROMPT_VERSION: "Prompt",
-  PRODUCTION_ARTIFACT_VERSION: "Artifact",
+  PROMPT_VERSION: "画面描述版本",
+  PRODUCTION_ARTIFACT_VERSION: "结果版本",
   MEDIA: "素材文件",
 };

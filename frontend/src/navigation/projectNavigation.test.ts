@@ -7,47 +7,66 @@ import {
 } from "./projectNavigation";
 
 describe("project workspace navigation", () => {
-  it("uses exactly five first-level groups", () => {
+  it("uses exactly four first-level creation workspaces", () => {
     expect(PROJECT_WORKSPACE_GROUPS.map((group) => group.label)).toEqual([
-      "概览",
-      "创作",
-      "资产",
-      "助手",
-      "高级",
+      "项目概览",
+      "AI 导演",
+      "标准制作台",
+      "无限画布",
     ]);
   });
 
-  it("maps every existing project route to one group and one child", () => {
+  it("maps every existing project route into one creation workspace", () => {
     const expected = [
-      ["project-detail", "overview", null],
-      ["project-story", "create", "故事"],
-      ["project-scripts", "create", "剧本"],
-      ["project-episodes", "create", "分集"],
-      ["project-episode-outline", "create", "分集"],
-      ["project-episode-script", "create", "分集"],
-      ["project-storyboard", "create", "分镜"],
-      ["project-completeness", "create", "解析与连续性"],
-      ["project-characters", "assets", "角色"],
-      ["project-scenes", "assets", "场景"],
-      ["project-props", "assets", "道具"],
-      ["project-media", "assets", "素材"],
-      ["project-agent", "assistant", "Agent 工作室"],
-      ["project-workflows", "advanced", "工作流"],
-      ["project-workflow-editor", "advanced", "工作流"],
-      ["project-production-review", "advanced", "制作审核"],
-      ["project-production-tasks", "advanced", "制作任务"],
-      ["project-exports", "advanced", "交付导出"],
-      ["project-agent-admin", "advanced", "AI 运行诊断"],
+      ["project-detail", "overview"],
+      ["project-director", "director"],
+      ["project-agent", "director"],
+      ["project-workbench", "workbench"],
+      ["project-story", "workbench"],
+      ["project-scripts", "workbench"],
+      ["project-episodes", "workbench"],
+      ["project-episode-outline", "workbench"],
+      ["project-episode-script", "workbench"],
+      ["project-storyboard", "workbench"],
+      ["project-completeness", "workbench"],
+      ["project-media-generation", "workbench"],
+      ["project-characters", "workbench"],
+      ["project-scenes", "workbench"],
+      ["project-props", "workbench"],
+      ["project-media", "workbench"],
+      ["project-professional-assets", "workbench"],
+      ["project-asset-detail", "workbench"],
+      ["project-production-review", "workbench"],
+      ["project-production-tasks", "workbench"],
+      ["project-exports", "workbench"],
+      ["project-agent-admin", "workbench"],
+      ["project-workflows", "canvas"],
+      ["project-workflow-editor", "canvas"],
     ] as const;
 
-    for (const [routeName, groupKey, childLabel] of expected) {
-      const group = resolveProjectWorkspaceGroup(routeName);
-      expect(group?.key).toBe(groupKey);
-      expect(resolveProjectWorkspaceChild(group, routeName)?.label ?? null).toBe(childLabel);
+    for (const [routeName, groupKey] of expected) {
+      expect(resolveProjectWorkspaceGroup(routeName)?.key).toBe(groupKey);
     }
   });
 
-  it("does not activate a project group for unrelated or development routes", () => {
+  it("keeps assets, tasks and diagnostics below the standard workbench", () => {
+    const workbench = resolveProjectWorkspaceGroup("project-workbench")!;
+    expect(resolveProjectWorkspaceChild(workbench, "project-characters")?.label).toBe("角色");
+    expect(resolveProjectWorkspaceChild(workbench, "project-production-tasks")?.label).toBe(
+      "制作任务",
+    );
+    expect(resolveProjectWorkspaceChild(workbench, "project-agent-admin")?.label).toBe(
+      "项目设置与诊断",
+    );
+  });
+
+  it("calls the former workflow entry infinite canvas", () => {
+    const canvas = resolveProjectWorkspaceGroup("project-workflows")!;
+    expect(canvas.label).toBe("无限画布");
+    expect(resolveProjectWorkspaceChild(canvas, "project-workflow-editor")?.label).toBe("全部画布");
+  });
+
+  it("does not activate a project workspace for unrelated or development routes", () => {
     expect(resolveProjectWorkspaceGroup("projects")).toBeNull();
     expect(resolveProjectWorkspaceGroup("canvas-lab")).toBeNull();
     expect(resolveProjectWorkspaceGroup("status")).toBeNull();

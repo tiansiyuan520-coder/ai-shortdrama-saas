@@ -645,20 +645,20 @@ StaleTrigger 由服务端从 source version 读取稳定 source ID，不接受�
 
 ### 16.1 Task 列表、详情与控制
 
-| 方法     | 路径                                               | 说明                         |
-| -------- | -------------------------------------------------- | ---------------------------- |
-| GET/POST | `/projects/{id}/production-tasks`                 | 项目任务列表/创建            |
-| GET      | `/production-tasks/{task_id}?project_id=`          | Task 详情与运行摘要          |
-| POST     | `/production-tasks/{task_id}/cancel?project_id=`   | 取消 Task 和当前 Attempt     |
-| POST     | `/production-tasks/{task_id}/retry?project_id=`    | FAILED Task 重新排队         |
-| POST     | `/production-tasks/{task_id}/requeue?project_id=`  | 依赖满足后的 BLOCKED 重排队  |
-| GET      | `/production-tasks/{task_id}/attempts?project_id=` | Attempt 历史                 |
-| GET      | `/production-tasks/{task_id}/events?project_id=`   | 增量 Event                   |
-| GET      | `/production-tasks/{task_id}/checkpoints`          | Attempt checkpoint 摘要      |
-| GET      | `/production-tasks/{task_id}/dependencies`         | 上游依赖                     |
-| POST     | `/production-tasks/{task_id}/dependencies`         | 添加依赖并重新计算 blocker   |
-| GET      | `/production-tasks/{task_id}/blockers`             | ACTIVE/RELEASED blocker      |
-| POST     | `/production-task-blockers/{blocker_id}/release`   | 按真实依赖条件重新检查释放   |
+| 方法     | 路径                                               | 说明                        |
+| -------- | -------------------------------------------------- | --------------------------- |
+| GET/POST | `/projects/{id}/production-tasks`                  | 项目任务列表/创建           |
+| GET      | `/production-tasks/{task_id}?project_id=`          | Task 详情与运行摘要         |
+| POST     | `/production-tasks/{task_id}/cancel?project_id=`   | 取消 Task 和当前 Attempt    |
+| POST     | `/production-tasks/{task_id}/retry?project_id=`    | FAILED Task 重新排队        |
+| POST     | `/production-tasks/{task_id}/requeue?project_id=`  | 依赖满足后的 BLOCKED 重排队 |
+| GET      | `/production-tasks/{task_id}/attempts?project_id=` | Attempt 历史                |
+| GET      | `/production-tasks/{task_id}/events?project_id=`   | 增量 Event                  |
+| GET      | `/production-tasks/{task_id}/checkpoints`          | Attempt checkpoint 摘要     |
+| GET      | `/production-tasks/{task_id}/dependencies`         | 上游依赖                    |
+| POST     | `/production-tasks/{task_id}/dependencies`         | 添加依赖并重新计算 blocker  |
+| GET      | `/production-tasks/{task_id}/blockers`             | ACTIVE/RELEASED blocker     |
+| POST     | `/production-task-blockers/{blocker_id}/release`   | 按真实依赖条件重新检查释放  |
 
 Task 创建固定服务端来源 `USER + QUEUED`，并写入初始 Event。`Idempotency-Key` 在项目内唯一；同键不同规范化请求返回 409。`max_attempts` 和 `timeout_seconds` 未提供时使用服务端 Worker 配置。
 
@@ -668,8 +668,8 @@ Attempt 公共 DTO 不返回内部 `lease_owner`。checkpoint 使用独立追加
 
 ### 16.2 SSE
 
-| 方法 | 路径                                      | 说明                     |
-| ---- | ----------------------------------------- | ------------------------ |
+| 方法 | 路径                                        | 说明                      |
+| ---- | ------------------------------------------- | ------------------------- |
 | GET  | `/production-tasks/{task_id}/events/stream` | 可恢复增量 Task Event SSE |
 
 支持 `Last-Event-ID` Header 或 `after_seq` Query。SSE `id` 等于 Event `seq`，`event` 等于 `event_type`；断线重连从最后序号继续。终态事件发送完成后关闭连接。
@@ -687,9 +687,9 @@ Attempt 公共 DTO 不返回内部 `lease_owner`。checkpoint 使用独立追加
 
 ### 16.4 Canvas read-only projection
 
-| 方法 | 路径                                               | 说明                                |
-| ---- | -------------------------------------------------- | ----------------------------------- |
-| GET  | `/workflows/{id}/production-task-projection?project_id=` | Task 节点只读状态与跳转摘要    |
+| 方法 | 路径                                                     | 说明                        |
+| ---- | -------------------------------------------------------- | --------------------------- |
+| GET  | `/workflows/{id}/production-task-projection?project_id=` | Task 节点只读状态与跳转摘要 |
 
 Canvas `business.task` 节点只保存 `ref_type='task'`、`ref_id`、坐标、尺寸和视图配置。读取时可附加 Task 状态、最近 Event seq/type 和项目任务路由，不返回完整 Task 业务对象，也不把 Task 状态写入节点表或节点配置。
 
@@ -719,19 +719,19 @@ Canvas `business.task` 节点只保存 `ref_type='task'`、`ref_id`、坐标、�
 
 `POST /projects/{project_id}/agent-sessions` 的 `context` 数组只接受顶层 `target_type`、`target_id`、可选 `target_version_id` 和 `role`：
 
-| target_type | 说明 | 版本要求 |
-| --- | --- | --- |
-| SCRIPT / EPISODE / PRODUCTION_TASK | 剧本、分集、任务引用 | 不接受版本 ID |
-| SCENE / SHOT / STORYBOARD / PROMPT / ARTIFACT | 制作对象 | 版本 ID 必须属于指定稳定对象；未提供时读 current |
-| ASSET | 角色/场景/道具资产 | 版本 ID 必须属于指定 Asset |
+| target_type                                   | 说明                 | 版本要求                                         |
+| --------------------------------------------- | -------------------- | ------------------------------------------------ |
+| SCRIPT / EPISODE / PRODUCTION_TASK            | 剧本、分集、任务引用 | 不接受版本 ID                                    |
+| SCENE / SHOT / STORYBOARD / PROMPT / ARTIFACT | 制作对象             | 版本 ID 必须属于指定稳定对象；未提供时读 current |
+| ASSET                                         | 角色/场景/道具资产   | 版本 ID 必须属于指定 Asset                       |
 
 所有目标在服务端强制同组织/项目查询；跨项目返回 404。Session 返回 `production_type`、`generation_route`、`capability_status` 和已解析上下文标签。
 
 ### 17.2 Run 业务链接
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/agent-runs/{run_id}/business-links?project_id=` | 返回当前项目 Run 中 Tool 实际创建/更新的业务对象、版本、动作和前端路由 |
+| 方法 | 路径                                              | 说明                                                                   |
+| ---- | ------------------------------------------------- | ---------------------------------------------------------------------- |
+| GET  | `/agent-runs/{run_id}/business-links?project_id=` | 返回当前项目 Run 中 Tool 实际创建/更新的业务对象、版本、动作和前端路由 |
 
 业务链接与 Tool 成功在 Worker 同一事务提交。`target_type` 白名单包括 Script/Episode/Scene/Shot/Storyboard/Asset/Prompt/Artifact/ProductionTask/VersionLock/ReviewDecision/MotionPanel/MotionSequence/AnimeDesign/AnimeModelSheet/AnimeStyleBible/CanvasNode。
 
@@ -746,18 +746,18 @@ Canvas `business.task` 节点只保存 `ref_type='task'`、`ref_id`、坐标、�
 
 生产 Tool：
 
-| Tool | 类型 | 业务副作用 |
-| --- | --- | --- |
-| `production.get_context` | read | 读取真实分集、资产版本、Scene/Shot/Storyboard/Prompt/Review/Artifact/Task/Workflow ID |
-| `production.create_storyboard_bundle` | write | 创建 Scene/StoryEvent/Shot/Storyboard 稳定对象与版本 |
-| `anime.create_character_design` | write | 创建 ANIME_2D Style Bible、CharacterDesign、ModelSheet |
-| `motion_comic.create_panel` | write | 创建 MOTION_COMIC PanelVersion |
-| `motion_comic.create_sequence` | write | 引用真实 PanelVersion，创建 MotionComicSequenceVersion |
-| `prompt.create_version` | write | 创建 PromptVersion、真实引用槽位和约束 |
-| `review.approve_and_lock` | write | 服务端摘要审核并创建受控 VersionLock |
-| `artifact.record_version` | write | 创建 ArtifactVersion、Basis Inputs 与依赖 |
-| `production.schedule_checks` | write | 创建 Prompt/Governance/Artifact 三个 ProductionTask 与依赖 |
-| `production.get_task_status` | read | 只轮询当前项目 Task 真实终态 |
+| Tool                                  | 类型  | 业务副作用                                                                            |
+| ------------------------------------- | ----- | ------------------------------------------------------------------------------------- |
+| `production.get_context`              | read  | 读取真实分集、资产版本、Scene/Shot/Storyboard/Prompt/Review/Artifact/Task/Workflow ID |
+| `production.create_storyboard_bundle` | write | 创建 Scene/StoryEvent/Shot/Storyboard 稳定对象与版本                                  |
+| `anime.create_character_design`       | write | 创建 ANIME_2D Style Bible、CharacterDesign、ModelSheet                                |
+| `motion_comic.create_panel`           | write | 创建 MOTION_COMIC PanelVersion                                                        |
+| `motion_comic.create_sequence`        | write | 引用真实 PanelVersion，创建 MotionComicSequenceVersion                                |
+| `prompt.create_version`               | write | 创建 PromptVersion、真实引用槽位和约束                                                |
+| `review.approve_and_lock`             | write | 服务端摘要审核并创建受控 VersionLock                                                  |
+| `artifact.record_version`             | write | 创建 ArtifactVersion、Basis Inputs 与依赖                                             |
+| `production.schedule_checks`          | write | 创建 Prompt/Governance/Artifact 三个 ProductionTask 与依赖                            |
+| `production.get_task_status`          | read  | 只轮询当前项目 Task 真实终态                                                          |
 
 所有写 Tool 强制 `approval_policy=always`、`idempotency=required`，输入使用 `extra=forbid`。拒绝 identity、URL、SQL、文件路径、Provider 参数和跨项目 ID。
 
@@ -794,24 +794,24 @@ Canvas `business.task` 节点只保存 `ref_type='task'`、`ref_id`、坐标、�
 
 ### 18.1 Export 与版本
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET/POST | `/projects/{project_id}/exports` | 项目导出列表/创建首个 Version |
-| GET | `/projects/{project_id}/export-sources` | 当前可导出的真实版本与活动素材，最多 1,000 项 |
-| GET | `/exports/{export_id}?project_id=` | 稳定 Export 与 current Version/Items |
-| GET/POST | `/exports/{export_id}/versions?project_id=` | 版本历史/追加不可变 Version |
-| GET | `/exports/{export_id}/versions/{version_id}?project_id=` | 读取 Version 与 Items |
-| POST | `/exports/{export_id}/versions/{version_id}/activate?project_id=` | revision + expected current 激活 |
+| 方法     | 路径                                                              | 说明                                          |
+| -------- | ----------------------------------------------------------------- | --------------------------------------------- |
+| GET/POST | `/projects/{project_id}/exports`                                  | 项目导出列表/创建首个 Version                 |
+| GET      | `/projects/{project_id}/export-sources`                           | 当前可导出的真实版本与活动素材，最多 1,000 项 |
+| GET      | `/exports/{export_id}?project_id=`                                | 稳定 Export 与 current Version/Items          |
+| GET/POST | `/exports/{export_id}/versions?project_id=`                       | 版本历史/追加不可变 Version                   |
+| GET      | `/exports/{export_id}/versions/{version_id}?project_id=`          | 读取 Version 与 Items                         |
+| POST     | `/exports/{export_id}/versions/{version_id}/activate?project_id=` | revision + expected current 激活              |
 
 `POST` 需要 `Idempotency-Key`。项目级事务 advisory lock 串行化相同键；相同内容复用已有 Version，同键不同内容返回 409。创建/追加请求只接受真实 `source_type/source_id/source_version_id`，不接受相对路径、MIME、SHA、storage key 或 Provider 参数。
 
 ### 18.2 Manifest 与 ZIP
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/exports/{export_id}/versions/{version_id}/manifest?project_id=` | 从数据库重建规范 manifest JSON |
-| GET | `/exports/{export_id}/versions/{version_id}/package?project_id=` | 下载真实 ZIP |
-| GET | `/exports/{export_id}/versions/{version_id}/verify?project_id=` | 重新读取 ZIP 并返回完整性结果 |
+| 方法 | 路径                                                              | 说明                           |
+| ---- | ----------------------------------------------------------------- | ------------------------------ |
+| GET  | `/exports/{export_id}/versions/{version_id}/manifest?project_id=` | 从数据库重建规范 manifest JSON |
+| GET  | `/exports/{export_id}/versions/{version_id}/package?project_id=`  | 下载真实 ZIP                   |
+| GET  | `/exports/{export_id}/versions/{version_id}/verify?project_id=`   | 重新读取 ZIP 并返回完整性结果  |
 
 Manifest 响应：
 
@@ -868,46 +868,46 @@ ZIP 固定包含 `manifest.json` 与全部 Items；条目时间、权限和排�
 
 ### 19.1 项目制作类型与成员
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/projects/{project_id}/production-type-conversion-preview?target_type=` | 统计资产/Scene/Shot/Prompt/Artifact/Task/Lock 并返回阻断项、警告和 preview digest |
-| POST | `/projects/{project_id}/production-type-conversion` | 显式确认转换；要求 profile revision、expected type、digest 和 Owner 角色 |
-| GET/POST | `/projects/{project_id}/memberships` | 当前项目成员列表/增加成员；写操作要求 Owner |
+| 方法     | 路径                                                                     | 说明                                                                              |
+| -------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| GET      | `/projects/{project_id}/production-type-conversion-preview?target_type=` | 统计资产/Scene/Shot/Prompt/Artifact/Task/Lock 并返回阻断项、警告和 preview digest |
+| POST     | `/projects/{project_id}/production-type-conversion`                      | 显式确认转换；要求 profile revision、expected type、digest 和 Owner 角色          |
+| GET/POST | `/projects/{project_id}/memberships`                                     | 当前项目成员列表/增加成员；写操作要求 Owner                                       |
 
 转换在有正式资产、Scene、Shot、Prompt、Artifact 或 ACTIVE Lock 时返回 409，不自动重写旧专业资料。Project Membership 角色为 `OWNER / EDITOR / REVIEWER / VIEWER`。
 
 ### 19.2 剧本解析草稿
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET/POST | `/projects/{project_id}/script-parse-drafts` | 列出/创建结构草稿；POST 需要 Idempotency-Key |
-| POST | `/projects/{project_id}/script-parse-drafts/generate` | 通过真实 DeepSeek 生成结构草稿；授权检查先于 Provider 调用 |
-| POST | `/projects/{project_id}/script-parse-drafts/{draft_id}/confirm` | 人工确认后创建 StructuredScriptVersion |
+| 方法     | 路径                                                            | 说明                                                       |
+| -------- | --------------------------------------------------------------- | ---------------------------------------------------------- |
+| GET/POST | `/projects/{project_id}/script-parse-drafts`                    | 列出/创建结构草稿；POST 需要 Idempotency-Key               |
+| POST     | `/projects/{project_id}/script-parse-drafts/generate`           | 通过真实 DeepSeek 生成结构草稿；授权检查先于 Provider 调用 |
+| POST     | `/projects/{project_id}/script-parse-drafts/{draft_id}/confirm` | 人工确认后创建 StructuredScriptVersion                     |
 
 草稿保存 Scene/Block/Line、候选 Asset、Source Excerpt、模型与 Token/耗时。显式 Asset ID 必须属于同项目；来源片段必须能在 ScriptRevision 定位；Draft 确认后才成为正式不可变剧本版本。
 
 ### 19.3 连续性扫描草稿
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET/POST | `/projects/{project_id}/continuity-scan-drafts` | 列出/创建扫描草稿 |
-| POST | `/projects/{project_id}/continuity-scan-drafts/generate?episode_id=` | 通过真实 DeepSeek 扫描当前 Scene/Shot |
-| POST | `/projects/{project_id}/continuity-scan-drafts/{draft_id}/confirm` | 按选中索引创建真实 ContinuityIssue + Evidence |
+| 方法     | 路径                                                                 | 说明                                          |
+| -------- | -------------------------------------------------------------------- | --------------------------------------------- |
+| GET/POST | `/projects/{project_id}/continuity-scan-drafts`                      | 列出/创建扫描草稿                             |
+| POST     | `/projects/{project_id}/continuity-scan-drafts/generate?episode_id=` | 通过真实 DeepSeek 扫描当前 Scene/Shot         |
+| POST     | `/projects/{project_id}/continuity-scan-drafts/{draft_id}/confirm`   | 按选中索引创建真实 ContinuityIssue + Evidence |
 
 确认时重新校验 selected index、Episode、Scene、Shot 和 evidence 同项目归属；重复/越界索引与跨项目证据返回 422。
 
 ### 19.4 PromptAdapter 与编辑增强
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/prompt-adapters` | 已注册 Adapter、版本、制作类型、用途和 capability snapshot |
-| POST | `/shots/{shot_id}/copy?project_id=` | 创建新稳定 Shot 与不可变版本 |
-| POST | `/shots/{shot_id}/split?project_id=` | 在指定毫秒拆分并创建后半 Shot/Version |
-| POST | `/shots/{shot_id}/merge?project_id=` | 合并同场景 Shot，创建新稳定对象/Version |
-| GET | `/structured-script-versions/diff?project_id=&from_version_id=&to_version_id=` | 返回统一文本差异、增删行数和真实受影响 Shot/Prompt/Artifact/下游数量 |
-| GET | `/projects/{project_id}/structured-script-rewrite-drafts?episode_id=` | 列出分集局部重写草稿 |
-| POST | `/projects/{project_id}/structured-script-rewrite-drafts/generate` | 通过真实模型生成指定 Scene/角色/对白重写草稿；要求 `Idempotency-Key` |
-| POST | `/projects/{project_id}/structured-script-rewrite-drafts/{draft_id}/confirm` | 人工确认后创建新不可变 StructuredScriptVersion |
+| 方法 | 路径                                                                           | 说明                                                                 |
+| ---- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| GET  | `/prompt-adapters`                                                             | 已注册 Adapter、版本、制作类型、用途和 capability snapshot           |
+| POST | `/shots/{shot_id}/copy?project_id=`                                            | 创建新稳定 Shot 与不可变版本                                         |
+| POST | `/shots/{shot_id}/split?project_id=`                                           | 在指定毫秒拆分并创建后半 Shot/Version                                |
+| POST | `/shots/{shot_id}/merge?project_id=`                                           | 合并同场景 Shot，创建新稳定对象/Version                              |
+| GET  | `/structured-script-versions/diff?project_id=&from_version_id=&to_version_id=` | 返回统一文本差异、增删行数和真实受影响 Shot/Prompt/Artifact/下游数量 |
+| GET  | `/projects/{project_id}/structured-script-rewrite-drafts?episode_id=`          | 列出分集局部重写草稿                                                 |
+| POST | `/projects/{project_id}/structured-script-rewrite-drafts/generate`             | 通过真实模型生成指定 Scene/角色/对白重写草稿；要求 `Idempotency-Key` |
+| POST | `/projects/{project_id}/structured-script-rewrite-drafts/{draft_id}/confirm`   | 人工确认后创建新不可变 StructuredScriptVersion                       |
 
 Shot 编辑保留 ScriptLine、Asset、Continuity 引用；写操作使用 revision + expected current，拆分点越界或 revision 过期返回 409/422。
 
@@ -977,18 +977,18 @@ MotionComicPanelVersion API 现返回并保存：
 
 ### 20.3 图片 Job
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| POST | `/projects/{project_id}/media/image-jobs` | 创建真实图片任务；要求 `Idempotency-Key` |
-| GET | `/projects/{project_id}/media/image-jobs` | 项目 Job 列表 |
-| GET | `/media/image-jobs/{job_id}?project_id=` | Job 详情 |
-| GET | `/media/image-jobs/{job_id}/attempts?project_id=` | Provider 提交/下载尝试 |
-| GET | `/media/image-jobs/{job_id}/events?project_id=` | 追加事件 |
-| GET | `/media/image-jobs/{job_id}/outputs?project_id=` | 真实 Media/Artifact Output |
-| GET | `/media/image-jobs/{job_id}/usage?project_id=` | Provider usage 与成本状态 |
-| POST | `/media/image-jobs/{job_id}/cancel?project_id=` | 取消业务任务；不伪装 Provider 已收单回滚 |
-| POST | `/media/image-jobs/{job_id}/retry?project_id=` | 仅在未发现可能提交时重新排队 |
-| POST | `/media/image-jobs/{job_id}/retry-download?project_id=` | 仅使用已保存 Provider URL 重试下载 |
+| 方法 | 路径                                                    | 说明                                     |
+| ---- | ------------------------------------------------------- | ---------------------------------------- |
+| POST | `/projects/{project_id}/media/image-jobs`               | 创建真实图片任务；要求 `Idempotency-Key` |
+| GET  | `/projects/{project_id}/media/image-jobs`               | 项目 Job 列表                            |
+| GET  | `/media/image-jobs/{job_id}?project_id=`                | Job 详情                                 |
+| GET  | `/media/image-jobs/{job_id}/attempts?project_id=`       | Provider 提交/下载尝试                   |
+| GET  | `/media/image-jobs/{job_id}/events?project_id=`         | 追加事件                                 |
+| GET  | `/media/image-jobs/{job_id}/outputs?project_id=`        | 真实 Media/Artifact Output               |
+| GET  | `/media/image-jobs/{job_id}/usage?project_id=`          | Provider usage 与成本状态                |
+| POST | `/media/image-jobs/{job_id}/cancel?project_id=`         | 取消业务任务；不伪装 Provider 已收单回滚 |
+| POST | `/media/image-jobs/{job_id}/retry?project_id=`          | 仅在未发现可能提交时重新排队             |
+| POST | `/media/image-jobs/{job_id}/retry-download?project_id=` | 仅使用已保存 Provider URL 重试下载       |
 
 ### 20.4 图片 Job 创建与边界
 
@@ -1070,26 +1070,26 @@ Output 返回真实 `media_id/artifact_id/artifact_version_id/mime_type/size_byt
 
 ### 21.1 模型与能力
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| GET | `/projects/{project_id}/media/video-models` | 返回当前项目可用的视频模型；默认关闭时为空 |
-| GET | `/projects/{project_id}/media/video-capabilities` | 返回模拟开关、环境、明确禁止外部视频调用，以及真实视频 Provider 的 DISABLED/UNVERIFIED 状态 |
+| 方法 | 路径                                              | 说明                                                                                        |
+| ---- | ------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| GET  | `/projects/{project_id}/media/video-models`       | 返回当前项目可用的视频模型；默认关闭时为空                                                  |
+| GET  | `/projects/{project_id}/media/video-capabilities` | 返回模拟开关、环境、明确禁止外部视频调用，以及真实视频 Provider 的 DISABLED/UNVERIFIED 状态 |
 
 `video-models` 返回完整 VIDEO 目录。开发模拟开启时共 7 条：`simulated-video-v1` 为唯一 `available=true` 的默认项；Seedance 2.5、可灵、Wan 2.6、Vidu、MiniMax/Hailuo、PixVerse 共 6 条以 `available=false` 只读展示。模拟关闭时仍返回这 6 条真实候选，全部 `available=false` 且 `default_model_id=null`。每项返回能力摘要、验证/价格状态与 `unavailable_reason`。模拟项公开 endpoint 固定 `local://simulated-video/no-network`；不返回 Key、私有 URL 或客户端可覆盖 endpoint。
 
 ### 21.2 Job API
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| POST | `/projects/{project_id}/media/video-jobs` | 创建模拟视频 Job；要求 `Idempotency-Key` |
-| GET | `/projects/{project_id}/media/video-jobs` | 项目视频 Job 列表 |
-| GET | `/media/video-jobs/{job_id}?project_id=` | Job 详情 |
-| GET | `/media/video-jobs/{job_id}/attempts?project_id=` | 模拟 Attempt |
-| GET | `/media/video-jobs/{job_id}/events?project_id=` | 追加式模拟事件 |
-| GET | `/media/video-jobs/{job_id}/outputs?project_id=` | 真实视频文件 Media/Artifact |
-| GET | `/media/video-jobs/{job_id}/usage?project_id=` | generated_videos、时长、FPS、音轨和成本状态 |
-| POST | `/media/video-jobs/{job_id}/cancel?project_id=` | 取消模拟任务 |
-| POST | `/media/video-jobs/{job_id}/retry?project_id=` | 仅 FAILED/TIMED_OUT 显式重试 |
+| 方法 | 路径                                              | 说明                                        |
+| ---- | ------------------------------------------------- | ------------------------------------------- |
+| POST | `/projects/{project_id}/media/video-jobs`         | 创建模拟视频 Job；要求 `Idempotency-Key`    |
+| GET  | `/projects/{project_id}/media/video-jobs`         | 项目视频 Job 列表                           |
+| GET  | `/media/video-jobs/{job_id}?project_id=`          | Job 详情                                    |
+| GET  | `/media/video-jobs/{job_id}/attempts?project_id=` | 模拟 Attempt                                |
+| GET  | `/media/video-jobs/{job_id}/events?project_id=`   | 追加式模拟事件                              |
+| GET  | `/media/video-jobs/{job_id}/outputs?project_id=`  | 真实视频文件 Media/Artifact                 |
+| GET  | `/media/video-jobs/{job_id}/usage?project_id=`    | generated_videos、时长、FPS、音轨和成本状态 |
+| POST | `/media/video-jobs/{job_id}/cancel?project_id=`   | 取消模拟任务                                |
+| POST | `/media/video-jobs/{job_id}/retry?project_id=`    | 仅 FAILED/TIMED_OUT 显式重试                |
 
 创建请求：
 
@@ -1135,3 +1135,37 @@ Output 返回真实 `media_id/artifact_id/artifact_version_id/mime_type/size_byt
 - `CANCELLED`
 
 模拟事件固定包含 `simulated=true`、`real_provider_called=false`；成功事件为 `simulated_succeeded`。Output 返回真实文件 bytes 的 `mime_type/output_format/size_bytes/sha256/width/height/duration_ms/fps/audio_enabled` 和 Content API URL。Usage 使用 `SIMULATED_NO_CHARGE`，不得伪造真实 Provider 费用。
+
+## 22. 交互改造第 1 批：项目创作位置
+
+| 方法  | 路径                                            | 说明                                                           |
+| ----- | ----------------------------------------------- | -------------------------------------------------------------- |
+| GET   | `/api/v1/projects/{project_id}/workspace-state` | 读取当前用户在该项目的创作位置；无记录返回默认标准制作台       |
+| PATCH | `/api/v1/projects/{project_id}/workspace-state` | 更新工作空间模式与当前业务对象引用；要求 EDITOR 或更高项目角色 |
+
+响应：
+
+```json
+{
+  "project_id": "uuid",
+  "workspace_mode": "AI_DIRECTOR",
+  "current_script_id": "uuid-or-null",
+  "current_episode_id": "uuid-or-null",
+  "current_asset_id": "uuid-or-null",
+  "current_storyboard_id": "uuid-or-null",
+  "current_shot_id": "uuid-or-null",
+  "current_workflow_id": "uuid-or-null",
+  "updated_at": "timestamp-or-null"
+}
+```
+
+边界：
+
+- `workspace_mode` 只允许 `OVERVIEW / AI_DIRECTOR / STANDARD_WORKBENCH / CANVAS`。
+- 当前业务对象必须同组织、同项目且可用；违反返回 `409 WORKSPACE_REFERENCE_SCOPE_CONFLICT`。
+- 当前剧本与当前分集不匹配、分镜/镜头与当前集不匹配返回 `409 WORKSPACE_CONTEXT_CONFLICT`。
+- 当前分镜与当前镜头同时存在时，镜头必须通过该分镜当前版本的 Panel 链路被引用；仅有同项目/同分集关系不足。
+- 当前分集切换时，旧分镜或旧镜头不会自动迁移；请求若同时残留不兼容引用，整体返回 409，不部分写入。
+- 首次创建状态使用 PostgreSQL `INSERT ... ON CONFLICT DO NOTHING`，随后对唯一状态行 `FOR UPDATE`；并发首次 PATCH 不会因唯一键竞态返回 500。
+- 请求不接受业务正文、名称快照、Provider 参数、画布 JSON 或客户端自造资源。
+- 该 API 只保存恢复位置；所有创作内容仍通过各自业务 API 读写。

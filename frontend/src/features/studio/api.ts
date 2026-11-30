@@ -23,6 +23,8 @@ import type {
   MediaKind,
   Project,
   ProjectInput,
+  ProjectWorkspaceState,
+  ProjectWorkspaceStateUpdate,
   Script,
   ScriptRevision,
   ScriptStatus,
@@ -46,6 +48,14 @@ export const studioApi = {
     }),
   deleteProject: (projectId: string) =>
     request<void>(`/projects/${projectId}`, { method: "DELETE" }),
+  getProjectWorkspaceState: (projectId: string) =>
+    request<ProjectWorkspaceState>(`/projects/${projectId}/workspace-state`),
+  updateProjectWorkspaceState: (projectId: string, payload: ProjectWorkspaceStateUpdate) =>
+    request<ProjectWorkspaceState>(`/projects/${projectId}/workspace-state`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
 
   listScripts: (projectId: string) =>
     request<ListResponse<Script>>(`/projects/${projectId}/scripts`),

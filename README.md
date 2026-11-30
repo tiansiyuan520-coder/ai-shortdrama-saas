@@ -10,9 +10,12 @@
 
 第六阶段 C 在不调用真实视频模型的前提下，把统一媒体 Job/Attempt/Event/Output/Usage 扩展到 `media_type=VIDEO`，支持文生视频、图生视频、首尾帧、画幅、时长、FPS、音轨、数量和 seed 能力字段。唯一可执行 Provider 为默认关闭的 `simulated_video`：只在开发/测试环境显式开启时读取仓内 CC0 MP4 fixture，状态固定为 `SIMULATED_SUCCEEDED / SIMULATED_NO_CHARGE`，不伪造外部 request id 或厂商结果。`APP_ENV=production` 无条件拒绝；Seedance、可灵、Wan、Vidu、MiniMax、PixVerse 等真实视频候选作为只读目录可见但全部 `available=false / DISABLED / UNVERIFIED`，不可提交。第六阶段已通过总控审核，实现提交 `2bc0c79` 已推送至 `phase6/media-generation-foundation-final`。
 
+多入口创作第 1 批已在 `phase-ui/creator-workspaces` 完成：首页以“开始创作”按现有材料选择 AI 导演、标准制作台或无限画布，四种作品类型同级展示；项目一级导航收敛为“项目概览 / AI 导演 / 标准制作台 / 无限画布”。新增 `project_workspace_states` 薄状态表与 workspace-state API，只保存当前工作空间和真实业务对象引用，不复制任何业务正文。执行结果与浏览器证据见 `docs/phase-ui/batch1-execution-report.md`。
+
 ## 当前能力
 
 - 项目创建、编辑、状态、封面、删除和完整资料详情。
+- 多入口“开始创作”、四种作品类型、四个项目一级工作空间和刷新后可恢复的当前集/剧本/画布上下文。
 - 项目剧本基础编辑与不可变版本记录。
 - 多分集创建、正文、状态、排序和删除。
 - 角色、场景、道具结构性档案与分集多对多关联。
@@ -182,6 +185,7 @@ $env:TENCENTCLOUD_SECRET_KEY="<从密钥系统注入>"
 - [UI/UX 升级阶段规划](docs/UIUX升级阶段规划.md)
 - [短剧制作平台交互调研与工作台调整建议](docs/短剧制作平台交互调研与工作台调整建议.md)
 - [第六阶段整体产品体验深度调研与重构报告](docs/第六阶段整体产品体验深度调研与重构报告-2026-12-01.md)
+- [交互改造第 1 批执行报告](docs/phase-ui/batch1-execution-report.md)
 - [V1 工作区交互参考清单](docs/V1工作区交互参考清单.md)
 - [V1 工作区信息架构审计](docs/V1工作区信息架构审计.md)
 - [V1 工作区交互线框评审](docs/V1工作区交互线框评审.md)
