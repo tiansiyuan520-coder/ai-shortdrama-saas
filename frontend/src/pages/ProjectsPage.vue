@@ -12,12 +12,14 @@ import {
   UiStatusBadge,
 } from "../design-system";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
+import StyleLibrary from "../features/style-catalog/components/StyleLibrary.vue";
+import type { StyleCatalogItem } from "../features/style-catalog/types";
 import { studioApi } from "../features/studio/api";
 import { errorMessage, formatDate } from "../features/studio/format";
 import type {
   ProductionType,
   Project,
-  ProjectInput,
+  ProjectCreateInput,
   WorkspaceMode,
 } from "../features/studio/types";
 import {
@@ -77,7 +79,7 @@ const createError = ref("");
 const createOpen = ref(false);
 const startMethod = ref<StartMethod>("idea");
 
-const form = reactive<ProjectInput>({
+const form = reactive<ProjectCreateInput>({
   name: "",
   description: "",
   cover_media_id: null,
@@ -89,7 +91,10 @@ const form = reactive<ProjectInput>({
   episode_duration_seconds: 90,
   status: "planning",
   production_type: "LIVE_ACTION",
+  style_id: null,
+  genre_key: null,
 });
+const selectedStyleName = ref("");
 
 const selectedStart = () => startMethods.find((item) => item.key === startMethod.value)!;
 
@@ -117,7 +122,10 @@ function openCreate() {
     status: "planning",
     project_type: "drama",
     production_type: "LIVE_ACTION",
-  } satisfies Record<string, unknown>);
+    style_id: null,
+    genre_key: null,
+  });
+  selectedStyleName.value = "";
   startMethod.value = "idea";
   createError.value = "";
   createOpen.value = true;
@@ -126,6 +134,10 @@ function openCreate() {
 async function createProject() {
   if (!form.name.trim()) {
     createError.value = "请输入作品名称";
+    return;
+  }
+  if (!form.style_id || !form.genre_key) {
+    createError.value = "请先选择故事题材和视觉风格，再创建作品";
     return;
   }
   saving.value = true;
@@ -152,6 +164,21 @@ async function createProject() {
   } finally {
     saving.value = false;
   }
+}
+
+function selectProductionType(type: ProductionType) {
+  if (form.production_type === type) return;
+  form.production_type = type;
+  form.style_id = null;
+  form.genre_key = null;
+  selectedStyleName.value = "";
+}
+
+function selectStyle(style: StyleCatalogItem, genreKey: string) {
+  form.style_id = style.style_id;
+  form.genre_key = genreKey;
+  selectedStyleName.value = style.name;
+  createError.value = "";
 }
 
 function projectStatusTone(status: Project["status"]) {
@@ -311,13 +338,29 @@ onMounted(async () => {
               class="production-type-card"
               :class="{ active: form.production_type === type }"
               :aria-pressed="form.production_type === type"
-              @click="form.production_type = type"
+              @click="selectProductionType(type)"
             >
               <strong>{{ PRODUCTION_TYPE_LABELS[type] }}</strong>
               <small>{{ PRODUCTION_TYPE_HINTS[type] }}</small>
               <span v-if="type === 'ANIME_3D'">结构可见，真实渲染未开放</span>
             </button>
           </div>
+        </section>
+
+        <section class="style-choice-section field--full" aria-labelledby="style-heading">
+          <div class="style-choice-section__heading">
+            <div>
+              <p class="eyebrow">03 / 题材与视觉风格</p>
+              <h3 id="style-heading">选题材，再选画面方向</h3>
+            </div>
+            <span v-if="selectedStyleName">已选：{{ selectedStyleName }}</span>
+          </div>
+          <StyleLibrary
+            :production-type="form.production_type"
+            :selected-style-id="form.style_id"
+            :selected-genre-key="form.genre_key"
+            @select="selectStyle"
+          />
         </section>
 
         <label class="field field--full">
@@ -337,14 +380,6 @@ onMounted(async () => {
             rows="3"
             placeholder="用几句话说明故事核心、冲突和卖点。"
           />
-        </label>
-        <label class="field">
-          <span>题材</span>
-          <input v-model="form.genre" maxlength="120" placeholder="都市、悬疑、古装…" />
-        </label>
-        <label class="field">
-          <span>视觉风格</span>
-          <input v-model="form.style" maxlength="160" placeholder="电影感、暖色调、赛博朋克…" />
         </label>
         <label class="field">
           <span>目标受众</span>
@@ -466,6 +501,32 @@ onMounted(async () => {
   margin-top: var(--space-md);
 }
 
+.style-choice-section {
+  display: grid;
+  gap: var(--space-md);
+  margin: var(--space-lg) 0;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.style-choice-section__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.style-choice-section__heading h3 {
+  margin: var(--space-xs) 0 0;
+  font-family: var(--font-editorial);
+  font-size: var(--text-xl);
+}
+
+.style-choice-section__heading > span {
+  color: var(--color-action-primary);
+  font-size: var(--text-xs);
+}
+
 @media (max-width: 760px) {
   .start-card-grid,
   .production-type-grid {
@@ -473,6 +534,11 @@ onMounted(async () => {
   }
 
   .start-section__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .style-choice-section__heading {
     align-items: flex-start;
     flex-direction: column;
   }

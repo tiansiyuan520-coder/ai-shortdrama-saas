@@ -10,6 +10,7 @@ from app.application.authorization import (
 )
 from app.application.common import get_media_or_404, get_project_or_404, utcnow
 from app.application.production_profiles import ensure_profile
+from app.application.style_catalog import assign_for_new_project
 from app.core.config import Settings
 from app.core.errors import ApiError
 from app.infrastructure.database_models import (
@@ -117,12 +118,22 @@ async def create_project(session: AsyncSession, payload: ProjectCreate) -> Proje
         organization_id=DEFAULT_ORGANIZATION_ID,
         user_ref=actor.user_ref,
     )
-    changes = payload.model_dump(exclude={"content_mode", "production_type"})
+    changes = payload.model_dump(
+        exclude={"content_mode", "production_type", "style_id", "genre_key"}
+    )
     changes["project_type"] = payload.resolved_content_mode()
     project = Project(organization_id=DEFAULT_ORGANIZATION_ID, **changes)
     session.add(project)
     await session.flush()
     profile = await ensure_profile(session, project, payload.production_type or "UNSPECIFIED")
+    if payload.style_id is not None and payload.genre_key is not None:
+        await assign_for_new_project(
+            session,
+            project=project,
+            profile=profile,
+            style_id=payload.style_id,
+            genre_key=payload.genre_key,
+        )
     await add_project_owner(
         session,
         organization_id=project.organization_id,
@@ -140,6 +151,9 @@ async def create_project(session: AsyncSession, payload: ProjectCreate) -> Proje
         project,
         settings,
     )
+    if payload.style_id is not None:
+        await session.refresh(project)
+        await session.refresh(profile)
     return project_dto(project, profile)
 
 

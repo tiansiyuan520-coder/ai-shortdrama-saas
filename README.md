@@ -12,10 +12,13 @@
 
 多入口创作第 1 批已在 `phase-ui/creator-workspaces` 完成：首页以“开始创作”按现有材料选择 AI 导演、标准制作台或无限画布，四种作品类型同级展示；项目一级导航收敛为“项目概览 / AI 导演 / 标准制作台 / 无限画布”。新增 `project_workspace_states` 薄状态表与 workspace-state API，只保存当前工作空间和真实业务对象引用，不复制任何业务正文。执行结果与浏览器证据见 `docs/phase-ui/batch1-execution-report.md`。
 
+多入口创作第 2 批已完成视觉风格库与题材选择：四制作类型各 4 个可视化风格，题材、视觉特征和风格版本分层；风格卡包含 Web 压缩封面、完整预览和角色/场景/氛围参考，项目选择使用独立 `project_style_selections` 关系。3D 卡使用经人工分类核验的用户提供 3D 视觉样例，但不代表真实 3D 渲染已开放；全部样例仍标记 `USER_PROVIDED_PROTOTYPE_COMMERCIAL_CLEARANCE_PENDING`。当前迁移 `20261201_0030`、OpenAPI 267 paths / 388 operations，真实后端 `117 passed`、前端 11 文件 / 34 tests 和真实 Chrome 三档验收均通过。执行结果与素材授权边界见 `docs/phase-ui/batch2-execution-report.md` 和 `docs/phase-ui/style-assets-inventory.md`。
+
 ## 当前能力
 
 - 项目创建、编辑、状态、封面、删除和完整资料详情。
 - 多入口“开始创作”、四种作品类型、四个项目一级工作空间和刷新后可恢复的当前集/剧本/画布上下文。
+- 四制作类型可视化风格库、题材/标签筛选、完整样例预览、项目级稳定风格选择和刷新持久化。
 - 项目剧本基础编辑与不可变版本记录。
 - 多分集创建、正文、状态、排序和删除。
 - 角色、场景、道具结构性档案与分集多对多关联。
@@ -186,6 +189,8 @@ $env:TENCENTCLOUD_SECRET_KEY="<从密钥系统注入>"
 - [短剧制作平台交互调研与工作台调整建议](docs/短剧制作平台交互调研与工作台调整建议.md)
 - [第六阶段整体产品体验深度调研与重构报告](docs/第六阶段整体产品体验深度调研与重构报告-2026-12-01.md)
 - [交互改造第 1 批执行报告](docs/phase-ui/batch1-execution-report.md)
+- [交互改造第 2 批执行报告](docs/phase-ui/batch2-execution-report.md)
+- [第 2 批视觉风格素材与授权清单](docs/phase-ui/style-assets-inventory.md)
 - [V1 工作区交互参考清单](docs/V1工作区交互参考清单.md)
 - [V1 工作区信息架构审计](docs/V1工作区信息架构审计.md)
 - [V1 工作区交互线框评审](docs/V1工作区交互线框评审.md)

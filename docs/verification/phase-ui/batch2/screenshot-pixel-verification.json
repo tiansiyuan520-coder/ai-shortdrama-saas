@@ -1,0 +1,169 @@
+{
+  "count": 10,
+  "all_dimensions_match_report": true,
+  "all_sha256_match_report": true,
+  "hashes_unique": true,
+  "all_viewports_without_horizontal_overflow": true,
+  "screenshots": [
+    {
+      "name": "style-save-error-1440x900.png",
+      "actual_size": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4c08cdce6edd55cd6f3f18763397b25fa15ee8a329f85c798cf91cfb9ccdea85",
+      "viewport": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1440,
+        "clientHeight": 900
+      },
+      "scrollWidth": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "create-style-library-1440x900.png",
+      "actual_size": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "8bcfb48d06fba59c2f4fabad6173bd94cc4ecc520e55dfb4288e3399a21e49b8",
+      "viewport": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1440,
+        "clientHeight": 900
+      },
+      "scrollWidth": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "style-preview-1440x900.png",
+      "actual_size": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "eef61bc121dc36b55182a5f3c11291a8cc034addeebeebc2558d5c7dee325dff",
+      "viewport": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1440,
+        "clientHeight": 900
+      },
+      "scrollWidth": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "project-selected-style-1440x900.png",
+      "actual_size": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "7870b625136364618310570e3d390e8e92e0ac9bb69d065b211d389df191e882",
+      "viewport": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1440,
+        "clientHeight": 900
+      },
+      "scrollWidth": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "create-style-library-768x1024.png",
+      "actual_size": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "5f8f16583cd9741189e67ef20cf7fa932442e61a9448b0379aca859a4ca7cf3d",
+      "viewport": {
+        "innerWidth": 768,
+        "innerHeight": 1024,
+        "clientWidth": 768,
+        "clientHeight": 1024
+      },
+      "scrollWidth": 768,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "style-preview-768x1024.png",
+      "actual_size": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "df7c7c41f6826588df217a948d05d0c1ec935cfa7afdb92ec103c400c35c7fc1",
+      "viewport": {
+        "innerWidth": 768,
+        "innerHeight": 1024,
+        "clientWidth": 768,
+        "clientHeight": 1024
+      },
+      "scrollWidth": 768,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "project-selected-style-768x1024.png",
+      "actual_size": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "6f4b7cf0ed9f8771defc610cd77b3ac3414893971ca38c38ae4f99c08b045d8e",
+      "viewport": {
+        "innerWidth": 768,
+        "innerHeight": 1024,
+        "clientWidth": 768,
+        "clientHeight": 1024
+      },
+      "scrollWidth": 768,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "create-style-library-390x844.png",
+      "actual_size": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "7c5731e09cf5250b57c8219c64d1cb93973838bdd45e314cbb990eebf9c2abbf",
+      "viewport": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "clientWidth": 390,
+        "clientHeight": 844
+      },
+      "scrollWidth": 390,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "style-preview-390x844.png",
+      "actual_size": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0d2a80014e80c01994301b10ec3390526ea1ee846434dcd114aa3ce2e8eaf738",
+      "viewport": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "clientWidth": 390,
+        "clientHeight": 844
+      },
+      "scrollWidth": 390,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "project-selected-style-390x844.png",
+      "actual_size": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "046e429e68eda8e850ffed4599c9f8e6588281b3873cd69b262e98344c0eda7b",
+      "viewport": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "clientWidth": 390,
+        "clientHeight": 844
+      },
+      "scrollWidth": 390,
+      "horizontal_overflow": false
+    }
+  ]
+}

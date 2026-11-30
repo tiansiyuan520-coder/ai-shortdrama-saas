@@ -1,0 +1,16 @@
+{
+  "compared_existing_tables": 172,
+  "rows_before": 53216,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "new_tables": [
+    "project_style_selections",
+    "style_catalog_genres",
+    "style_catalog_media",
+    "style_catalog_styles",
+    "style_catalog_version_genres",
+    "style_catalog_version_tags",
+    "style_catalog_versions"
+  ],
+  "alembic_version_change_expected": true
+}

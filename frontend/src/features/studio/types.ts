@@ -31,6 +31,11 @@ export type ProjectInput = Omit<
   "id" | "created_at" | "updated_at" | "capability_status" | "production_type"
 > & { production_type: ProductionType };
 
+export type ProjectCreateInput = ProjectInput & {
+  style_id?: string | null;
+  genre_key?: string | null;
+};
+
 export type ProjectWorkspaceState = {
   project_id: string;
   workspace_mode: WorkspaceMode;

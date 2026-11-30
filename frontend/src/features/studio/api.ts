@@ -22,6 +22,7 @@ import type {
   MediaAsset,
   MediaKind,
   Project,
+  ProjectCreateInput,
   ProjectInput,
   ProjectWorkspaceState,
   ProjectWorkspaceStateUpdate,
@@ -33,7 +34,7 @@ import type {
 
 export const studioApi = {
   listProjects: () => request<ListResponse<Project>>("/projects"),
-  createProject: (payload: ProjectInput) =>
+  createProject: (payload: ProjectCreateInput) =>
     request<Project>("/projects", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

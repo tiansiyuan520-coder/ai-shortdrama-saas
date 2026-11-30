@@ -32,6 +32,8 @@ class ProjectCreate(StudioModel):
     status: ProjectStatus = "planning"
     cover_media_id: UUID | None = None
     production_type: ProductionType | None = None
+    style_id: UUID | None = None
+    genre_key: str | None = Field(default=None, min_length=1, max_length=40)
 
     @model_validator(mode="after")
     def validate_content_mode(self) -> "ProjectCreate":
@@ -41,6 +43,8 @@ class ProjectCreate(StudioModel):
             and self.project_type != self.content_mode
         ):
             raise ValueError("content_mode 与 project_type 不一致")
+        if (self.style_id is None) != (self.genre_key is None):
+            raise ValueError("style_id 与 genre_key 必须同时提供")
         return self
 
     def resolved_content_mode(self) -> ProjectType:

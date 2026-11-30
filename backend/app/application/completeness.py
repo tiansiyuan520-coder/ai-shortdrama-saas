@@ -36,6 +36,7 @@ from app.infrastructure.production_storyboard_models import (
     Shot,
     ShotScriptLineRef,
 )
+from app.infrastructure.style_catalog_models import ProjectStyleSelection
 from app.schemas.completeness import (
     ProjectMembershipCreate,
     ProjectMembershipRead,
@@ -64,6 +65,7 @@ async def conversion_counts(session: AsyncSession, project_id: UUID) -> dict[str
         "prompts": await _count(session, Prompt, project_id),
         "artifacts": await _count(session, ProductionArtifact, project_id),
         "tasks": await _count(session, ProductionTask, project_id),
+        "style_selections": await _count(session, ProjectStyleSelection, project_id),
         "active_locks": int(
             await session.scalar(
                 select(func.count())
@@ -94,6 +96,7 @@ async def preview_conversion(
         + counts["shots"]
         + counts["prompts"]
         + counts["artifacts"]
+        + counts["style_selections"]
     )
     blockers: list[str] = []
     if formal:

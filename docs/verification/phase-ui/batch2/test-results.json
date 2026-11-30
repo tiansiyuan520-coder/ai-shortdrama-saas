@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-01",
+  "backend": {
+    "working_directory": "backend",
+    "ruff_check": {
+      "command": "uv run ruff check .",
+      "ok": true
+    },
+    "ruff_format_check": {
+      "command": "uv run ruff format --check .",
+      "ok": true,
+      "formatted_files": 206
+    },
+    "pytest": {
+      "command": "uv run pytest -q",
+      "ok": true,
+      "result": "117 passed in 125.28s",
+      "database": "ai_shortdrama_test",
+      "provider_credentials": "disabled"
+    }
+  },
+  "frontend": {
+    "working_directory": "frontend",
+    "lint": {
+      "command": "pnpm lint",
+      "ok": true
+    },
+    "typecheck": {
+      "command": "pnpm typecheck",
+      "ok": true
+    },
+    "test": {
+      "command": "pnpm test",
+      "ok": true,
+      "test_files": 11,
+      "tests": 34
+    },
+    "build": {
+      "command": "pnpm build",
+      "ok": true,
+      "modules": 203
+    }
+  }
+}

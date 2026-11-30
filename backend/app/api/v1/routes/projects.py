@@ -4,7 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Response, status
 
 from app.api.v1.dependencies import SessionDep
-from app.application import completeness, project_workspaces, projects
+from app.application import completeness, project_workspaces, projects, style_catalog
 from app.application.production_profiles import ensure_profile
 from app.schemas.completeness import (
     ProjectMembershipCreate,
@@ -20,6 +20,10 @@ from app.schemas.studio import (
     ProjectUpdate,
     ProjectWorkspaceStateRead,
     ProjectWorkspaceStateUpdate,
+)
+from app.schemas.style_catalog import (
+    ProjectStyleSelectionRead,
+    ProjectStyleSelectionWrite,
 )
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -72,6 +76,30 @@ async def update_project_workspace_state(
     session: SessionDep,
 ) -> ProjectWorkspaceStateRead:
     result = await project_workspaces.update_workspace_state(session, project_id, payload)
+    await session.commit()
+    return result
+
+
+@router.get(
+    "/{project_id}/style-selection",
+    response_model=ProjectStyleSelectionRead | None,
+)
+async def get_project_style_selection(
+    project_id: UUID, session: SessionDep
+) -> ProjectStyleSelectionRead | None:
+    return await style_catalog.get_project_style_selection(session, project_id)
+
+
+@router.put(
+    "/{project_id}/style-selection",
+    response_model=ProjectStyleSelectionRead,
+)
+async def update_project_style_selection(
+    project_id: UUID,
+    payload: ProjectStyleSelectionWrite,
+    session: SessionDep,
+) -> ProjectStyleSelectionRead:
+    result = await style_catalog.update_project_style_selection(session, project_id, payload)
     await session.commit()
     return result
 

@@ -4,7 +4,7 @@
 
 - 状态：通用约定 + 第三、四、五阶段实际实现契约
 - 更新日期：2026-11-30
-- 协议风格：FastAPI `/api/v1` + OpenAPI；当前 225 paths / 339 operations
+- 协议风格：FastAPI `/api/v1` + OpenAPI；当前 267 paths / 388 operations
 
 ## 2. 通用原则
 
@@ -1169,3 +1169,72 @@ Output 返回真实 `media_id/artifact_id/artifact_version_id/mime_type/size_byt
 - 首次创建状态使用 PostgreSQL `INSERT ... ON CONFLICT DO NOTHING`，随后对唯一状态行 `FOR UPDATE`；并发首次 PATCH 不会因唯一键竞态返回 500。
 - 请求不接受业务正文、名称快照、Provider 参数、画布 JSON 或客户端自造资源。
 - 该 API 只保存恢复位置；所有创作内容仍通过各自业务 API 读写。
+
+## 23. 交互改造第 2 批：视觉风格目录与项目选择
+
+当前 OpenAPI 共 267 paths / 388 operations，本批新增 3 条路径、4 个操作。
+
+### 23.1 风格目录
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/style-catalog` | 查询当前服务端风格版本目录 |
+| GET | `/api/v1/style-catalog/{style_id}` | 查询单个当前风格与完整样例元数据 |
+
+查询参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `production_type` | `LIVE_ACTION / ANIME_2D / ANIME_3D / MOTION_COMIC`；未知值返回 422 |
+| `genre` | 稳定题材 key，如 `MYSTERY / XIANXIA / FAMILY` |
+| `tag` | 稳定风格特征 key，如 `COLD_BLUE / VOLUMETRIC_CLOUD` |
+| `q` | 可选名称/一句说明搜索 |
+
+返回项包含稳定 `style_id`、稳定 `version_id`、版本号、制作类型、结构化色彩/光线/材质/人物比例/镜头语言/渲染特征、固定推荐布尔值、题材列表、风格标签列表、封面、3 张参考图、样例状态和商业授权状态。
+
+边界：
+
+- 只显示 `ACTIVE` 且有 current version 的风格。
+- 视觉风格目录是服务端目录，不由前端硬编码唯一事实源。
+- `ai_recommended / beginner_friendly / popular` 来自服务端固定字段，不接受随机生成。
+- 3D/动态漫样例的真实能力边界由 `sample_status`、`sample_verification_note` 和制作类型共同表达，不能仅凭卡片名称推断成片能力。
+- 媒体返回 `rights_status / source_reference / source_sha256 / usage_note`；当前全部为开发期原型且商业授权待复核。
+
+### 23.2 项目选择
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/projects/{project_id}/style-selection` | 查询当前项目选择；无选择返回 `null` |
+| PUT | `/api/v1/projects/{project_id}/style-selection` | 创建或替换项目选择；要求 EDITOR 或更高 |
+
+PUT 请求：
+
+```json
+{
+  "style_id": "uuid",
+  "genre_key": "XIANXIA"
+}
+```
+
+返回 `production_type / genre / style / selected_by / updated_at`。`style` 使用当前稳定版本完整 DTO。
+
+创建项目时可在 `POST /api/v1/projects` 中同时提交 `style_id` 和 `genre_key`；两项必须同时存在，并与项目、制作类型和 Profile 同事务校验。创建成功后项目 `genre/style` 兼容显示字段会从 catalog 同步。
+
+错误：
+
+| 状态 | Code | 条件 |
+| --- | --- | --- |
+| 409 | `STYLE_NOT_AVAILABLE` | 风格不存在、归档或没有 current version |
+| 409 | `STYLE_PRODUCTION_TYPE_MISMATCH` | 风格制作类型与项目 Profile 不一致 |
+| 409 | `STYLE_GENRE_MISMATCH` | 所选版本不支持该题材 |
+| 409 | `STYLE_PRODUCTION_TYPE_REQUIRED` | 项目仍为 UNSPECIFIED |
+| 404 | `PROJECT_NOT_FOUND` | 项目不存在、软删除或无权访问 |
+| 422 | `VALIDATION_ERROR` | `style_id` 与 `genre_key` 未同时提供或输入格式错误 |
+
+事务：
+
+- 更新时先锁 Project 行，再锁唯一 selection 行。
+- selection 每组织/项目唯一，并发首次写入不会产生唯一键 500。
+- `(style_id, style_version_id)`、`(style_version_id, genre_key)` 和项目 Scope 均由数据库复合约束兜底。
+- 保存失败不部分更新；客户端保留旧选择并显示统一错误。
+- Project 已有 style selection 时，制作类型转换把 `style_selections` 计入 blocker，避免类型与风格静默失配。

@@ -2004,4 +2004,13 @@ from app.infrastructure.story_models import (  # noqa: E402, F401
     StructuredScript,
     StructuredScriptVersion,
 )
+from app.infrastructure.style_catalog_models import (  # noqa: E402, F401
+    ProjectStyleSelection,
+    StyleCatalogGenre,
+    StyleCatalogMedia,
+    StyleCatalogStyle,
+    StyleCatalogVersion,
+    StyleCatalogVersionGenre,
+    StyleCatalogVersionTag,
+)
 from app.infrastructure.workspace_models import ProjectWorkspaceState  # noqa: E402, F401

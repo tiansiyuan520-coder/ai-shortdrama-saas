@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-01",
+  "compose": {
+    "frontend": "running/healthy",
+    "backend": "running/healthy",
+    "postgres": "running/healthy",
+    "redis": "running/healthy",
+    "agent-worker": "running/healthy",
+    "production-worker": "running/healthy",
+    "healthy_service_count": 6
+  },
+  "http": {
+    "frontend_url": "http://127.0.0.1:8080",
+    "ready_url": "http://127.0.0.1:8000/api/v1/health/ready",
+    "ready_status": "healthy",
+    "openapi_url": "http://127.0.0.1:8000/api/openapi.json",
+    "openapi_paths": 267,
+    "openapi_operations": 388,
+    "catalog_paths": [
+      "/api/v1/style-catalog",
+      "/api/v1/style-catalog/{style_id}",
+      "/api/v1/projects/{project_id}/style-selection"
+    ],
+    "style_asset_head_status": 200,
+    "style_asset_urls_checked": 80,
+    "style_asset_url_failures": 0
+  },
+  "container_alembic": {
+    "current": "20261201_0030 (head)",
+    "check": "No new upgrade operations detected"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-01",
+  "alembic": {
+    "previous_head": "20261201_0029",
+    "current_head": "20261201_0030",
+    "fresh_database_full_upgrade": true,
+    "cycle": "0030 -> 0029 -> 0030",
+    "cycle_ok": true,
+    "final_current": "20261201_0030 (head)",
+    "alembic_check": "No new upgrade operations detected"
+  },
+  "development_database": {
+    "backup_path": ".codex-local/phase-ui-batch2-before-0030.dump",
+    "backup_size_bytes": 7134182,
+    "backup_sha256": "445c83dcbbb3fdf3fd4758c542f6e57edca0499263eb013197c0a9a7327ddbaa",
+    "upgraded": "20261201_0029 -> 20261201_0030"
+  },
+  "catalog_seed": {
+    "styles_total": 16,
+    "styles_by_production_type": {
+      "LIVE_ACTION": 4,
+      "ANIME_2D": 4,
+      "ANIME_3D": 4,
+      "MOTION_COMIC": 4
+    },
+    "versions": 16,
+    "media_records": 64,
+    "genres": 11,
+    "version_genre_relations": 47,
+    "version_tags": 98
+  },
+  "backup_replay": {
+    "database": "ai_shortdrama_style_replay_test",
+    "restored_from": ".codex-local/phase-ui-batch2-before-0030.dump",
+    "compared_existing_business_tables": 172,
+    "rows_before": 53216,
+    "mismatch_count": 0,
+    "new_tables": [
+      "style_catalog_styles",
+      "style_catalog_versions",
+      "style_catalog_media",
+      "style_catalog_genres",
+      "style_catalog_version_genres",
+      "style_catalog_version_tags",
+      "project_style_selections"
+    ],
+    "alembic_version_change_expected": true,
+    "evidence": "docs/verification/phase-ui/batch2/migration-data-preservation.json"
+  }
+}

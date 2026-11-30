@@ -9,6 +9,9 @@ import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue
 import { agentApi } from "../features/agent/api";
 import { tasksApi } from "../features/tasks/api";
 import { studioApi } from "../features/studio/api";
+import StyleLibrary from "../features/style-catalog/components/StyleLibrary.vue";
+import { styleCatalogApi } from "../features/style-catalog/api";
+import type { ProjectStyleSelection, StyleCatalogItem } from "../features/style-catalog/types";
 import { errorMessage, formatDate, formatDuration } from "../features/studio/format";
 import { routeForWorkspace } from "../features/studio/projectWorkspace";
 import {
@@ -43,6 +46,7 @@ const scripts = ref<Script[]>([]);
 const episodes = ref<Episode[]>([]);
 const assets = ref<StudioAsset[]>([]);
 const media = ref<MediaAsset[]>([]);
+const styleSelection = ref<ProjectStyleSelection | null>(null);
 const loading = ref(true);
 const saving = ref(false);
 const deleting = ref(false);
@@ -53,6 +57,10 @@ const pendingApprovalCount = ref(0);
 const failedTaskCount = ref(0);
 const blockedTaskCount = ref(0);
 const waitingApprovalTaskCount = ref(0);
+const styleDialogOpen = ref(false);
+const styleSaving = ref(false);
+const styleError = ref("");
+const styleSavedMessage = ref("");
 
 const form = reactive<ProjectInput>({
   name: "",
@@ -70,6 +78,10 @@ const form = reactive<ProjectInput>({
 
 const cover = computed(
   () => media.value.find((item) => item.id === project.value?.cover_media_id) ?? null,
+);
+const selectedStyle = computed(() => styleSelection.value?.style ?? null);
+const styleLibraryAvailable = computed(() =>
+  Boolean(project.value && project.value.production_type !== "UNSPECIFIED"),
 );
 const requestedEpisodeId = computed(() => {
   const value = route.query.episodeId;
@@ -152,6 +164,7 @@ async function loadProject() {
       mediaData,
       taskData,
       approvalData,
+      styleSelectionData,
     ] = await Promise.all([
       studioApi.getProject(projectId.value),
       studioApi.listScripts(projectId.value),
@@ -162,6 +175,7 @@ async function loadProject() {
       studioApi.listMedia(projectId.value),
       tasksApi.listTasks(projectId.value),
       agentApi.listApprovals(projectId.value, "pending"),
+      styleCatalogApi.getProjectSelection(projectId.value),
     ]);
     project.value = projectData;
     scripts.value = scriptData.items;
@@ -174,6 +188,7 @@ async function loadProject() {
     waitingApprovalTaskCount.value = taskData.items.filter(
       (task) => task.status === "WAITING_APPROVAL",
     ).length;
+    styleSelection.value = styleSelectionData;
   } catch (cause) {
     error.value = errorMessage(cause);
   } finally {
@@ -211,12 +226,52 @@ async function saveProject() {
   saving.value = true;
   error.value = "";
   try {
-    project.value = await studioApi.updateProject(projectId.value, form);
+    project.value = await studioApi.updateProject(projectId.value, {
+      name: form.name,
+      description: form.description,
+      cover_media_id: form.cover_media_id,
+      project_type: form.project_type,
+      target_audience: form.target_audience,
+      planned_episode_count: form.planned_episode_count,
+      episode_duration_seconds: form.episode_duration_seconds,
+      status: form.status,
+    });
     editOpen.value = false;
   } catch (cause) {
     error.value = errorMessage(cause);
   } finally {
     saving.value = false;
+  }
+}
+
+function openStyleLibrary() {
+  if (!styleLibraryAvailable.value) return;
+  editOpen.value = false;
+  styleError.value = "";
+  styleSavedMessage.value = "";
+  styleDialogOpen.value = true;
+}
+
+async function updateStyleSelection(style: StyleCatalogItem, genreKey: string) {
+  styleSaving.value = true;
+  styleError.value = "";
+  styleSavedMessage.value = "";
+  try {
+    const saved = await styleCatalogApi.updateProjectSelection(
+      projectId.value,
+      style.style_id,
+      genreKey,
+    );
+    styleSelection.value = saved;
+    if (project.value) {
+      project.value.genre = saved.genre.label;
+      project.value.style = saved.style.name;
+    }
+    styleSavedMessage.value = `已保存：${saved.genre.label} · ${saved.style.name}`;
+  } catch (cause) {
+    styleError.value = errorMessage(cause);
+  } finally {
+    styleSaving.value = false;
   }
 }
 
@@ -381,6 +436,45 @@ onMounted(loadProject);
           <dd>{{ formatDuration(project.episode_duration_seconds) }}</dd>
         </div>
       </dl>
+    </section>
+
+    <section class="overview-style-band" aria-label="项目视觉风格">
+      <div class="overview-style-band__visual">
+        <img
+          v-if="selectedStyle"
+          :src="selectedStyle.cover.content_url"
+          :alt="selectedStyle.cover.alt_text"
+        />
+        <div v-else class="overview-style-band__placeholder" aria-hidden="true">风</div>
+      </div>
+      <div class="overview-style-band__copy">
+        <p class="eyebrow">PROJECT LOOK / THEME × VISUAL STYLE</p>
+        <h2>{{ selectedStyle?.name || "视觉风格尚未选择" }}</h2>
+        <div v-if="styleSelection" class="overview-style-band__meta">
+          <span>题材 · {{ styleSelection.genre.label }}</span>
+          <span>{{ PRODUCTION_TYPE_LABELS[styleSelection.production_type] }}</span>
+          <span>风格版本 v{{ selectedStyle?.version_no }}</span>
+        </div>
+        <p v-if="selectedStyle">{{ selectedStyle.one_line_description }}</p>
+        <p v-else>
+          故事题材与视觉风格分开保存。打开风格库查看完整样例后，再确认当前项目的画面方向。
+        </p>
+        <small v-if="selectedStyle" class="overview-style-band__rights">
+          开发期样例，商用前必须替换或完成来源与授权复核
+        </small>
+      </div>
+      <div class="overview-style-band__actions">
+        <button
+          class="button-secondary"
+          type="button"
+          :disabled="!styleLibraryAvailable"
+          @click="openStyleLibrary"
+        >
+          {{ selectedStyle ? "查看或更换风格" : "打开风格库" }}
+        </button>
+        <span v-if="!styleLibraryAvailable">请先确认作品类型</span>
+        <span v-else>不是一级导航，随项目设置保存</span>
+      </div>
     </section>
 
     <div class="overview-focus-grid">
@@ -709,12 +803,23 @@ onMounted(loadProject);
         </label>
         <label class="field">
           <span>题材</span>
-          <input v-model="form.genre" maxlength="120" />
+          <input :value="styleSelection?.genre.label || project.genre || '未选择'" disabled />
         </label>
         <label class="field">
           <span>视觉风格</span>
-          <input v-model="form.style" maxlength="160" />
+          <input :value="selectedStyle?.name || project.style || '未选择'" disabled />
         </label>
+        <div class="field field--full project-style-entry">
+          <button
+            class="button-secondary"
+            type="button"
+            :disabled="!styleLibraryAvailable"
+            @click="openStyleLibrary"
+          >
+            {{ selectedStyle ? "打开风格库更换" : "打开风格库选择" }}
+          </button>
+          <span> 题材与画面风格通过可视化样例确认，并保存为服务端项目选择关系。 </span>
+        </div>
         <label class="field">
           <span>目标受众</span>
           <input v-model="form.target_audience" maxlength="120" />
@@ -743,6 +848,34 @@ onMounted(loadProject);
           </button>
         </div>
       </form>
+    </AppDialog>
+
+    <AppDialog
+      :open="styleDialogOpen"
+      title="项目视觉风格库"
+      description="查看完整样例后，为当前项目选择故事题材与视觉风格。保存会立即写入服务端项目关系，不影响第 1 批的创作位置记录。"
+      :wide="true"
+      @close="styleDialogOpen = false"
+    >
+      <div class="style-dialog">
+        <div v-if="styleError" class="inline-alert inline-alert--error" role="alert">
+          <span>风格未保存：{{ styleError }}</span>
+          <button type="button" @click="styleError = ''">关闭</button>
+        </div>
+        <div v-if="styleSavedMessage" class="inline-alert inline-alert--success" role="status">
+          <span>{{ styleSavedMessage }}</span>
+          <button type="button" @click="styleSavedMessage = ''">关闭</button>
+        </div>
+        <StyleLibrary
+          :production-type="
+            project.production_type === 'UNSPECIFIED' ? 'LIVE_ACTION' : project.production_type
+          "
+          :selected-style-id="selectedStyle?.style_id"
+          :selected-genre-key="styleSelection?.genre.genre_key"
+          :disabled="styleSaving"
+          @select="updateStyleSelection"
+        />
+      </div>
     </AppDialog>
 
     <AppDialog
@@ -963,6 +1096,111 @@ onMounted(loadProject);
   font-size: var(--text-md);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.overview-style-band {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  margin-top: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-panel);
+}
+
+.overview-style-band__visual {
+  display: grid;
+  min-height: 108px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+}
+
+.overview-style-band__visual img {
+  width: 100%;
+  height: 108px;
+  object-fit: cover;
+}
+
+.overview-style-band__placeholder {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-editorial);
+  font-size: var(--text-2xl);
+}
+
+.overview-style-band__copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-xs);
+}
+
+.overview-style-band__copy h2 {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: var(--text-xl);
+}
+
+.overview-style-band__copy p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-md);
+}
+
+.overview-style-band__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  color: var(--color-action-primary);
+  font-size: var(--text-xs);
+}
+
+.overview-style-band__rights {
+  color: var(--color-status-warning);
+  font-size: var(--text-xs);
+}
+
+.overview-style-band__actions {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-xs);
+}
+
+.overview-style-band__actions > span {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.project-style-entry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+}
+
+.project-style-entry span {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.style-dialog {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.inline-alert--success {
+  border-color: var(--color-success-border);
+  color: var(--color-success-text);
+  background: var(--color-success-background);
 }
 
 .overview-focus-grid {
@@ -1375,6 +1613,17 @@ onMounted(loadProject);
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .overview-style-band {
+    grid-template-columns: 160px minmax(0, 1fr);
+  }
+
+  .overview-style-band__actions {
+    grid-column: 1 / -1;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+  }
+
   .overview-focus-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1396,6 +1645,7 @@ onMounted(loadProject);
   }
 
   .overview-summary,
+  .overview-style-band,
   .overview-current-episode,
   .overview-next-action,
   .overview-entry-card,
@@ -1405,6 +1655,18 @@ onMounted(loadProject);
 
   .overview-summary__identity {
     align-items: flex-start;
+  }
+
+  .overview-style-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-style-band__visual {
+    min-height: 160px;
+  }
+
+  .overview-style-band__visual img {
+    height: 160px;
   }
 
   .overview-summary__cover {

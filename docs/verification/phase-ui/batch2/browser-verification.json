@@ -1,0 +1,416 @@
+{
+  "ok": true,
+  "executedAt": "2026-11-30T23:07:48.204Z",
+  "appBase": "http://127.0.0.1:8080",
+  "browser": {
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "version": "158.0.8127.89",
+    "headless": true
+  },
+  "projectName": "视觉风格库验收 1796080046599",
+  "projectDeleted": true,
+  "checks": [
+    {
+      "name": "frontend loaded",
+      "ok": true,
+      "title": "项目工作台 · AI 短剧 SaaS"
+    },
+    {
+      "name": "server catalog filters by production type, genre and tag",
+      "ok": true,
+      "item": "live-noir",
+      "genreOptions": ["都市", "悬疑", "甜宠", "家庭", "青春", "喜剧", "年代"]
+    },
+    {
+      "name": "production type UI filter isolates 3D from 2D",
+      "ok": true
+    },
+    {
+      "name": "genre and style-tag filters are independently queryable",
+      "ok": true
+    },
+    {
+      "name": "full visual sample preview opened",
+      "ok": true
+    },
+    {
+      "name": "UI creation persisted production type, genre and style version",
+      "ok": true,
+      "projectId": "2a7c0736-af81-479a-b016-bafe096b671c",
+      "styleId": "95af6d6f-874b-5b4e-9a8f-98cfe59c1cbd",
+      "styleVersionId": "a2af443e-4127-5ef3-88fc-543ec222eb88"
+    },
+    {
+      "name": "existing project style and genre replaced transactionally",
+      "ok": true
+    },
+    {
+      "name": "controlled save failure is visible and preserves previous selection",
+      "ok": true
+    },
+    {
+      "name": "style-save-error-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4c08cdce6edd55cd6f3f18763397b25fa15ee8a329f85c798cf91cfb9ccdea85",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2516,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "save retry succeeds after controlled failure",
+      "ok": true
+    },
+    {
+      "name": "project overview refresh restores selected style and genre",
+      "ok": true
+    },
+    {
+      "name": "create-style-library-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "8bcfb48d06fba59c2f4fabad6173bd94cc4ecc520e55dfb4288e3399a21e49b8",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2818,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "style-preview-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "eef61bc121dc36b55182a5f3c11291a8cc034addeebeebc2558d5c7dee325dff",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2818,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "project-selected-style-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "7870b625136364618310570e3d390e8e92e0ac9bb69d065b211d389df191e882",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2516,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "create-style-library-768x1024.png",
+      "ok": true,
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "5f8f16583cd9741189e67ef20cf7fa932442e61a9448b0379aca859a4ca7cf3d",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 2987,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "style-preview-768x1024.png",
+      "ok": true,
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "df7c7c41f6826588df217a948d05d0c1ec935cfa7afdb92ec103c400c35c7fc1",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 2987,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "project-selected-style-768x1024.png",
+      "ok": true,
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "6f4b7cf0ed9f8771defc610cd77b3ac3414893971ca38c38ae4f99c08b045d8e",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 3455,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "create-style-library-390x844.png",
+      "ok": true,
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "7c5731e09cf5250b57c8219c64d1cb93973838bdd45e314cbb990eebf9c2abbf",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 6414,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "style-preview-390x844.png",
+      "ok": true,
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0d2a80014e80c01994301b10ec3390526ea1ee846434dcd114aa3ce2e8eaf738",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 6414,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "project-selected-style-390x844.png",
+      "ok": true,
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "046e429e68eda8e850ffed4599c9f8e6588281b3873cd69b262e98344c0eda7b",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 5136,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "small-user copy avoids internal technical terminology",
+      "ok": true
+    },
+    {
+      "name": "no visual-style primary navigation and batch 1 shell preserved",
+      "ok": true,
+      "primary": ["项目概览", "AI 导演", "标准制作台", "无限画布"],
+      "styleNavigationLinkCount": 0
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "style-save-error-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4c08cdce6edd55cd6f3f18763397b25fa15ee8a329f85c798cf91cfb9ccdea85",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2516,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "create-style-library-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "8bcfb48d06fba59c2f4fabad6173bd94cc4ecc520e55dfb4288e3399a21e49b8",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2818,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "style-preview-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "eef61bc121dc36b55182a5f3c11291a8cc034addeebeebc2558d5c7dee325dff",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2818,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "project-selected-style-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "7870b625136364618310570e3d390e8e92e0ac9bb69d065b211d389df191e882",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2516,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "create-style-library-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "5f8f16583cd9741189e67ef20cf7fa932442e61a9448b0379aca859a4ca7cf3d",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 2987,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "style-preview-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "df7c7c41f6826588df217a948d05d0c1ec935cfa7afdb92ec103c400c35c7fc1",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 2987,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "project-selected-style-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "6f4b7cf0ed9f8771defc610cd77b3ac3414893971ca38c38ae4f99c08b045d8e",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 3455,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "create-style-library-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "7c5731e09cf5250b57c8219c64d1cb93973838bdd45e314cbb990eebf9c2abbf",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 6414,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "style-preview-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0d2a80014e80c01994301b10ec3390526ea1ee846434dcd114aa3ce2e8eaf738",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 6414,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    },
+    {
+      "name": "project-selected-style-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "046e429e68eda8e850ffed4599c9f8e6588281b3873cd69b262e98344c0eda7b",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 5136,
+      "horizontalOverflow": false,
+      "progressbars": 0
+    }
+  ],
+  "expectedControlledErrors": [
+    {
+      "method": "PUT",
+      "status": 503,
+      "code": "CONTROLLED_SAVE_FAILURE"
+    }
+  ],
+  "consoleErrors": [],
+  "expectedConsoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "pageErrors": [],
+  "requestFailures": [],
+  "screenshotHashesUnique": true
+}
