@@ -61,6 +61,9 @@ class ToolContext:
     session_id: UUID
     user_ref: str
     profile_slug: str
+    production_type: str = "UNSPECIFIED"
+    generation_route: str = "UNSPECIFIED"
+    capability_status: str = "UNAVAILABLE"
 
 
 class ToolExecutionError(RuntimeError):
@@ -74,6 +77,17 @@ class ToolExecutionError(RuntimeError):
 class ToolResult:
     content: dict[str, Any]
     digest: str
+    business_links: tuple[ToolBusinessLink, ...] = ()
+
+
+@dataclass(frozen=True)
+class ToolBusinessLink:
+    target_type: str
+    target_id: UUID
+    action: str
+    label: str
+    route: str
+    target_version_id: UUID | None = None
 
 
 ToolHandler = Callable[[ToolContext, BaseModel], Awaitable[dict[str, Any]]]
@@ -204,6 +218,24 @@ def _safe_summary(value: dict[str, Any], max_chars: int = 4_000) -> dict[str, An
         "digest": _digest_json(value),
         "preview": encoded[:max_chars],
     }
+
+
+def _safe_argument_value(value: Any, depth: int = 0) -> Any:
+    if depth >= 4:
+        return "…"
+    if isinstance(value, str):
+        return value[:500]
+    if isinstance(value, dict):
+        return {
+            str(key): _safe_argument_value(item, depth + 1)
+            for key, item in list(value.items())[:30]
+        }
+    if isinstance(value, list):
+        return {
+            "count": len(value),
+            "items": [_safe_argument_value(item, depth + 1) for item in value[:5]],
+        }
+    return value
 
 
 async def _project_context(ctx: ToolContext, _: BaseModel) -> dict[str, Any]:
@@ -386,7 +418,18 @@ async def _script_create(ctx: ToolContext, raw: BaseModel) -> dict[str, Any]:
             status="draft",
         ),
     )
-    return result.model_dump(mode="json")
+    return {
+        **result.model_dump(mode="json"),
+        "_business_links": [
+            {
+                "target_type": "SCRIPT",
+                "target_id": str(result.id),
+                "action": "CREATED",
+                "label": result.title,
+                "route": f"/projects/{ctx.project_id}/scripts",
+            }
+        ],
+    }
 
 
 async def _episode_create(ctx: ToolContext, raw: BaseModel) -> dict[str, Any]:
@@ -403,7 +446,18 @@ async def _episode_create(ctx: ToolContext, raw: BaseModel) -> dict[str, Any]:
             status="draft",
         ),
     )
-    return result.model_dump(mode="json")
+    return {
+        **result.model_dump(mode="json"),
+        "_business_links": [
+            {
+                "target_type": "EPISODE",
+                "target_id": str(result.id),
+                "action": "CREATED",
+                "label": f"EP{result.episode_no:02d} {result.title}",
+                "route": f"/projects/{ctx.project_id}/episodes?episodeId={result.id}",
+            }
+        ],
+    }
 
 
 async def _character_create(ctx: ToolContext, raw: BaseModel) -> dict[str, Any]:
@@ -413,7 +467,21 @@ async def _character_create(ctx: ToolContext, raw: BaseModel) -> dict[str, Any]:
         ctx.project_id,
         AssetCreate(asset_type="character", status="active", **payload.model_dump()),
     )
-    return result.model_dump(mode="json")
+    return {
+        **result.model_dump(mode="json"),
+        "_business_links": [
+            {
+                "target_type": "ASSET",
+                "target_id": str(result.id),
+                "target_version_id": (
+                    str(result.current_version_id) if result.current_version_id else None
+                ),
+                "action": "CREATED",
+                "label": result.name,
+                "route": f"/projects/{ctx.project_id}/assets/{result.id}",
+            }
+        ],
+    }
 
 
 async def _canvas_create_reference_node(ctx: ToolContext, raw: BaseModel) -> dict[str, Any]:
@@ -515,6 +583,15 @@ async def _canvas_create_reference_node(ctx: ToolContext, raw: BaseModel) -> dic
         "workflow_id": str(saved.workflow_id),
         "workflow_revision": saved.revision,
         "node_id": str(node_id),
+        "_business_links": [
+            {
+                "target_type": "CANVAS_NODE",
+                "target_id": str(node_id),
+                "action": "CREATED",
+                "label": payload.name,
+                "route": f"/projects/{ctx.project_id}/workflows/{payload.workflow_id}",
+            }
+        ],
     }
 
 
@@ -694,6 +771,9 @@ class ToolRegistry:
                 _mcp_echo,
             ),
         }
+        from app.application.agent_production_tools import register_production_tools
+
+        register_production_tools(self._tools, self.settings)
 
     def list_manifests(self, *, allowed_ids: list[str] | None = None) -> list[ToolManifestRead]:
         return [
@@ -745,6 +825,7 @@ class ToolRegistry:
             raise ToolExecutionError(
                 "TOOL_EXECUTION_FAILED", f"Tool 执行失败：{type(exc).__name__}"
             ) from exc
+        raw_links = content.pop("_business_links", [])
         encoded = json.dumps(content, ensure_ascii=False, separators=(",", ":"))
         if len(encoded) > self.settings.agent_tool_result_max_chars:
             content = {
@@ -752,7 +833,33 @@ class ToolRegistry:
                 "digest": _digest_json(content),
                 "preview": encoded[: self.settings.agent_tool_result_max_chars],
             }
-        return ToolResult(content=content, digest=_digest_json(content))
+        business_links: list[ToolBusinessLink] = []
+        if isinstance(raw_links, list):
+            for item in raw_links:
+                if not isinstance(item, dict):
+                    continue
+                try:
+                    business_links.append(
+                        ToolBusinessLink(
+                            target_type=str(item["target_type"]).upper(),
+                            target_id=UUID(str(item["target_id"])),
+                            target_version_id=(
+                                UUID(str(item["target_version_id"]))
+                                if item.get("target_version_id")
+                                else None
+                            ),
+                            action=str(item.get("action") or "CREATED").upper(),
+                            label=str(item["label"])[:240],
+                            route=str(item["route"])[:500],
+                        )
+                    )
+                except (KeyError, ValueError):
+                    continue
+        return ToolResult(
+            content=content,
+            digest=_digest_json(content),
+            business_links=tuple(business_links),
+        )
 
     @staticmethod
     def args_digest(arguments: dict[str, Any]) -> str:
@@ -760,4 +867,5 @@ class ToolRegistry:
 
     @staticmethod
     def safe_args_summary(arguments: dict[str, Any]) -> dict[str, Any]:
-        return _safe_summary(arguments)
+        summary = {str(key): _safe_argument_value(value) for key, value in arguments.items()}
+        return _safe_summary(summary)

@@ -1,0 +1,752 @@
+{
+  "verifiedAt": "2026-11-29T21:24:01.805Z",
+  "appBase": "http://127.0.0.1:5174",
+  "apiBase": "http://127.0.0.1:8001/api/v1",
+  "productionProjects": {
+    "anime2d": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+    "motionComic": "2d81ae9f-a7a5-498a-aa59-57c9a3da38c2"
+  },
+  "checks": {
+    "backendRestartPersistence": true,
+    "uiSceneAndEventCreation": true,
+    "uiShotAndStoryboardCreation": true,
+    "uiMotionSequenceCreation": true,
+    "uiMediaAssociation": true,
+    "screenshotsExactSize": true,
+    "screenshotsNoHorizontalOverflow": true,
+    "screenshotsNoProgress": true,
+    "screenshotHashesUnique": true,
+    "backendPortClosed": true,
+    "frontendPortClosed": true,
+    "browserClosed": true
+  },
+  "created": {
+    "context": {
+      "character": {
+        "id": "76fa4af3-971f-4de7-92d2-e118c25df62c",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "asset_type": "character",
+        "name": "沈禾",
+        "aliases": "",
+        "summary": "",
+        "description": "",
+        "status": "draft",
+        "gender": "",
+        "age_description": "",
+        "personality": "",
+        "appearance": "",
+        "background": "",
+        "role": "",
+        "scene_type": "",
+        "location": "",
+        "time_atmosphere": "",
+        "lighting_atmosphere": "",
+        "style_description": "",
+        "prop_type": "",
+        "prop_appearance": "",
+        "usage_status": "",
+        "reference_media": [],
+        "episodes": [],
+        "current_version_id": "4c4eb0ab-706c-47c7-8bbd-3b38ef20f2e1",
+        "current_version_no": 1,
+        "revision": 1,
+        "legacy": false,
+        "content_digest": "a1766897631f1760a73f9ff85fff115aaf1556982db670ec01ab2f62eb9fc4dc",
+        "basis_digest": "65ce7f09fa2a0a67c6dfc987d6d82c64b0c77dff0c137b032aabf2c26e6edf36",
+        "created_at": "2026-11-29T21:23:29.452280Z",
+        "updated_at": "2026-11-29T21:23:29.452280Z"
+      },
+      "sceneAsset": {
+        "id": "a0a1fb73-8842-43bc-9198-de7d0f304f99",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "asset_type": "scene",
+        "name": "旧档案室",
+        "aliases": "",
+        "summary": "",
+        "description": "",
+        "status": "draft",
+        "gender": "",
+        "age_description": "",
+        "personality": "",
+        "appearance": "",
+        "background": "",
+        "role": "",
+        "scene_type": "",
+        "location": "",
+        "time_atmosphere": "",
+        "lighting_atmosphere": "",
+        "style_description": "",
+        "prop_type": "",
+        "prop_appearance": "",
+        "usage_status": "",
+        "reference_media": [],
+        "episodes": [],
+        "current_version_id": "140abf7b-7f1c-4a59-92e4-17aaf1e4a74b",
+        "current_version_no": 1,
+        "revision": 1,
+        "legacy": false,
+        "content_digest": "9afc256064858d9313331490b2933b64aa7392990df40ea87b2e7da1dc69ce72",
+        "basis_digest": "a388ee0c21ee7429fe1bb039bce56825ab746be918d006002d8a94357f2119ab",
+        "created_at": "2026-11-29T21:23:29.519661Z",
+        "updated_at": "2026-11-29T21:23:29.519661Z"
+      },
+      "propAsset": {
+        "id": "80851c4f-d6f9-4491-80e9-1e46248f505c",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "asset_type": "prop",
+        "name": "旧卷宗",
+        "aliases": "",
+        "summary": "",
+        "description": "",
+        "status": "draft",
+        "gender": "",
+        "age_description": "",
+        "personality": "",
+        "appearance": "",
+        "background": "",
+        "role": "",
+        "scene_type": "",
+        "location": "",
+        "time_atmosphere": "",
+        "lighting_atmosphere": "",
+        "style_description": "",
+        "prop_type": "",
+        "prop_appearance": "",
+        "usage_status": "",
+        "reference_media": [],
+        "episodes": [],
+        "current_version_id": "41de878f-1f23-443c-a276-15630ca996eb",
+        "current_version_no": 1,
+        "revision": 1,
+        "legacy": false,
+        "content_digest": "652b8235afaa979ec24f457b2115ca1d12b8672c646db1617c6b42f86e06f006",
+        "basis_digest": "71392098fc8198f66a66cff9454390e08f50de1c0000cd22df68b77e3ce8a2d6",
+        "created_at": "2026-11-29T21:23:29.556091Z",
+        "updated_at": "2026-11-29T21:23:29.556091Z"
+      },
+      "episode": {
+        "id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "script_id": "35039923-8461-4602-92cb-fda6eaa89cff",
+        "episode_no": 1,
+        "order_index": 0,
+        "title": "第一集",
+        "summary": "",
+        "content": "正文",
+        "duration_seconds": 90,
+        "status": "draft",
+        "created_at": "2026-11-29T21:23:29.619833Z",
+        "updated_at": "2026-11-29T21:23:29.619833Z"
+      },
+      "structured": {
+        "id": "9cfabb00-f965-425b-89f6-fb99f44c70c6",
+        "structured_script_id": "9d88e268-da3f-49bf-95d1-4571054983b7",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "version_no": 1,
+        "legacy_script_id": null,
+        "legacy_script_revision_no": null,
+        "format_tier": "STRUCTURED",
+        "source_version_id": null,
+        "outline_version_id": null,
+        "schema_version": 1,
+        "content_digest": "0f8438fa6f4761b3aeaba7a9954cf065ec85fd8825ce0387c5ef3104a83b98eb",
+        "basis_digest": "3e9f539cde790b1178d4d23af71722339c727b8267a120de53fdcd19da76a46b",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T21:23:29.691061Z",
+        "scenes": [
+          {
+            "id": "61a06ce5-5e50-4dc0-9648-a071378ea317",
+            "scene_key": "da5473e2-72ce-410e-9246-3bdc172a3f64",
+            "scene_order": 0,
+            "heading": "内景 - 旧档案室",
+            "location_text": "旧档案室",
+            "interior_exterior": "INTERIOR",
+            "time_text": "夜",
+            "source_version_id": null,
+            "source_start_codepoint": null,
+            "source_end_codepoint": null,
+            "source_anchor_digest": null,
+            "blocks": [
+              {
+                "id": "ee5eb1f2-cb90-4db8-98ef-71b2134f7bcd",
+                "block_key": "388af6b4-18d8-43f8-b437-08e23badb24d",
+                "block_order": 0,
+                "block_type": "ACTION",
+                "text": "沈禾翻开旧卷宗，发现缺页。",
+                "source_version_id": null,
+                "source_start_codepoint": null,
+                "source_end_codepoint": null,
+                "source_anchor_digest": null,
+                "lines": [
+                  {
+                    "id": "46a75378-75a6-405e-9863-558a962f76f2",
+                    "line_key": "1f771578-619f-4eda-8462-c8c1e6801e9f",
+                    "line_order": 0,
+                    "line_type": "ACTION",
+                    "speaker_asset_id": "76fa4af3-971f-4de7-92d2-e118c25df62c",
+                    "text": "沈禾翻开旧卷宗，发现缺页。",
+                    "estimated_duration_ms": null,
+                    "source_version_id": null,
+                    "source_start_codepoint": null,
+                    "source_end_codepoint": null,
+                    "source_anchor_digest": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "plain_text": ""
+      },
+      "scriptSceneId": "61a06ce5-5e50-4dc0-9648-a071378ea317",
+      "scriptLineId": "46a75378-75a6-405e-9863-558a962f76f2",
+      "motion": {
+        "motionEpisode": {
+          "id": "b9f350bf-d869-4e13-a6f1-307528419e10",
+          "project_id": "2d81ae9f-a7a5-498a-aa59-57c9a3da38c2",
+          "script_id": "7495b32e-265f-4337-a65a-6a6bada81fa8",
+          "episode_no": 1,
+          "order_index": 0,
+          "title": "动态漫第一集",
+          "summary": "",
+          "content": "正文",
+          "duration_seconds": 90,
+          "status": "draft",
+          "created_at": "2026-11-29T21:23:29.796284Z",
+          "updated_at": "2026-11-29T21:23:29.796284Z"
+        },
+        "motionPanel": {
+          "id": "40868c86-5773-4701-8165-cb4a499f051a",
+          "project_id": "2d81ae9f-a7a5-498a-aa59-57c9a3da38c2",
+          "name": "入口格",
+          "character_asset_id": null,
+          "scene_asset_id": null,
+          "prop_asset_id": null,
+          "design_id": null,
+          "episode_id": "b9f350bf-d869-4e13-a6f1-307528419e10",
+          "character_design_id": null,
+          "panel_order": 0,
+          "status": "DRAFT",
+          "current_version_id": null,
+          "revision": 1,
+          "created_at": "2026-11-29T21:23:30.053392Z",
+          "updated_at": "2026-11-29T21:23:30.053392Z"
+        },
+        "motionPanelVersion": {
+          "id": "af6b773c-be4f-4aa4-847b-0146545bd0ff",
+          "project_id": "2d81ae9f-a7a5-498a-aa59-57c9a3da38c2",
+          "panel_id": "40868c86-5773-4701-8165-cb4a499f051a",
+          "version_no": 1,
+          "composition": "人物在右，档案柜在左",
+          "reading_rhythm": "先左后右",
+          "enter_direction": "",
+          "exit_direction": "",
+          "camera_hint": "",
+          "subtitle_hint": "",
+          "sound_hint": "",
+          "character_design_versions": [],
+          "scene_design_versions": [],
+          "prop_design_versions": [],
+          "media": [],
+          "content_digest": "728dc273b6c682a33affd8e8f8a230b580ff012610bb3a03f7d5866c682c68d1",
+          "basis_digest": "cb98058739086b9cac3d0b37aa190085e567f0c803952af95620c9daee2131a2",
+          "created_by": "development-user",
+          "created_at": "2026-11-29T21:23:30.076566Z"
+        }
+      }
+    },
+    "anime": {
+      "sceneOne": {
+        "id": "2e78ebb6-c449-468b-97a8-57e1fcd66639",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "name": "雨夜档案室",
+        "item_order": 0,
+        "scene_id": null,
+        "status": "ACTIVE",
+        "current_version_id": "b9275b81-5839-4c32-9064-0b5797f1e158",
+        "revision": 2,
+        "created_at": "2026-11-29T21:23:34.303475Z",
+        "updated_at": "2026-11-29T21:23:34.812089Z"
+      },
+      "sceneOneVersion": {
+        "id": "b9275b81-5839-4c32-9064-0b5797f1e158",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "scene_id": "2e78ebb6-c449-468b-97a8-57e1fcd66639",
+        "version_no": 1,
+        "scene_order": 0,
+        "title": "雨夜发现缺页",
+        "dramatic_purpose": "让主角发现卷宗被篡改",
+        "summary": "沈禾进入档案室并发现缺页。",
+        "time_text": "",
+        "location_text": "",
+        "interior_exterior": "UNSPECIFIED",
+        "conflict": "",
+        "turning_point": "",
+        "entrance_state": "",
+        "exit_state": "",
+        "content_digest": "dd399a0c27e728462313d9212d78c0a596721114e70094e8833c3f9c43d4e575",
+        "basis_digest": "7f8ecc668409137ca93994968376f184f89c84f5a7b0a3eb57efab6366335f31",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T21:23:34.812089Z",
+        "scene_assets": [
+          {
+            "scene_asset_id": "a0a1fb73-8842-43bc-9198-de7d0f304f99",
+            "asset_version_id": "140abf7b-7f1c-4a59-92e4-17aaf1e4a74b",
+            "variant_version_id": null,
+            "role": "PRIMARY",
+            "ordinal": 0
+          }
+        ],
+        "characters": [
+          {
+            "character_asset_id": "76fa4af3-971f-4de7-92d2-e118c25df62c",
+            "character_asset_version_id": "4c4eb0ab-706c-47c7-8bbd-3b38ef20f2e1",
+            "character_state_version_id": null,
+            "role": "PARTICIPANT",
+            "ordinal": 0
+          }
+        ],
+        "props": [
+          {
+            "prop_asset_id": "80851c4f-d6f9-4491-80e9-1e46248f505c",
+            "asset_version_id": "41de878f-1f23-443c-a276-15630ca996eb",
+            "variant_version_id": null,
+            "role": "PRIMARY",
+            "ordinal": 0
+          }
+        ],
+        "script_scenes": [
+          {
+            "structured_script_version_id": "9cfabb00-f965-425b-89f6-fb99f44c70c6",
+            "script_scene_id": "61a06ce5-5e50-4dc0-9648-a071378ea317",
+            "ordinal": 0
+          }
+        ]
+      },
+      "sceneTwo": {
+        "id": "38cfceb4-e779-4786-8e6f-a5911b901056",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "name": "门外走廊",
+        "item_order": 1,
+        "scene_id": null,
+        "status": "DRAFT",
+        "current_version_id": null,
+        "revision": 1,
+        "created_at": "2026-11-29T21:23:35.789668Z",
+        "updated_at": "2026-11-29T21:23:35.789668Z"
+      },
+      "event": {
+        "id": "d2eefed6-05e1-4a77-90b0-d09989a20e05",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "name": "发现缺页",
+        "item_order": 0,
+        "scene_id": "2e78ebb6-c449-468b-97a8-57e1fcd66639",
+        "status": "ACTIVE",
+        "current_version_id": "54313ad0-3ada-4f34-b45a-b8fa0df63371",
+        "revision": 2,
+        "created_at": "2026-11-29T21:23:37.104874Z",
+        "updated_at": "2026-11-29T21:23:38.205736Z"
+      },
+      "eventVersion": {
+        "id": "54313ad0-3ada-4f34-b45a-b8fa0df63371",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "event_id": "d2eefed6-05e1-4a77-90b0-d09989a20e05",
+        "version_no": 1,
+        "scene_id": "2e78ebb6-c449-468b-97a8-57e1fcd66639",
+        "title": "发现缺页",
+        "event_type": "REVELATION",
+        "summary": "沈禾确认卷宗被提前动过。",
+        "trigger_reason": "翻页时发现缺页",
+        "outcome": "调查方向转向档案管理员",
+        "hook": "门外出现脚步声",
+        "state_before_digest": "",
+        "state_after_digest": "",
+        "content_digest": "93efa8bbccc0b5805639238a89363afa6d0887071e344e34c2b8012cd2dbfdd7",
+        "basis_digest": "aec16fe65c2b041424a2c6c70ea3434415ff18e0f5f8809c95e8b872a21b05be",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T21:23:38.205736Z",
+        "participants": [
+          {
+            "character_asset_id": "76fa4af3-971f-4de7-92d2-e118c25df62c",
+            "character_asset_version_id": "4c4eb0ab-706c-47c7-8bbd-3b38ef20f2e1",
+            "character_state_version_id": null,
+            "role": "PARTICIPANT",
+            "knowledge_before": "",
+            "knowledge_after": "",
+            "action_decision": "",
+            "prop_ownership_state": "",
+            "ordinal": 0
+          }
+        ],
+        "script_lines": [
+          {
+            "structured_script_version_id": "9cfabb00-f965-425b-89f6-fb99f44c70c6",
+            "script_line_id": "46a75378-75a6-405e-9863-558a962f76f2",
+            "role": "SOURCE",
+            "ordinal": 0
+          }
+        ]
+      },
+      "shot": {
+        "id": "929a3eba-0d1b-4243-8a4c-63bb5df85736",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "name": "S01 缺页特写",
+        "item_order": 0,
+        "scene_id": "2e78ebb6-c449-468b-97a8-57e1fcd66639",
+        "status": "ACTIVE",
+        "current_version_id": "0ce66458-a325-4570-83ba-91d6acbb98fa",
+        "revision": 2,
+        "created_at": "2026-11-29T21:23:38.671041Z",
+        "updated_at": "2026-11-29T21:23:39.201238Z"
+      },
+      "shotVersion": {
+        "id": "0ce66458-a325-4570-83ba-91d6acbb98fa",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "shot_id": "929a3eba-0d1b-4243-8a4c-63bb5df85736",
+        "scene_id": "2e78ebb6-c449-468b-97a8-57e1fcd66639",
+        "version_no": 1,
+        "production_type": "ANIME_2D",
+        "generation_route": "STORYBOARD",
+        "shot_size": "特写",
+        "angle": "俯视",
+        "camera_position": "",
+        "movement": "",
+        "duration_ms": 1200,
+        "visual_action": "缺页边缘被放大",
+        "dialogue_summary": "",
+        "sound_design": "",
+        "transition": "",
+        "production_notes": "",
+        "action_source_note": "",
+        "content_digest": "7af99f1ef9a0a56c78a4cfd50124c3308547bb8b4713396beaad425bab3bc0ee",
+        "basis_digest": "81aaf16cd3689be4b9182530ab333fd3967ed972ced930c880fa86c8a78c0105",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T21:23:39.201238Z",
+        "asset_refs": [
+          {
+            "asset_id": "76fa4af3-971f-4de7-92d2-e118c25df62c",
+            "asset_version_id": "4c4eb0ab-706c-47c7-8bbd-3b38ef20f2e1",
+            "variant_version_id": null,
+            "character_state_version_id": null,
+            "role": "SUBJECT",
+            "ordinal": 0
+          }
+        ],
+        "script_lines": [
+          {
+            "structured_script_version_id": "9cfabb00-f965-425b-89f6-fb99f44c70c6",
+            "script_line_id": "46a75378-75a6-405e-9863-558a962f76f2",
+            "role": "SOURCE",
+            "ordinal": 0
+          }
+        ],
+        "continuity_refs": []
+      },
+      "storyboard": {
+        "id": "e805d291-658d-49f2-82ef-84e8e3317647",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "name": "第一集主分镜",
+        "item_order": null,
+        "scene_id": null,
+        "status": "ACTIVE",
+        "current_version_id": "44ff9b78-1abe-4c8c-8b46-b9c697eca9b9",
+        "revision": 2,
+        "created_at": "2026-11-29T21:23:40.179276Z",
+        "updated_at": "2026-11-29T21:23:41.904826Z"
+      },
+      "storyboardVersion": {
+        "id": "44ff9b78-1abe-4c8c-8b46-b9c697eca9b9",
+        "project_id": "e805d0d2-fc68-4979-b66a-342b01b0e351",
+        "episode_id": "49166abf-9396-4c4e-8bc6-ebe0768e51f1",
+        "storyboard_id": "e805d291-658d-49f2-82ef-84e8e3317647",
+        "version_no": 1,
+        "title": "第一集主分镜",
+        "production_type": "ANIME_2D",
+        "aspect_ratio": "9:16",
+        "layout_template": "SINGLE_COLUMN",
+        "range_start_ms": 0,
+        "range_end_ms": 5000,
+        "summary": "",
+        "content_digest": "959b79c778208d3d49c9022cd654cdf7ab9913573a5f7391de4294495b6e7750",
+        "basis_digest": "c163973b1ffb9d1edfc61cf419bccea114697828392eefcdd5c7e8324931e510",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T21:23:41.904826Z",
+        "panels": [
+          {
+            "panel_order": 0,
+            "shot_version_id": "0ce66458-a325-4570-83ba-91d6acbb98fa",
+            "composition": "卷宗居中，手部前景",
+            "action_description": "翻开卷宗",
+            "dialogue_hint": "",
+            "sound_hint": "纸页摩擦",
+            "transition_hint": "",
+            "duration_ms": 1200,
+            "rhythm_hint": "停顿",
+            "media": [
+              {
+                "media_id": "1e5c9428-db16-4ebd-889a-6e2251f85706",
+                "role": "REFERENCE",
+                "ordinal": 0,
+                "panel_id": "c3cee4f2-9231-46b3-90b7-e32bddefa506",
+                "media_sha256": "dd4e22400bdbceea5744cbf68e6685c5c700ae67a39562a255fbd93b5c378c2d"
+              }
+            ],
+            "id": "c3cee4f2-9231-46b3-90b7-e32bddefa506"
+          }
+        ]
+      }
+    },
+    "motion": {
+      "sequence": {
+        "id": "3c8eff8e-c996-4a13-86af-c5ac105900d5",
+        "project_id": "2d81ae9f-a7a5-498a-aa59-57c9a3da38c2",
+        "episode_id": "b9f350bf-d869-4e13-a6f1-307528419e10",
+        "name": "第一段阅读",
+        "item_order": null,
+        "scene_id": null,
+        "status": "ACTIVE",
+        "current_version_id": "d7615eed-9523-41a1-9ad2-c0772caf8759",
+        "revision": 2,
+        "created_at": "2026-11-29T21:23:43.351968Z",
+        "updated_at": "2026-11-29T21:23:43.792370Z"
+      },
+      "sequenceVersion": {
+        "id": "d7615eed-9523-41a1-9ad2-c0772caf8759",
+        "project_id": "2d81ae9f-a7a5-498a-aa59-57c9a3da38c2",
+        "episode_id": "b9f350bf-d869-4e13-a6f1-307528419e10",
+        "sequence_id": "3c8eff8e-c996-4a13-86af-c5ac105900d5",
+        "version_no": 1,
+        "title": "第一段阅读",
+        "reading_order": "LEFT_TO_RIGHT",
+        "section_summary": "从入口读到档案柜",
+        "content_digest": "ab10deb41ea08e296de3ffb4e1ac07b78957578a7ab46a04d944b02c43460d24",
+        "basis_digest": "ef14cae6a2dd40049408a702835909d8922cd046eeea50ee26b057027655304c",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T21:23:43.792370Z",
+        "panels": [
+          {
+            "panel_id": "40868c86-5773-4701-8165-cb4a499f051a",
+            "panel_version_id": "af6b773c-be4f-4aa4-847b-0146545bd0ff",
+            "shot_version_id": null,
+            "panel_order": 0,
+            "reading_note": "",
+            "id": "4a5c4462-fbad-435d-a780-a2362ac6d850"
+          }
+        ]
+      }
+    }
+  },
+  "screenshots": [
+    {
+      "product": "scene-event",
+      "section": "workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\scene-event-workspace-1440x900.png",
+      "sha256": "CBB53FC0442A9096CF717428924FEBBF9440C314FA71CB839DDFBEEB07D71BFD",
+      "scrollY": 776,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "scene-event",
+      "section": "workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\scene-event-workspace-768x1024.png",
+      "sha256": "EF75A5A7B2C2EE19B63C308C90F32C31BB335A5B63CF9B147772C3FF08734760",
+      "scrollY": 776,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "scene-event",
+      "section": "workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\scene-event-workspace-390x844.png",
+      "sha256": "A5C5C99E438AAA2470EB2641C3AC8AA763DE7E890A6EEBB82C6CCFF4B643A1AF",
+      "scrollY": 1378,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "shot-storyboard",
+      "section": "workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\shot-storyboard-workspace-1440x900.png",
+      "sha256": "CEBFB25163EAC1B8CE384B3112F59FCB1314F39D7E6A8AFDBC3D6D03E232CCE8",
+      "scrollY": 1519,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "shot-storyboard",
+      "section": "workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\shot-storyboard-workspace-768x1024.png",
+      "sha256": "A746B5EC6EAA78A97684806524E269CBA6B80FC5C27B990479C0ECAFECD41C99",
+      "scrollY": 1519,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "shot-storyboard",
+      "section": "workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\shot-storyboard-workspace-390x844.png",
+      "sha256": "8CF90D41B79A2C9772F48001B2B0B6A75CF7AE91FC2C6B1CF527417888B3019E",
+      "scrollY": 2332,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "motion-sequence",
+      "section": "workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\motion-sequence-workspace-1440x900.png",
+      "sha256": "C79D7B65A097FD68E785083C13657AB31C0224137EF4B820791FB02152E1D7AC",
+      "scrollY": 1628,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "motion-sequence",
+      "section": "workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\motion-sequence-workspace-768x1024.png",
+      "sha256": "775CF0EF35B1E7092C83D9B9F7D7CFDB3D7470264083E642486179430C1DD245",
+      "scrollY": 1525,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "motion-sequence",
+      "section": "workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch5\\motion-sequence-workspace-390x844.png",
+      "sha256": "C99450F56D937995EBDAEAC954926601BFDAD7AC054FF667F7DF41B32488ACE7",
+      "scrollY": 2343,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "networkFailures": [],
+  "failedResponses": [],
+  "cleanup": {
+    "projectsSoftDeleted": true,
+    "projectIds": [
+      "e805d0d2-fc68-4979-b66a-342b01b0e351",
+      "2d81ae9f-a7a5-498a-aa59-57c9a3da38c2"
+    ],
+    "onlyNormalComposeServicesRetained": true
+  },
+  "runError": null,
+  "passed": true
+}

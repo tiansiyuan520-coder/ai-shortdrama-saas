@@ -42,6 +42,31 @@ class Settings(BaseSettings):
     redis_connect_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
     media_root: str = Field(default="./data/media", validation_alias="MEDIA_ROOT")
     media_max_upload_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, le=1024 * 1024 * 1024)
+    export_max_items: int = Field(default=1000, ge=1, le=1000, validation_alias="EXPORT_MAX_ITEMS")
+    export_max_item_bytes: int = Field(
+        default=50 * 1024 * 1024,
+        ge=1024,
+        le=1024 * 1024 * 1024,
+        validation_alias="EXPORT_MAX_ITEM_BYTES",
+    )
+    export_max_total_bytes: int = Field(
+        default=256 * 1024 * 1024,
+        ge=1024,
+        le=4 * 1024 * 1024 * 1024,
+        validation_alias="EXPORT_MAX_TOTAL_BYTES",
+    )
+    export_max_package_bytes: int = Field(
+        default=320 * 1024 * 1024,
+        ge=1024,
+        le=4 * 1024 * 1024 * 1024,
+        validation_alias="EXPORT_MAX_PACKAGE_BYTES",
+    )
+    export_max_compression_ratio: int = Field(
+        default=200,
+        ge=2,
+        le=1000,
+        validation_alias="EXPORT_MAX_COMPRESSION_RATIO",
+    )
 
     agent_provider: str = Field(default="openai", validation_alias="AGENT_PROVIDER")
     agent_model: str = Field(default="", validation_alias="AGENT_MODEL")
@@ -72,6 +97,42 @@ class Settings(BaseSettings):
     )
     agent_mcp_worker_timeout_seconds: int = Field(
         default=20, ge=3, le=120, validation_alias="AGENT_MCP_WORKER_TIMEOUT_SECONDS"
+    )
+    production_worker_poll_seconds: float = Field(
+        default=1.0,
+        ge=0.1,
+        le=30,
+        validation_alias="PRODUCTION_WORKER_POLL_SECONDS",
+    )
+    production_worker_lease_seconds: int = Field(
+        default=120,
+        ge=15,
+        le=3600,
+        validation_alias="PRODUCTION_WORKER_LEASE_SECONDS",
+    )
+    production_worker_heartbeat_seconds: int = Field(
+        default=10,
+        ge=1,
+        le=300,
+        validation_alias="PRODUCTION_WORKER_HEARTBEAT_SECONDS",
+    )
+    production_worker_max_attempts: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+        validation_alias="PRODUCTION_WORKER_MAX_ATTEMPTS",
+    )
+    production_worker_backoff_seconds: float = Field(
+        default=1.0,
+        ge=0,
+        le=300,
+        validation_alias="PRODUCTION_WORKER_BACKOFF_SECONDS",
+    )
+    production_task_timeout_seconds: int = Field(
+        default=60,
+        ge=1,
+        le=3600,
+        validation_alias="PRODUCTION_TASK_TIMEOUT_SECONDS",
     )
 
     @cached_property

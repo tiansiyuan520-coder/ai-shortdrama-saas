@@ -18,8 +18,20 @@ export type AgentProfile = {
   version: number;
   skill_allowlist: string[];
   tool_scope: string[];
+  supported_production_types: string[];
+  capability_policy: string;
   model_policy: Record<string, unknown>;
   provider_configured: boolean;
+};
+
+export type AgentContext = {
+  target_type: string;
+  target_id: string;
+  target_version_id: string | null;
+  role: "PRIMARY" | "REFERENCE";
+  ordinal: number;
+  label: string;
+  route: string;
 };
 
 export type AgentSession = {
@@ -33,6 +45,10 @@ export type AgentSession = {
   tool_scope_snapshot: string[];
   skill_allowlist: string[];
   budget_limit_tokens: number;
+  production_type: string;
+  generation_route: string;
+  capability_status: string;
+  context: AgentContext[];
   created_at: string;
   updated_at: string;
 };
@@ -103,6 +119,19 @@ export type AgentRunEvent = {
   created_at: string;
 };
 
+export type AgentBusinessLink = {
+  id: string;
+  run_id: string;
+  invocation_id: string;
+  target_type: string;
+  target_id: string;
+  target_version_id: string | null;
+  action: "CREATED" | "UPDATED" | "REFERENCED";
+  label: string;
+  route: string;
+  created_at: string;
+};
+
 export type AgentApproval = {
   id: string;
   project_id: string;
@@ -139,6 +168,22 @@ export type ToolManifest = {
   execution_mode: string;
   audit_level: string;
   enabled: boolean;
+};
+
+export type AgentContextSelection = {
+  target_type:
+    | "SCRIPT"
+    | "EPISODE"
+    | "SCENE"
+    | "SHOT"
+    | "STORYBOARD"
+    | "ASSET"
+    | "PROMPT"
+    | "ARTIFACT"
+    | "PRODUCTION_TASK";
+  target_id: string;
+  target_version_id?: string | null;
+  role?: "PRIMARY" | "REFERENCE";
 };
 
 export type AgentSkill = {

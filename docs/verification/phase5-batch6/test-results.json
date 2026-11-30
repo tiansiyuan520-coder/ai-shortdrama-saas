@@ -1,0 +1,30 @@
+{
+  "verifiedAt": "2026-11-30T06:32:50+08:00",
+  "backend": {
+    "command": "uv run pytest -q",
+    "result": "70 passed",
+    "duration": "56.32s",
+    "database": "ai_shortdrama_batch6_test",
+    "redis": "Valkey",
+    "modelCredentials": "disabled",
+    "ruffCheckFromBackendRoot": "passed",
+    "ruffFormatCheckFromBackendRoot": "145 files already formatted"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "testFiles": 9,
+    "tests": 27,
+    "productionBuild": "passed",
+    "modules": 169
+  },
+  "openapi": {
+    "paths": 207,
+    "operations": 318
+  },
+  "migration": {
+    "head": "20261130_0016",
+    "upgradeDowngradeUpgrade": "passed",
+    "alembicCheck": "No new upgrade operations detected"
+  }
+}

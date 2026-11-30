@@ -1,0 +1,18 @@
+{
+  "source": "tests/test_exports_integration.py::test_export_thousand_items_performance_gate",
+  "realPostgres": true,
+  "items": 1000,
+  "zipEntries": 1001,
+  "elapsedSeconds": 8.262,
+  "peakBytes": 13001127,
+  "packageBytes": 800542,
+  "packageSha256": "829CBCD4B4BD4A7CD9B6A43BFB707AE9D0BA2AF58D204A278C6D2C10461F171E",
+  "crcValid": true,
+  "manifestExact": true,
+  "allHashesValid": true,
+  "thresholds": {
+    "seconds": 30,
+    "peakBytes": 134217728
+  },
+  "passed": true
+}

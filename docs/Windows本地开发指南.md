@@ -106,6 +106,10 @@ pnpm dev
 Set-Location backend
 uv run alembic upgrade head
 uv run uvicorn app.main:app --reload --port 8000
+
+# 独立终端
+Set-Location backend
+uv run python -m app.production_worker
 ```
 
 Vite 开发服务器会把 `/api` 代理到 `http://127.0.0.1:8000`。如 PostgreSQL 或缓存未启动，API 存活检查仍应成功，依赖就绪检查会返回 `503` 和 `degraded`。
@@ -149,7 +153,7 @@ uv run pytest -q
 - 清空测试进程中的模型名、API Key 和 Provider 备用密钥；
 - session 开始和结束均取消遗留 Run/Approval/Tool/Step、撤销 lease、关闭 Session 并软删除测试项目。
 
-因此不需要停止真实 `agent-worker`。真实 Worker 只能访问业务库，测试 Worker 只允许访问名称包含 `_test` 的数据库。未配置测试 URL 时 pytest 会直接拒绝，而不是回退到开发库。
+因此不需要停止真实 `agent-worker` 或 `production-worker`。测试只访问名称包含 `_test` 的数据库，未配置测试 URL 时 pytest 会直接拒绝，而不是回退到开发库。
 
 ## 7. 数据库迁移
 

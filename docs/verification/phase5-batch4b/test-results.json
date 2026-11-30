@@ -1,0 +1,87 @@
+{
+  "verifiedAt": "2026-11-30T04:46:00+08:00",
+  "branch": "phase5/production-foundation",
+  "head": "31ebeb3c3e574795961f1a7328e02a8348c6e5b0",
+  "alembicHead": "20261130_0014",
+  "backend": {
+    "testDatabase": "ai_shortdrama_batch4b_test",
+    "pytest": {
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 115.26
+    },
+    "ruffCheck": "passed",
+    "ruffFormatCheck": "passed",
+    "fullRepositoryRuff": {
+      "initialGate": "failed",
+      "initialErrors": {
+        "I001": 1,
+        "E501": 5
+      },
+      "failedFile": "backend/migrations/versions/20261130_0014_add_live_action_and_anime_professional_.py",
+      "fixScope": "Import ordering and line-safe concatenation of five SQL string literals only; migration semantics unchanged.",
+      "ruffCheck": "All checks passed!",
+      "ruffFormatCheck": "129 files already formatted",
+      "revalidatedAt": "2026-11-30T05:00:00+08:00"
+    },
+    "alembicCheck": "No new upgrade operations detected",
+    "migrationUpgradeDowngradeUpgrade": "passed",
+    "postFormatMigrationRevalidation": {
+      "database": "ai_shortdrama_batch4b_test",
+      "alembicCheck": "No new upgrade operations detected",
+      "chain": "upgrade 0014 -> downgrade 0013 -> upgrade 0014",
+      "passed": true,
+      "finalRevision": "20261130_0014"
+    },
+    "modelCredentialsDisabled": true
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "testFiles": 9,
+    "tests": 27,
+    "testsFailed": 0,
+    "buildModules": 161,
+    "build": "passed"
+  },
+  "openapi": {
+    "paths": 162,
+    "operations": 252
+  },
+  "independentReview": {
+    "pytest": {
+      "passed": 67,
+      "failed": 0,
+      "durationSeconds": 127.19
+    },
+    "frontendLint": "passed",
+    "frontendTypecheck": "passed",
+    "frontendTests": 27,
+    "frontendBuildModules": 161,
+    "fullRepositoryRuff": "passed",
+    "migrationChain": "0014 -> 0013 -> 0014",
+    "finalRevision": "20261130_0014",
+    "browserProcesses": 0,
+    "ports5174And8001Listening": false,
+    "screenshotHashesVerified": 15,
+    "screenshotHashesUnique": 15,
+    "result": "passed"
+  },
+  "browser": {
+    "verificationFile": "docs/verification/phase5-batch4b/browser-verification.json",
+    "products": ["LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"],
+    "viewports": ["1440x900", "768x1024", "390x844"],
+    "screenshotCount": 15,
+    "uniqueScreenshotHashes": 15,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "networkFailures": 0,
+    "failedResponses": 0,
+    "horizontalOverflow": 0,
+    "progressBars": 0,
+    "backendRestartPersistence": true,
+    "browserResourcesClosed": true,
+    "ports5174And8001Listening": false
+  }
+}

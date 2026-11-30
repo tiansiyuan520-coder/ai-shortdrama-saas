@@ -1,0 +1,1104 @@
+{
+  "generatedAt": "2026-11-29T18:31:49.371Z",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "pageChecks": 24,
+  "screenshots": 24,
+  "screenshotDimensionMismatches": 0,
+  "consoleErrors": [],
+  "pageErrors": [],
+  "results": [
+    {
+      "name": "project-list",
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1440,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 900,
+      "scrollWidth": 1440,
+      "taskCenterDisabled": true,
+      "title": "项目工作台 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "screenshot": "project-list-1440x900.jpg"
+    },
+    {
+      "name": "project-detail",
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1425,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2093,
+      "scrollWidth": 1425,
+      "taskCenterDisabled": true,
+      "title": "项目概览 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "screenshot": "project-detail-1440x900.jpg"
+    },
+    {
+      "name": "story-source",
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1425,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1497,
+      "scrollWidth": 1440,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "screenshot": "story-source-1440x900.jpg",
+      "activeTab": {
+        "key": "source",
+        "label": "源文与创意"
+      },
+      "clickedButton": "源文与创意",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-source"
+      },
+      "expectedRegions": [
+        {
+          "text": "新建源文",
+          "visible": true
+        },
+        {
+          "text": "源文版本",
+          "visible": true
+        },
+        {
+          "text": "段落锚点",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "A06DBB351FC246CB49624E946C9F9DCBD8BB6899746BE85E20E684D1E44EF776"
+    },
+    {
+      "name": "story-bible",
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1425,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1567,
+      "scrollWidth": 1440,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "screenshot": "story-bible-1440x900.jpg",
+      "activeTab": {
+        "key": "bible",
+        "label": "Story Bible"
+      },
+      "clickedButton": "Story Bible",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-bible"
+      },
+      "expectedRegions": [
+        {
+          "text": "故事前提",
+          "visible": true
+        },
+        {
+          "text": "保存新版本并激活",
+          "visible": true
+        },
+        {
+          "text": "版本历史",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "7E2948BAB3AC41692733A113C7DD84F6780E784BB4C1C540047468E72FD1FE8C"
+    },
+    {
+      "name": "story-characters",
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1425,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2193,
+      "scrollWidth": 1440,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "screenshot": "story-characters-1440x900.jpg",
+      "activeTab": {
+        "key": "characters",
+        "label": "角色 Bible 与关系"
+      },
+      "clickedButton": "角色 Bible 与关系",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-characters"
+      },
+      "expectedRegions": [
+        {
+          "text": "创建 Character Bible",
+          "visible": true
+        },
+        {
+          "text": "角色版本",
+          "visible": true
+        },
+        {
+          "text": "角色关系",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "751ED40CA74B79FAFD37DD38789AC51D1E603979A2CBB158C9C5F3D0C30A59C5"
+    },
+    {
+      "name": "episode-outline",
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1425,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1535,
+      "scrollWidth": 1425,
+      "taskCenterDisabled": true,
+      "title": "分集大纲 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/episodes/008c6f01-7d90-4fac-9678-24bf77dd285c/outline",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "screenshot": "episode-outline-1440x900.jpg"
+    },
+    {
+      "name": "structured-script",
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1425,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1839,
+      "scrollWidth": 1425,
+      "taskCenterDisabled": true,
+      "title": "结构化剧本 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/episodes/008c6f01-7d90-4fac-9678-24bf77dd285c/script",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "screenshot": "structured-script-1440x900.jpg"
+    },
+    {
+      "name": "legacy-script",
+      "width": 1440,
+      "height": 900,
+      "clientWidth": 1425,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1057,
+      "scrollWidth": 1425,
+      "taskCenterDisabled": true,
+      "title": "剧本管理 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/scripts",
+      "viewportHeight": 900,
+      "viewportWidth": 1440,
+      "screenshot": "legacy-script-1440x900.jpg"
+    },
+    {
+      "name": "project-list",
+      "width": 768,
+      "height": 1024,
+      "clientWidth": 768,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1024,
+      "scrollWidth": 768,
+      "taskCenterDisabled": true,
+      "title": "项目工作台 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/",
+      "viewportHeight": 1024,
+      "viewportWidth": 768,
+      "screenshot": "project-list-768x1024.jpg"
+    },
+    {
+      "name": "project-detail",
+      "width": 768,
+      "height": 1024,
+      "clientWidth": 753,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2898,
+      "scrollWidth": 753,
+      "taskCenterDisabled": true,
+      "title": "项目概览 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3",
+      "viewportHeight": 1024,
+      "viewportWidth": 768,
+      "screenshot": "project-detail-768x1024.jpg"
+    },
+    {
+      "name": "story-source",
+      "width": 768,
+      "height": 1024,
+      "clientWidth": 753,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2081,
+      "scrollWidth": 768,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 1024,
+      "viewportWidth": 768,
+      "screenshot": "story-source-768x1024.jpg",
+      "activeTab": {
+        "key": "source",
+        "label": "源文与创意"
+      },
+      "clickedButton": "源文与创意",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-source"
+      },
+      "expectedRegions": [
+        {
+          "text": "新建源文",
+          "visible": true
+        },
+        {
+          "text": "源文版本",
+          "visible": true
+        },
+        {
+          "text": "段落锚点",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "E52C76F61CDBD551160414921E0AA048A6E0A30B7632C9BA8261898A935CA0D1"
+    },
+    {
+      "name": "story-bible",
+      "width": 768,
+      "height": 1024,
+      "clientWidth": 753,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1838,
+      "scrollWidth": 768,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 1024,
+      "viewportWidth": 768,
+      "screenshot": "story-bible-768x1024.jpg",
+      "activeTab": {
+        "key": "bible",
+        "label": "Story Bible"
+      },
+      "clickedButton": "Story Bible",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-bible"
+      },
+      "expectedRegions": [
+        {
+          "text": "故事前提",
+          "visible": true
+        },
+        {
+          "text": "保存新版本并激活",
+          "visible": true
+        },
+        {
+          "text": "版本历史",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "1E32B8DCAE9A0D63E0C806C6B62CDCD69FBD6AF00E2BC9DFBB02689C924A609E"
+    },
+    {
+      "name": "story-characters",
+      "width": 768,
+      "height": 1024,
+      "clientWidth": 753,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2539,
+      "scrollWidth": 768,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 1024,
+      "viewportWidth": 768,
+      "screenshot": "story-characters-768x1024.jpg",
+      "activeTab": {
+        "key": "characters",
+        "label": "角色 Bible 与关系"
+      },
+      "clickedButton": "角色 Bible 与关系",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-characters"
+      },
+      "expectedRegions": [
+        {
+          "text": "创建 Character Bible",
+          "visible": true
+        },
+        {
+          "text": "角色版本",
+          "visible": true
+        },
+        {
+          "text": "角色关系",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "F458239F7E3AD1907093669E86922D168CC29A61D55AB9B3BFBF0B2129304F79"
+    },
+    {
+      "name": "episode-outline",
+      "width": 768,
+      "height": 1024,
+      "clientWidth": 753,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1773,
+      "scrollWidth": 753,
+      "taskCenterDisabled": true,
+      "title": "分集大纲 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/episodes/008c6f01-7d90-4fac-9678-24bf77dd285c/outline",
+      "viewportHeight": 1024,
+      "viewportWidth": 768,
+      "screenshot": "episode-outline-768x1024.jpg"
+    },
+    {
+      "name": "structured-script",
+      "width": 768,
+      "height": 1024,
+      "clientWidth": 753,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2655,
+      "scrollWidth": 753,
+      "taskCenterDisabled": true,
+      "title": "结构化剧本 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/episodes/008c6f01-7d90-4fac-9678-24bf77dd285c/script",
+      "viewportHeight": 1024,
+      "viewportWidth": 768,
+      "screenshot": "structured-script-768x1024.jpg"
+    },
+    {
+      "name": "legacy-script",
+      "width": 768,
+      "height": 1024,
+      "clientWidth": 753,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1077,
+      "scrollWidth": 753,
+      "taskCenterDisabled": true,
+      "title": "剧本管理 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/scripts",
+      "viewportHeight": 1024,
+      "viewportWidth": 768,
+      "screenshot": "legacy-script-768x1024.jpg"
+    },
+    {
+      "name": "project-list",
+      "width": 390,
+      "height": 844,
+      "clientWidth": 375,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 926,
+      "scrollWidth": 375,
+      "taskCenterDisabled": true,
+      "title": "项目工作台 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "screenshot": "project-list-390x844.jpg"
+    },
+    {
+      "name": "project-detail",
+      "width": 390,
+      "height": 844,
+      "clientWidth": 375,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 4095,
+      "scrollWidth": 375,
+      "taskCenterDisabled": true,
+      "title": "项目概览 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "screenshot": "project-detail-390x844.jpg"
+    },
+    {
+      "name": "story-source",
+      "width": 390,
+      "height": 844,
+      "clientWidth": 375,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2349,
+      "scrollWidth": 390,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "screenshot": "story-source-390x844.jpg",
+      "activeTab": {
+        "key": "source",
+        "label": "源文与创意"
+      },
+      "clickedButton": "源文与创意",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-source"
+      },
+      "expectedRegions": [
+        {
+          "text": "新建源文",
+          "visible": true
+        },
+        {
+          "text": "源文版本",
+          "visible": true
+        },
+        {
+          "text": "段落锚点",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "ACF425B563EC5882E41155E06356F107123ACD2D932F5E4A2BF26CF9AED23047"
+    },
+    {
+      "name": "story-bible",
+      "width": 390,
+      "height": 844,
+      "clientWidth": 375,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2333,
+      "scrollWidth": 390,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "screenshot": "story-bible-390x844.jpg",
+      "activeTab": {
+        "key": "bible",
+        "label": "Story Bible"
+      },
+      "clickedButton": "Story Bible",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-bible"
+      },
+      "expectedRegions": [
+        {
+          "text": "故事前提",
+          "visible": true
+        },
+        {
+          "text": "保存新版本并激活",
+          "visible": true
+        },
+        {
+          "text": "版本历史",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "9E2C673B341C92930A52786534BC5850933E17BBBE92C9555D7443062B6FE663"
+    },
+    {
+      "name": "story-characters",
+      "width": 390,
+      "height": 844,
+      "clientWidth": 375,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 3398,
+      "scrollWidth": 390,
+      "taskCenterDisabled": true,
+      "title": "故事与源文 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/story",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "screenshot": "story-characters-390x844.jpg",
+      "activeTab": {
+        "key": "characters",
+        "label": "角色 Bible 与关系"
+      },
+      "clickedButton": "角色 Bible 与关系",
+      "activation": {
+        "ariaSelected": "true",
+        "tabIndex": "0",
+        "className": "active",
+        "activePanelId": "story-panel-characters"
+      },
+      "expectedRegions": [
+        {
+          "text": "创建 Character Bible",
+          "visible": true
+        },
+        {
+          "text": "角色版本",
+          "visible": true
+        },
+        {
+          "text": "角色关系",
+          "visible": true
+        }
+      ],
+      "scrollY": 0,
+      "screenshotSha256": "964237021A80F6E5BE849C8068EDD2F7528797E5CAFAF8A8DFDDB4C11B710E9E"
+    },
+    {
+      "name": "episode-outline",
+      "width": 390,
+      "height": 844,
+      "clientWidth": 375,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 2384,
+      "scrollWidth": 375,
+      "taskCenterDisabled": true,
+      "title": "分集大纲 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/episodes/008c6f01-7d90-4fac-9678-24bf77dd285c/outline",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "screenshot": "episode-outline-390x844.jpg"
+    },
+    {
+      "name": "structured-script",
+      "width": 390,
+      "height": 844,
+      "clientWidth": 375,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 3145,
+      "scrollWidth": 375,
+      "taskCenterDisabled": true,
+      "title": "结构化剧本 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/episodes/008c6f01-7d90-4fac-9678-24bf77dd285c/script",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "screenshot": "structured-script-390x844.jpg"
+    },
+    {
+      "name": "legacy-script",
+      "width": 390,
+      "height": 844,
+      "clientWidth": 375,
+      "errorText": false,
+      "expectedTextPresent": true,
+      "horizontalOverflow": false,
+      "loadingText": false,
+      "progressbars": 0,
+      "scrollHeight": 1483,
+      "scrollWidth": 375,
+      "taskCenterDisabled": true,
+      "title": "剧本管理 · AI 短剧 SaaS",
+      "url": "http://127.0.0.1:5174/projects/deca0eec-41ef-42ca-ae0c-be78b93f64b3/scripts",
+      "viewportHeight": 844,
+      "viewportWidth": 390,
+      "screenshot": "legacy-script-390x844.jpg"
+    }
+  ],
+  "notes": "第三批 Tab 证据由当前源码 Playwright 单次脚本生成；项目数据来自隔离测试库真实 API；未调用真实模型。",
+  "evidenceScope": "第三批剩余浏览器验收证据修复：Story 三 Tab × 三档视口；既有 24 组合回归结果保留",
+  "storyTabVerification": {
+    "verifiedAt": "2026-11-29T18:31:49.371Z",
+    "method": "one-shot local Playwright script",
+    "appBase": "http://127.0.0.1:5174",
+    "apiBase": "http://127.0.0.1:8001/api/v1",
+    "project": {
+      "id": "6a3ee407-14b4-4d71-8b40-0b5d18a01695",
+      "name": "第五阶段第三批故事Tab验收-20261129183140",
+      "scriptId": "b3e2bf23-414d-46a7-93aa-c748b828fe3b",
+      "sourceDocumentId": "832d7717-0115-4889-ae35-02a419d1a9ad",
+      "sourceVersionId": "17d827cc-dccb-4198-9037-6069fae61735",
+      "storyBibleId": "2360b4f1-0e79-4e67-aa91-6908ac3a11df",
+      "storyBibleVersionId": "0f9b0199-78b9-4750-8932-2883cbb9784d",
+      "characterBibleIds": [
+        "ae1bcf17-4d4f-446c-98f1-beef0029cc39",
+        "d8e873c5-7291-45b7-b178-43d1ceca605b"
+      ],
+      "relationshipId": "cfecbd98-2033-4151-91fa-7666c89faf73"
+    },
+    "results": [
+      {
+        "name": "story-source",
+        "activeTab": {
+          "key": "source",
+          "label": "源文与创意"
+        },
+        "clickedButton": "源文与创意",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-source"
+        },
+        "expectedRegions": [
+          {
+            "text": "新建源文",
+            "visible": true
+          },
+          {
+            "text": "源文版本",
+            "visible": true
+          },
+          {
+            "text": "段落锚点",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 1440,
+        "height": 900,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "scrollHeight": 1497,
+        "horizontalOverflow": false,
+        "screenshot": "story-source-1440x900.jpg",
+        "screenshotSha256": "A06DBB351FC246CB49624E946C9F9DCBD8BB6899746BE85E20E684D1E44EF776"
+      },
+      {
+        "name": "story-bible",
+        "activeTab": {
+          "key": "bible",
+          "label": "Story Bible"
+        },
+        "clickedButton": "Story Bible",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-bible"
+        },
+        "expectedRegions": [
+          {
+            "text": "故事前提",
+            "visible": true
+          },
+          {
+            "text": "保存新版本并激活",
+            "visible": true
+          },
+          {
+            "text": "版本历史",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 1440,
+        "height": 900,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "scrollHeight": 1567,
+        "horizontalOverflow": false,
+        "screenshot": "story-bible-1440x900.jpg",
+        "screenshotSha256": "7E2948BAB3AC41692733A113C7DD84F6780E784BB4C1C540047468E72FD1FE8C"
+      },
+      {
+        "name": "story-characters",
+        "activeTab": {
+          "key": "characters",
+          "label": "角色 Bible 与关系"
+        },
+        "clickedButton": "角色 Bible 与关系",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-characters"
+        },
+        "expectedRegions": [
+          {
+            "text": "创建 Character Bible",
+            "visible": true
+          },
+          {
+            "text": "角色版本",
+            "visible": true
+          },
+          {
+            "text": "角色关系",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 1440,
+        "height": 900,
+        "clientWidth": 1440,
+        "scrollWidth": 1440,
+        "scrollHeight": 2193,
+        "horizontalOverflow": false,
+        "screenshot": "story-characters-1440x900.jpg",
+        "screenshotSha256": "751ED40CA74B79FAFD37DD38789AC51D1E603979A2CBB158C9C5F3D0C30A59C5"
+      },
+      {
+        "name": "story-source",
+        "activeTab": {
+          "key": "source",
+          "label": "源文与创意"
+        },
+        "clickedButton": "源文与创意",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-source"
+        },
+        "expectedRegions": [
+          {
+            "text": "新建源文",
+            "visible": true
+          },
+          {
+            "text": "源文版本",
+            "visible": true
+          },
+          {
+            "text": "段落锚点",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 768,
+        "height": 1024,
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 2081,
+        "horizontalOverflow": false,
+        "screenshot": "story-source-768x1024.jpg",
+        "screenshotSha256": "E52C76F61CDBD551160414921E0AA048A6E0A30B7632C9BA8261898A935CA0D1"
+      },
+      {
+        "name": "story-bible",
+        "activeTab": {
+          "key": "bible",
+          "label": "Story Bible"
+        },
+        "clickedButton": "Story Bible",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-bible"
+        },
+        "expectedRegions": [
+          {
+            "text": "故事前提",
+            "visible": true
+          },
+          {
+            "text": "保存新版本并激活",
+            "visible": true
+          },
+          {
+            "text": "版本历史",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 768,
+        "height": 1024,
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 1838,
+        "horizontalOverflow": false,
+        "screenshot": "story-bible-768x1024.jpg",
+        "screenshotSha256": "1E32B8DCAE9A0D63E0C806C6B62CDCD69FBD6AF00E2BC9DFBB02689C924A609E"
+      },
+      {
+        "name": "story-characters",
+        "activeTab": {
+          "key": "characters",
+          "label": "角色 Bible 与关系"
+        },
+        "clickedButton": "角色 Bible 与关系",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-characters"
+        },
+        "expectedRegions": [
+          {
+            "text": "创建 Character Bible",
+            "visible": true
+          },
+          {
+            "text": "角色版本",
+            "visible": true
+          },
+          {
+            "text": "角色关系",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 768,
+        "height": 1024,
+        "clientWidth": 768,
+        "scrollWidth": 768,
+        "scrollHeight": 2539,
+        "horizontalOverflow": false,
+        "screenshot": "story-characters-768x1024.jpg",
+        "screenshotSha256": "F458239F7E3AD1907093669E86922D168CC29A61D55AB9B3BFBF0B2129304F79"
+      },
+      {
+        "name": "story-source",
+        "activeTab": {
+          "key": "source",
+          "label": "源文与创意"
+        },
+        "clickedButton": "源文与创意",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-source"
+        },
+        "expectedRegions": [
+          {
+            "text": "新建源文",
+            "visible": true
+          },
+          {
+            "text": "源文版本",
+            "visible": true
+          },
+          {
+            "text": "段落锚点",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 390,
+        "height": 844,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "scrollHeight": 2349,
+        "horizontalOverflow": false,
+        "screenshot": "story-source-390x844.jpg",
+        "screenshotSha256": "ACF425B563EC5882E41155E06356F107123ACD2D932F5E4A2BF26CF9AED23047"
+      },
+      {
+        "name": "story-bible",
+        "activeTab": {
+          "key": "bible",
+          "label": "Story Bible"
+        },
+        "clickedButton": "Story Bible",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-bible"
+        },
+        "expectedRegions": [
+          {
+            "text": "故事前提",
+            "visible": true
+          },
+          {
+            "text": "保存新版本并激活",
+            "visible": true
+          },
+          {
+            "text": "版本历史",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 390,
+        "height": 844,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "scrollHeight": 2333,
+        "horizontalOverflow": false,
+        "screenshot": "story-bible-390x844.jpg",
+        "screenshotSha256": "9E2C673B341C92930A52786534BC5850933E17BBBE92C9555D7443062B6FE663"
+      },
+      {
+        "name": "story-characters",
+        "activeTab": {
+          "key": "characters",
+          "label": "角色 Bible 与关系"
+        },
+        "clickedButton": "角色 Bible 与关系",
+        "activation": {
+          "ariaSelected": "true",
+          "tabIndex": "0",
+          "className": "active",
+          "activePanelId": "story-panel-characters"
+        },
+        "expectedRegions": [
+          {
+            "text": "创建 Character Bible",
+            "visible": true
+          },
+          {
+            "text": "角色版本",
+            "visible": true
+          },
+          {
+            "text": "角色关系",
+            "visible": true
+          }
+        ],
+        "scrollY": 0,
+        "width": 390,
+        "height": 844,
+        "clientWidth": 390,
+        "scrollWidth": 390,
+        "scrollHeight": 3398,
+        "horizontalOverflow": false,
+        "screenshot": "story-characters-390x844.jpg",
+        "screenshotSha256": "964237021A80F6E5BE849C8068EDD2F7528797E5CAFAF8A8DFDDB4C11B710E9E"
+      }
+    ],
+    "sha256ByViewport": {
+      "1440x900": [
+        "A06DBB351FC246CB49624E946C9F9DCBD8BB6899746BE85E20E684D1E44EF776",
+        "7E2948BAB3AC41692733A113C7DD84F6780E784BB4C1C540047468E72FD1FE8C",
+        "751ED40CA74B79FAFD37DD38789AC51D1E603979A2CBB158C9C5F3D0C30A59C5"
+      ],
+      "768x1024": [
+        "E52C76F61CDBD551160414921E0AA048A6E0A30B7632C9BA8261898A935CA0D1",
+        "1E32B8DCAE9A0D63E0C806C6B62CDCD69FBD6AF00E2BC9DFBB02689C924A609E",
+        "F458239F7E3AD1907093669E86922D168CC29A61D55AB9B3BFBF0B2129304F79"
+      ],
+      "390x844": [
+        "ACF425B563EC5882E41155E06356F107123ACD2D932F5E4A2BF26CF9AED23047",
+        "9E2C673B341C92930A52786534BC5850933E17BBBE92C9555D7443062B6FE663",
+        "964237021A80F6E5BE849C8068EDD2F7528797E5CAFAF8A8DFDDB4C11B710E9E"
+      ]
+    },
+    "sourceBibleCharactersAllDifferent": true,
+    "allNineScreenshotsUnique": true,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "networkFailures": []
+  },
+  "verifiedAt": "2026-11-29T18:31:49.371Z",
+  "verificationPassed": true
+}

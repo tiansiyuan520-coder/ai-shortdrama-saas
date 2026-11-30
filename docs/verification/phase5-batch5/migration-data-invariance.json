@@ -1,0 +1,26 @@
+{
+  "verifiedAt": "2026-11-30T05:28:00+08:00",
+  "developmentDatabase": "ai_shortdrama",
+  "beforeRevision": "20261130_0014",
+  "afterRevision": "20261130_0015",
+  "backup": {
+    "path": ".codex-local/phase5-batch5-dev-before-0015.dump",
+    "format": "pg_dump custom",
+    "bytes": 6071870,
+    "restoredComparisonDatabase": "ai_shortdrama_batch5_before_test",
+    "migrationReplayDatabase": "ai_shortdrama_batch5_migration_test"
+  },
+  "comparison": {
+    "method": "The development backup was restored into a separate review database and upgraded only through 0015; per-table row count plus SHA-256 over sorted PostgreSQL row_to_json text was compared against the unmodified restored 0014 snapshot.",
+    "tablesCompared": 109,
+    "mismatches": 0,
+    "addedTables": 22,
+    "totalSqlAlchemyTables": 131
+  },
+  "migrationValidation": {
+    "freshUpgrade": true,
+    "downgradeTo": "20261130_0014",
+    "reUpgrade": true,
+    "alembicCheck": "No new upgrade operations detected"
+  }
+}

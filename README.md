@@ -21,6 +21,14 @@
 - 10 个真实 Tool Manifest，包括业务读取、剧本/分集/角色写入和 Canvas Command 引用节点。
 - 最小出站 MCP Client：工具发现、调用、超时和断开由独立 Worker 处理，结果按不可信内容返回。
 - Agent SSE 事件、深色 Agent 工作区和 AI 运行中心。
+- 第五阶段第二批 ProjectProductionProfile、Production Task/Attempt/Event、幂等与 lease 骨架。
+- 第五阶段第三批 SourceDocument/SourceVersion、Story Bible、Character Bible/Relationship、Episode Outline 和 Structured Script。
+- 第五阶段第四批 A AssetVersion、类型版本详情、Alias、Media Binding、Variant、CharacterState/Outfit 和旧资产兼容。
+- 第五阶段第四批 B 真人表演/造型/场景/机位/笔记、2D Style Bible/角色设计/三视图/表情动作/服装/场景道具/Timeline 和动态漫 Panel。
+- 第五阶段第五批戏剧 Scene、StoryEvent/知情状态、Shot、Storyboard 和 MotionComicSequence 编排。
+- 第五阶段第六批 PromptVersion、ReviewDecision/独立锁、ContinuityIssue、Artifact/Basis 和两层以上 stale 传播。
+- 第五阶段第七批独立 `production-worker`、四类真实非媒体 Executor、PostgreSQL claim/lease/heartbeat/timeout/cancel/retry/checkpoint。
+- 项目级制作任务工作台、依赖/blocker、可恢复 Event SSE 和只读 Canvas Task 投影。
 - PostgreSQL 业务事实源、Alembic 双向迁移、统一错误和 OpenAPI。
 - 本地 Storage Adapter 持久卷；可替换为未来 S3 兼容对象存储。
 
@@ -86,6 +94,10 @@ uv run python -m app.agent.worker
 # 终端 3：前端
 Set-Location frontend
 pnpm dev --host 127.0.0.1
+
+# 终端 4：Production Task Worker
+Set-Location ../backend
+uv run python -m app.production_worker
 ```
 
 Windows 详细步骤见 [Windows 本地开发指南](docs/Windows本地开发指南.md)。
@@ -119,6 +131,7 @@ $env:AGENT_THINKING_ENABLED="false"
 - [数据库设计](docs/数据库设计.md)
 - [API 接口规范](docs/API接口规范.md)
 - [开发进度](docs/开发进度.md)
+- [第五阶段开发总进度与任务追踪](docs/第五阶段开发进度与任务追踪.md)
 - [工作日志](docs/工作日志.md)
 - [开发决策记录](docs/开发决策记录.md)
 - [开源组件实际采用清单](docs/开源组件实际采用清单.md)
@@ -172,12 +185,42 @@ V1 工作区第一轮产品化前端已完成五组项目导航、当前集与�
 
 第五阶段审计通过 [PR #8](https://github.com/tiansiyuan520-coder/ai-shortdrama-saas/pull/8) 普通 merge commit `d2295165e40549b3a3fd7137f6e72cd90e42da26` 合并到 `main`。审计提交为 `04e2d535a4d41dd54283e341c8c41576545069d8`；PR CI run `46282253760` 和合并后 `main` CI run `46282380101` 的 Frontend、Backend、Compose configuration 三个 job 均成功。阶段分支保留。本 PR 只含文档，未修改业务代码、数据库、迁移、CI、Compose 或依赖。
 
+第五阶段第二批已在 `phase5/production-foundation` 完成数据底座及负责人复审修复：ProjectProductionProfile、内容模式兼容、版本摘要工具、Production Task/Attempt/Dependency/Event、Agent Run/Task Link、Task lease/claim 骨架、泛型 target 白名单和项目作用域收紧。新增迁移 `20261130_0006`、`20261130_0007`、`20261130_0008`，当前 head 为 `20261130_0008`。普通 HTTP Task 固定服务端 `USER + QUEUED`；Profile null、RUNNING Attempt 取消和同组织/同项目复合约束已完成重新验收。本批未开放任务页面，不包含 Outbox、DBOS、媒体、ComfyUI/GPU、真实模型调用或第三批业务，负责人复核通过，等待第五阶段末统一推送。
+
+第五阶段第三批已完成故事、源文与结构化剧本底座：IDEA/纯文本/Markdown SourceVersion 与 Anchor、Story Bible、Character Bible、Character Relationship、Episode Outline、Legacy Script 与 Structured Script 不可变版本，以及对应真实 CRUD 页面。新增迁移 `20261130_0009`、`20261130_0010`。本批未调用真实模型。
+
+第五阶段第四批 A 已完成版本化资产与连续性核心：统一 AssetVersion 和 Character/Scene/Prop 类型版本详情、Alias、版本媒体绑定、Variant、CharacterState/Outfit、旧资产 API/页面兼容和资产详情页。新增迁移 `20261130_0011`、`20261130_0012`、`20261130_0013`。
+
+第五阶段第四批 B 已完成真人/2D 动漫专业资产体系：LIVE_ACTION 角色表演、服装、场景制作、Camera Setup、表演笔记和专业媒体引用；ANIME_2D Style Bible、角色设计、三视图、表情、姿势、动作/关键帧、服装、场景层、道具、Timeline/Track/Event；MOTION_COMIC Panel 设计资料。新增迁移 `20261130_0014`。
+
+第五阶段第五批已完成戏剧 Scene、StoryEvent/知情状态、Shot、Storyboard 和 MotionComicSequence：复用 StructuredScript/ScriptLine、AssetVersion/Variant/CharacterState、第四批 MotionComicPanel 与真实媒体；新增迁移 `20261130_0015`，当前 head 为 `20261130_0015`。22 张新表使用稳定父对象 + 不可变版本、项目/分集复合约束、完整排序集合和数据库不可变触发器。前端新增“分镜工作台”。本批未实现 Prompt/Review/Artifact/stale、Task Worker、Agent Tool、导出、真实生成、ComfyUI/GPU、FFmpeg、3D 或计费。
+
+第五阶段第六批已完成 PromptVersion、服务端摘要审核、独立版本锁、ContinuityIssue、Artifact/Basis 和多层 stale 传播；新增迁移 `20261130_0016`，当前 head 为 `20261130_0016`。17 张新表使用稳定对象 current、不可变版本/证据/事件和数据库审核/锁校验触发器；StructuredScript/Asset/Variant/State/Outfit/Scene/Shot/Storyboard/Prompt/Artifact 的锁定内容统一返回 `409 CONTENT_LOCKED`。前端新增“制作审核”工作台。真实 PostgreSQL 全量测试 `70 passed`，OpenAPI 207 paths / 318 operations；真实 Chrome 验证四层 STALE、幂等传播、受控恢复 CURRENT、锁和 Issue 持久化。本批未进入 Task Worker、Agent Tool、导出或真实生成。
+
+第五阶段第七批已完成独立 `production-worker`、四类真实非媒体 Executor、PostgreSQL claim/lease/heartbeat/timeout/cancel/retry/checkpoint、依赖与 blocker、项目任务 API/UI、可恢复 SSE 和只读 Canvas Task 投影；新增迁移 `20261130_0017`，当前 head 为 `20261130_0017`，新增 `production_task_blockers`、`production_task_checkpoints` 并补齐 Task 运行限制/摘要字段。真实 PostgreSQL 全量测试 `74 passed`，前端 27 tests / 174 modules，OpenAPI 215 paths / 327 operations；真实 Chrome 19 张证据截图覆盖 RUNNING、BLOCKED、SUCCEEDED、CANCELLED、retry 和 Canvas 投影。本批不包含 Agent 生产 Tool、导出或真实媒体生成。
+
+第五阶段第八批已完成四个工作模式、受控 Agent 生产 Tool、真实审批与业务链接、动态漫 Panel/Sequence 最小 Tool、3D 不可用门禁，以及真人/2D 动漫两个非媒体单集纵切。Tool Registry 共 20 个 Tool；所有写 Tool 强制人工审批和服务端项目 Scope，副作用只经既有 Application Use Case。新增迁移 `20261130_0018` 至 `20261130_0020`，当前 head 为 `20261130_0020`：新增 Session 上下文和 Invocation 业务链接，扩展 `MOTION_SEQUENCE` 链接类型，并将业务链接复合外键绑定到同组织/项目 Agent Run。真实 DeepSeek `deepseek-flash` 完成 LIVE_ACTION `78,410/5,188` Token、6 次审批、15 条业务链接和 3 个成功后端 Task；ANIME_2D 完成 `93,173/6,348` Token、7 次审批、19 条业务链接和 3 个成功后端 Task。ANIME_3D 真实模型正确拒绝写 Tool，业务链接为 0。真实 PostgreSQL/Valkey 全量测试 `79 passed`，前端 27 tests / 174 modules，OpenAPI 216 paths / 328 operations；12 张三档截图哈希全部唯一，Chrome/Chromium/Edge 进程 0，`5174/8001` 无监听。本批不包含真实媒体生成、3D 生产、导出、计费或第九批能力。
+
+第五阶段第九批已完成版本化项目导出与最终硬化：稳定 Export、不可变 Version、有序 Item、规范 manifest、真实 ZIP、MediaStoragePort 持久化、CRC/hash/路径/大小/压缩比复验、manifest/ZIP 下载、版本激活、并发幂等和媒体删除保护。新增迁移 `20261130_0021`，当前 Alembic head 为 `20261130_0021`；SQLAlchemy metadata 155 张表。真实 PostgreSQL 完成 1,000 项导出，ZIP 1,001 个条目（含 manifest），门槛内完成并记录耗时、峰值内存和 SHA-256；全部迁移在空库执行 `upgrade head → downgrade base → upgrade head`，开发备份回放 152 张既有表、51,394 行 mismatch 0。真实 Chrome 三档完成创建、完整性验证、manifest/ZIP 下载和刷新恢复，9 张截图哈希全部唯一。真实 PostgreSQL/Valkey 全量 `83 passed`，前端 27 tests / 179 modules，OpenAPI 225 paths / 339 operations；Compose 六服务健康，Agent Worker 与 production-worker 保持运行，浏览器进程 0，`5174/8001` 无监听。阶段分支仍不 commit、push、PR 或合并，等待总控最终复核。
+
 ### 第五阶段文档
 
 - [第五阶段生产引擎审计与架构设计报告](docs/第五阶段生产引擎审计与架构设计报告.md)
 - [第五阶段生产引擎数据模型与迁移设计](docs/第五阶段生产引擎数据模型与迁移设计.md)
 - [第五阶段生产引擎分批实施计划](docs/第五阶段生产引擎分批实施计划.md)
 - [第五阶段待负责人确认问题](docs/第五阶段待负责人确认问题.md)
+- [第五阶段第二批数据底座与契约执行报告](docs/第五阶段第二批数据底座与契约执行报告.md)
+- [第五阶段第三批故事源文与结构化剧本执行报告](docs/第五阶段第三批故事源文与结构化剧本执行报告.md)
+- [第五阶段第四批 A 版本化资产与连续性核心执行报告](docs/第五阶段第四批A版本化资产与连续性核心执行报告.md)
+- [第五阶段第四批 B 真人 2D 动漫专业资产体系执行报告](docs/第五阶段第四批B真人2D动漫专业资产体系执行报告.md)
+- [第五阶段第五批场景事件镜头分镜执行报告](docs/第五阶段第五批场景事件镜头分镜执行报告.md)
+- [第五阶段第六批 Prompt 审核失效传播执行报告](docs/第五阶段第六批Prompt审核失效传播执行报告.md)
+- [第五阶段第七批 Task Worker 与任务工作台执行报告](docs/第五阶段第七批TaskWorker与任务工作台执行报告.md)
+- [第五阶段第八批 Agent Tool 与单集纵切执行报告](docs/第五阶段第八批AgentTool与单集纵切执行报告.md)
+- [第五阶段第九批导出硬化与封板执行报告](docs/第五阶段第九批导出硬化与封板执行报告.md)
+- [第五阶段生产引擎最终验收报告](docs/第五阶段生产引擎最终验收报告.md)
+- [第五阶段生产引擎最终能力与限制](docs/第五阶段生产引擎最终能力与限制.md)
+- [第五阶段开发总进度与任务追踪](docs/第五阶段开发进度与任务追踪.md)
 
 ## 安全原则
 

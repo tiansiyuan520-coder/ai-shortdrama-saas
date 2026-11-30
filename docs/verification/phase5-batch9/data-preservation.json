@@ -1,0 +1,16 @@
+{
+  "source_dump": ".codex-local/phase5-batch9-dev-before-0021.dump",
+  "replay_database": "ai_shortdrama_batch9_replay_0021",
+  "before_version": "20261130_0020",
+  "after_version": "20261130_0021",
+  "existing_table_count": 152,
+  "existing_total_rows": 51394,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "new_tables": [
+    "production_export_items",
+    "production_export_versions",
+    "production_exports"
+  ],
+  "before_aggregate_sha256": "FDD5983D53FF3A6EEA16FB12CC1F63C16C64B39E4613C5A84FC706A11C97D26A"
+}

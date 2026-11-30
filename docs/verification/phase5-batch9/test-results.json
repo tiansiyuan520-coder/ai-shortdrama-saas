@@ -1,0 +1,123 @@
+{
+  "verifiedAt": "2026-11-30T14:08:00+08:00",
+  "branch": "phase5/production-foundation",
+  "head": "31ebeb3c3e574795961f1a7328e02a8348c6e5b0",
+  "alembicHead": "20261130_0021",
+  "backend": {
+    "ruffFormatFiles": 163,
+    "ruffCheck": "passed",
+    "pytest": "83 passed in 70.47s",
+    "database": "PostgreSQL",
+    "cache": "Valkey",
+    "modelCredentialsDuringTests": "disabled"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "9 files / 27 tests passed",
+    "build": "passed / 179 modules transformed"
+  },
+  "openapi": {
+    "paths": 225,
+    "operations": 339
+  },
+  "browser": {
+    "passed": true,
+    "screenshots": 9,
+    "uniqueHashes": 9,
+    "exportDigest": "353df825a51dfb13987d32e071c3745409f80a1fd4b3ddcd39b5e2c15ffcf67f",
+    "manifestSha256": "BB12D5ADDCB1792B4A89D57DBC0F39C702D696F6739594CAD23778994C50C91C",
+    "packageDownloadSha256": "353DF825A51DFB13987D32E071C3745409F80A1FD4B3DDCD39B5E2C15FFCF67F",
+    "screenshotMetadata": [
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-created-desktop.png",
+        "bytes": 151641,
+        "width": 1440,
+        "height": 900,
+        "sha256": "DD572180A39D73F57784C086F3F91DF1E284FBE6B907B0900654AC72C7A0913A"
+      },
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-created-tablet.png",
+        "bytes": 74712,
+        "width": 768,
+        "height": 1024,
+        "sha256": "6B1C3B2549AC465A928EC157F01CE1DDC5C350C42AF86C26DB2D775045FC29E7"
+      },
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-created-mobile.png",
+        "bytes": 46547,
+        "width": 390,
+        "height": 844,
+        "sha256": "4F6F6D8060900450053E9D8501AB659240C600162102FE573D640F80498F8B93"
+      },
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-verified-desktop.png",
+        "bytes": 125117,
+        "width": 1440,
+        "height": 900,
+        "sha256": "B122B26CD1AE3FDA2E50D024D520E9FBE3EEFC39CB5F07A7F06397503C66B5D0"
+      },
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-verified-tablet.png",
+        "bytes": 77534,
+        "width": 768,
+        "height": 1024,
+        "sha256": "6962293FF7F72019FA17AA535D780FE6ED6F2444AA001527468EE0A57FC82301"
+      },
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-verified-mobile.png",
+        "bytes": 43451,
+        "width": 390,
+        "height": 844,
+        "sha256": "0AB40A2C750C954B690B966F71FE7AFE770F537043C00A18BED7E4CC8EA0307A"
+      },
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-refreshed-desktop.png",
+        "bytes": 133306,
+        "width": 1440,
+        "height": 900,
+        "sha256": "6FD8358B826A69FECF385CC11C8D60A42CCFB8867F289E3ABB04105E1124C788"
+      },
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-refreshed-tablet.png",
+        "bytes": 74719,
+        "width": 768,
+        "height": 1024,
+        "sha256": "224214F5C55427B67604F5B0CF685B1774CF0AAB67F788FF6AF87C76BF214EFD"
+      },
+      {
+        "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch9\\batch9-refreshed-mobile.png",
+        "bytes": 44518,
+        "width": 390,
+        "height": 844,
+        "sha256": "E49C6964C397B03FE8CC6E908D7C0F49A4F74D57CE28AEEF3EE63B2F6211716A"
+      }
+    ],
+    "cleanup": {
+      "projectSoftDeleted": true,
+      "testChromeProcesses": 0,
+      "temporary5174Free": true,
+      "temporary8001Free": true,
+      "composeRetained": true,
+      "browserProcessCount": 0
+    }
+  },
+  "performance": {
+    "source": "tests/test_exports_integration.py::test_export_thousand_items_performance_gate",
+    "realPostgres": true,
+    "items": 1000,
+    "zipEntries": 1001,
+    "elapsedSeconds": 8.262,
+    "peakBytes": 13001127,
+    "packageBytes": 800542,
+    "packageSha256": "829CBCD4B4BD4A7CD9B6A43BFB707AE9D0BA2AF58D204A278C6D2C10461F171E",
+    "crcValid": true,
+    "manifestExact": true,
+    "allHashesValid": true,
+    "thresholds": {
+      "seconds": 30,
+      "peakBytes": 134217728
+    },
+    "passed": true
+  }
+}

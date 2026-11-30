@@ -1,0 +1,22 @@
+{
+  "passed": false,
+  "providerFailure": "UsageLimitExceeded",
+  "runId": "a1c2cf2d-0f93-4a1f-baca-f4d466916f39",
+  "inputTokens": 93335,
+  "outputTokens": 5034,
+  "approvalCount": 6,
+  "businessLinkCount": 15,
+  "elapsedMs": 84291,
+  "modelStepMs": 27466,
+  "observedAt": "2026-11-30T05:17:53.718851+00:00",
+  "pageError": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.agent-result-head .ui-badge').filter({ hasText: '已完成' }).first() to be visible\u001b[22m\n\n    at D:\\AI短剧平台\\.codex-local\\verify-phase5-batch8-browser.mjs:309:6",
+  "cleanup": {
+    "projectSoftDeleted": true,
+    "testChromeProcesses": 0,
+    "existingUserChromeProcesses": 14,
+    "temporary5174Free": true,
+    "temporary8001Free": true,
+    "composeRetained": true
+  },
+  "note": "真实 DeepSeek 调用在第八批已完成 6 次审批和业务写入后返回 UsageLimitExceeded；界面未伪造完成，Worker 明确终止 Run。"
+}

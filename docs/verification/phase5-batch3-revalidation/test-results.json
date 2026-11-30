@@ -1,0 +1,73 @@
+{
+  "batch": "phase5-batch3-blocker-revalidation",
+  "branch": "phase5/production-foundation",
+  "baseline_sha": "31ebeb3c3e574795961f1a7328e02a8348c6e5b0",
+  "alembic_head": "20261130_0010",
+  "single_test_runs": [
+    {"run": 1, "result": "passed", "count": "1 passed", "duration": "0.86s"},
+    {"run": 2, "result": "passed", "count": "1 passed", "duration": "0.86s"},
+    {"run": 3, "result": "passed", "count": "1 passed", "duration": "1.05s"}
+  ],
+  "full_suite_runs": [
+    {"run": 1, "result": "passed", "count": "60 passed", "duration": "26.82s"},
+    {"run": 2, "result": "passed", "count": "60 passed", "duration": "24.26s"},
+    {"run": 3, "result": "passed", "count": "60 passed", "duration": "26.94s"}
+  ],
+  "backend": {
+    "ruff": "passed",
+    "format_check": "passed",
+    "formatted_files": 112,
+    "test_database": "ai_shortdrama_test",
+    "business_database": "ai_shortdrama",
+    "model_credentials": "disabled"
+  },
+  "scope": {
+    "soft_delete_entries": 21,
+    "soft_delete_all_project_not_found": true,
+    "versions_unchanged_after_soft_delete": true,
+    "current_pointers_unchanged_after_soft_delete": true,
+    "legacy_current_episode_script": "passed",
+    "legacy_cross_episode": "rejected_422",
+    "legacy_cross_project": "rejected_404",
+    "plain_text_requires_legacy": "rejected_422",
+    "invalid_revision": "rejected_422",
+    "structured_without_legacy": "passed",
+    "outline_current_episode": "passed",
+    "outline_cross_episode": "rejected_422",
+    "outline_cross_project": "rejected_404",
+    "outline_concurrency": "one_ok_one_overlap"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "9 files / 27 tests passed",
+    "build": "passed",
+    "modules": 154
+  },
+  "browser": {
+    "viewports": ["1440x900", "768x1024", "390x844"],
+    "page_checks": 24,
+    "screenshots": 24,
+    "screenshot_dimension_mismatches": 0,
+    "horizontal_overflows": 0,
+    "loading_states": 0,
+    "progressbars": 0,
+    "console_errors": 0,
+    "page_errors": 0,
+    "task_center_enabled_checks": 0,
+    "story_tab_evidence_repair": {
+      "verified_at": "2026-11-30T02:32:00+08:00",
+      "script": ".codex-local/verify-phase5-batch3-story-tabs.mjs",
+      "checks": 9,
+      "screenshots": 9,
+      "clicked_tab_assertions": 9,
+      "aria_selected_assertions": 9,
+      "expected_region_assertions": 27,
+      "screenshot_sha256_unique_per_viewport": true,
+      "all_nine_screenshot_sha256_unique": true,
+      "console_errors": 0,
+      "page_errors": 0,
+      "network_failures": 0
+    }
+  }
+}

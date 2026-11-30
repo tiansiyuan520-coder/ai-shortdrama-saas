@@ -1,0 +1,26 @@
+{
+  "services": {
+    "frontend": "healthy",
+    "backend": "healthy",
+    "postgres": "healthy",
+    "redis": "healthy",
+    "agent-worker": "healthy",
+    "production-worker": "healthy"
+  },
+  "backendReady": {
+    "httpStatus": 200,
+    "database": "up",
+    "cache": "up"
+  },
+  "frontendRootHttpStatus": 200,
+  "productionWorkerLog": "production worker started",
+  "productionWorkerRestart": {
+    "command": "docker compose restart production-worker",
+    "recoveredHealth": "healthy"
+  },
+  "ports": {
+    "5174": "free",
+    "8001": "free"
+  },
+  "browserProcessCount": 0
+}

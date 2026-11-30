@@ -7,10 +7,21 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.application.common import get_media_or_404, get_project_or_404, utcnow
 from app.core.errors import ApiError
 from app.infrastructure.database_models import (
+    AssetMediaBinding,
     AssetMediaLink,
     EpisodeMediaLink,
     MediaAsset,
     Project,
+)
+from app.infrastructure.production_export_models import (
+    ProductionExportItem,
+    ProductionExportVersion,
+)
+from app.infrastructure.production_storyboard_models import StoryboardPanelMediaRef
+from app.infrastructure.professional_models import (
+    AnimationEvent,
+    AnimeMediaBinding,
+    LiveActionMediaBinding,
 )
 from app.infrastructure.storage import MediaStoragePort
 from app.schemas.studio import MediaKind, MediaRead, MediaUpdate
@@ -159,6 +170,28 @@ async def update_media(session: AsyncSession, media_id: UUID, payload: MediaUpda
 
 async def delete_media(session: AsyncSession, media_id: UUID) -> str:
     media = await get_media_or_404(session, media_id)
+    await get_project_or_404(session, media.project_id)
+    in_use_checks = (
+        select(AssetMediaBinding.id).where(AssetMediaBinding.media_id == media.id).limit(1),
+        select(LiveActionMediaBinding.id)
+        .where(LiveActionMediaBinding.media_id == media.id)
+        .limit(1),
+        select(AnimeMediaBinding.id).where(AnimeMediaBinding.media_id == media.id).limit(1),
+        select(AnimationEvent.id).where(AnimationEvent.media_id == media.id).limit(1),
+        select(StoryboardPanelMediaRef.id)
+        .where(StoryboardPanelMediaRef.media_id == media.id)
+        .limit(1),
+        select(ProductionExportItem.id).where(ProductionExportItem.media_id == media.id).limit(1),
+        select(ProductionExportVersion.id)
+        .where(ProductionExportVersion.zip_media_id == media.id)
+        .limit(1),
+    )
+    if any([await session.scalar(statement) for statement in in_use_checks]):
+        raise ApiError(
+            409,
+            "MEDIA_IN_USE",
+            "素材已被不可变资产或专业制作版本引用，不能删除",
+        )
     key = media.storage_key
     await session.execute(
         update(Project).where(Project.cover_media_id == media.id).values(cover_media_id=None)

@@ -1,8 +1,19 @@
 import { request } from "../../shared/api/client";
 import type {
   AssetInput,
+  AssetAlias,
+  AssetMediaBinding,
   AssetStatus,
   AssetType,
+  AssetVariant,
+  AssetVariantType,
+  AssetVariantVersion,
+  AssetVersion,
+  CharacterOutfit,
+  CharacterOutfitVersion,
+  CharacterState,
+  CharacterStateOutfitLink,
+  CharacterStateVersion,
   Episode,
   EpisodeAssetLink,
   EpisodeMediaLink,
@@ -141,6 +152,7 @@ export const studioApi = {
 
   listAssets: (projectId: string, assetType: AssetType) =>
     request<ListResponse<StudioAsset>>(`/projects/${projectId}/assets?asset_type=${assetType}`),
+  getAsset: (assetId: string) => request<StudioAsset>(`/assets/${assetId}`),
   createAsset: (projectId: string, payload: AssetInput) =>
     request<StudioAsset>(`/projects/${projectId}/assets`, {
       method: "POST",
@@ -164,6 +176,290 @@ export const studioApi = {
     request<void>(`/assets/${assetId}/media/${mediaId}?role=${encodeURIComponent(role)}`, {
       method: "DELETE",
     }),
+  listAssetVersions: (assetId: string, projectId: string) =>
+    request<ListResponse<AssetVersion>>(
+      `/assets/${assetId}/versions?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  createAssetVersion: (
+    assetId: string,
+    projectId: string,
+    payload: {
+      display_name?: string;
+      summary?: string;
+      description?: string;
+      alias_summary?: string;
+      status?: AssetStatus;
+      character?: Partial<Record<string, string>>;
+      scene?: Partial<Record<string, string>>;
+      prop?: Partial<Record<string, string>>;
+      make_current: boolean;
+      base_revision: number;
+      expected_current_version_id: string | null;
+    },
+  ) =>
+    request<AssetVersion>(
+      `/assets/${assetId}/versions?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    ),
+  activateAssetVersion: (
+    versionId: string,
+    projectId: string,
+    baseRevision: number,
+    expectedCurrentVersionId: string | null,
+  ) =>
+    request<AssetVersion>(
+      `/asset-versions/${versionId}/activate?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          base_revision: baseRevision,
+          expected_current_version_id: expectedCurrentVersionId,
+        }),
+      },
+    ),
+  listAssetAliases: (assetId: string, projectId: string) =>
+    request<AssetAlias[]>(`/assets/${assetId}/aliases?project_id=${encodeURIComponent(projectId)}`),
+  previewAssetAliases: (assetId: string, projectId: string) =>
+    request<{ legacy_aliases: string; candidates: string[]; note: string }>(
+      `/assets/${assetId}/aliases/import-preview?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  createAssetAlias: (assetId: string, projectId: string, alias: string) =>
+    request<AssetAlias>(`/assets/${assetId}/aliases?project_id=${encodeURIComponent(projectId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ alias, locale: "zh-CN", source: "USER" }),
+    }),
+  deleteAssetAlias: (assetId: string, aliasId: string, projectId: string) =>
+    request<void>(
+      `/assets/${assetId}/aliases/${aliasId}?project_id=${encodeURIComponent(projectId)}`,
+      { method: "DELETE" },
+    ),
+  listAssetVersionMedia: (versionId: string, projectId: string) =>
+    request<AssetMediaBinding[]>(
+      `/asset-versions/${versionId}/media?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  addAssetVersionMedia: (
+    versionId: string,
+    projectId: string,
+    mediaId: string,
+    role = "REFERENCE",
+  ) =>
+    request<AssetMediaBinding>(
+      `/asset-versions/${versionId}/media?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ media_id: mediaId, role, ordinal: 0 }),
+      },
+    ),
+  deleteAssetVersionMedia: (versionId: string, bindingId: string, projectId: string) =>
+    request<void>(
+      `/asset-versions/${versionId}/media/${bindingId}?project_id=${encodeURIComponent(projectId)}`,
+      { method: "DELETE" },
+    ),
+  listAssetVariants: (assetId: string, projectId: string) =>
+    request<ListResponse<AssetVariant>>(
+      `/assets/${assetId}/variants?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  createAssetVariant: (
+    assetId: string,
+    projectId: string,
+    payload: { variant_type: AssetVariantType; name: string },
+  ) =>
+    request<AssetVariant>(
+      `/assets/${assetId}/variants?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    ),
+  getAssetVariant: (variantId: string, projectId: string) =>
+    request<AssetVariant>(
+      `/asset-variants/${variantId}?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  listAssetVariantVersions: (variantId: string, projectId: string) =>
+    request<AssetVariantVersion[]>(
+      `/asset-variants/${variantId}/versions?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  createAssetVariantVersion: (
+    variantId: string,
+    projectId: string,
+    payload: {
+      display_name: string;
+      description: string;
+      attributes: Record<string, unknown>;
+      attributes_schema_version: number;
+      make_current: boolean;
+      base_revision: number;
+      expected_current_version_id: string | null;
+      source_asset_version_id?: string | null;
+    },
+  ) =>
+    request<AssetVariantVersion>(
+      `/asset-variants/${variantId}/versions?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    ),
+  activateAssetVariantVersion: (
+    versionId: string,
+    projectId: string,
+    baseRevision: number,
+    expectedCurrentVersionId: string | null,
+  ) =>
+    request<AssetVariantVersion>(
+      `/asset-variant-versions/${versionId}/activate?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          base_revision: baseRevision,
+          expected_current_version_id: expectedCurrentVersionId,
+        }),
+      },
+    ),
+  listAssetVariantVersionMedia: (versionId: string, projectId: string) =>
+    request<AssetMediaBinding[]>(
+      `/asset-variant-versions/${versionId}/media?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  addAssetVariantVersionMedia: (
+    versionId: string,
+    projectId: string,
+    mediaId: string,
+    role = "REFERENCE",
+  ) =>
+    request<AssetMediaBinding>(
+      `/asset-variant-versions/${versionId}/media?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ media_id: mediaId, role, ordinal: 0 }),
+      },
+    ),
+  deleteAssetVariantVersionMedia: (versionId: string, bindingId: string, projectId: string) =>
+    request<void>(
+      `/asset-variant-versions/${versionId}/media/${bindingId}?project_id=${encodeURIComponent(projectId)}`,
+      { method: "DELETE" },
+    ),
+  listCharacterStates: (assetId: string, projectId: string) =>
+    request<ListResponse<CharacterState>>(
+      `/assets/${assetId}/states?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  createCharacterState: (assetId: string, projectId: string, name: string) =>
+    request<CharacterState>(
+      `/assets/${assetId}/states?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      },
+    ),
+  listCharacterStateVersions: (stateId: string, projectId: string) =>
+    request<CharacterStateVersion[]>(
+      `/character-states/${stateId}/versions?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  createCharacterStateVersion: (
+    stateId: string,
+    projectId: string,
+    payload: Record<string, unknown>,
+  ) =>
+    request<CharacterStateVersion>(
+      `/character-states/${stateId}/versions?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    ),
+  activateCharacterStateVersion: (
+    versionId: string,
+    projectId: string,
+    baseRevision: number,
+    expectedCurrentVersionId: string | null,
+  ) =>
+    request<CharacterStateVersion>(
+      `/character-state-versions/${versionId}/activate?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          base_revision: baseRevision,
+          expected_current_version_id: expectedCurrentVersionId,
+        }),
+      },
+    ),
+  listCharacterOutfits: (assetId: string, projectId: string) =>
+    request<ListResponse<CharacterOutfit>>(
+      `/assets/${assetId}/outfits?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  createCharacterOutfit: (assetId: string, projectId: string, name: string) =>
+    request<CharacterOutfit>(
+      `/assets/${assetId}/outfits?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      },
+    ),
+  listCharacterOutfitVersions: (outfitId: string, projectId: string) =>
+    request<CharacterOutfitVersion[]>(
+      `/character-outfits/${outfitId}/versions?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  createCharacterOutfitVersion: (
+    outfitId: string,
+    projectId: string,
+    payload: Record<string, unknown>,
+  ) =>
+    request<CharacterOutfitVersion>(
+      `/character-outfits/${outfitId}/versions?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+    ),
+  activateCharacterOutfitVersion: (
+    versionId: string,
+    projectId: string,
+    baseRevision: number,
+    expectedCurrentVersionId: string | null,
+  ) =>
+    request<CharacterOutfitVersion>(
+      `/character-outfit-versions/${versionId}/activate?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          base_revision: baseRevision,
+          expected_current_version_id: expectedCurrentVersionId,
+        }),
+      },
+    ),
+  listCharacterStateOutfits: (stateVersionId: string, projectId: string) =>
+    request<CharacterStateOutfitLink[]>(
+      `/character-state-versions/${stateVersionId}/outfits?project_id=${encodeURIComponent(projectId)}`,
+    ),
+  linkCharacterStateOutfit: (stateVersionId: string, projectId: string, outfitVersionId: string) =>
+    request<CharacterStateOutfitLink>(
+      `/character-state-versions/${stateVersionId}/outfits?project_id=${encodeURIComponent(projectId)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          character_outfit_version_id: outfitVersionId,
+          role: "PRIMARY",
+          ordinal: 0,
+        }),
+      },
+    ),
 
   listMedia: (projectId: string, mediaKind?: MediaKind) =>
     request<ListResponse<MediaAsset>>(

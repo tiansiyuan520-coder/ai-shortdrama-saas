@@ -8,8 +8,14 @@ from uuid import UUID
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.agent_business_links import (
+    list_run_business_links,
+    list_session_contexts,
+    persist_session_contexts,
+)
 from app.application.agent_tools import ToolRegistry
 from app.application.common import get_project_or_404, utcnow
+from app.application.production_profiles import get_profile
 from app.core.config import Settings
 from app.core.errors import ApiError
 from app.domain.agent_profiles import PROFILES
@@ -31,6 +37,8 @@ from app.infrastructure.database_models import (
 from app.schemas.agent import (
     AgentApprovalDecision,
     AgentApprovalRead,
+    AgentBusinessLinkRead,
+    AgentContextRead,
     AgentMcpConnectionRead,
     AgentMcpTestRead,
     AgentMessageCreate,
@@ -52,8 +60,34 @@ def _content_digest(content: str) -> str:
     return sha256(content.encode("utf-8")).hexdigest()
 
 
-def _session_dto(session: AgentSession) -> AgentSessionRead:
-    return AgentSessionRead.model_validate(session)
+async def session_dto(
+    session: AsyncSession,
+    agent_session: AgentSession,
+    *,
+    context: list[AgentContextRead] | None = None,
+) -> AgentSessionRead:
+    return AgentSessionRead(
+        id=agent_session.id,
+        project_id=agent_session.project_id,
+        user_ref=agent_session.user_ref,
+        profile_slug=agent_session.profile_slug,
+        title=agent_session.title,
+        status=agent_session.status,
+        model_policy=agent_session.model_policy,
+        tool_scope_snapshot=agent_session.tool_scope_snapshot,
+        skill_allowlist=agent_session.skill_allowlist,
+        budget_limit_tokens=agent_session.budget_limit_tokens,
+        production_type=agent_session.production_type,
+        generation_route=agent_session.generation_route,
+        capability_status=agent_session.capability_status,
+        context=(
+            context
+            if context is not None
+            else await list_session_contexts(session, agent_session.id)
+        ),
+        created_at=agent_session.created_at,
+        updated_at=agent_session.updated_at,
+    )
 
 
 def _run_dto(run: AgentRun) -> AgentRunRead:
@@ -151,6 +185,7 @@ async def create_session(
     await ensure_project_registry(session, project_id)
     project = await get_project_or_404(session, project_id)
     profile = PROFILES[payload.profile_slug]
+    production_profile = await get_profile(session, project_id)
     definition_version = await session.scalar(
         select(AgentDefinitionVersion)
         .join(AgentDefinition, AgentDefinition.id == AgentDefinitionVersion.definition_id)
@@ -175,6 +210,9 @@ async def create_session(
         user_ref="development-user",
         definition_version_id=definition_version.id,
         profile_slug=profile.slug,
+        production_type=production_profile.production_type,
+        generation_route=production_profile.generation_route,
+        capability_status=production_profile.capability_status,
         title=payload.title,
         status="created",
         model_policy=model_policy,
@@ -184,7 +222,29 @@ async def create_session(
     )
     session.add(agent_session)
     await session.flush()
-    return _session_dto(agent_session)
+    context_rows = await persist_session_contexts(
+        session,
+        organization_id=project.organization_id,
+        project_id=project.id,
+        session_id=agent_session.id,
+        selections=payload.context,
+    )
+    return await session_dto(
+        session,
+        agent_session,
+        context=[
+            AgentContextRead(
+                target_type=row.target_type,
+                target_id=row.target_id,
+                target_version_id=row.target_version_id,
+                role=row.role,
+                ordinal=row.ordinal,
+                label=row.label,
+                route=row.route,
+            )
+            for row in context_rows
+        ],
+    )
 
 
 async def list_sessions(
@@ -204,7 +264,23 @@ async def list_sessions(
             )
         ).all()
     )
-    return [_session_dto(row) for row in rows]
+    return [await session_dto(session, row) for row in rows]
+
+
+async def get_session_read(
+    session: AsyncSession,
+    session_id: UUID,
+) -> AgentSessionRead:
+    agent_session = await get_session_or_404(session, session_id)
+    return await session_dto(session, agent_session)
+
+
+async def list_agent_business_links(
+    session: AsyncSession,
+    run_id: UUID,
+    project_id: UUID,
+) -> list[AgentBusinessLinkRead]:
+    return await list_run_business_links(session, run_id, project_id)
 
 
 async def get_run_or_404(session: AsyncSession, run_id: UUID) -> AgentRun:
@@ -420,11 +496,13 @@ async def list_approvals(
     session: AsyncSession,
     *,
     status: ApprovalStatus = "pending",
-    project_id: UUID | None = None,
+    project_id: UUID,
 ) -> list[AgentApprovalRead]:
-    statement = select(AgentApproval).where(AgentApproval.status == status)
-    if project_id is not None:
-        statement = statement.where(AgentApproval.project_id == project_id)
+    await get_project_or_404(session, project_id)
+    statement = select(AgentApproval).where(
+        AgentApproval.status == status,
+        AgentApproval.project_id == project_id,
+    )
     rows = list((await session.scalars(statement.order_by(AgentApproval.created_at.asc()))).all())
     return [AgentApprovalRead.model_validate(row) for row in rows]
 
@@ -433,9 +511,17 @@ async def decide_approval(
     session: AsyncSession,
     approval_id: UUID,
     payload: AgentApprovalDecision,
+    *,
+    project_id: UUID,
 ) -> AgentApprovalRead:
+    await get_project_or_404(session, project_id)
     approval = await session.scalar(
-        select(AgentApproval).where(AgentApproval.id == approval_id).with_for_update()
+        select(AgentApproval)
+        .where(
+            AgentApproval.id == approval_id,
+            AgentApproval.project_id == project_id,
+        )
+        .with_for_update()
     )
     if approval is None:
         raise ApiError(404, "AGENT_APPROVAL_NOT_FOUND", "审批不存在")
@@ -550,6 +636,8 @@ def profile_catalog(settings: Settings) -> list[AgentProfileRead]:
             version=profile.version,
             skill_allowlist=list(profile.skill_allowlist),
             tool_scope=list(profile.tool_scope),
+            supported_production_types=list(profile.supported_production_types),
+            capability_policy=profile.capability_policy,
             model_policy=profile.model_policy,
             provider_configured=settings.agent_provider_configured,
         )

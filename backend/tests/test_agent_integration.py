@@ -18,8 +18,11 @@ from app.infrastructure.database import Database
 from app.infrastructure.database_models import (
     DEFAULT_ORGANIZATION_ID,
     AgentApproval,
+    AgentInvocationBusinessLink,
     AgentToolInvocation,
+    Script,
 )
+from app.infrastructure.production_governance_models import Prompt, ReviewDecision
 from app.infrastructure.pydantic_ai_runtime import AgentRuntimeError
 from app.main import create_app
 from app.schemas.agent import AgentDecision, AgentRuntimeResult, AgentToolCall
@@ -171,6 +174,79 @@ class MissingProviderRuntime:
         )
 
 
+class ScopeDeniedRuntime:
+    def __init__(self, tool_id: str) -> None:
+        self.tool_id = tool_id
+
+    async def decide(
+        self,
+        request: Any,
+        *,
+        cancellation: Any,
+        event_handler: Any = None,
+    ) -> AgentRuntimeResult:
+        assert cancellation.is_cancelled() is False
+        if event_handler:
+            await event_handler("model.started", {"scope_test": True})
+        return AgentRuntimeResult(
+            decision=AgentDecision(
+                kind="tool_call",
+                plan_summary=f"尝试越权调用 {self.tool_id}。",
+                tool_call=AgentToolCall(
+                    tool_id=self.tool_id,
+                    tool_version=1,
+                    arguments={},
+                ),
+            ),
+            model_name="scope-test-runtime",
+            input_tokens=1,
+            output_tokens=1,
+            duration_ms=1,
+            plan={"scope_test": request.profile_slug},
+        )
+
+
+class SingleWriteRuntime:
+    async def decide(
+        self,
+        request: Any,
+        *,
+        cancellation: Any,
+        event_handler: Any = None,
+    ) -> AgentRuntimeResult:
+        assert cancellation.is_cancelled() is False
+        if event_handler:
+            await event_handler("model.started", {"single_write_test": True})
+        if any(item["tool"] == "script.create_draft" for item in request.prior_results):
+            decision = AgentDecision(
+                kind="complete",
+                plan_summary="写操作已完成。",
+                message="已完成一次真实剧本草稿写入。",
+            )
+        else:
+            decision = AgentDecision(
+                kind="tool_call",
+                plan_summary="创建一个需要审批的剧本草稿。",
+                tool_call=AgentToolCall(
+                    tool_id="script.create_draft",
+                    tool_version=1,
+                    arguments={
+                        "title": "Worker 重启幂等测试",
+                        "description": "只允许创建一个剧本",
+                        "content": "真实 PostgreSQL 持久化验证。",
+                    },
+                ),
+            )
+        return AgentRuntimeResult(
+            decision=decision,
+            model_name="single-write-test-runtime",
+            input_tokens=20,
+            output_tokens=10,
+            duration_ms=1,
+            plan={"summary": decision.plan_summary},
+        )
+
+
 @asynccontextmanager
 async def agent_client(
     settings: Settings,
@@ -257,7 +333,7 @@ async def test_agent_session_run_approvals_persistence_and_recovery(tmp_path: Pa
             assert {item["slug"] for item in profiles.json()} == {
                 "director",
                 "writer",
-                "character_extractor",
+                "visual_director",
                 "reviewer",
             }
             assert all(item["provider_configured"] is False for item in profiles.json())
@@ -298,7 +374,7 @@ async def test_agent_session_run_approvals_persistence_and_recovery(tmp_path: Pa
                     assert len(approvals.json()) >= 1
                     approval = approvals.json()[0]
                     decided = await client.post(
-                        f"/api/v1/agent-approvals/{approval['id']}/decide",
+                        f"/api/v1/agent-approvals/{approval['id']}/decide?project_id={project_id}",
                         json={"decision": "approved", "note": "集成测试批准真实业务写入"},
                     )
                     assert decided.status_code == 200, decided.text
@@ -314,6 +390,14 @@ async def test_agent_session_run_approvals_persistence_and_recovery(tmp_path: Pa
             scripts = await client.get(f"/api/v1/projects/{project_id}/scripts")
             script_rows = scripts.json()["items"]
             assert len(script_rows) == 1
+            links = await client.get(
+                f"/api/v1/agent-runs/{run_id}/business-links?project_id={project_id}"
+            )
+            assert links.status_code == 200, links.text
+            assert any(
+                item["target_type"] == "SCRIPT" and item["target_id"] == script_rows[0]["id"]
+                for item in links.json()
+            )
             episodes = await client.get(
                 f"/api/v1/projects/{project_id}/episodes?script_id={script_rows[0]['id']}"
             )
@@ -424,7 +508,7 @@ async def test_agent_approval_rejection_and_cancel_stop_next_steps(tmp_path: Pat
                 f"/api/v1/agent-approvals?status=pending&project_id={project_id}"
             )
             rejected = await client.post(
-                f"/api/v1/agent-approvals/{pending.json()[0]['id']}/decide",
+                f"/api/v1/agent-approvals/{pending.json()[0]['id']}/decide?project_id={project_id}",
                 json={"decision": "rejected", "note": "验收拒绝路径"},
             )
             assert rejected.status_code == 200
@@ -559,6 +643,146 @@ async def test_agent_idempotency_and_lease_competition(tmp_path: Path) -> None:
             assert "相同幂等键" in failed_run.json()["result_summary"]
 
             await client.post(f"/api/v1/agent-runs/{second_run_id}/cancel")
+    finally:
+        await database.dispose()
+
+
+@pytest.mark.skipif(
+    not os.getenv("TEST_DATABASE_URL"),
+    reason="TEST_DATABASE_URL is not configured",
+)
+async def test_profile_scope_denies_forbidden_tools_without_side_effects(tmp_path: Path) -> None:
+    settings = settings_for(tmp_path)
+    database = Database(settings)
+    try:
+        for profile_slug, denied_tool in (
+            ("writer", "review.approve_and_lock"),
+            ("reviewer", "prompt.create_version"),
+        ):
+            async with agent_client(settings, database, ScriptedRuntime()) as client:
+                project = await create_project(client)
+                project_id = project["id"]
+                app = client._transport.app  # type: ignore[attr-defined]
+                session_response = await client.post(
+                    f"/api/v1/projects/{project_id}/agent-sessions",
+                    json={"profile_slug": profile_slug, "title": f"{profile_slug} 越权拒绝"},
+                )
+                session_id = session_response.json()["id"]
+                posted = await client.post(
+                    f"/api/v1/agent-sessions/{session_id}/messages",
+                    json={"content": f"尝试调用被禁止的 {denied_tool}。"},
+                )
+                run_id = posted.json()["run"]["id"]
+                worker = AgentRunWorker(
+                    settings=settings,
+                    database=database,
+                    runtime=ScopeDeniedRuntime(denied_tool),  # type: ignore[arg-type]
+                    tool_registry=app.state.agent_tool_registry,
+                    skill_registry=app.state.agent_skill_registry,
+                )
+                await worker.run_once()
+                run = (await client.get(f"/api/v1/agent-runs/{run_id}")).json()
+                assert run["status"] == "failed"
+                assert "无权调用该 Tool" in run["result_summary"]
+                async with database.session_factory() as verify:
+                    assert (
+                        await verify.scalar(
+                            select(func.count())
+                            .select_from(ReviewDecision)
+                            .where(ReviewDecision.project_id == UUID(project_id))
+                        )
+                        == 0
+                    )
+                    assert (
+                        await verify.scalar(
+                            select(func.count())
+                            .select_from(Prompt)
+                            .where(Prompt.project_id == UUID(project_id))
+                        )
+                        == 0
+                    )
+                await client.delete(f"/api/v1/projects/{project_id}")
+    finally:
+        await database.dispose()
+
+
+@pytest.mark.skipif(
+    not os.getenv("TEST_DATABASE_URL"),
+    reason="TEST_DATABASE_URL is not configured",
+)
+async def test_write_tool_is_idempotent_across_worker_restart(tmp_path: Path) -> None:
+    settings = settings_for(tmp_path)
+    database = Database(settings)
+    runtime = SingleWriteRuntime()
+    try:
+        async with agent_client(settings, database, ScriptedRuntime()) as client:
+            project = await create_project(client)
+            project_id = project["id"]
+            app = client._transport.app  # type: ignore[attr-defined]
+            session_response = await client.post(
+                f"/api/v1/projects/{project_id}/agent-sessions",
+                json={"profile_slug": "director", "title": "Worker 重启幂等"},
+            )
+            session_id = session_response.json()["id"]
+            posted = await client.post(
+                f"/api/v1/agent-sessions/{session_id}/messages",
+                json={"content": "创建一个剧本草稿。"},
+            )
+            run_id = posted.json()["run"]["id"]
+            run_uuid = UUID(run_id)
+            project_uuid = UUID(project_id)
+
+            await worker_for(settings, database, app, runtime).run_once()  # type: ignore[arg-type]
+            run_before = (await client.get(f"/api/v1/agent-runs/{run_id}")).json()
+            assert run_before["status"] == "waiting_approval"
+            pending_call = run_before["plan"]["pending_tool_call"]
+            pending = await client.get(
+                f"/api/v1/agent-approvals?status=pending&project_id={project_id}"
+            )
+            approved = await client.post(
+                f"/api/v1/agent-approvals/{pending.json()[0]['id']}/decide?project_id={project_id}",
+                json={"decision": "approved", "note": "允许一次真实写入"},
+            )
+            assert approved.status_code == 200
+
+            restarted_worker = worker_for(settings, database, app, runtime)  # type: ignore[arg-type]
+            await restarted_worker.run_once()
+            async with database.session_factory() as verify:
+                script_count = await verify.scalar(
+                    select(func.count())
+                    .select_from(Script)
+                    .where(Script.project_id == project_uuid)
+                )
+                link_count = await verify.scalar(
+                    select(func.count())
+                    .select_from(AgentInvocationBusinessLink)
+                    .where(AgentInvocationBusinessLink.run_id == run_uuid)
+                )
+            assert script_count == 1
+            assert link_count == 1
+
+            replay_worker = worker_for(settings, database, app, runtime)  # type: ignore[arg-type]
+            assert await replay_worker.claim_next_run(project_id=project_uuid) == run_uuid
+            await replay_worker._handle_tool_request(run_uuid, pending_call)
+            async with database.session_factory() as verify:
+                assert (
+                    await verify.scalar(
+                        select(func.count())
+                        .select_from(Script)
+                        .where(Script.project_id == project_uuid)
+                    )
+                    == 1
+                )
+                assert (
+                    await verify.scalar(
+                        select(func.count())
+                        .select_from(AgentInvocationBusinessLink)
+                        .where(AgentInvocationBusinessLink.run_id == run_uuid)
+                    )
+                    == 1
+                )
+            await client.post(f"/api/v1/agent-runs/{run_id}/cancel")
+            await client.delete(f"/api/v1/projects/{project_id}")
     finally:
         await database.dispose()
 

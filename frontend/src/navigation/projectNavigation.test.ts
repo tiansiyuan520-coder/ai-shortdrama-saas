@@ -20,8 +20,12 @@ describe("project workspace navigation", () => {
   it("maps every existing project route to one group and one child", () => {
     const expected = [
       ["project-detail", "overview", null],
+      ["project-story", "create", "故事"],
       ["project-scripts", "create", "剧本"],
       ["project-episodes", "create", "分集"],
+      ["project-episode-outline", "create", "分集"],
+      ["project-episode-script", "create", "分集"],
+      ["project-storyboard", "create", "分镜"],
       ["project-characters", "assets", "角色"],
       ["project-scenes", "assets", "场景"],
       ["project-props", "assets", "道具"],
@@ -29,6 +33,9 @@ describe("project workspace navigation", () => {
       ["project-agent", "assistant", "Agent 工作室"],
       ["project-workflows", "advanced", "工作流"],
       ["project-workflow-editor", "advanced", "工作流"],
+      ["project-production-review", "advanced", "制作审核"],
+      ["project-production-tasks", "advanced", "制作任务"],
+      ["project-exports", "advanced", "交付导出"],
       ["project-agent-admin", "advanced", "AI 运行诊断"],
     ] as const;
 

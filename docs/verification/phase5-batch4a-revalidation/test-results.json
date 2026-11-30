@@ -1,0 +1,97 @@
+{
+  "batch": "phase5-batch4a-revalidation",
+  "verified_at": "2026-11-30T03:51:22+08:00",
+  "branch": "phase5/production-foundation",
+  "baseline_sha": "31ebeb3c3e574795961f1a7328e02a8348c6e5b0",
+  "alembic_head": "20261130_0013",
+  "openapi_paths": 100,
+  "migration": {
+    "development_database": "ai_shortdrama",
+    "development_upgrade": "0012 -> 0013 passed",
+    "development_backup": ".codex-local/phase5-batch4a-fix-before-0013.dump",
+    "development_backup_bytes": 5769886,
+    "old_core_and_batch2_tables_checked": 23,
+    "old_core_and_batch2_row_counts_and_digests_unchanged": true,
+    "development_asset_versions": 6,
+    "development_variant_versions": 0,
+    "isolated_database": "ai_shortdrama_batch4a_fix_test",
+    "isolated_0013_upgrade": "passed",
+    "isolated_0013_downgrade_and_reupgrade": "passed",
+    "isolated_variant_source_backfill": "passed",
+    "isolated_asset_digest_matched_runtime_algorithm": true,
+    "missing_current_source_failure": {
+      "database": "ai_shortdrama_phase4a_test",
+      "result": "failed_safely_transaction_rolled_back",
+      "reason": "orphan direct-ORM test VariantVersion had no current AssetVersion",
+      "no_fabricated_source": true
+    },
+    "alembic_check": "passed_no_new_operations"
+  },
+  "backend": {
+    "ruff": "passed",
+    "format_check": "passed",
+    "formatted_files": 122,
+    "full_suite": "65 passed",
+    "duration": "98.20s",
+    "test_database": "ai_shortdrama_batch4a_fix_test",
+    "business_database": "ai_shortdrama",
+    "model_credentials": "disabled"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "9 files / 27 tests passed",
+    "build": "passed",
+    "modules": 157
+  },
+  "digest_and_immutability": {
+    "asset_digest_includes_core_detail_media_id_role_ordinal_sha256": true,
+    "variant_digest_includes_source_asset_version_and_media": true,
+    "media_add_changes_digest": true,
+    "media_remove_changes_digest": true,
+    "historical_asset_version_media_unchanged": true,
+    "historical_variant_version_media_unchanged": true,
+    "historical_asset_or_variant_media_write": "409 ASSET_VERSION_IMMUTABLE",
+    "duplicate_binding_creates_no_version": true,
+    "old_asset_patch_reference_media_uses_precomputed_snapshot_digest": true
+  },
+  "media_lifecycle": {
+    "bound_media_delete": "409 MEDIA_IN_USE",
+    "detached_current_with_historical_reference_delete": "409 MEDIA_IN_USE",
+    "unbound_media_delete": "204"
+  },
+  "compose": {
+    "configuration": "passed",
+    "services": {
+      "backend": "healthy",
+      "frontend": "healthy",
+      "postgres": "healthy",
+      "redis": "healthy",
+      "agent_worker": "running"
+    },
+    "backend_ready_http": 200,
+    "frontend_http": 200,
+    "openapi_http": 200,
+    "image_note": "frontend rebuilt; backend/agent-worker reuse cached image with read-only current-source mounts after ghcr.io TLS timeout"
+  },
+  "browser": {
+    "evidence": "docs/verification/phase5-batch4a-revalidation/browser-verification.json",
+    "viewports": ["1440x900", "768x1024", "390x844"],
+    "asset_types": ["character", "scene", "prop"],
+    "screenshots": 9,
+    "horizontal_overflows": 0,
+    "console_errors": 0,
+    "page_errors": 0,
+    "network_failures": 0,
+    "variant_media_binding_via_ui": "passed",
+    "variant_digest_changed_after_media": true,
+    "variant_source_asset_version_stable": true,
+    "refresh_and_service_restart_persistence": "passed",
+    "temporary_project_soft_deleted": true,
+    "browser_resources_closed": {
+      "browser": true,
+      "backend_port_8001": true,
+      "frontend_port_5174": true
+    }
+  }
+}

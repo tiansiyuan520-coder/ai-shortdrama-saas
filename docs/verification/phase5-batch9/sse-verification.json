@@ -1,0 +1,7 @@
+{
+  "test": "test_sse_canvas_projection_and_unknown_executor",
+  "result": "1 passed in 2.70s",
+  "resumeFromLastEventId": 2,
+  "terminalEvent": "task.succeeded",
+  "passed": true
+}

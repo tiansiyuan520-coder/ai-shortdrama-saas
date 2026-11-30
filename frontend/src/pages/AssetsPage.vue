@@ -235,9 +235,20 @@ onMounted(load);
               EP{{ String(episode.episode_no).padStart(2, "0") }} {{ episode.title }}
             </span>
           </div>
-          <button class="text-button" type="button" @click="openEdit(asset)">
-            查看并编辑完整档案 →
-          </button>
+          <div class="asset-card__actions">
+            <RouterLink
+              class="text-button"
+              :to="{
+                name: 'project-asset-detail',
+                params: { projectId, assetId: asset.id },
+              }"
+            >
+              打开资产版本 →
+            </RouterLink>
+            <button class="text-button" type="button" @click="openEdit(asset)">
+              编辑档案（生成新版本）
+            </button>
+          </div>
         </div>
       </article>
     </div>

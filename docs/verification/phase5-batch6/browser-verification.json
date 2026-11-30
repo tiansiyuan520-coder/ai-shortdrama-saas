@@ -1,0 +1,754 @@
+{
+  "verifiedAt": "2026-11-29T22:39:58.828Z",
+  "appBase": "http://127.0.0.1:5174",
+  "apiBase": "http://127.0.0.1:8001/api/v1",
+  "projectId": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+  "checks": {
+    "lockedEditRejected": true,
+    "uiStaleTrigger": true,
+    "refreshPersistence": true,
+    "backendRestartPersistence": true,
+    "uiPromptVersionAndConstraints": true,
+    "reviewDigestServerRead": true,
+    "uiIssueLifecycle": true,
+    "uiArtifactBasisAndDependencies": true,
+    "multilevelStale": true,
+    "controlledRecovery": true,
+    "uiFinalLockPresent": true,
+    "screenshotsExactSize": true,
+    "screenshotsNoHorizontalOverflow": true,
+    "screenshotsNoProgress": true,
+    "screenshotHashesUnique": true,
+    "backendPortClosed": true,
+    "frontendPortClosed": true,
+    "browserClosed": true,
+    "chromeProcesses": 0
+  },
+  "created": {
+    "prompt": {
+      "id": "e4ac8450-57ec-4a8e-b71b-0de9b27e7cf9",
+      "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+      "name": "雨夜镜头 Prompt",
+      "purpose": "SHOT_IMAGE",
+      "target_type": "EPISODE",
+      "target_id": "2ff04874-c55d-45a5-ada0-102a20b2d67b",
+      "current_version_id": null,
+      "revision": 1,
+      "status": "DRAFT",
+      "created_at": "2026-11-29T22:39:29.360845Z",
+      "updated_at": "2026-11-29T22:39:29.360845Z"
+    },
+    "promptVersion": {
+      "id": "4bd2796d-6df8-4300-b775-f0e9c4b72f86",
+      "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+      "prompt_id": "e4ac8450-57ec-4a8e-b71b-0de9b27e7cf9",
+      "version_no": 1,
+      "instruction": "雨夜深色档案室，角色沈禾穿深灰风衣，翻阅旧卷宗，冷色轮廓光。",
+      "negative_prompt": "不得改变角色发型",
+      "schema_version": 1,
+      "content_digest": "1defe14083fef6e88dd3226933bbabfe0d29e215f6e3a88f9631651ed4ab0c40",
+      "basis_digest": "cf51ad24d159f5dd3080cb87b71deeb4b52857493bf665c7737741b88882b290",
+      "created_by": "development-user",
+      "created_at": "2026-11-29T22:39:29.655338Z",
+      "references": [
+        {
+          "slot_key": "script",
+          "role": "SOURCE",
+          "source_type": "STRUCTURED_SCRIPT_VERSION",
+          "source_id": "2d08ead1-b657-44de-abdf-90c1ab69798b",
+          "source_version_id": "4f7e9fc1-4d47-491d-b1e7-0aa1e6ef1dfb",
+          "required": true,
+          "ordinal": 0,
+          "source_content_digest": "bb55fd512ec61b3be0c5de89989a03d355529fa248aebaac487fa4157cee9344"
+        }
+      ],
+      "constraints": [
+        {
+          "constraint_type": "CONTINUITY",
+          "text": "衣角保持雨夜湿润",
+          "ordinal": 0
+        },
+        {
+          "constraint_type": "CONTENT",
+          "text": "只见旧卷宗，不出现第二人物",
+          "ordinal": 0
+        }
+      ]
+    },
+    "promptReview": {
+      "id": "911b516d-cb17-4b5d-a0ea-5267d005cc98",
+      "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+      "target_type": "PROMPT_VERSION",
+      "target_id": "e4ac8450-57ec-4a8e-b71b-0de9b27e7cf9",
+      "target_version_id": "4bd2796d-6df8-4300-b775-f0e9c4b72f86",
+      "target_content_digest": "1defe14083fef6e88dd3226933bbabfe0d29e215f6e3a88f9631651ed4ab0c40",
+      "target_basis_digest": "cf51ad24d159f5dd3080cb87b71deeb4b52857493bf665c7737741b88882b290",
+      "review_type": "PROMPT",
+      "decision": "APPROVED",
+      "reviewer_ref": "导演甲",
+      "reviewer_role": "DIRECTOR",
+      "note": "Prompt 最终锁定，保留制作依据",
+      "decided_at": "2026-11-29T22:39:38.214511Z",
+      "supersedes_review_id": "e0cf8da3-cfee-4c56-a731-a1470a70dbf8",
+      "created_by": "导演甲",
+      "evidence": []
+    },
+    "initialPromptLock": {
+      "id": "2e125588-5d36-43d8-b67c-f272522055b2",
+      "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+      "target_type": "PROMPT_VERSION",
+      "target_id": "e4ac8450-57ec-4a8e-b71b-0de9b27e7cf9",
+      "target_version_id": "4bd2796d-6df8-4300-b775-f0e9c4b72f86",
+      "target_content_digest": "1defe14083fef6e88dd3226933bbabfe0d29e215f6e3a88f9631651ed4ab0c40",
+      "target_basis_digest": "cf51ad24d159f5dd3080cb87b71deeb4b52857493bf665c7737741b88882b290",
+      "review_decision_id": "e0cf8da3-cfee-4c56-a731-a1470a70dbf8",
+      "status": "ACTIVE",
+      "locked_by": "director",
+      "lock_reason": "版本已审核通过，内容定稿",
+      "released_by": null,
+      "release_reason": null,
+      "released_at": null,
+      "created_at": "2026-11-29T22:39:30.393107Z"
+    },
+    "finalPromptLock": {
+      "id": "4f3fcad0-b98d-4df5-948b-2c6295eda51c",
+      "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+      "target_type": "PROMPT_VERSION",
+      "target_id": "e4ac8450-57ec-4a8e-b71b-0de9b27e7cf9",
+      "target_version_id": "4bd2796d-6df8-4300-b775-f0e9c4b72f86",
+      "target_content_digest": "1defe14083fef6e88dd3226933bbabfe0d29e215f6e3a88f9631651ed4ab0c40",
+      "target_basis_digest": "cf51ad24d159f5dd3080cb87b71deeb4b52857493bf665c7737741b88882b290",
+      "review_decision_id": "911b516d-cb17-4b5d-a0ea-5267d005cc98",
+      "status": "ACTIVE",
+      "locked_by": "director",
+      "lock_reason": "版本已审核通过，内容定稿",
+      "released_by": null,
+      "release_reason": null,
+      "released_at": null,
+      "created_at": "2026-11-29T22:39:38.435267Z"
+    },
+    "issue": {
+      "id": "009ac734-c1c5-444c-8e0e-d82ad54f68f9",
+      "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+      "episode_id": "2ff04874-c55d-45a5-ada0-102a20b2d67b",
+      "scene_id": null,
+      "shot_id": null,
+      "asset_id": "2ae265f5-ef8b-435f-9dd8-57af6f8871bb",
+      "issue_type": "COSTUME",
+      "severity": "HIGH",
+      "description": "雨夜衣角湿润状态需要在 Prompt 中保持一致",
+      "status": "OPEN",
+      "source_version_type": "STRUCTURED_SCRIPT_VERSION",
+      "source_version_id": "4f7e9fc1-4d47-491d-b1e7-0aa1e6ef1dfb",
+      "downstream_version_type": "PROMPT_VERSION",
+      "downstream_version_id": "4bd2796d-6df8-4300-b775-f0e9c4b72f86",
+      "resolved_by": null,
+      "resolution_note": null,
+      "resolved_at": null,
+      "created_at": "2026-11-29T22:39:31.458554Z",
+      "updated_at": "2026-11-29T22:39:31.458554Z",
+      "evidence": [
+        {
+          "source_type": "STRUCTURED_SCRIPT_VERSION",
+          "source_id": "2d08ead1-b657-44de-abdf-90c1ab69798b",
+          "source_version_id": "4f7e9fc1-4d47-491d-b1e7-0aa1e6ef1dfb",
+          "role": "SOURCE",
+          "ordinal": 0,
+          "source_content_digest": "bb55fd512ec61b3be0c5de89989a03d355529fa248aebaac487fa4157cee9344"
+        }
+      ]
+    },
+    "issueEvents": [
+      {
+        "id": "9f721f19-59aa-4fd4-880f-4f813021b738",
+        "issue_id": "009ac734-c1c5-444c-8e0e-d82ad54f68f9",
+        "seq": 1,
+        "previous_status": null,
+        "status": "OPEN",
+        "actor_ref": "development-user",
+        "note": "Issue created",
+        "created_at": "2026-11-29T22:39:31.458554Z"
+      },
+      {
+        "id": "e2928b08-a143-4ac3-bb02-9b17e718eb92",
+        "issue_id": "009ac734-c1c5-444c-8e0e-d82ad54f68f9",
+        "seq": 2,
+        "previous_status": "OPEN",
+        "status": "RESOLVED",
+        "actor_ref": "continuity-editor",
+        "note": "已统一雨夜湿衣描述",
+        "created_at": "2026-11-29T22:39:31.708933Z"
+      }
+    ],
+    "artifacts": [
+      {
+        "artifact": {
+          "id": "185ce044-c761-4dfd-ba9b-09ae50074964",
+          "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+          "name": "一级源清单",
+          "artifact_type": "MANIFEST",
+          "target_type": "EPISODE",
+          "target_id": "2ff04874-c55d-45a5-ada0-102a20b2d67b",
+          "current_version_id": null,
+          "revision": 1,
+          "currency_status": "MISSING",
+          "status": "DRAFT",
+          "created_at": "2026-11-29T22:39:31.985129Z",
+          "updated_at": "2026-11-29T22:39:31.985129Z"
+        },
+        "version": {
+          "id": "4463da30-cbd3-40d7-82aa-b7348d5a889b",
+          "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+          "artifact_id": "185ce044-c761-4dfd-ba9b-09ae50074964",
+          "version_no": 1,
+          "payload_type": "MANIFEST",
+          "payload": {
+            "name": "一级源清单",
+            "items": ["一级源清单"]
+          },
+          "payload_schema_version": 1,
+          "summary": "一级源清单 受控清单",
+          "content_digest": "5f8c9678612d3a8de3555696ba5d6762f9c861eb96f91fbb79e6a60df2d2c1e6",
+          "basis_digest": "a8e7c5a34578a54357c6bba67cba12ebfa28e3f56148e26261b46691868faf4a",
+          "created_by": "development-user",
+          "created_at": "2026-11-29T22:39:32.253358Z",
+          "inputs": [
+            {
+              "source_type": "STRUCTURED_SCRIPT_VERSION",
+              "source_id": "2d08ead1-b657-44de-abdf-90c1ab69798b",
+              "source_version_id": "4f7e9fc1-4d47-491d-b1e7-0aa1e6ef1dfb",
+              "role": "SCRIPT",
+              "ordinal": 0,
+              "source_content_digest": "bb55fd512ec61b3be0c5de89989a03d355529fa248aebaac487fa4157cee9344"
+            }
+          ],
+          "media": []
+        }
+      },
+      {
+        "artifact": {
+          "id": "53b5e0dd-1b39-40e5-9cf0-b9461e4a2625",
+          "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+          "name": "二级镜头清单",
+          "artifact_type": "MANIFEST",
+          "target_type": "EPISODE",
+          "target_id": "2ff04874-c55d-45a5-ada0-102a20b2d67b",
+          "current_version_id": null,
+          "revision": 1,
+          "currency_status": "MISSING",
+          "status": "DRAFT",
+          "created_at": "2026-11-29T22:39:32.551763Z",
+          "updated_at": "2026-11-29T22:39:32.551763Z"
+        },
+        "version": {
+          "id": "f8897fa5-e113-4994-97cf-c79a941f0d67",
+          "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+          "artifact_id": "53b5e0dd-1b39-40e5-9cf0-b9461e4a2625",
+          "version_no": 1,
+          "payload_type": "MANIFEST",
+          "payload": {
+            "name": "二级镜头清单",
+            "items": ["二级镜头清单"]
+          },
+          "payload_schema_version": 1,
+          "summary": "二级镜头清单 受控清单",
+          "content_digest": "bf3caf3361631afd9b422a9d9929d7262067da65f7594e5095ec825998b6348c",
+          "basis_digest": "92cad5e3ba25162b0b0629bae6b21576fd06979182f99b4f4dd4c5b76ef72948",
+          "created_by": "development-user",
+          "created_at": "2026-11-29T22:39:32.824112Z",
+          "inputs": [],
+          "media": []
+        }
+      },
+      {
+        "artifact": {
+          "id": "74876f51-9afa-41ab-aa70-980e0f66b0df",
+          "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+          "name": "三级分镜清单",
+          "artifact_type": "MANIFEST",
+          "target_type": "EPISODE",
+          "target_id": "2ff04874-c55d-45a5-ada0-102a20b2d67b",
+          "current_version_id": null,
+          "revision": 1,
+          "currency_status": "MISSING",
+          "status": "DRAFT",
+          "created_at": "2026-11-29T22:39:33.117141Z",
+          "updated_at": "2026-11-29T22:39:33.117141Z"
+        },
+        "version": {
+          "id": "bdd4da04-79d8-4dda-a62c-fb6570918c23",
+          "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+          "artifact_id": "74876f51-9afa-41ab-aa70-980e0f66b0df",
+          "version_no": 1,
+          "payload_type": "MANIFEST",
+          "payload": {
+            "name": "三级分镜清单",
+            "items": ["三级分镜清单"]
+          },
+          "payload_schema_version": 1,
+          "summary": "三级分镜清单 受控清单",
+          "content_digest": "37f9815b7b1e83208c158a7a4d3ea4782166f8fb8cf4b31a56132353caa2254c",
+          "basis_digest": "d6b8fe877f746e4175a98045e9d835a264ceb527b5c145b931d5d853046df6eb",
+          "created_by": "development-user",
+          "created_at": "2026-11-29T22:39:33.388757Z",
+          "inputs": [],
+          "media": []
+        }
+      },
+      {
+        "artifact": {
+          "id": "ccab3577-af0b-4800-8145-31ff69e75c82",
+          "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+          "name": "四级交付清单",
+          "artifact_type": "MANIFEST",
+          "target_type": "EPISODE",
+          "target_id": "2ff04874-c55d-45a5-ada0-102a20b2d67b",
+          "current_version_id": null,
+          "revision": 1,
+          "currency_status": "MISSING",
+          "status": "DRAFT",
+          "created_at": "2026-11-29T22:39:33.663895Z",
+          "updated_at": "2026-11-29T22:39:33.663895Z"
+        },
+        "version": {
+          "id": "d67f52e0-7691-4115-bf79-cc4a92f1f287",
+          "project_id": "f5d2f911-6482-41fd-9618-ff76c53c66eb",
+          "artifact_id": "ccab3577-af0b-4800-8145-31ff69e75c82",
+          "version_no": 1,
+          "payload_type": "MANIFEST",
+          "payload": {
+            "name": "四级交付清单",
+            "items": ["四级交付清单"]
+          },
+          "payload_schema_version": 1,
+          "summary": "四级交付清单 受控清单",
+          "content_digest": "487b7ea38a27e6b16a8fc70c1af8c63a35a55b2f693e15f57c19cdef264ab016",
+          "basis_digest": "de01fa627d8481ef29a2c041bbdf8bb302dac284d3c6c114a541923139d5c1fa",
+          "created_by": "development-user",
+          "created_at": "2026-11-29T22:39:33.937208Z",
+          "inputs": [],
+          "media": []
+        }
+      }
+    ],
+    "structuredV2": {
+      "id": "bac61c16-63d4-4277-87f0-3f65fb53bfcc",
+      "structured_script_id": "2d08ead1-b657-44de-abdf-90c1ab69798b",
+      "episode_id": "2ff04874-c55d-45a5-ada0-102a20b2d67b",
+      "version_no": 2,
+      "legacy_script_id": null,
+      "legacy_script_revision_no": null,
+      "format_tier": "STRUCTURED",
+      "source_version_id": null,
+      "outline_version_id": null,
+      "schema_version": 1,
+      "content_digest": "70b59fe669c39d7235c5476bd79a5269b74d6ed269322e52c328b48b3705ad21",
+      "basis_digest": "3e9f539cde790b1178d4d23af71722339c727b8267a120de53fdcd19da76a46b",
+      "created_by": "development-user",
+      "created_at": "2026-11-29T22:39:35.188842Z",
+      "scenes": [
+        {
+          "id": "c48e08fb-efb9-4ad2-bf97-3ce30b7c585c",
+          "scene_key": "99b4f86f-19c4-4138-a45b-6ab624ccd780",
+          "scene_order": 0,
+          "heading": "内景 - 甲修订",
+          "location_text": "甲修订",
+          "interior_exterior": "INTERIOR",
+          "time_text": "夜",
+          "source_version_id": null,
+          "source_start_codepoint": null,
+          "source_end_codepoint": null,
+          "source_anchor_digest": null,
+          "blocks": [
+            {
+              "id": "d5742713-a5a1-4bce-91f1-52392c541396",
+              "block_key": "4d0139a7-5505-497f-a36b-6e2a0f046b10",
+              "block_order": 0,
+              "block_type": "ACTION",
+              "text": "修订：甲修订",
+              "source_version_id": null,
+              "source_start_codepoint": null,
+              "source_end_codepoint": null,
+              "source_anchor_digest": null,
+              "lines": [
+                {
+                  "id": "e050cc88-ecb7-470e-8309-b79eeaf026de",
+                  "line_key": "76a4f0fd-7376-4c98-83fd-6542f69c1da8",
+                  "line_order": 0,
+                  "line_type": "ACTION",
+                  "speaker_asset_id": "2ae265f5-ef8b-435f-9dd8-57af6f8871bb",
+                  "text": "修订：甲修订",
+                  "estimated_duration_ms": null,
+                  "source_version_id": null,
+                  "source_start_codepoint": null,
+                  "source_end_codepoint": null,
+                  "source_anchor_digest": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "plain_text": ""
+    },
+    "staleArtifactStatuses": [
+      {
+        "id": "185ce044-c761-4dfd-ba9b-09ae50074964",
+        "name": "一级源清单",
+        "currency_status": "STALE"
+      },
+      {
+        "id": "53b5e0dd-1b39-40e5-9cf0-b9461e4a2625",
+        "name": "二级镜头清单",
+        "currency_status": "STALE"
+      },
+      {
+        "id": "74876f51-9afa-41ab-aa70-980e0f66b0df",
+        "name": "三级分镜清单",
+        "currency_status": "STALE"
+      },
+      {
+        "id": "ccab3577-af0b-4800-8145-31ff69e75c82",
+        "name": "四级交付清单",
+        "currency_status": "STALE"
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "product": "artifact-stale",
+      "section": "workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\artifact-stale-1440x900.png",
+      "sha256": "1CB77052DE849EAB906DC08761592BBE781AB5585BB530FFCABFDA93F65D981B",
+      "scrollY": 1150,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "artifact-stale",
+      "section": "workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\artifact-stale-768x1024.png",
+      "sha256": "2D838678A8600F97654A31F136E1DD3BEEBF50EC0FBEB22F967C837A6BBD2D36",
+      "scrollY": 1150,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "artifact-stale",
+      "section": "workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\artifact-stale-390x844.png",
+      "sha256": "DFE1C1D07CB6163F69A68C2DBA294BEBD086A613A1AE4728BA3DE120E2B3E820",
+      "scrollY": 1281,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "prompt-review",
+      "section": "workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\prompt-review-1440x900.png",
+      "sha256": "FE8A171937A5AC0D2046533FDDDB9D16BF68A6B0AF4A311AF5FE7457394A9402",
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "prompt-review",
+      "section": "workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\prompt-review-768x1024.png",
+      "sha256": "185388D025EC017B06E9F19022812EE64B4752D2A7A32AC1A01C8645F8128762",
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "prompt-review",
+      "section": "workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\prompt-review-390x844.png",
+      "sha256": "D09EB9C98104B62A2BD2CBDCF80886A9A9E36F35921B075FFE3FAA44FB32B2BE",
+      "scrollY": 0,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "prompt-lock",
+      "section": "workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\prompt-lock-1440x900.png",
+      "sha256": "C86CF48C5F785C03294DF32C1301F04C03F766DCF1E589D5013B4D29955C4E9A",
+      "scrollY": 951,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "prompt-lock",
+      "section": "workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\prompt-lock-768x1024.png",
+      "sha256": "12394F4E6C9E8CBD90803DEF4C7E18E2DA72C8FAFF4A096794FDAA948436F058",
+      "scrollY": 2092,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "prompt-lock",
+      "section": "workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\prompt-lock-390x844.png",
+      "sha256": "560730E271D400FEC5B2B1C0BDBCDC69A3B0C68458B065CE84896FD03ADBEBA0",
+      "scrollY": 3341,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "continuity",
+      "section": "workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\continuity-1440x900.png",
+      "sha256": "E0A5277289F1F0076C33F2334150A4D00D463150CA9EC8E5ED78816CB77364BD",
+      "scrollY": 170,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "continuity",
+      "section": "workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\continuity-768x1024.png",
+      "sha256": "0B68AEF63992695C2EE306713212DFFF9C59969AD300C2F8609DF16F9BC6CF19",
+      "scrollY": 536,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "continuity",
+      "section": "workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\continuity-390x844.png",
+      "sha256": "EAA072F6B91D957D8B782661C91B415D5096B1BC05FE94F7F97F23174AF48FEB",
+      "scrollY": 1227,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "artifact-current",
+      "section": "workspace",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\artifact-current-1440x900.png",
+      "sha256": "EC3ED328266D7932940EF6C1589B4DD59AAD83CFF96AA4BF94890411E2DF4FA4",
+      "scrollY": 788,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "artifact-current",
+      "section": "workspace",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\artifact-current-768x1024.png",
+      "sha256": "4A46527BE9CE02F9D81DD49A2A2338F30BC87179A84FCC5343D1923574ADE662",
+      "scrollY": 788,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    },
+    {
+      "product": "artifact-current",
+      "section": "workspace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch6\\artifact-current-390x844.png",
+      "sha256": "BB15C385AD6046E54D64850E5D313E1B99E3FC6AC5D62A856B480850FDEF59A0",
+      "scrollY": 1493,
+      "horizontalOverflow": false,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": [],
+      "failedResponses": []
+    }
+  ],
+  "consoleErrors": [],
+  "expectedConsoleErrors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "pageErrors": [],
+  "networkFailures": [],
+  "failedResponses": [],
+  "expectedFailures": [
+    "409 POST http://127.0.0.1:8001/api/v1/prompts/e4ac8450-57ec-4a8e-b71b-0de9b27e7cf9/versions/c83e82c1-0307-48a5-be78-ba89ea57ef18/activate?project_id=f5d2f911-6482-41fd-9618-ff76c53c66eb"
+  ],
+  "cleanup": {
+    "projectSoftDeleted": true,
+    "onlyNormalComposeServicesRetained": true,
+    "temporaryBackendClosed": true,
+    "temporaryFrontendClosed": true,
+    "playwrightBrowserClosed": true,
+    "chromeProcesses": 0
+  },
+  "runError": null,
+  "passed": true
+}

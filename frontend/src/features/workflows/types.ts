@@ -1,7 +1,9 @@
+import type { ProductionTaskStatus } from "../tasks/types";
+
 export type WorkflowIssueSeverity = "error" | "warning";
 export type CyclePolicy = "forbid" | "allow_future";
 export type BusinessRefKind =
-  "project" | "script" | "episode" | "character" | "scene" | "prop" | "media";
+  "project" | "script" | "episode" | "character" | "scene" | "prop" | "media" | "task";
 export type NodeDataType =
   | "string"
   | "number"
@@ -18,7 +20,8 @@ export type NodeDataType =
   | "episode"
   | "character"
   | "scene"
-  | "prop";
+  | "prop"
+  | "task";
 
 export type Viewport = { x: number; y: number; zoom: number };
 export type Position = { x: number; y: number };
@@ -98,6 +101,18 @@ export type BusinessReference = {
   label: string;
 };
 
+export type WorkbookTaskProjection = {
+  node_id: string;
+  task_id: string;
+  task_type: string;
+  title: string;
+  status: ProductionTaskStatus;
+  latest_event_seq: number | null;
+  latest_event_type: string | null;
+  updated_at: string;
+  route: string;
+};
+
 export type WorkflowNode = {
   id: string;
   workflow_id: string;
@@ -110,6 +125,7 @@ export type WorkflowNode = {
   z_index: number;
   parent_node_id: string | null;
   business_ref: BusinessReference | null;
+  task_projection?: WorkbookTaskProjection | null;
   execution_status: "idle" | "not_executable";
   revision: number;
   created_at: string;
@@ -118,7 +134,13 @@ export type WorkflowNode = {
 
 export type WorkflowNodeInput = Omit<
   WorkflowNode,
-  "workflow_id" | "business_ref" | "execution_status" | "revision" | "created_at" | "updated_at"
+  | "workflow_id"
+  | "business_ref"
+  | "task_projection"
+  | "execution_status"
+  | "revision"
+  | "created_at"
+  | "updated_at"
 > & {
   business_ref: { kind: BusinessRefKind; id: string } | null;
 };
@@ -253,4 +275,5 @@ export const BUSINESS_REF_LABELS: Record<BusinessRefKind, string> = {
   scene: "场景",
   prop: "道具",
   media: "素材",
+  task: "任务",
 };

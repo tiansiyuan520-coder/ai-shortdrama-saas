@@ -1,0 +1,23 @@
+{
+  "backend": {
+    "command": "phase5-audit-venv python -m pytest -q",
+    "database": "ai_shortdrama_batch7_test",
+    "modelCredentials": "disabled",
+    "passed": 74,
+    "durationSeconds": 138.59,
+    "ruff": "passed",
+    "ruffFormatFiles": 151
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "testFiles": 9,
+    "tests": 27,
+    "build": "passed",
+    "modules": 174
+  },
+  "openapi": {
+    "paths": 215,
+    "operations": 327
+  }
+}

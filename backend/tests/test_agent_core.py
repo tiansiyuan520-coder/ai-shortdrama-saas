@@ -15,6 +15,7 @@ from app.application.agent_tools import (
     ToolRegistry,
 )
 from app.core.config import Settings
+from app.domain.agent_profiles import PROFILES
 from app.domain.agent_runtime import InvalidStateTransition, validate_run_transition
 from app.infrastructure.agent_mcp import mcp_test_worker
 from app.infrastructure.agent_skills import SkillRegistry
@@ -50,6 +51,16 @@ def test_tool_manifests_and_argument_validation_are_server_owned() -> None:
         "asset.create_character",
         "canvas.create_reference_node",
         "mcp.local.echo_project",
+        "production.get_context",
+        "production.create_storyboard_bundle",
+        "anime.create_character_design",
+        "motion_comic.create_panel",
+        "motion_comic.create_sequence",
+        "prompt.create_version",
+        "review.approve_and_lock",
+        "artifact.record_version",
+        "production.schedule_checks",
+        "production.get_task_status",
     }
     write_manifest = next(item for item in manifests if item.tool_id == "script.create_draft")
     assert write_manifest.approval_policy == "always"
@@ -68,6 +79,18 @@ def test_tool_manifests_and_argument_validation_are_server_owned() -> None:
             {"title": "", "project_id": "00000000-0000-0000-0000-000000000002"},
         )
     assert invalid.value.code == "TOOL_ARGUMENT_INVALID"
+
+
+def test_profile_tool_scopes_enforce_production_boundaries() -> None:
+    writer_scope = set(PROFILES["writer"].tool_scope)
+    reviewer_scope = set(PROFILES["reviewer"].tool_scope)
+    visual_scope = set(PROFILES["visual_director"].tool_scope)
+    assert "review.approve_and_lock" not in writer_scope
+    assert "prompt.create_version" not in reviewer_scope
+    assert "production.create_storyboard_bundle" not in reviewer_scope
+    assert "motion_comic.create_panel" in visual_scope
+    assert "motion_comic.create_sequence" in visual_scope
+    assert "ANIME_3D" not in PROFILES["visual_director"].supported_production_types
 
 
 def test_policy_denies_identity_override_and_dangerous_categories() -> None:

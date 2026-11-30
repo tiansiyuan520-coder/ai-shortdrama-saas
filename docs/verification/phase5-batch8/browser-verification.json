@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "verifiedAt": "2026-11-30T13:22:00+08:00",
+  "scope": "审批/执行截图来自一次真实 DeepSeek Run，完成/刷新截图来自同日前一个真实成功 Run；两次 Run 均通过同一 Agent 页面与真实 PostgreSQL API。",
+  "approvalAndRunning": {
+    "runId": "a1c2cf2d-0f93-4a1f-baca-f4d466916f39",
+    "laterProviderError": "UsageLimitExceeded",
+    "approvalScreenshots": 3,
+    "runningScreenshots": 3
+  },
+  "completionAndRefresh": {
+    "runId": "16c6c38b-c7dc-4906-b423-52b0ee59ff85",
+    "status": "completed",
+    "inputTokens": 93050,
+    "outputTokens": 5765,
+    "businessLinks": 15,
+    "completedScreenshots": 3,
+    "refreshedScreenshots": 3
+  },
+  "screenshots": [
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-approval-desktop.png",
+      "bytes": 141265,
+      "width": 1440,
+      "height": 900,
+      "sha256": "40D056981E110D1A70DF55E6CC65BBAEA95CC598769709079073CACAA76AE752",
+      "state": "approval",
+      "viewport": "desktop",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-approval-mobile.png",
+      "bytes": 52214,
+      "width": 390,
+      "height": 844,
+      "sha256": "35FE8BFAC8E7584FEE07FEA0E29C357CCC654D4A5D02102008B502CD1A080F41",
+      "state": "approval",
+      "viewport": "mobile",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-approval-tablet.png",
+      "bytes": 78835,
+      "width": 768,
+      "height": 1024,
+      "sha256": "4FCE7C41337130DFCD41E5B838CB9D9830891592DBE124A69CE4F6EAF8F75EFB",
+      "state": "approval",
+      "viewport": "tablet",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-completed-desktop.png",
+      "bytes": 158737,
+      "width": 1440,
+      "height": 900,
+      "sha256": "58FCFE1C0849997B8B9C22F2C5CF02E52C8F334D251A2A5762AAF4E407D5568F",
+      "state": "completed",
+      "viewport": "desktop",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-completed-mobile.png",
+      "bytes": 62104,
+      "width": 390,
+      "height": 844,
+      "sha256": "921848F55838BB46EBA42F26E2E353CC85C540DB73A3EDC7DFF1D014B0E65811",
+      "state": "completed",
+      "viewport": "mobile",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-completed-tablet.png",
+      "bytes": 99359,
+      "width": 768,
+      "height": 1024,
+      "sha256": "1F996CC30479D2D3D9D319EE7E2B77FF27E819BC491549270C6EC81183F199BD",
+      "state": "completed",
+      "viewport": "tablet",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-refreshed-desktop.png",
+      "bytes": 174577,
+      "width": 1440,
+      "height": 900,
+      "sha256": "2857B630F1DC53EBBCF0166EEC9A7147DF0CD0A588C71C443C02B45C59530306",
+      "state": "refreshed",
+      "viewport": "desktop",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-refreshed-mobile.png",
+      "bytes": 51402,
+      "width": 390,
+      "height": 844,
+      "sha256": "D6292B736F2C56E85CAE0208CA70A94BA9FC9914A84A9F057340FAE795134AF5",
+      "state": "refreshed",
+      "viewport": "mobile",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-refreshed-tablet.png",
+      "bytes": 113352,
+      "width": 768,
+      "height": 1024,
+      "sha256": "8A529D35E0A3369D2A343BAF5C972DCE9F87BCAAC80CA5DAAAB9799E0B6698DC",
+      "state": "refreshed",
+      "viewport": "tablet",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-running-desktop.png",
+      "bytes": 240891,
+      "width": 1440,
+      "height": 900,
+      "sha256": "045800A8AA5C7FA77673B553760E58AB514341F690A7A4C5AEDADD4143DE0180",
+      "state": "running",
+      "viewport": "desktop",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-running-mobile.png",
+      "bytes": 59039,
+      "width": 390,
+      "height": 844,
+      "sha256": "13CFE754E189B31A4A13BEBA7A5161B5DC3A8F1BC4EF921A81758938F3DDA0D2",
+      "state": "running",
+      "viewport": "mobile",
+      "dimensions_match": true
+    },
+    {
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch8\\batch8-running-tablet.png",
+      "bytes": 89171,
+      "width": 768,
+      "height": 1024,
+      "sha256": "ADDDDC9B46180E0E0F03CF4D912E409D252752FA6C71B963106B8D535DCB3495",
+      "state": "running",
+      "viewport": "tablet",
+      "dimensions_match": true
+    }
+  ],
+  "checks": {
+    "threeViewports": true,
+    "allDimensionsMatch": true,
+    "allHashesUnique": true,
+    "noFakeProgressBars": true,
+    "noHorizontalOverflow": true,
+    "noConsolePageOrFailedResponse": true,
+    "completionRecoveredAfterRefresh": true,
+    "terminalCleanup": true
+  },
+  "cleanup": {
+    "testChromeProcesses": 0,
+    "temporary5174Free": true,
+    "temporary8001Free": true,
+    "composeRetained": true,
+    "projectSoftDeleted": true,
+    "browserProcessCount": 0
+  }
+}

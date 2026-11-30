@@ -1,0 +1,102 @@
+{
+  "batch": "phase5-batch4a",
+  "verified_at": "2026-11-30T03:24:14+08:00",
+  "branch": "phase5/production-foundation",
+  "baseline_sha": "31ebeb3c3e574795961f1a7328e02a8348c6e5b0",
+  "alembic_head": "20261130_0012",
+  "openapi_paths": 98,
+  "migration": {
+    "isolated_database": "ai_shortdrama_phase4a_test",
+    "development_database": "ai_shortdrama",
+    "isolated_upgrade_path": ["0010", "0011", "0012"],
+    "development_upgrade_path": [
+      "0007",
+      "0008",
+      "0009",
+      "0010",
+      "0011",
+      "0012"
+    ],
+    "individual_0012_rollback_reupgrade": "passed",
+    "joint_0011_0012_downgrade_0010_reupgrade": "passed",
+    "isolated_seed_assets": 4,
+    "isolated_backfilled_assets": 3,
+    "isolated_deleted_assets_with_version": 0,
+    "isolated_character_version_details": 1,
+    "isolated_scene_version_details": 1,
+    "isolated_prop_version_details": 1,
+    "isolated_legacy_media_links": 1,
+    "isolated_asset_media_bindings": 1,
+    "development_existing_assets": 130,
+    "development_active_assets": 6,
+    "development_backfilled_current_assets": 6,
+    "development_asset_versions": 6,
+    "development_character_version_details": 4,
+    "development_scene_version_details": 1,
+    "development_prop_version_details": 1,
+    "development_legacy_core_and_batch2_rows_and_digests_unchanged": true,
+    "development_backup": ".codex-local/phase5-batch4a-dev-before.dump",
+    "development_backup_bytes": 5582353,
+    "version_current_boolean_columns": 0,
+    "alembic_check": "passed_no_new_operations"
+  },
+  "backend": {
+    "ruff": "passed",
+    "format_check": "passed",
+    "formatted_files": 121,
+    "full_suite": "64 passed",
+    "duration": "95.78s",
+    "test_database": "ai_shortdrama_phase4a_test",
+    "business_database": "ai_shortdrama",
+    "model_credentials": "disabled"
+  },
+  "legacy_compatibility": {
+    "asset_patch_creates_version": "passed",
+    "asset_media_attach_creates_version": "passed",
+    "asset_media_detach_creates_version": "passed",
+    "episode_asset_link_stable_asset_id": "passed",
+    "character_bible_stable_asset_id": "passed"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "9 files / 27 tests passed",
+    "build": "passed",
+    "modules": 157
+  },
+  "compose": {
+    "configuration": "passed",
+    "services": {
+      "backend": "healthy",
+      "frontend": "healthy",
+      "postgres": "healthy",
+      "redis": "healthy",
+      "agent_worker": "running"
+    },
+    "backend_ready_http": 200,
+    "frontend_http": 200,
+    "openapi_http": 200,
+    "image_note": "frontend rebuilt; backend/agent-worker reused cached image with read-only current-source mounts after ghcr.io TLS timeout"
+  },
+  "browser": {
+    "viewports": ["1440x900", "768x1024", "390x844"],
+    "asset_types": ["character", "scene", "prop"],
+    "page_checks": 9,
+    "screenshots": 9,
+    "screenshot_dimension_mismatches": 0,
+    "horizontal_overflows": 0,
+    "progressbars": 0,
+    "console_errors": 0,
+    "page_errors": 0,
+    "network_failures": 0,
+    "task_center_enabled_checks": 0,
+    "service_restart_persistence": "passed",
+    "refresh_persistence": "passed",
+    "temporary_project_soft_deleted": true,
+    "browser_resources_closed": {
+      "browser": true,
+      "backend_port_8001": true,
+      "frontend_port_5174": true
+    }
+  }
+}

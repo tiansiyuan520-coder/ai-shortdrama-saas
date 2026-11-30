@@ -1,0 +1,21 @@
+{
+  "verifiedAt": "2026-11-30T06:30:00+08:00",
+  "temporaryBackendPort8001Listening": false,
+  "temporaryFrontendPort5174Listening": false,
+  "chromeProcesses": 0,
+  "chromiumProcesses": 0,
+  "edgeProcesses": 0,
+  "playwrightBrowserClosed": true,
+  "temporaryProjectSoftDeleted": true,
+  "composeServices": {
+    "frontend": "healthy",
+    "backend": "healthy",
+    "postgres": "healthy",
+    "redis": "healthy",
+    "agentWorker": "running"
+  },
+  "composeBackendReady": "healthy",
+  "composeFrontendHttpStatus": 200,
+  "composeOpenApiPaths": 207,
+  "composeOpenApiOperations": 318
+}

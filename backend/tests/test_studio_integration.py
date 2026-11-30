@@ -280,10 +280,13 @@ async def test_full_studio_workflow_persists_and_cleans_relations(tmp_path: Path
         assert deleted_asset.status_code == 404
 
         deleted_media = await client.delete(f"/api/v1/media/{media_id}")
-        assert deleted_media.status_code == 204
-        assert (await client.get(f"/api/v1/media/{media_id}/content")).status_code == 404
-        assert not list((tmp_path / "media" / "project" / project_id).glob("*"))
-        assert (await client.get(f"/api/v1/projects/{project_id}")).json()["cover_media_id"] is None
+        assert deleted_media.status_code == 409
+        assert deleted_media.json()["error"]["code"] == "MEDIA_IN_USE"
+        assert (await client.get(f"/api/v1/media/{media_id}/content")).status_code == 200
+        assert list((tmp_path / "media" / "project" / project_id).glob("*"))
+        assert (await client.get(f"/api/v1/projects/{project_id}")).json()[
+            "cover_media_id"
+        ] == media_id
 
         deleted_project = await client.delete(f"/api/v1/projects/{project_id}")
         assert deleted_project.status_code == 204

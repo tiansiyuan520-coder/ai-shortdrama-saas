@@ -9,6 +9,7 @@ from app.infrastructure.storage import MediaStoragePort
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
     async with request.app.state.database.session_factory() as session:
+        session.info["settings"] = request.app.state.settings
         yield session
 
 

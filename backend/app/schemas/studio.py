@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ProjectStatus = Literal["planning", "in_production", "completed", "archived"]
 ProjectType = Literal["drama", "narration", "ad"]
@@ -20,7 +20,8 @@ class StudioModel(BaseModel):
 class ProjectCreate(StudioModel):
     name: str = Field(min_length=1, max_length=160)
     description: str = Field(default="", max_length=20_000)
-    project_type: ProjectType = "drama"
+    project_type: ProjectType | None = None
+    content_mode: ProjectType | None = None
     genre: str = Field(default="", max_length=120)
     style: str = Field(default="", max_length=160)
     target_audience: str = Field(default="", max_length=120)
@@ -29,11 +30,25 @@ class ProjectCreate(StudioModel):
     status: ProjectStatus = "planning"
     cover_media_id: UUID | None = None
 
+    @model_validator(mode="after")
+    def validate_content_mode(self) -> "ProjectCreate":
+        if (
+            self.project_type is not None
+            and self.content_mode is not None
+            and self.project_type != self.content_mode
+        ):
+            raise ValueError("content_mode 与 project_type 不一致")
+        return self
+
+    def resolved_content_mode(self) -> ProjectType:
+        return self.content_mode or self.project_type or "drama"
+
 
 class ProjectUpdate(StudioModel):
     name: str | None = Field(default=None, min_length=1, max_length=160)
     description: str | None = Field(default=None, max_length=20_000)
     project_type: ProjectType | None = None
+    content_mode: ProjectType | None = None
     genre: str | None = Field(default=None, max_length=120)
     style: str | None = Field(default=None, max_length=160)
     target_audience: str | None = Field(default=None, max_length=120)
@@ -42,6 +57,16 @@ class ProjectUpdate(StudioModel):
     status: ProjectStatus | None = None
     cover_media_id: UUID | None = None
 
+    @model_validator(mode="after")
+    def validate_content_mode(self) -> "ProjectUpdate":
+        if (
+            self.project_type is not None
+            and self.content_mode is not None
+            and self.project_type != self.content_mode
+        ):
+            raise ValueError("content_mode 与 project_type 不一致")
+        return self
+
 
 class ProjectRead(StudioModel):
     id: UUID
@@ -49,6 +74,7 @@ class ProjectRead(StudioModel):
     description: str
     cover_media_id: UUID | None
     project_type: str
+    content_mode: str
     genre: str
     style: str
     target_audience: str
@@ -237,6 +263,12 @@ class AssetRead(StudioModel):
     usage_status: str = ""
     reference_media: list[MediaReferenceRead] = Field(default_factory=list)
     episodes: list[EpisodeReferenceRead] = Field(default_factory=list)
+    current_version_id: UUID | None = None
+    current_version_no: int | None = None
+    revision: int = 1
+    legacy: bool = False
+    content_digest: str | None = None
+    basis_digest: str | None = None
     created_at: datetime
     updated_at: datetime
 

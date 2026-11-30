@@ -1,0 +1,63 @@
+{
+  "batch": "phase5-production-foundation-revalidation",
+  "baseline_sha": "31ebeb3c3e574795961f1a7328e02a8348c6e5b0",
+  "branch": "phase5/production-foundation",
+  "alembic_head": "20261130_0008",
+  "backend": {
+    "ruff": "passed",
+    "format_check": "passed",
+    "formatted_files": 94,
+    "pytest": "47 passed",
+    "duration_seconds": 18.2,
+    "test_database": "ai_shortdrama_test",
+    "business_database": "ai_shortdrama",
+    "model_credentials": "disabled"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "9 files / 27 tests passed",
+    "build": "passed",
+    "modules": 144
+  },
+  "migration": {
+    "head": "20261130_0008",
+    "cycle": "0008 -> downgrade 0005 -> upgrade head",
+    "old_business_tables": 13,
+    "old_data_digest_mismatches": 0,
+    "composite_constraints": "11/11",
+    "attempt_updated_at_nullable": false,
+    "profile_backfill_mismatches": 0,
+    "alembic_check": "no new upgrade operations",
+    "post_test_cleanup": {
+      "queued_tasks": 0,
+      "running_tasks": 0,
+      "active_attempts": 0
+    }
+  },
+  "runtime": {
+    "compose_config": "passed",
+    "compose_services_healthy": true,
+    "temporary_backend_database": "ai_shortdrama_test",
+    "temporary_backend_stopped": true,
+    "backend_ready_http": 200,
+    "profile_null_http": 422,
+    "task_data_origin_http": 422,
+    "task_initial_status_http": 422,
+    "normal_task": "QUEUED/USER",
+    "idempotency_normalization": "same task",
+    "openapi_paths": 56
+  },
+  "browser": {
+    "viewports": ["1440x900", "768x1024", "390x844"],
+    "page_checks": 21,
+    "screenshots": 21,
+    "screenshot_dimension_mismatches": 0,
+    "horizontal_overflows": 0,
+    "loading_states": 0,
+    "progressbars": 0,
+    "console_errors": 0,
+    "error_texts": 0,
+    "task_center_enabled_checks": 0
+  }
+}

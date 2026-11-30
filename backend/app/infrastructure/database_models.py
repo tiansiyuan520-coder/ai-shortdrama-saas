@@ -8,12 +8,14 @@ from sqlalchemy import (
     DateTime,
     Float,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PostgreSQLUUID
@@ -55,6 +57,7 @@ class Project(Base, TimestampMixin):
             "status IN ('planning', 'in_production', 'completed', 'archived')",
             name="ck_projects_status",
         ),
+        UniqueConstraint("organization_id", "id", name="uq_projects_organization_id_id"),
         Index("ix_projects_org_status", "organization_id", "status"),
     )
 
@@ -90,6 +93,7 @@ class Script(Base, TimestampMixin):
             "status IN ('draft', 'writing', 'review', 'final', 'archived')",
             name="ck_scripts_status",
         ),
+        UniqueConstraint("organization_id", "project_id", "id", name="uq_scripts_scope_id"),
         Index("ix_scripts_project", "organization_id", "project_id"),
     )
 
@@ -146,6 +150,7 @@ class Episode(Base, TimestampMixin):
             "status IN ('draft', 'ready', 'review', 'final', 'archived')",
             name="ck_episodes_status",
         ),
+        UniqueConstraint("organization_id", "project_id", "id", name="uq_episodes_scope_id"),
         Index("ix_episodes_project_order", "organization_id", "project_id", "order_index"),
         Index("ix_episodes_script_order", "script_id", "order_index"),
     )
@@ -185,6 +190,12 @@ class MediaAsset(Base, TimestampMixin):
             "status IN ('active', 'deleted')",
             name="ck_media_assets_status",
         ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_media_assets_scope_id",
+        ),
         Index("ix_media_assets_project_kind", "organization_id", "project_id", "media_kind"),
     )
 
@@ -220,6 +231,16 @@ class Asset(Base, TimestampMixin):
             "status IN ('draft', 'active', 'archived')",
             name="ck_assets_status",
         ),
+        UniqueConstraint("organization_id", "project_id", "id", name="uq_assets_scope_id"),
+        ForeignKeyConstraint(
+            ["id", "current_version_id"],
+            ["asset_versions.asset_id", "asset_versions.id"],
+            name="fk_assets_current_version",
+            ondelete="RESTRICT",
+            use_alter=True,
+            deferrable=True,
+            initially="DEFERRED",
+        ),
         Index("ix_assets_project_type", "organization_id", "project_id", "asset_type"),
     )
 
@@ -238,6 +259,8 @@ class Asset(Base, TimestampMixin):
     summary: Mapped[str] = mapped_column(Text(), nullable=False, default="")
     description: Mapped[str] = mapped_column(Text(), nullable=False, default="")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="draft")
+    current_version_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    revision: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
@@ -420,7 +443,7 @@ class WorkflowNode(Base, TimestampMixin):
         CheckConstraint("width > 0 AND height > 0", name="ck_workflow_nodes_positive_size"),
         CheckConstraint(
             "ref_type IS NULL OR ref_type IN "
-            "('project', 'script', 'episode', 'character', 'scene', 'prop', 'media')",
+            "('project', 'script', 'episode', 'character', 'scene', 'prop', 'media', 'task')",
             name="ck_workflow_nodes_ref_kind",
         ),
         Index("ix_workflow_nodes_workflow", "workflow_id", "deleted_at"),
@@ -646,6 +669,25 @@ class AgentSession(Base, TimestampMixin):
             name="ck_agent_sessions_status",
         ),
         CheckConstraint("budget_limit_tokens >= 0", name="ck_agent_sessions_budget"),
+        CheckConstraint(
+            "production_type IN ('LIVE_ACTION', 'ANIME_2D', 'ANIME_3D', "
+            "'MOTION_COMIC', 'UNSPECIFIED')",
+            name="ck_agent_sessions_production_type",
+        ),
+        CheckConstraint(
+            "generation_route IN ('UNSPECIFIED', 'STORYBOARD', 'REFERENCE_VIDEO')",
+            name="ck_agent_sessions_generation_route",
+        ),
+        CheckConstraint(
+            "capability_status IN ('READY', 'SCHEMA_ONLY', 'UNAVAILABLE')",
+            name="ck_agent_sessions_capability_status",
+        ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_agent_sessions_organization_project_id",
+        ),
         Index("ix_agent_sessions_project_updated", "organization_id", "project_id", "updated_at"),
     )
 
@@ -665,12 +707,70 @@ class AgentSession(Base, TimestampMixin):
         nullable=False,
     )
     profile_slug: Mapped[str] = mapped_column(String(80), nullable=False)
+    production_type: Mapped[str] = mapped_column(String(30), nullable=False, default="UNSPECIFIED")
+    generation_route: Mapped[str] = mapped_column(String(30), nullable=False, default="UNSPECIFIED")
+    capability_status: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="UNAVAILABLE"
+    )
     title: Mapped[str] = mapped_column(String(200), nullable=False, default="新对话")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="created")
     model_policy: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
     tool_scope_snapshot: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     skill_allowlist: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     budget_limit_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=100_000)
+
+
+class AgentSessionContext(Base):
+    __tablename__ = "agent_session_contexts"
+    __table_args__ = (
+        CheckConstraint(
+            "target_type IN ('SCRIPT', 'EPISODE', 'SCENE', 'SHOT', 'STORYBOARD', "
+            "'ASSET', 'PROMPT', 'ARTIFACT', 'PRODUCTION_TASK')",
+            name="ck_agent_session_contexts_type",
+        ),
+        CheckConstraint(
+            "role IN ('PRIMARY', 'REFERENCE')",
+            name="ck_agent_session_contexts_role",
+        ),
+        CheckConstraint("ordinal >= 0", name="ck_agent_session_contexts_ordinal"),
+        UniqueConstraint(
+            "session_id",
+            "target_type",
+            "target_id",
+            "role",
+            name="uq_agent_session_contexts_target",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "session_id"],
+            ["agent_sessions.organization_id", "agent_sessions.project_id", "agent_sessions.id"],
+            name="fk_agent_session_contexts_session_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_agent_session_contexts_project_scope",
+            ondelete="RESTRICT",
+        ),
+        Index("ix_agent_session_contexts_session", "session_id", "ordinal"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    session_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    target_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_version_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    role: Mapped[str] = mapped_column(String(20), nullable=False, default="REFERENCE")
+    ordinal: Mapped[int] = mapped_column(Integer(), nullable=False, default=0)
+    label: Mapped[str] = mapped_column(String(240), nullable=False)
+    route: Mapped[str] = mapped_column(String(500), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
 
 class AgentMessage(Base):
@@ -717,6 +817,12 @@ class AgentRun(Base, TimestampMixin):
         CheckConstraint("attempt_count >= 0", name="ck_agent_runs_attempt_count"),
         CheckConstraint("max_attempts >= 1", name="ck_agent_runs_max_attempts"),
         CheckConstraint("budget_limit_tokens >= 0", name="ck_agent_runs_budget"),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_agent_runs_organization_project_id",
+        ),
         Index("ix_agent_runs_project_status", "organization_id", "project_id", "status"),
         Index("ix_agent_runs_session_created", "session_id", "created_at"),
         Index("ix_agent_runs_lease", "status", "available_at", "lease_expires_at"),
@@ -829,6 +935,12 @@ class AgentToolInvocation(Base):
             "idempotency_key",
             name="uq_agent_tool_invocations_idempotency",
         ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_agent_tool_invocations_organization_project_id",
+        ),
         CheckConstraint(
             "status IN ('pending_approval', 'approved', 'running', 'succeeded', 'failed', "
             "'rejected', 'expired', 'cancelled')",
@@ -877,6 +989,75 @@ class AgentToolInvocation(Base):
     )
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AgentInvocationBusinessLink(Base):
+    __tablename__ = "agent_invocation_business_links"
+    __table_args__ = (
+        CheckConstraint(
+            "target_type IN ('SCRIPT', 'EPISODE', 'SCENE', 'SHOT', 'STORYBOARD', "
+            "'ASSET', 'PROMPT', 'ARTIFACT', 'PRODUCTION_TASK', 'VERSION_LOCK', "
+            "'REVIEW_DECISION', 'MOTION_PANEL', 'MOTION_SEQUENCE', 'ANIME_DESIGN', "
+            "'ANIME_MODEL_SHEET', 'ANIME_STYLE_BIBLE', 'CANVAS_NODE')",
+            name="ck_agent_invocation_business_links_type",
+        ),
+        CheckConstraint(
+            "action IN ('CREATED', 'UPDATED', 'REFERENCED')",
+            name="ck_agent_invocation_business_links_action",
+        ),
+        UniqueConstraint(
+            "invocation_id",
+            "target_type",
+            "target_id",
+            "target_version_id",
+            "action",
+            name="uq_agent_invocation_business_links_target",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "invocation_id"],
+            [
+                "agent_tool_invocations.organization_id",
+                "agent_tool_invocations.project_id",
+                "agent_tool_invocations.id",
+            ],
+            name="fk_agent_invocation_business_links_invocation_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "run_id"],
+            ["agent_runs.organization_id", "agent_runs.project_id", "agent_runs.id"],
+            name="fk_agent_invocation_business_links_run_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_agent_invocation_business_links_project_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_agent_invocation_business_links_run",
+            "run_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    run_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    invocation_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    target_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_version_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    action: Mapped[str] = mapped_column(String(20), nullable=False)
+    label: Mapped[str] = mapped_column(String(240), nullable=False)
+    route: Mapped[str] = mapped_column(String(500), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
 
 
 class AgentSkillVersion(Base):
@@ -1021,3 +1202,780 @@ class AgentMcpConnection(Base, TimestampMixin):
     allowed_tools: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="enabled")
     config: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+
+
+class ProjectProductionProfile(Base, TimestampMixin):
+    __tablename__ = "project_production_profiles"
+    __table_args__ = (
+        CheckConstraint(
+            "production_type IN "
+            "('LIVE_ACTION', 'ANIME_2D', 'ANIME_3D', 'MOTION_COMIC', 'UNSPECIFIED')",
+            name="ck_project_production_profiles_type",
+        ),
+        CheckConstraint(
+            "generation_route IN ('UNSPECIFIED', 'STORYBOARD', 'REFERENCE_VIDEO')",
+            name="ck_project_production_profiles_route",
+        ),
+        CheckConstraint(
+            "capability_status IN ('READY', 'SCHEMA_ONLY', 'UNAVAILABLE')",
+            name="ck_project_production_profiles_capability",
+        ),
+        CheckConstraint(
+            "status IN ('DRAFT', 'ACTIVE', 'BLOCKED', 'ARCHIVED')",
+            name="ck_project_production_profiles_status",
+        ),
+        CheckConstraint(
+            "production_type <> 'ANIME_3D' OR capability_status IN ('SCHEMA_ONLY', 'UNAVAILABLE')",
+            name="ck_project_production_profiles_anime_3d_capability",
+        ),
+        CheckConstraint(
+            "production_type <> 'UNSPECIFIED' OR capability_status = 'UNAVAILABLE'",
+            name="ck_project_production_profiles_unspecified_capability",
+        ),
+        CheckConstraint(
+            "production_type <> 'MOTION_COMIC' OR generation_route IN "
+            "('UNSPECIFIED', 'STORYBOARD')",
+            name="ck_project_production_profiles_motion_comic_route",
+        ),
+        CheckConstraint(
+            "production_spec_version >= 1 AND revision >= 1",
+            name="ck_project_production_profiles_versions",
+        ),
+        CheckConstraint(
+            "pg_column_size(delivery_config) <= 16384",
+            name="ck_project_production_profiles_delivery_size",
+        ),
+        UniqueConstraint("project_id", name="uq_project_production_profiles_project"),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_project_production_profiles_project_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_project_production_profiles_scope",
+            "organization_id",
+            "project_id",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    production_type: Mapped[str] = mapped_column(String(30), nullable=False, default="UNSPECIFIED")
+    generation_route: Mapped[str] = mapped_column(String(30), nullable=False, default="UNSPECIFIED")
+    capability_status: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="UNAVAILABLE"
+    )
+    target_platform: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    aspect_ratio: Mapped[str] = mapped_column(String(20), nullable=False, default="9:16")
+    default_language: Mapped[str] = mapped_column(String(20), nullable=False, default="zh-CN")
+    delivery_config: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    production_spec_version: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    revision: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="DRAFT")
+
+
+class ProductionTask(Base, TimestampMixin):
+    __tablename__ = "production_tasks"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('CREATED', 'QUEUED', 'RUNNING', 'WAITING_INPUT', "
+            "'WAITING_APPROVAL', 'SUCCEEDED', 'FAILED', 'CANCELLED', 'BLOCKED')",
+            name="ck_production_tasks_status",
+        ),
+        CheckConstraint(
+            "data_origin IN ('USER', 'AGENT', 'IMPORT')",
+            name="ck_production_tasks_data_origin",
+        ),
+        CheckConstraint(
+            "priority >= 0 AND priority <= 100",
+            name="ck_production_tasks_priority",
+        ),
+        CheckConstraint(
+            "budget_limit_tokens >= 0 AND input_tokens >= 0 AND output_tokens >= 0",
+            name="ck_production_tasks_tokens",
+        ),
+        CheckConstraint(
+            "status <> 'FAILED' OR (error_code IS NOT NULL AND error_summary IS NOT NULL)",
+            name="ck_production_tasks_failure_detail",
+        ),
+        CheckConstraint(
+            "status <> 'BLOCKED' OR blocked_reason IS NOT NULL",
+            name="ck_production_tasks_blocked_reason",
+        ),
+        CheckConstraint("revision >= 1", name="ck_production_tasks_revision"),
+        CheckConstraint(
+            "max_attempts >= 1 AND timeout_seconds >= 1",
+            name="ck_production_tasks_runtime_limits",
+        ),
+        UniqueConstraint(
+            "project_id", "idempotency_key", name="uq_production_tasks_project_idempotency"
+        ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_production_tasks_organization_project_id",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_production_tasks_project_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["id", "current_attempt_id"],
+            ["production_task_attempts.task_id", "production_task_attempts.id"],
+            name="fk_production_tasks_current_attempt",
+            ondelete="RESTRICT",
+            use_alter=True,
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        Index(
+            "ix_production_tasks_scope_status",
+            "organization_id",
+            "project_id",
+            "status",
+        ),
+        Index(
+            "ix_production_tasks_claim",
+            "project_id",
+            "task_type",
+            "status",
+            "priority",
+            "available_at",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    task_type: Mapped[str] = mapped_column(String(80), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(Text(), nullable=False, default="")
+    target_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    target_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_version_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="CREATED")
+    priority: Mapped[int] = mapped_column(Integer(), nullable=False, default=50)
+    idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    request_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    input_digest: Mapped[str | None] = mapped_column(String(64))
+    current_attempt_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    budget_limit_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    input_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    output_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    output_digest: Mapped[str | None] = mapped_column(String(64))
+    max_attempts: Mapped[int] = mapped_column(Integer(), nullable=False, default=3)
+    timeout_seconds: Mapped[int] = mapped_column(Integer(), nullable=False, default=60)
+    error_code: Mapped[str | None] = mapped_column(String(120))
+    error_summary: Mapped[str | None] = mapped_column(String(500))
+    blocked_reason: Mapped[str | None] = mapped_column(String(500))
+    cancel_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    data_origin: Mapped[str] = mapped_column(String(20), nullable=False, default="USER")
+    created_by: Mapped[str] = mapped_column(String(120), nullable=False, default="development-user")
+    available_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    deadline_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revision: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+
+
+class ProductionTaskAttempt(Base):
+    __tablename__ = "production_task_attempts"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('CREATED', 'RUNNING', 'SUCCEEDED', 'FAILED', 'CANCELLED')",
+            name="ck_production_task_attempts_status",
+        ),
+        CheckConstraint("attempt_no >= 1", name="ck_production_task_attempts_no"),
+        CheckConstraint(
+            "input_tokens >= 0 AND output_tokens >= 0",
+            name="ck_production_task_attempts_tokens",
+        ),
+        CheckConstraint(
+            "pg_column_size(checkpoint) <= 16384",
+            name="ck_production_task_attempts_checkpoint_size",
+        ),
+        UniqueConstraint("task_id", "attempt_no", name="uq_production_task_attempts_task_number"),
+        UniqueConstraint("task_id", "id", name="uq_production_task_attempts_task_id"),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_production_task_attempts_scope_id",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "task_id"],
+            [
+                "production_tasks.organization_id",
+                "production_tasks.project_id",
+                "production_tasks.id",
+            ],
+            name="fk_production_task_attempts_task_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_production_task_attempts_active",
+            "task_id",
+            unique=True,
+            postgresql_where=text("status IN ('CREATED', 'RUNNING')"),
+        ),
+        Index("ix_production_task_attempts_lease", "status", "lease_expires_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    task_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("production_tasks.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    attempt_no: Mapped[int] = mapped_column(Integer(), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), nullable=False, default="CREATED")
+    executor_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    executor_version: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    lease_owner: Mapped[str | None] = mapped_column(String(160))
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    heartbeat_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    checkpoint: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    checkpoint_schema_version: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    input_digest: Mapped[str | None] = mapped_column(String(64))
+    output_digest: Mapped[str | None] = mapped_column(String(64))
+    input_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    output_tokens: Mapped[int] = mapped_column(BigInteger(), nullable=False, default=0)
+    error_code: Mapped[str | None] = mapped_column(String(120))
+    error_summary: Mapped[str | None] = mapped_column(String(500))
+    cancel_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class ProductionTaskDependency(Base):
+    __tablename__ = "production_task_dependencies"
+    __table_args__ = (
+        CheckConstraint(
+            "dependency_type IN ('FINISH_TO_START', 'INPUT_VERSION', 'APPROVAL')",
+            name="ck_production_task_dependencies_type",
+        ),
+        CheckConstraint(
+            "task_id <> depends_on_task_id",
+            name="ck_production_task_dependencies_no_self",
+        ),
+        UniqueConstraint(
+            "task_id",
+            "depends_on_task_id",
+            "dependency_type",
+            name="uq_production_task_dependencies_edge",
+        ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_production_task_dependencies_scope_id",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "task_id"],
+            [
+                "production_tasks.organization_id",
+                "production_tasks.project_id",
+                "production_tasks.id",
+            ],
+            name="fk_production_task_dependencies_task_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "depends_on_task_id"],
+            [
+                "production_tasks.organization_id",
+                "production_tasks.project_id",
+                "production_tasks.id",
+            ],
+            name="fk_production_task_dependencies_depends_on_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_production_task_dependencies_scope",
+            "organization_id",
+            "project_id",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    task_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("production_tasks.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    depends_on_task_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("production_tasks.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    dependency_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    required: Mapped[bool] = mapped_column(Boolean(), nullable=False, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class ProductionTaskEvent(Base):
+    __tablename__ = "production_task_events"
+    __table_args__ = (
+        UniqueConstraint("task_id", "seq", name="uq_production_task_events_task_seq"),
+        CheckConstraint("seq >= 1", name="ck_production_task_events_seq"),
+        CheckConstraint(
+            "pg_column_size(payload) <= 16384",
+            name="ck_production_task_events_payload_size",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "task_id"],
+            [
+                "production_tasks.organization_id",
+                "production_tasks.project_id",
+                "production_tasks.id",
+            ],
+            name="fk_production_task_events_task_scope",
+            ondelete="RESTRICT",
+        ),
+        Index("ix_production_task_events_task_seq", "task_id", "seq"),
+        Index(
+            "ix_production_task_events_scope_created",
+            "organization_id",
+            "project_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    task_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("production_tasks.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    seq: Mapped[int] = mapped_column(Integer(), nullable=False)
+    event_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    payload: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    actor_ref: Mapped[str] = mapped_column(String(120), nullable=False, default="development-user")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class ProductionTaskBlocker(Base):
+    __tablename__ = "production_task_blockers"
+    __table_args__ = (
+        CheckConstraint(
+            "blocker_type IN ('FINISH_TO_START', 'INPUT_VERSION', 'APPROVAL')",
+            name="ck_production_task_blockers_type",
+        ),
+        CheckConstraint(
+            "status IN ('ACTIVE', 'RELEASED')",
+            name="ck_production_task_blockers_status",
+        ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_production_task_blockers_scope_id",
+        ),
+        UniqueConstraint(
+            "task_id",
+            "dependency_id",
+            name="uq_production_task_blockers_dependency",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "task_id"],
+            [
+                "production_tasks.organization_id",
+                "production_tasks.project_id",
+                "production_tasks.id",
+            ],
+            name="fk_production_task_blockers_task_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "dependency_id"],
+            [
+                "production_task_dependencies.organization_id",
+                "production_task_dependencies.project_id",
+                "production_task_dependencies.id",
+            ],
+            name="fk_production_task_blockers_dependency_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_production_task_blockers_project_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_production_task_blockers_task_status",
+            "task_id",
+            "status",
+        ),
+        Index(
+            "ix_production_task_blockers_scope_status",
+            "organization_id",
+            "project_id",
+            "status",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        nullable=False,
+    )
+    task_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        nullable=False,
+    )
+    dependency_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    blocker_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    blocked_by_task_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    source_type: Mapped[str | None] = mapped_column(String(40))
+    source_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    source_version_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    reason: Mapped[str] = mapped_column(String(500), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="ACTIVE")
+    computed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ProductionTaskCheckpoint(Base):
+    __tablename__ = "production_task_checkpoints"
+    __table_args__ = (
+        CheckConstraint("seq >= 1", name="ck_production_task_checkpoints_seq"),
+        CheckConstraint(
+            "checkpoint_schema_version >= 1",
+            name="ck_production_task_checkpoints_schema",
+        ),
+        CheckConstraint(
+            "pg_column_size(state) <= 16384",
+            name="ck_production_task_checkpoints_size",
+        ),
+        CheckConstraint(
+            "state_digest ~ '^[0-9a-f]{64}$'",
+            name="ck_production_task_checkpoints_digest",
+        ),
+        UniqueConstraint(
+            "attempt_id",
+            "seq",
+            name="uq_production_task_checkpoints_attempt_seq",
+        ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_production_task_checkpoints_scope_id",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "task_id"],
+            [
+                "production_tasks.organization_id",
+                "production_tasks.project_id",
+                "production_tasks.id",
+            ],
+            name="fk_production_task_checkpoints_task_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "attempt_id"],
+            [
+                "production_task_attempts.organization_id",
+                "production_task_attempts.project_id",
+                "production_task_attempts.id",
+            ],
+            name="fk_production_task_checkpoints_attempt_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_production_task_checkpoints_project_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_production_task_checkpoints_attempt_seq",
+            "attempt_id",
+            "seq",
+        ),
+        Index(
+            "ix_production_task_checkpoints_task_created",
+            "task_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        nullable=False,
+    )
+    task_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        nullable=False,
+    )
+    attempt_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        nullable=False,
+    )
+    seq: Mapped[int] = mapped_column(Integer(), nullable=False)
+    phase: Mapped[str] = mapped_column(String(80), nullable=False)
+    state: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    checkpoint_schema_version: Mapped[int] = mapped_column(Integer(), nullable=False, default=1)
+    state_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+class AgentRunTaskLink(Base):
+    __tablename__ = "agent_run_task_links"
+    __table_args__ = (
+        CheckConstraint(
+            "relation_type IN ('CREATED', 'CONTROLS', 'REPORTED_BY')",
+            name="ck_agent_run_task_links_relation",
+        ),
+        UniqueConstraint(
+            "agent_run_id",
+            "production_task_id",
+            "relation_type",
+            name="uq_agent_run_task_links_edge",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "production_task_id"],
+            [
+                "production_tasks.organization_id",
+                "production_tasks.project_id",
+                "production_tasks.id",
+            ],
+            name="fk_agent_run_task_links_task_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "agent_run_id"],
+            ["agent_runs.organization_id", "agent_runs.project_id", "agent_runs.id"],
+            name="fk_agent_run_task_links_agent_run_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_agent_run_task_links_scope",
+            "organization_id",
+            "project_id",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("projects.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    agent_run_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("agent_runs.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    production_task_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True),
+        ForeignKey("production_tasks.id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    relation_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
+# Imported last so every SQLAlchemy model participates in the shared metadata and the
+# existing infrastructure import surface remains stable for application services.
+from app.infrastructure.asset_models import (  # noqa: E402, F401
+    AssetAlias,
+    AssetMediaBinding,
+    AssetVariant,
+    AssetVariantVersion,
+    AssetVersion,
+    CharacterAssetVersionDetail,
+    CharacterOutfit,
+    CharacterOutfitVersion,
+    CharacterState,
+    CharacterStateOutfitLink,
+    CharacterStateVersion,
+    PropAssetVersionDetail,
+    SceneAssetVersionDetail,
+)
+from app.infrastructure.production_export_models import (  # noqa: E402, F401
+    ProductionExport,
+    ProductionExportItem,
+    ProductionExportVersion,
+)
+from app.infrastructure.production_governance_models import (  # noqa: E402, F401
+    ArtifactDependencyEdge,
+    ArtifactInput,
+    ArtifactMediaRef,
+    ArtifactStaleEvent,
+    ContinuityIssue,
+    ContinuityIssueEvent,
+    ContinuityIssueEvidenceRef,
+    ProductionArtifact,
+    ProductionArtifactVersion,
+    ProductionVersionLock,
+    ProductionVersionLockEvent,
+    Prompt,
+    PromptConstraint,
+    PromptReferenceSlot,
+    PromptVersion,
+    ReviewDecision,
+    ReviewEvidenceRef,
+)
+from app.infrastructure.production_storyboard_models import (  # noqa: E402, F401
+    MotionComicSequence,
+    MotionComicSequencePanel,
+    MotionComicSequenceVersion,
+    Scene,
+    SceneAssetRef,
+    SceneCharacterRef,
+    ScenePropRef,
+    SceneScriptLink,
+    SceneVersion,
+    Shot,
+    ShotAssetRef,
+    ShotContinuityRef,
+    ShotScriptLineRef,
+    ShotVersion,
+    Storyboard,
+    StoryboardPanel,
+    StoryboardPanelMediaRef,
+    StoryboardVersion,
+    StoryEvent,
+    StoryEventParticipant,
+    StoryEventScriptLineRef,
+    StoryEventVersion,
+)
+from app.infrastructure.professional_models import (  # noqa: E402, F401
+    AnimationEvent,
+    AnimationTimeline,
+    AnimationTimelineVersion,
+    AnimationTrack,
+    AnimeCharacterAction,
+    AnimeCharacterActionKeyframe,
+    AnimeCharacterActionVersion,
+    AnimeCharacterCostumeDesign,
+    AnimeCharacterCostumeDesignVersion,
+    AnimeCharacterDesign,
+    AnimeCharacterDesignVersion,
+    AnimeCharacterExpression,
+    AnimeCharacterExpressionVersion,
+    AnimeCharacterModelSheetVersion,
+    AnimeCharacterModelSheetView,
+    AnimeCharacterPose,
+    AnimeCharacterPoseVersion,
+    AnimeMediaBinding,
+    AnimePropDesign,
+    AnimePropDesignVersion,
+    AnimeSceneDesign,
+    AnimeSceneDesignVersion,
+    AnimeSceneLayer,
+    AnimeStyleBible,
+    AnimeStyleBibleVersion,
+    LiveActionCameraSetup,
+    LiveActionCameraSetupVersion,
+    LiveActionCharacterProfile,
+    LiveActionCharacterProfileVersion,
+    LiveActionMediaBinding,
+    LiveActionPerformanceNote,
+    LiveActionPerformanceNoteVersion,
+    LiveActionSceneProfile,
+    LiveActionSceneProfileVersion,
+    LiveActionWardrobe,
+    LiveActionWardrobeVersion,
+    LiveActionWardrobeVersionOutfit,
+    MotionComicPanel,
+    MotionComicPanelCharacterRef,
+    MotionComicPanelPropRef,
+    MotionComicPanelSceneRef,
+    MotionComicPanelVersion,
+)
+from app.infrastructure.story_models import (  # noqa: E402, F401
+    CharacterBible,
+    CharacterBibleVersion,
+    CharacterRelationship,
+    CharacterRelationshipVersion,
+    EpisodeOutline,
+    EpisodeOutlineCharacter,
+    EpisodeOutlineSource,
+    EpisodeOutlineVersion,
+    ScriptBlock,
+    ScriptLine,
+    ScriptScene,
+    SourceAnchor,
+    SourceDocument,
+    SourceVersion,
+    StoryBible,
+    StoryBibleVersion,
+    StoryRuleItem,
+    StructuredScript,
+    StructuredScriptVersion,
+)

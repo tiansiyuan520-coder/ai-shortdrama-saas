@@ -1,0 +1,53 @@
+{
+  "verifiedAt": "2026-11-30T14:08:00+08:00",
+  "configValid": true,
+  "service_count": 6,
+  "all_running": true,
+  "all_healthy": true,
+  "services": [
+    {
+      "service": "agent-worker",
+      "name": "ai-shortdrama-saas-agent-worker-1",
+      "state": "running",
+      "health": "healthy",
+      "status": "Up 4 minutes (healthy)"
+    },
+    {
+      "service": "backend",
+      "name": "ai-shortdrama-saas-backend-1",
+      "state": "running",
+      "health": "healthy",
+      "status": "Up 4 minutes (healthy)"
+    },
+    {
+      "service": "frontend",
+      "name": "ai-shortdrama-saas-frontend-1",
+      "state": "running",
+      "health": "healthy",
+      "status": "Up 19 minutes (healthy)"
+    },
+    {
+      "service": "postgres",
+      "name": "ai-shortdrama-saas-postgres-1",
+      "state": "running",
+      "health": "healthy",
+      "status": "Up 19 hours (healthy)"
+    },
+    {
+      "service": "production-worker",
+      "name": "ai-shortdrama-saas-production-worker-1",
+      "state": "running",
+      "health": "healthy",
+      "status": "Up 4 minutes (healthy)"
+    },
+    {
+      "service": "redis",
+      "name": "ai-shortdrama-saas-redis-1",
+      "state": "running",
+      "health": "healthy",
+      "status": "Up 19 hours (healthy)"
+    }
+  ],
+  "agentWorkerHealthy": true,
+  "productionWorkerHealthy": true
+}
