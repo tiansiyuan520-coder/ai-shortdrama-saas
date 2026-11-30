@@ -16,6 +16,8 @@ const json = (method: string, payload: unknown) => ({
 });
 
 export const storyboardApi = {
+  get: (projectId: string, kind: WorkspaceItemKind, id: string) =>
+    request<StableItem>(`/projects/${projectId}/${paths[kind]}/${id}`),
   list: (projectId: string, episodeId: string, kind: WorkspaceItemKind) =>
     request<StableItem[]>(
       `/projects/${projectId}/${paths[kind]}?episode_id=${encodeURIComponent(episodeId)}`,

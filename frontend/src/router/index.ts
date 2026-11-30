@@ -100,6 +100,12 @@ const router = createRouter({
       meta: { title: "素材管理" },
     },
     {
+      path: "/projects/:projectId/media-generation",
+      name: "project-media-generation",
+      component: () => import("../pages/MediaGenerationPage.vue"),
+      meta: { title: "AI 图片与视频生成" },
+    },
+    {
       path: "/projects/:projectId/professional-assets",
       name: "project-professional-assets",
       component: () => import("../pages/ProfessionalAssetsPage.vue"),

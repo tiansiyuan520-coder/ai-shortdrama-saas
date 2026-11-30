@@ -1,0 +1,24 @@
+{
+  "status": "PASS_WITH_PROVIDER_MODEL_ACCESS_BLOCKED",
+  "backend": {
+    "command": "uv run pytest -q",
+    "result": "101 passed in 97.95s",
+    "database": "PostgreSQL",
+    "cache": "Valkey-compatible service",
+    "provider_credentials_in_full_suite": "disabled"
+  },
+  "media_generation_specific": {
+    "deterministic_tests": "10 passed",
+    "postgres_integration_tests": "2 passed in 9.24s"
+  },
+  "ruff": {
+    "check": "passed",
+    "format_files": 184
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "27 passed",
+    "production_build": "188 modules"
+  }
+}

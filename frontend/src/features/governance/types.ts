@@ -36,6 +36,10 @@ export type PromptVersion = {
   version_no: number;
   instruction: string;
   negative_prompt: string;
+  adapter_key: string;
+  adapter_version: number;
+  generation_purpose: string;
+  generation_task_ref: string | null;
   schema_version: number;
   content_digest: string;
   basis_digest: string;

@@ -1,0 +1,59 @@
+{
+  "image_jobs": {
+    "5.5": {
+      "job_id": "edde13cd-7e14-4c07-a4aa-539582b8e361",
+      "attempts": 3,
+      "events": 13,
+      "outputs": 1,
+      "usage": 1,
+      "provider_request_id": "0217960560192857ff1d47f6d01f5c641c440c63128335fdea478",
+      "media_id": "86a3cd9d-f907-40b6-9d85-ccc5d26ebd62",
+      "artifact_version_id": "1c031822-33cd-402f-9d51-6c52633fcc97"
+    },
+    "5.0 Pro": {
+      "job_id": "98c6dea9-9ef6-4739-951f-34944d1ddad3",
+      "attempts": 1,
+      "events": 6,
+      "outputs": 1,
+      "usage": 1,
+      "provider_request_id": "0217960562098900730b6660d857180baac0c56a1cd64487cd598",
+      "media_id": "c7e0dccb-2d6c-4746-8845-03437dbe7fde",
+      "artifact_version_id": "960e45b8-a4b6-49d8-940b-ae50abcb2694"
+    },
+    "5.0 Flash": {
+      "job_id": "ed573ad3-9fe1-44c4-bacf-eccca20e78d8",
+      "attempts": 1,
+      "events": 6,
+      "outputs": 1,
+      "usage": 1,
+      "provider_request_id": "021796056239804ca1998c53fd4b023b15de25487e65f3294de25",
+      "media_id": "a896af3f-348c-42f7-a450-45acac3a9fe8",
+      "artifact_version_id": "83668bf9-1c0a-4826-859d-fc31abb33e89"
+    },
+    "Compose persistent 5.5": {
+      "job_id": "d29855ce-5437-4a67-b973-ea8cbc699ff0",
+      "attempts": 3,
+      "events": 12,
+      "outputs": 1,
+      "usage": 1,
+      "provider_request_id": "021796061128168cb43b51ad7a6f2b3d703638489b11c03a4d2e6",
+      "media_id": "d5e94f85-821c-4949-bca4-8032aeeb228b",
+      "artifact_version_id": "5110e574-8a78-41ae-b1b7-0987c8aa3f0b",
+      "sha256": "65353c02ee01c320709b9a2d7cb78771ca082eb9da23261ceeef5d11d7f743da"
+    },
+    "5.0 Pro text rendering": {
+      "job_id": "64948c96-2d40-4f19-8558-ca6e3e7a7943",
+      "attempts": 1,
+      "events": 6,
+      "outputs": 1,
+      "usage": 1,
+      "provider_request_id": "021796062163714b07cf2d4a8878f476632fa0759076466670883",
+      "media_id": "1affd62d-2c5a-4c3c-9036-d087c7d44565",
+      "artifact_version_id": "2b448d64-3c0f-448b-bc2d-de286e257dad",
+      "sha256": "8c8684d9bcc35eee10bf8379f21c94c4acf3d6d10ddd8cef26412b0e53d4023e"
+    }
+  },
+  "restart_verification": "backend and production worker restart retained all selected files and request ids; Pro text job stayed at 1 attempt and 1 Provider submission",
+  "content_api_hash_match": true,
+  "compose_volume_hash_match": true
+}

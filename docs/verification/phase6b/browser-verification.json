@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "browser": "Google Chrome via Codex browser extension",
+  "test_url": "http://127.0.0.1:8080/projects/1e519aee-e034-4784-88a3-3b2fcf9967c5/media-generation",
+  "project_id": "1e519aee-e034-4784-88a3-3b2fcf9967c5",
+  "selected_job": "64948c96-2d40-4f19-8558-ca6e3e7a7943",
+  "selected_model": "doubao-seedream-5.0-pro",
+  "verified_models": 3,
+  "job_count": 9,
+  "provider_neutral_labels": true,
+  "selected_model_endpoint_visible": true,
+  "selected_model_endpoint": "https://ark.cn-beijing.volces.com/api/plan/v3/images/generations",
+  "capture_size_note": "The requested CSS viewport sizes were set exactly. Chrome screenshots exclude the vertical scrollbar, so PNG capture dimensions are 15 px narrower and 9 px shorter while clientWidth/scrollWidth checks remain authoritative for horizontal overflow.",
+  "views": [
+    {
+      "width": 1440,
+      "height": 900,
+      "inner_width": 1440,
+      "inner_height": 900,
+      "client_width": 1425,
+      "scroll_width": 1425,
+      "capture_width": 1425,
+      "capture_height": 891,
+      "overflow": false,
+      "top_screenshot": "docs/verification/phase6b/image-models-1440x900-latest.png",
+      "detail_screenshot": "docs/verification/phase6b/image-model-detail-1440x900-latest.png",
+      "detail_checks": {
+        "selected_job": true,
+        "sha256": true,
+        "media": true,
+        "artifact": true,
+        "unpriced": true
+      }
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "inner_width": 768,
+      "inner_height": 1024,
+      "client_width": 753,
+      "scroll_width": 753,
+      "capture_width": 753,
+      "capture_height": 1004,
+      "overflow": false,
+      "top_screenshot": "docs/verification/phase6b/image-models-768x1024-latest.png",
+      "detail_screenshot": "docs/verification/phase6b/image-model-detail-768x1024-latest.png",
+      "detail_checks": {
+        "selected_job": true,
+        "sha256": true,
+        "media": true,
+        "artifact": true,
+        "unpriced": true
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "inner_width": 390,
+      "inner_height": 844,
+      "client_width": 375,
+      "scroll_width": 375,
+      "capture_width": 375,
+      "capture_height": 812,
+      "overflow": false,
+      "top_screenshot": "docs/verification/phase6b/image-models-390x844-latest.png",
+      "detail_screenshot": "docs/verification/phase6b/image-model-detail-390x844-latest.png",
+      "detail_checks": {
+        "selected_job": true,
+        "sha256": true,
+        "media": true,
+        "artifact": true,
+        "unpriced": true
+      }
+    }
+  ],
+  "refresh_recovery": {
+    "job_count": 9,
+    "selected_job_visible": true,
+    "image_visible": true,
+    "sha256_visible": true,
+    "provider_neutral_visible": true,
+    "selected_model_endpoint_visible": true,
+    "horizontal_overflow": false
+  },
+  "console_errors": 0,
+  "page_errors": 0,
+  "random_progress": false,
+  "placeholder_success_image": false,
+  "test_tab_closed": true,
+  "existing_user_browser_preserved": true,
+  "screenshots": [
+    {
+      "file": "docs/verification/phase6b/image-models-1440x900-latest.png",
+      "width": 1425,
+      "height": 891,
+      "size_bytes": 90847,
+      "sha256": "7cd2da95fd0dcdd7c6c8614237345da82e68ac9929b4be6185e059b245ecf58c"
+    },
+    {
+      "file": "docs/verification/phase6b/image-model-detail-1440x900-latest.png",
+      "width": 1425,
+      "height": 891,
+      "size_bytes": 102997,
+      "sha256": "92948303d20dfa5d7a76f13eda4ada65606e8da591b91047f6ec5fc8ef9a57f7"
+    },
+    {
+      "file": "docs/verification/phase6b/image-models-768x1024-latest.png",
+      "width": 753,
+      "height": 1004,
+      "size_bytes": 66579,
+      "sha256": "65692612e0f2221d635132716722709870e42fe696190455fe95ecbd2ed2d14b"
+    },
+    {
+      "file": "docs/verification/phase6b/image-model-detail-768x1024-latest.png",
+      "width": 753,
+      "height": 1004,
+      "size_bytes": 67948,
+      "sha256": "47b2bee4ab45a5b9f1ceabaf5010ac57f687e1b6b7ceeee14b54c1b04c425c39"
+    },
+    {
+      "file": "docs/verification/phase6b/image-models-390x844-latest.png",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 38462,
+      "sha256": "b1f2a0107f23300f16cb6a2791f8b09c500c3f7bd5e428d7e9fd7423afefe7ec"
+    },
+    {
+      "file": "docs/verification/phase6b/image-model-detail-390x844-latest.png",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 36941,
+      "sha256": "68bbbc61d1168c510e56c2513594e08a3987953783573167d08adc0c34e4eb84"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "date": "2026-12-01",
+  "browser": "Google Chrome via Codex browser extension",
+  "test_url": "http://127.0.0.1:8080/projects/1e519aee-e034-4784-88a3-3b2fcf9967c5/media-generation",
+  "document_title": "AI 图片与视频生成 · AI 短剧 SaaS",
+  "selected_job": "0c9d8934-2cb8-4480-a07e-34bcd243c684",
+  "selected_model": "simulated-video-v1",
+  "generation_mode": "TEXT_TO_VIDEO",
+  "job_count": 3,
+  "video_catalog_count": 7,
+  "available_video_model_count": 1,
+  "real_video_catalog_count": 6,
+  "real_video_disabled_count": 6,
+  "simulated_label": true,
+  "no_real_provider": true,
+  "no_real_charge": true,
+  "external_video_calls": 0,
+  "video_ready_state": 4,
+  "video_duration_seconds": 5.055,
+  "views": [
+    {
+      "width": 1440,
+      "height": 900,
+      "inner_width": 1440,
+      "inner_height": 900,
+      "client_width": 1425,
+      "scroll_width": 1425,
+      "overflow": false,
+      "catalog_count": 7,
+      "real_disabled_count": 6,
+      "available_model_text_visible": true,
+      "top_screenshot": "docs/verification/phase6c/video-models-1440x900.png",
+      "catalog_screenshot": "docs/verification/phase6c/video-catalog-1440x900.png",
+      "detail_screenshot": "docs/verification/phase6c/video-detail-1440x900.png"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "inner_width": 768,
+      "inner_height": 1024,
+      "client_width": 753,
+      "scroll_width": 753,
+      "overflow": false,
+      "catalog_count": 7,
+      "real_disabled_count": 6,
+      "available_model_text_visible": true,
+      "top_screenshot": "docs/verification/phase6c/video-models-768x1024.png",
+      "catalog_screenshot": "docs/verification/phase6c/video-catalog-768x1024.png",
+      "detail_screenshot": "docs/verification/phase6c/video-detail-768x1024.png"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "inner_width": 390,
+      "inner_height": 844,
+      "client_width": 375,
+      "scroll_width": 375,
+      "overflow": false,
+      "catalog_count": 7,
+      "real_disabled_count": 6,
+      "available_model_text_visible": true,
+      "top_screenshot": "docs/verification/phase6c/video-models-390x844.png",
+      "catalog_screenshot": "docs/verification/phase6c/video-catalog-390x844.png",
+      "detail_screenshot": "docs/verification/phase6c/video-detail-390x844.png"
+    }
+  ],
+  "refresh_recovery": {
+    "selected_job_visible": true,
+    "sha256_visible": true,
+    "media_visible": true,
+    "artifact_visible": true,
+    "simulated_state_visible": true,
+    "video_ready_state": 4,
+    "video_duration_seconds": 5.055,
+    "horizontal_overflow": false,
+    "document_title": "AI 图片与视频生成 · AI 短剧 SaaS",
+    "video_catalog_count": 7,
+    "real_disabled_count": 6
+  },
+  "refresh_screenshot": "docs/verification/phase6c/video-models-1440x900-refreshed.png",
+  "console_errors": 0,
+  "random_progress": false,
+  "placeholder_success_video": false,
+  "test_tab_closed": true,
+  "browser_processes_after_test": 0,
+  "screenshots": [
+    {
+      "file": "docs/verification/phase6c/video-models-1440x900.png",
+      "width": 1425,
+      "height": 891,
+      "size_bytes": 97124,
+      "sha256": "3868a569b69438342b3a5200dd9d00284a85dd5b829d1de48050763a948b5549"
+    },
+    {
+      "file": "docs/verification/phase6c/video-detail-1440x900.png",
+      "width": 1425,
+      "height": 891,
+      "size_bytes": 53782,
+      "sha256": "b395431ddd5e9371c356804b5c19e6dc05da4bbed65d2a70b9dea40567ac0734"
+    },
+    {
+      "file": "docs/verification/phase6c/video-catalog-1440x900.png",
+      "width": 1425,
+      "height": 891,
+      "size_bytes": 147692,
+      "sha256": "4fae232b78eadd415bbd68d629d38355e7af4c20024f8c7d46f57d7809c5de33"
+    },
+    {
+      "file": "docs/verification/phase6c/video-models-768x1024.png",
+      "width": 753,
+      "height": 1004,
+      "size_bytes": 77126,
+      "sha256": "ef496ba3e6713475d794d794f11d28c4db36723f28fc8ad11c088811d02301f6"
+    },
+    {
+      "file": "docs/verification/phase6c/video-catalog-768x1024.png",
+      "width": 753,
+      "height": 1004,
+      "size_bytes": 97591,
+      "sha256": "fc25bcc93943b924a252d7e577b8697f9eafa12d84dbd72021b9a6605578a063"
+    },
+    {
+      "file": "docs/verification/phase6c/video-detail-768x1024.png",
+      "width": 753,
+      "height": 1004,
+      "size_bytes": 74808,
+      "sha256": "06143d38d447a08c33498c2036f9dd53e2f697a9ca4a5e4f0e5fffbb53d91f2d"
+    },
+    {
+      "file": "docs/verification/phase6c/video-models-390x844.png",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 38783,
+      "sha256": "5b184cb7750942dfa7e12e1de53180901180ce4c2e07fe536c985ac38b548182"
+    },
+    {
+      "file": "docs/verification/phase6c/video-catalog-390x844.png",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 49361,
+      "sha256": "17a97362ccdfbd4d0371e6df4a0d669263a4ddc4ab599f9694baa943bb63d0ae"
+    },
+    {
+      "file": "docs/verification/phase6c/video-detail-390x844.png",
+      "width": 375,
+      "height": 812,
+      "size_bytes": 40336,
+      "sha256": "a3a0c76111dd23cbd0022cb60759c2bb3ee2fd97439aa5c71b6de2ef20029689"
+    },
+    {
+      "file": "docs/verification/phase6c/video-models-1440x900-refreshed.png",
+      "width": 1425,
+      "height": 891,
+      "size_bytes": 95409,
+      "sha256": "49c74577f0d03d4c90e1adfbc4f476f1bc7a01d82feb2653f1cbf23bc532b6c4"
+    }
+  ]
+}

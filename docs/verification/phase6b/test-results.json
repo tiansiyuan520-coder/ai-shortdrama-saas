@@ -1,0 +1,30 @@
+{
+  "media_specialized": {
+    "passed": 16,
+    "failed": 0,
+    "duration_seconds": 10.79
+  },
+  "backend_full": {
+    "passed": 105,
+    "failed": 0,
+    "duration_seconds": 134.04,
+    "history": "Earlier run was 104 passed / 1 failed because the existing 1,000-item export performance gate took 38.04s and 60.02s; the final rerun passed without changing the threshold."
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "test_files": 9,
+    "tests": 27,
+    "build_modules": 188,
+    "build": "passed"
+  },
+  "ruff": {
+    "check": "passed",
+    "format": "passed"
+  },
+  "openapi": {
+    "paths": 253,
+    "operations": 371,
+    "image_models_endpoint": true
+  }
+}

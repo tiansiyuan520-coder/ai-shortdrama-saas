@@ -1,0 +1,13 @@
+{
+  "status": "BLOCKED_PROVIDER_MODEL_ACCESS",
+  "model": "doubao-seedream-5-5-261028",
+  "project_id": "303dd880-85c4-4336-af13-53aafa67bec6",
+  "job_id": "96a72df9-b19d-47c0-b1da-2ac66c16ff8e",
+  "provider_request_id": "02179604980804800056b3041b0d991ed41cbed734fffb86ee872",
+  "http_status": 404,
+  "error_code": "ModelNotOpen",
+  "duration_ms": 416,
+  "submission_possible": false,
+  "usage": null,
+  "media": null
+}

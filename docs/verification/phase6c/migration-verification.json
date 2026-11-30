@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "head": "20261201_0028",
+  "partial_rollback": "0028 -> 0027 -> 0028 passed",
+  "empty_database_cycle": "upgrade head -> downgrade base -> upgrade head passed",
+  "alembic_check": "no new upgrade operations",
+  "development_backup": {
+    "path": ".codex-local/phase6c-before-0028.dump",
+    "size_bytes": 7104248,
+    "sha256": "7f8b98a50ad92a8e73d9ed497e8264d786d463158f143eeb45d3ab566ede5316"
+  },
+  "downgrade_guard": "VIDEO_GENERATION_DATA_PRESENT when video Job evidence exists"
+}

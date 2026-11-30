@@ -13,10 +13,12 @@ from app.infrastructure.database_models import (
     MediaAsset,
     Project,
 )
+from app.infrastructure.media_generation_models import MediaGenerationOutput
 from app.infrastructure.production_export_models import (
     ProductionExportItem,
     ProductionExportVersion,
 )
+from app.infrastructure.production_governance_models import ArtifactMediaRef
 from app.infrastructure.production_storyboard_models import StoryboardPanelMediaRef
 from app.infrastructure.professional_models import (
     AnimationEvent,
@@ -185,6 +187,8 @@ async def delete_media(session: AsyncSession, media_id: UUID) -> str:
         select(ProductionExportVersion.id)
         .where(ProductionExportVersion.zip_media_id == media.id)
         .limit(1),
+        select(ArtifactMediaRef.id).where(ArtifactMediaRef.media_id == media.id).limit(1),
+        select(MediaGenerationOutput.id).where(MediaGenerationOutput.media_id == media.id).limit(1),
     )
     if any([await session.scalar(statement) for statement in in_use_checks]):
         raise ApiError(

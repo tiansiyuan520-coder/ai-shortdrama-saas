@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import socket
 from datetime import timedelta
@@ -8,6 +9,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import select
 
+from app.application import media_generation, video_generation
 from app.application.common import utcnow
 from app.application.production_executors import ExecutorError, ExecutorResult, execute_task
 from app.application.production_tasks import (
@@ -33,6 +35,11 @@ from app.infrastructure.database_models import (
     ProductionTaskAttempt,
     ProductionTaskCheckpoint,
 )
+from app.infrastructure.media_generation_models import MediaGenerationAttempt, MediaGenerationJob
+from app.infrastructure.media_providers import SecureImageDownloader
+from app.infrastructure.storage import LocalMediaStorage
+
+logger = logging.getLogger(__name__)
 
 
 class ProductionCancellationSignal:
@@ -47,9 +54,19 @@ class ProductionCancellationSignal:
 
 
 class ProductionWorker:
-    def __init__(self, *, settings: Settings, database: Database) -> None:
+    def __init__(
+        self,
+        *,
+        settings: Settings,
+        database: Database,
+        image_provider: object | None = None,
+        image_downloader: object | None = None,
+    ) -> None:
         self.settings = settings
         self.database = database
+        self.storage = LocalMediaStorage(settings)
+        self.image_provider = image_provider
+        self.image_downloader = image_downloader
         self.worker_id = f"{socket.gethostname()}:{os.getpid()}:{uuid4().hex[:8]}"
         self._stop_requested = asyncio.Event()
         self._current_signal: ProductionCancellationSignal | None = None
@@ -141,6 +158,8 @@ class ProductionWorker:
         try:
             async with asyncio.timeout(timeout_seconds):
                 result = await self._execute_or_resume(task_id, attempt_id, project_id)
+            if result.already_completed:
+                return
             if signal.is_cancelled() or self._stop_requested.is_set():
                 await self._release_after_stop(task_id, attempt_id, project_id)
                 return
@@ -166,6 +185,14 @@ class ProductionWorker:
             await self._release_after_stop(task_id, attempt_id, project_id)
             raise
         except Exception as exc:
+            logger.exception(
+                "production worker execution failed",
+                extra={
+                    "task_id": str(task_id),
+                    "attempt_id": str(attempt_id),
+                    "error_type": type(exc).__name__,
+                },
+            )
             await self._fail(
                 task_id,
                 attempt_id,
@@ -239,7 +266,39 @@ class ProductionWorker:
             task = await session.get(ProductionTask, task_id)
             if task is None:
                 raise ExecutorError("TASK_NOT_FOUND", "任务不存在")
-            result = await execute_task(session, task)
+            image_execution = None
+            video_execution = None
+            if task.task_type == "MEDIA_IMAGE_GENERATE":
+                downloader = self.image_downloader or SecureImageDownloader.from_settings(
+                    self.settings
+                )
+                image_execution = media_generation.ImageExecutionContext(
+                    task_id=task.id,
+                    attempt_id=attempt_id,
+                    project_id=project_id,
+                    lease_owner=self.worker_id,
+                    settings=self.settings,
+                    storage=self.storage,
+                    provider=self.image_provider,
+                    downloader=downloader,
+                )
+            elif task.task_type == "MEDIA_VIDEO_GENERATE":
+                video_execution = video_generation.VideoExecutionContext(
+                    task_id=task.id,
+                    attempt_id=attempt_id,
+                    project_id=project_id,
+                    lease_owner=self.worker_id,
+                    settings=self.settings,
+                    storage=self.storage,
+                )
+            result = await execute_task(
+                session,
+                task,
+                image_execution=image_execution,
+                video_execution=video_execution,
+            )
+            if result.already_completed:
+                return result
             checkpoint_state = {
                 "input_digest": task.input_digest,
                 "summary": result.summary,
@@ -351,4 +410,41 @@ class ProductionWorker:
                 error_summary=message,
                 actor_ref=self.worker_id,
             )
+            job = await session.scalar(
+                select(MediaGenerationJob)
+                .where(
+                    MediaGenerationJob.production_task_id == task_id,
+                    MediaGenerationJob.project_id == project_id,
+                )
+                .with_for_update()
+            )
+            if job is not None and job.status not in {
+                "SUCCEEDED",
+                "SIMULATED_SUCCEEDED",
+                "DOWNLOAD_FAILED",
+                "TIMED_OUT",
+                "CANCELLED",
+            }:
+                timed_out = code == "TASK_TIMEOUT"
+                job.status = "TIMED_OUT" if job.media_type == "VIDEO" and timed_out else "FAILED"
+                job.error_class = "SIMULATION" if job.media_type == "VIDEO" else "WORKER"
+                job.error_code = code[:120]
+                job.error_summary = message[:500]
+                job.completed_at = utcnow()
+                job.revision += 1
+                attempt = await session.scalar(
+                    select(MediaGenerationAttempt)
+                    .where(MediaGenerationAttempt.job_id == job.id)
+                    .order_by(MediaGenerationAttempt.attempt_no.desc())
+                    .limit(1)
+                    .with_for_update()
+                )
+                if attempt is not None:
+                    attempt.status = (
+                        "TIMED_OUT" if job.media_type == "VIDEO" and timed_out else "FAILED"
+                    )
+                    attempt.error_class = job.error_class
+                    attempt.error_code = code[:120]
+                    attempt.error_summary = message[:500]
+                    attempt.finished_at = utcnow()
             await session.commit()

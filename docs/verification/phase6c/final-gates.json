@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-01",
+  "branch": "phase6/media-generation-foundation-final",
+  "base_head": "2bdec57c7f477c3419aa8a61d8ad310e6a162f38",
+  "head": "2bc0c790807b5c06874a119a35bad96735cbb118",
+  "git_diff_check": "passed",
+  "phase6c_json_parse": {
+    "files": 7,
+    "invalid": 0
+  },
+  "backend": {
+    "full_passed": 110,
+    "full_failed": 0,
+    "full_duration_seconds": 133.38,
+    "video_specialized_passed": 5,
+    "media_specialized_passed": 21,
+    "ruff_check": "passed",
+    "ruff_format": "passed"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "test_files": 9,
+    "tests": 27,
+    "build_modules": 188,
+    "build": "passed"
+  },
+  "alembic": {
+    "head": "20261201_0028",
+    "check": "no new upgrade operations",
+    "partial_rollback": "0028 -> 0027 -> 0028 passed",
+    "empty_database_cycle": "upgrade head -> downgrade base -> upgrade head passed"
+  },
+  "compose": {
+    "all_images_built": true,
+    "services_healthy": 6,
+    "ready_http": 200
+  },
+  "openapi": {
+    "http": 200,
+    "paths": 263,
+    "operations": 382,
+    "video_models_endpoint": true,
+    "video_capabilities_endpoint": true,
+    "video_jobs_endpoint": true
+  },
+  "simulation": {
+    "provider_key": "simulated_video",
+    "model_key": "simulated-video-v1",
+    "job_id": "0c9d8934-2cb8-4480-a07e-34bcd243c684",
+    "status": "SIMULATED_SUCCEEDED",
+    "attempt_count": 1,
+    "attempt_duration_ms": 669,
+    "content_api_http": 200,
+    "content_api_sha256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+    "compose_volume_sha256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+    "external_video_provider_network_calls": 0,
+    "post_restart_attempt_count": 1
+  },
+  "video_model_catalog": {
+    "simulation_enabled_total": 7,
+    "simulation_enabled_available": 1,
+    "simulation_disabled_total": 6,
+    "simulation_disabled_default_model_id": null,
+    "real_candidates_available": 0,
+    "real_candidates_verification_status": "UNVERIFIED",
+    "real_candidates_enabled": false
+  },
+  "browser": {
+    "test_url": "http://127.0.0.1:8080",
+    "document_title": "AI 图片与视频生成 · AI 短剧 SaaS",
+    "viewports": [
+      "1440x900",
+      "768x1024",
+      "390x844"
+    ],
+    "horizontal_overflow": false,
+    "video_catalog_count": 7,
+    "real_video_disabled_count": 6,
+    "video_ready_state": 4,
+    "video_duration_seconds": 5.055,
+    "refresh_recovered": true,
+    "console_errors": 0,
+    "test_tab_closed": true,
+    "chrome_processes": 0
+  },
+  "secret_scan": {
+    "scope": "docs, README.md, backend, frontend and .env.example",
+    "files_scanned": 872,
+    "high_confidence_hits": 0
+  },
+  "temporary_service_listeners": {
+    "5174": 0,
+    "8001": 0,
+    "9222": 0
+  },
+  "commit": true,
+  "push": true,
+  "pull_request": false,
+  "merge_to_main": true
+}

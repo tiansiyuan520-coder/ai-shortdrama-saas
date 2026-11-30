@@ -10,12 +10,14 @@ from app.api.v1.routes import (
     governance,
     health,
     media,
+    media_generation,
     production,
     professional,
     projects,
     scripts,
     story,
     storyboard,
+    video_generation,
     workflows,
 )
 
@@ -29,6 +31,8 @@ api_router.include_router(episodes.router)
 api_router.include_router(assets.router)
 api_router.include_router(asset_content.router)
 api_router.include_router(media.router)
+api_router.include_router(media_generation.router)
+api_router.include_router(video_generation.router)
 api_router.include_router(exports.router)
 api_router.include_router(workflows.router)
 api_router.include_router(production.router)

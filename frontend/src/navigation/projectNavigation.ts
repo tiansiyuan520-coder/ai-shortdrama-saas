@@ -34,6 +34,7 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
       "project-episode-script",
       "project-storyboard",
       "project-completeness",
+      "project-media-generation",
     ],
     children: [
       {
@@ -60,6 +61,11 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
         label: "分镜",
         routeName: "project-storyboard",
         activeRoutes: ["project-storyboard"],
+      },
+      {
+        label: "AI 生成",
+        routeName: "project-media-generation",
+        activeRoutes: ["project-media-generation"],
       },
     ],
   },

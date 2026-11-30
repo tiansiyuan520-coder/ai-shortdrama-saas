@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-01",
+  "specialized": {
+    "passed": 5,
+    "failed": 0,
+    "duration_seconds": 18.22,
+    "coverage": [
+      "simulated text-to-video success and Content API bytes",
+      "Worker restart without duplicate attempt",
+      "image-to-video and first-last-frame capability",
+      "simulation switch disabled",
+      "production environment rejection",
+      "unknown/disabled/unverified real model rejection",
+      "forged endpoint/provider rejection",
+      "capability boundary rejection",
+      "idempotency conflict",
+      "simulation enabled catalog 7 with 1 available",
+      "simulation disabled catalog 6 real candidates with 0 available",
+      "real candidates visible and disabled in frontend",
+      "cancel",
+      "failure without fake success",
+      "timeout",
+      "explicit retry"
+    ]
+  },
+  "media_specialized": {
+    "passed": 21,
+    "failed": 0,
+    "duration_seconds": 55.12
+  },
+  "backend_full": {
+    "passed": 110,
+    "failed": 0,
+    "duration_seconds": 133.38
+  },
+  "ruff": {
+    "check": "passed",
+    "format": "passed"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "test_files": 9,
+    "tests": 27,
+    "build_modules": 188,
+    "build": "passed"
+  },
+  "openapi": {
+    "http": 200,
+    "paths": 263,
+    "operations": 382,
+    "video_models_endpoint": true,
+    "video_jobs_endpoint": true
+  },
+  "external_video_provider_network_calls": 0
+}

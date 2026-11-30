@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-01",
+  "simulation_modules": [
+    "backend/app/application/video_generation.py",
+    "backend/app/infrastructure/simulated_video.py"
+  ],
+  "http_client_imports": 0,
+  "socket_calls": 0,
+  "video_provider_sdk_dependencies": 0,
+  "external_video_provider_network_calls": 0,
+  "runtime_log_provider_domain_hits": 0,
+  "fixture_source_url_constant": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+  "fixture_is_loaded_from_repository": true,
+  "fixture_repository_path": "backend/app/fixtures/mdn-cc0-flower.mp4",
+  "fixture_sha256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+  "notes": "The source URL is provenance metadata only; the runtime reads the pinned repository file and performs no download or video Provider request."
+}
