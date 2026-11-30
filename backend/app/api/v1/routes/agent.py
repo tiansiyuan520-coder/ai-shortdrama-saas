@@ -9,9 +9,11 @@ from fastapi.responses import StreamingResponse
 
 from app.api.v1.dependencies import SessionDep
 from app.application import agent_service
+from app.core.errors import ApiError
 from app.schemas.agent import (
     AgentApprovalDecision,
     AgentApprovalRead,
+    AgentBusinessLinkRead,
     AgentMcpConnectionRead,
     AgentMcpTestRead,
     AgentMessageCreate,
@@ -65,8 +67,7 @@ async def create_agent_session(
 
 @router.get("/agent-sessions/{session_id}", response_model=AgentSessionRead)
 async def get_agent_session(session_id: UUID, session: SessionDep) -> AgentSessionRead:
-    agent_session = await agent_service.get_session_or_404(session, session_id)
-    return AgentSessionRead.model_validate(agent_session)
+    return await agent_service.get_session_read(session, session_id)
 
 
 @router.get(
@@ -166,6 +167,18 @@ async def stream_agent_events(
     )
 
 
+@router.get(
+    "/agent-runs/{run_id}/business-links",
+    response_model=list[AgentBusinessLinkRead],
+)
+async def list_agent_business_links(
+    run_id: UUID,
+    project_id: UUID,
+    session: SessionDep,
+) -> list[AgentBusinessLinkRead]:
+    return await agent_service.list_agent_business_links(session, run_id, project_id)
+
+
 @router.post("/agent-runs/{run_id}/cancel", response_model=AgentRunRead)
 async def cancel_agent_run(run_id: UUID, session: SessionDep) -> AgentRunRead:
     result = await agent_service.cancel_run(session, run_id)
@@ -177,8 +190,10 @@ async def cancel_agent_run(run_id: UUID, session: SessionDep) -> AgentRunRead:
 async def list_agent_approvals(
     session: SessionDep,
     status_filter: Annotated[ApprovalStatus, Query(alias="status")] = "pending",
-    project_id: UUID | None = None,
+    project_id: Annotated[UUID | None, Query()] = None,
 ) -> list[AgentApprovalRead]:
+    if project_id is None:
+        raise ApiError(400, "APPROVAL_PROJECT_REQUIRED", "必须指定项目作用域")
     return await agent_service.list_approvals(session, status=status_filter, project_id=project_id)
 
 
@@ -190,8 +205,16 @@ async def decide_agent_approval(
     approval_id: UUID,
     payload: AgentApprovalDecision,
     session: SessionDep,
+    project_id: Annotated[UUID | None, Query()] = None,
 ) -> AgentApprovalRead:
-    result = await agent_service.decide_approval(session, approval_id, payload)
+    if project_id is None:
+        raise ApiError(400, "APPROVAL_PROJECT_REQUIRED", "必须指定项目作用域")
+    result = await agent_service.decide_approval(
+        session,
+        approval_id,
+        payload,
+        project_id=project_id,
+    )
     await session.commit()
     return result
 

@@ -25,6 +25,7 @@ import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StatePanel from "../features/studio/components/StatePanel.vue";
 import { studioApi } from "../features/studio/api";
 import { errorMessage, formatDate } from "../features/studio/format";
+import { tasksApi } from "../features/tasks/api";
 import {
   ASSET_TYPE_LABELS,
   MEDIA_KIND_LABELS,
@@ -542,6 +543,7 @@ function addNode(definition: NodeDefinition, position?: { x: number; y: number }
     z_index: flowNodes.value.length,
     parent_node_id: null,
     business_ref: null,
+    task_projection: null,
     execution_status: "not_executable",
     revision: 1,
     created_at: now,
@@ -777,15 +779,17 @@ function beforeUnload(event: BeforeUnloadEvent) {
 async function loadBusinessContext() {
   businessLoading.value = true;
   try {
-    const [projectData, scripts, episodes, characters, scenes, props, media] = await Promise.all([
-      studioApi.getProject(projectId.value),
-      studioApi.listScripts(projectId.value),
-      studioApi.listEpisodes(projectId.value),
-      studioApi.listAssets(projectId.value, "character"),
-      studioApi.listAssets(projectId.value, "scene"),
-      studioApi.listAssets(projectId.value, "prop"),
-      studioApi.listMedia(projectId.value),
-    ]);
+    const [projectData, scripts, episodes, characters, scenes, props, media, tasks] =
+      await Promise.all([
+        studioApi.getProject(projectId.value),
+        studioApi.listScripts(projectId.value),
+        studioApi.listEpisodes(projectId.value),
+        studioApi.listAssets(projectId.value, "character"),
+        studioApi.listAssets(projectId.value, "scene"),
+        studioApi.listAssets(projectId.value, "prop"),
+        studioApi.listMedia(projectId.value),
+        tasksApi.listTasks(projectId.value),
+      ]);
     project.value = projectData;
     const options: BusinessOption[] = [
       { kind: "project", id: projectData.id, label: projectData.name, meta: "当前项目" },
@@ -821,6 +825,14 @@ async function loadBusinessContext() {
         id: item.id,
         label: item.display_name,
         meta: `${MEDIA_KIND_LABELS[item.media_kind]} · ${item.original_filename}`,
+      })),
+    );
+    options.push(
+      ...tasks.items.map((item) => ({
+        kind: "task" as const,
+        id: item.id,
+        label: item.title,
+        meta: `${item.task_type} · ${item.status}`,
       })),
     );
     businessOptions.value = options;
@@ -1083,6 +1095,12 @@ function openWorkflowDetails(node: CanvasNode) {
     void router.push({ name: "project-scenes", params: { projectId: projectId.value } });
   } else if (reference.kind === "prop") {
     void router.push({ name: "project-props", params: { projectId: projectId.value } });
+  } else if (reference.kind === "task") {
+    void router.push({
+      name: "project-production-tasks",
+      params: { projectId: projectId.value },
+      query: { taskId: reference.id },
+    });
   } else {
     void router.push({ name: "project-media", params: { projectId: projectId.value } });
   }
@@ -1328,6 +1346,18 @@ watch(
                   <p v-if="data.node.business_ref" class="node-reference">
                     <span>{{ BUSINESS_REF_LABELS[data.node.business_ref.kind] }}</span>
                     <strong>{{ data.node.business_ref.label }}</strong>
+                  </p>
+                  <p
+                    v-if="data.node.task_projection"
+                    class="node-task-projection"
+                    data-task-projection
+                  >
+                    <span>只读任务投影</span>
+                    <strong>{{ data.node.task_projection.status }}</strong>
+                    <small v-if="data.node.task_projection.latest_event_type">
+                      #{{ data.node.task_projection.latest_event_seq }} ·
+                      {{ data.node.task_projection.latest_event_type }}
+                    </small>
                   </p>
                   <p v-else-if="data.node.node_type_id === 'data.text'" class="node-text-preview">
                     {{ data.config.text_content || "点击节点编辑文本" }}
@@ -2188,6 +2218,28 @@ watch(
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.node-task-projection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.35rem 0.45rem;
+  border-left: 2px solid var(--color-status-info);
+  color: var(--muted);
+  background: color-mix(in srgb, var(--color-status-info) 8%, transparent);
+  font-size: 0.62rem;
+}
+
+.node-task-projection span,
+.node-task-projection small {
+  overflow-wrap: anywhere;
+}
+
+.node-task-projection strong {
+  color: var(--color-status-info);
 }
 
 .node-description {

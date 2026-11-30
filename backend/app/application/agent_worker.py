@@ -14,6 +14,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.agent_business_links import persist_business_links
 from app.application.agent_context import AgentContextSnapshot, ContextProvider
 from app.application.agent_policy import PolicyGate
 from app.application.agent_service import append_event
@@ -633,6 +634,9 @@ class AgentRunWorker:
                 session_id=session_root.id,
                 user_ref=session_root.user_ref,
                 profile_slug=run.profile_slug,
+                production_type=session_root.production_type,
+                generation_route=session_root.generation_route,
+                capability_status=session_root.capability_status,
             )
             policy = self.policy_gate.authorize(tool, tool_context, arguments)
             step = AgentStep(
@@ -697,8 +701,10 @@ class AgentRunWorker:
                     risk_level=tool.manifest.risk_level,
                     parameter_summary=self.tool_registry.safe_args_summary(arguments),
                     impact_summary=(
-                        f"Tool {tool_id} 将产生业务写操作或外部调用。"
-                        "批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。"
+                        f"{tool.manifest.name}：{tool.manifest.description}"
+                        " 将写入或引用当前项目的真实业务对象；"
+                        "本操作不增加外部媒体、GPU 或计费成本。"
+                        " 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。"
                     ),
                     expires_at=utcnow()
                     + timedelta(seconds=self.settings.agent_approval_ttl_seconds),
@@ -782,6 +788,9 @@ class AgentRunWorker:
                 session_id=session_root.id,
                 user_ref=session_root.user_ref,
                 profile_slug=run.profile_slug,
+                production_type=session_root.production_type,
+                generation_route=session_root.generation_route,
+                capability_status=session_root.capability_status,
             )
             try:
                 result = await self.tool_registry.invoke(
@@ -815,6 +824,14 @@ class AgentRunWorker:
                 if completed_step is None or completed_invocation is None:
                     await tool_session.rollback()
                     return
+                await persist_business_links(
+                    tool_session,
+                    organization_id=run.organization_id,
+                    project_id=run.project_id,
+                    run_id=run.id,
+                    invocation_id=completed_invocation.id,
+                    links=result.business_links,
+                )
                 now = utcnow()
                 completed_invocation.status = "succeeded"
                 completed_invocation.result_digest = result.digest

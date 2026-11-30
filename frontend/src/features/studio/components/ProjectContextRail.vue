@@ -102,10 +102,13 @@ watch(projectId, loadContext, { immediate: true });
 
       <section class="context-risk">
         <span>RISK</span>
-        <strong>结构与引用检查</strong>
-        <p>任务级风险源尚未接入。当前可在工作流中查看节点、端口和业务引用校验结果。</p>
-        <RouterLink class="context-link" :to="{ name: 'project-workflows', params: { projectId } }">
-          检查工作流 →
+        <strong>制作依赖检查</strong>
+        <p>项目任务页展示真实依赖、blocker、失败和取消事件；不展示模拟进度或虚拟成本。</p>
+        <RouterLink
+          class="context-link"
+          :to="{ name: 'project-production-tasks', params: { projectId } }"
+        >
+          检查制作任务 →
         </RouterLink>
       </section>
 

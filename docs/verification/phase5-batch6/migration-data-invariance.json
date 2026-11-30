@@ -1,0 +1,22 @@
+{
+  "verifiedAt": "2026-11-30T06:12:59+08:00",
+  "developmentBackup": {
+    "path": ".codex-local/phase5-batch6-dev-before-0016.dump",
+    "bytes": 6247857,
+    "sha256": "3B694C823501267C08CCB2D4035E1CC966BCBC98BC8B784B0614031133F922A3"
+  },
+  "replayDatabase": "ai_shortdrama_batch6_replay_20261130_test",
+  "before": {
+    "version": "20261130_0015",
+    "tableCount": 131,
+    "totalRows": 48392,
+    "aggregateSha256": "D66F641C946A4F0723D90CDB7910B1CD6A57F5133365889EC777070D7B5088A6"
+  },
+  "after": {
+    "version": "20261130_0016",
+    "tableCount": 148
+  },
+  "addedTables": 17,
+  "existingTableMismatches": 0,
+  "digestMethod": "Per-table row count and MD5 over sorted to_jsonb rows, excluding the newly added basis_digest column for cross-version comparison."
+}

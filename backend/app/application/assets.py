@@ -1,46 +1,39 @@
 from uuid import UUID
 
-from sqlalchemy import delete, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.asset_versions import (
+    CHARACTER_FIELDS,
+    SCENE_FIELDS,
+    _media_snapshot,
+    _normalize_detail,
+    _resolve_media_item,
+    add_media_binding,
+    asset_read,
+    create_asset_version,
+    create_initial_asset_version,
+    remove_media_binding,
+)
 from app.application.common import get_media_or_404, get_project_or_404, utcnow
 from app.core.errors import ApiError
+from app.infrastructure.asset_models import AssetMediaBinding, AssetVersion
 from app.infrastructure.database_models import (
     Asset,
     AssetMediaLink,
     CharacterDetail,
-    Episode,
-    EpisodeAssetLink,
-    MediaAsset,
     PropDetail,
     SceneDetail,
 )
+from app.schemas.asset_content import AssetVersionCreate, MediaBindingCreate
 from app.schemas.studio import (
     AssetCreate,
     AssetRead,
     AssetType,
     AssetUpdate,
-    EpisodeReferenceRead,
     MediaLinkCreate,
     MediaReferenceRead,
 )
-
-CHARACTER_FIELDS = (
-    "gender",
-    "age_description",
-    "personality",
-    "appearance",
-    "background",
-    "role",
-)
-SCENE_FIELDS = (
-    "scene_type",
-    "location",
-    "time_atmosphere",
-    "lighting_atmosphere",
-    "style_description",
-)
-PROP_FIELDS = ("prop_type", "prop_appearance", "usage_status")
 
 
 async def get_asset_or_404(session: AsyncSession, asset_id: UUID) -> Asset:
@@ -53,83 +46,48 @@ async def get_asset_or_404(session: AsyncSession, asset_id: UUID) -> Asset:
     return asset
 
 
-async def _detail_for_asset(session: AsyncSession, asset: Asset) -> object | None:
+def _payload_detail(asset_type: str, payload: AssetCreate | AssetUpdate) -> dict[str, object]:
+    values = payload.model_dump(exclude_unset=True)
+    if asset_type == "character":
+        fields = CHARACTER_FIELDS
+    elif asset_type == "scene":
+        fields = SCENE_FIELDS
+    else:
+        fields = ("prop_type", "prop_appearance", "usage_status")
+    detail = {field: str(values.get(field, "")) for field in fields}
+    if asset_type == "prop":
+        detail["appearance"] = detail["prop_appearance"]
+    return _normalize_detail(asset_type, detail)
+
+
+def _add_legacy_detail(session: AsyncSession, asset: Asset, detail: dict[str, object]) -> None:
     if asset.asset_type == "character":
-        return await session.get(CharacterDetail, asset.id)
-    if asset.asset_type == "scene":
-        return await session.get(SceneDetail, asset.id)
-    return await session.get(PropDetail, asset.id)
+        session.add(
+            CharacterDetail(
+                asset_id=asset.id,
+                **{field: str(detail.get(field, "")) for field in CHARACTER_FIELDS},
+            )
+        )
+    elif asset.asset_type == "scene":
+        session.add(
+            SceneDetail(
+                asset_id=asset.id,
+                **{field: str(detail.get(field, "")) for field in SCENE_FIELDS},
+            )
+        )
+    else:
+        session.add(
+            PropDetail(
+                asset_id=asset.id,
+                prop_type=str(detail.get("prop_type", "")),
+                appearance=str(detail.get("prop_appearance", detail.get("appearance", ""))),
+                usage_status=str(detail.get("usage_status", "")),
+            )
+        )
 
 
 async def asset_dto(session: AsyncSession, asset: Asset) -> AssetRead:
-    detail = await _detail_for_asset(session, asset)
-    media_rows = (
-        await session.execute(
-            select(MediaAsset, AssetMediaLink)
-            .join(AssetMediaLink, AssetMediaLink.media_id == MediaAsset.id)
-            .where(
-                AssetMediaLink.asset_id == asset.id,
-                MediaAsset.status == "active",
-                MediaAsset.deleted_at.is_(None),
-            )
-            .order_by(AssetMediaLink.created_at.asc())
-        )
-    ).all()
-    episode_rows = (
-        await session.execute(
-            select(Episode, EpisodeAssetLink)
-            .join(EpisodeAssetLink, EpisodeAssetLink.episode_id == Episode.id)
-            .where(
-                EpisodeAssetLink.asset_id == asset.id,
-                Episode.deleted_at.is_(None),
-            )
-            .order_by(Episode.order_index.asc())
-        )
-    ).all()
-    reference_media = [
-        MediaReferenceRead(
-            media_id=media.id,
-            display_name=media.display_name,
-            media_kind=media.media_kind,
-            role=link.role,
-            content_url=f"/api/v1/media/{media.id}/content",
-        )
-        for media, link in media_rows
-    ]
-    episodes = [
-        EpisodeReferenceRead(
-            episode_id=episode.id,
-            title=episode.title,
-            episode_no=episode.episode_no,
-            role=link.role,
-        )
-        for episode, link in episode_rows
-    ]
-    data: dict[str, object] = {
-        "id": asset.id,
-        "project_id": asset.project_id,
-        "asset_type": asset.asset_type,
-        "name": asset.name,
-        "aliases": asset.aliases,
-        "summary": asset.summary,
-        "description": asset.description,
-        "status": asset.status,
-        "created_at": asset.created_at,
-        "updated_at": asset.updated_at,
-        "reference_media": reference_media,
-        "episodes": episodes,
-    }
-    if asset.asset_type == "character" and isinstance(detail, CharacterDetail):
-        for field in CHARACTER_FIELDS:
-            data[field] = getattr(detail, field)
-    elif asset.asset_type == "scene" and isinstance(detail, SceneDetail):
-        for field in SCENE_FIELDS:
-            data[field] = getattr(detail, field)
-    elif asset.asset_type == "prop" and isinstance(detail, PropDetail):
-        data["prop_type"] = detail.prop_type
-        data["prop_appearance"] = detail.appearance
-        data["usage_status"] = detail.usage_status
-    return AssetRead.model_validate(data)
+    return await asset_read(session, asset)
 
 
 async def list_assets(
@@ -140,55 +98,7 @@ async def list_assets(
     if asset_type is not None:
         statement = statement.where(Asset.asset_type == asset_type)
     rows = list((await session.scalars(statement.order_by(Asset.updated_at.desc()))).all())
-    return [await asset_dto(session, row) for row in rows], len(rows)
-
-
-async def _add_detail(
-    session: AsyncSession, asset: Asset, payload: AssetCreate | AssetUpdate
-) -> None:
-    values = payload.model_dump(exclude_unset=True)
-    if asset.asset_type == "character":
-        session.add(
-            CharacterDetail(
-                asset_id=asset.id,
-                **{field: values.get(field, "") for field in CHARACTER_FIELDS},
-            )
-        )
-    elif asset.asset_type == "scene":
-        session.add(
-            SceneDetail(
-                asset_id=asset.id,
-                **{field: values.get(field, "") for field in SCENE_FIELDS},
-            )
-        )
-    else:
-        session.add(
-            PropDetail(
-                asset_id=asset.id,
-                prop_type=values.get("prop_type", ""),
-                appearance=values.get("prop_appearance", ""),
-                usage_status=values.get("usage_status", ""),
-            )
-        )
-
-
-async def _update_detail(session: AsyncSession, asset: Asset, payload: AssetUpdate) -> None:
-    values = payload.model_dump(exclude_unset=True)
-    fields: tuple[str, ...]
-    if asset.asset_type == "character":
-        fields = CHARACTER_FIELDS
-    elif asset.asset_type == "scene":
-        fields = SCENE_FIELDS
-    else:
-        fields = ("prop_type", "usage_status")
-    detail = await _detail_for_asset(session, asset)
-    if detail is None:
-        return
-    for field in fields:
-        if field in values:
-            setattr(detail, field, values[field])
-    if asset.asset_type == "prop" and "prop_appearance" in values:
-        detail.appearance = values["prop_appearance"]
+    return [await asset_read(session, row) for row in rows], len(rows)
 
 
 async def create_asset(session: AsyncSession, project_id: UUID, payload: AssetCreate) -> AssetRead:
@@ -197,17 +107,8 @@ async def create_asset(session: AsyncSession, project_id: UUID, payload: AssetCr
         await get_media_or_404(session, payload.reference_media_id, project_id)
     data = payload.model_dump(
         exclude={
-            "gender",
-            "age_description",
-            "personality",
-            "appearance",
-            "background",
-            "role",
-            "scene_type",
-            "location",
-            "time_atmosphere",
-            "lighting_atmosphere",
-            "style_description",
+            *CHARACTER_FIELDS,
+            *SCENE_FIELDS,
             "prop_type",
             "prop_appearance",
             "usage_status",
@@ -217,11 +118,21 @@ async def create_asset(session: AsyncSession, project_id: UUID, payload: AssetCr
     asset = Asset(
         organization_id=project.organization_id,
         project_id=project.id,
+        current_version_id=None,
+        revision=1,
         **data,
     )
     session.add(asset)
     await session.flush()
-    await _add_detail(session, asset, payload)
+    detail = _payload_detail(asset.asset_type, payload)
+    _add_legacy_detail(session, asset, detail)
+    await create_initial_asset_version(
+        session,
+        asset,
+        detail=detail,
+        reference_media_id=payload.reference_media_id,
+        actor_ref="asset-create-v1",
+    )
     if payload.reference_media_id is not None:
         session.add(
             AssetMediaLink(
@@ -233,40 +144,76 @@ async def create_asset(session: AsyncSession, project_id: UUID, payload: AssetCr
             )
         )
     await session.flush()
-    return await asset_dto(session, asset)
+    await session.refresh(asset)
+    return await asset_read(session, asset)
 
 
 async def update_asset(session: AsyncSession, asset_id: UUID, payload: AssetUpdate) -> AssetRead:
     asset = await get_asset_or_404(session, asset_id)
     values = payload.model_dump(exclude_unset=True)
-    if values.get("reference_media_id") is not None:
-        await get_media_or_404(session, values["reference_media_id"], asset.project_id)
-    common_fields = {"name", "aliases", "summary", "description", "status"}
-    for field in common_fields:
-        if field in values:
-            setattr(asset, field, values[field])
-    await _update_detail(session, asset, payload)
-    if values.get("reference_media_id") is not None:
-        exists = await session.scalar(
-            select(AssetMediaLink).where(
-                AssetMediaLink.asset_id == asset.id,
-                AssetMediaLink.media_id == values["reference_media_id"],
-                AssetMediaLink.role == "reference",
-            )
+    reference_media_id = values.pop("reference_media_id", None)
+    if reference_media_id is not None:
+        await get_media_or_404(session, reference_media_id, asset.project_id)
+    detail_payload: dict[str, object] = {}
+    if asset.asset_type == "character":
+        character_values = {field: values[field] for field in CHARACTER_FIELDS if field in values}
+        if character_values:
+            detail_payload["character"] = character_values
+    elif asset.asset_type == "scene":
+        scene_values = {field: values[field] for field in SCENE_FIELDS if field in values}
+        if scene_values:
+            detail_payload["scene"] = scene_values
+    else:
+        prop_values = {
+            field: values[field]
+            for field in ("prop_type", "prop_appearance", "usage_status")
+            if field in values
+        }
+        if prop_values:
+            detail_payload["prop"] = prop_values
+    source = (
+        await session.get(AssetVersion, asset.current_version_id)
+        if asset.current_version_id is not None
+        else None
+    )
+    target_media = await _media_snapshot(
+        session,
+        asset_version_id=source.id if source is not None else None,
+    )
+    if reference_media_id is not None:
+        reference_item = await _resolve_media_item(
+            session,
+            project_id=asset.project_id,
+            media_id=reference_media_id,
+            role="REFERENCE",
+            ordinal=0,
         )
-        if exists is None:
-            session.add(
-                AssetMediaLink(
-                    organization_id=asset.organization_id,
-                    project_id=asset.project_id,
-                    asset_id=asset.id,
-                    media_id=values["reference_media_id"],
-                    role="reference",
-                )
-            )
+        if not any(
+            item.media_id == reference_item.media_id and item.role == reference_item.role
+            for item in target_media
+        ):
+            target_media.append(reference_item)
+    await create_asset_version(
+        session,
+        asset.id,
+        asset.project_id,
+        AssetVersionCreate(
+            display_name=values.get("name"),
+            summary=values.get("summary"),
+            description=values.get("description"),
+            alias_summary=values.get("aliases"),
+            status=values.get("status"),
+            make_current=True,
+            base_revision=asset.revision,
+            expected_current_version_id=asset.current_version_id,
+            **detail_payload,
+        ),
+        actor_ref="asset-legacy-update",
+        media=target_media,
+    )
     await session.flush()
     await session.refresh(asset)
-    return await asset_dto(session, asset)
+    return await asset_read(session, asset)
 
 
 async def delete_asset(session: AsyncSession, asset_id: UUID) -> None:
@@ -280,44 +227,42 @@ async def link_asset_media(
     session: AsyncSession, asset_id: UUID, payload: MediaLinkCreate
 ) -> MediaReferenceRead:
     asset = await get_asset_or_404(session, asset_id)
-    media = await get_media_or_404(session, payload.media_id, asset.project_id)
-    exists = await session.scalar(
-        select(AssetMediaLink).where(
-            AssetMediaLink.asset_id == asset.id,
-            AssetMediaLink.media_id == media.id,
-            AssetMediaLink.role == payload.role,
-        )
+    if asset.current_version_id is None:
+        raise ApiError(409, "ASSET_VERSION_REQUIRED", "资产没有可写当前版本")
+    binding = await add_media_binding(
+        session,
+        asset.current_version_id,
+        asset.project_id,
+        MediaBindingCreate(media_id=payload.media_id, role=payload.role, ordinal=0),
     )
-    if exists is None:
-        session.add(
-            AssetMediaLink(
-                organization_id=asset.organization_id,
-                project_id=asset.project_id,
-                asset_id=asset.id,
-                media_id=media.id,
-                role=payload.role,
-            )
-        )
-    await session.flush()
     return MediaReferenceRead(
-        media_id=media.id,
-        display_name=media.display_name,
-        media_kind=media.media_kind,
-        role=payload.role,
-        content_url=f"/api/v1/media/{media.id}/content",
+        media_id=binding.media_id,
+        display_name=binding.display_name,
+        media_kind=binding.media_kind,  # type: ignore[arg-type]
+        role=binding.role,
+        content_url=binding.content_url,
     )
 
 
 async def unlink_asset_media(
     session: AsyncSession, asset_id: UUID, media_id: UUID, role: str
 ) -> None:
-    await get_asset_or_404(session, asset_id)
-    result = await session.execute(
-        delete(AssetMediaLink).where(
-            AssetMediaLink.asset_id == asset_id,
-            AssetMediaLink.media_id == media_id,
-            AssetMediaLink.role == role,
+    asset = await get_asset_or_404(session, asset_id)
+    if asset.current_version_id is None:
+        raise ApiError(409, "ASSET_VERSION_REQUIRED", "资产没有可写当前版本")
+    normalized_role = role.strip().upper() or "REFERENCE"
+    binding = await session.scalar(
+        select(AssetMediaBinding).where(
+            AssetMediaBinding.asset_version_id == asset.current_version_id,
+            AssetMediaBinding.media_id == media_id,
+            AssetMediaBinding.role == normalized_role,
         )
     )
-    if not result.rowcount:
+    if binding is None:
         raise ApiError(404, "MEDIA_LINK_NOT_FOUND", "资产与素材关联不存在")
+    await remove_media_binding(
+        session,
+        asset.current_version_id,
+        binding.id,
+        asset.project_id,
+    )

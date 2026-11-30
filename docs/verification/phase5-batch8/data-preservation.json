@@ -1,0 +1,16 @@
+{
+  "source_dump": ".codex-local/phase5-batch8-dev-before-0018.dump",
+  "replay_database": "ai_shortdrama_batch8_replay_0020",
+  "before_version": "20261130_0017",
+  "after_version": "20261130_0020",
+  "existing_table_count": 150,
+  "existing_total_rows": 49153,
+  "mismatch_count": 0,
+  "mismatches": [],
+  "new_tables": [
+    "agent_invocation_business_links",
+    "agent_session_contexts"
+  ],
+  "before_aggregate_sha256": "71C2375E5E2E04F82F7D0CB8C302318E2DB91017268BBACB75FE7796FEE2AD1C",
+  "after_existing_columns_aggregate": "71C2375E5E2E04F82F7D0CB8C302318E2DB91017268BBACB75FE7796FEE2AD1C"
+}

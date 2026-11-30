@@ -1,0 +1,157 @@
+{
+  "verifiedAt": "2026-11-29T19:45:05.901Z",
+  "appBase": "http://127.0.0.1:5174",
+  "apiBase": "http://127.0.0.1:8001/api/v1",
+  "projectId": "52dae3b0-8674-4431-bd0e-903d2100da05",
+  "created": {
+    "characterId": "0d88aa40-f514-4366-8264-b426d658a24b",
+    "sceneId": "baaf7b39-4bb3-4e27-bd27-bea0db986691",
+    "propId": "7a7afea4-bec0-464d-b5db-3c17bdf0fe77",
+    "scriptId": "b526e201-9094-431c-97c2-7f7a865d56ef",
+    "episodeId": "a934dcf7-6897-484c-bea4-995369163f41",
+    "characterBibleId": "0fec5e05-e92e-4409-9a8b-a5a71aef42d6"
+  },
+  "checks": {
+    "oldEditCreatedSecondVersion": true,
+    "historicalVersionActivated": true,
+    "variantDigestIncludesMedia": true,
+    "variantSourceAssetVersionStable": true,
+    "outfitVersionPersisted": true,
+    "refreshPreservedContinuity": true,
+    "backendPortClosedBeforeRestart": true,
+    "serviceRestartPreservedVersions": true,
+    "characterShowsContinuity": true,
+    "episodeAssetStillUsesStableId": true,
+    "characterBibleStillUsesStableAsset": true,
+    "screenshotsExactSize": true,
+    "screenshotsNoHorizontalOverflow": true,
+    "consoleErrorsEmpty": true,
+    "pageErrorsEmpty": true,
+    "networkFailuresEmpty": true,
+    "projectSoftDeleted": true
+  },
+  "screenshots": [
+    {
+      "name": "asset-character-1440x900.jpg",
+      "assetName": "asset-character",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "scrollWidth": 1440,
+      "scrollHeight": 4543,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "380471832BEE755872DDE8A0B7A30D1615DB3A9ACCAAA27D1DE136FF9A9D10B0"
+    },
+    {
+      "name": "asset-character-768x1024.jpg",
+      "assetName": "asset-character",
+      "width": 768,
+      "height": 1024,
+      "scrollY": 0,
+      "scrollWidth": 768,
+      "scrollHeight": 5636,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "EB79982F822678C97BD5EEC64D6C75D8DC941790EC0C65799F006A63A57BC0FE"
+    },
+    {
+      "name": "asset-character-390x844.jpg",
+      "assetName": "asset-character",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "scrollWidth": 390,
+      "scrollHeight": 6442,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "F136FE1AE5941FD4AB7E68DBBDF2B11797CA5AB74DFBAF8AEDBFE096F8B1F996"
+    },
+    {
+      "name": "asset-scene-1440x900.jpg",
+      "assetName": "asset-scene",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "scrollWidth": 1440,
+      "scrollHeight": 2165,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "221DB2E9AE4440818B3B9ED447CFB518650CBECE7A8736A87E5F0B8AB54DBDB1"
+    },
+    {
+      "name": "asset-scene-768x1024.jpg",
+      "assetName": "asset-scene",
+      "width": 768,
+      "height": 1024,
+      "scrollY": 0,
+      "scrollWidth": 768,
+      "scrollHeight": 2765,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "A73E6EAB5B0B8E68F066AE1C59DA53AA3EB593A21B50AFA4E0895EDA34E34E86"
+    },
+    {
+      "name": "asset-scene-390x844.jpg",
+      "assetName": "asset-scene",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "scrollWidth": 390,
+      "scrollHeight": 3196,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "C5DBBDCE4162367B5B94C195D3CFD295DD6CA429BC2A7330047D90B658698585"
+    },
+    {
+      "name": "asset-prop-1440x900.jpg",
+      "assetName": "asset-prop",
+      "width": 1440,
+      "height": 900,
+      "scrollY": 0,
+      "scrollWidth": 1440,
+      "scrollHeight": 1963,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "CC1629B400CD30AF39F271D24FFACA61173F80F12985823AA0A8EDCA4D104237"
+    },
+    {
+      "name": "asset-prop-768x1024.jpg",
+      "assetName": "asset-prop",
+      "width": 768,
+      "height": 1024,
+      "scrollY": 0,
+      "scrollWidth": 768,
+      "scrollHeight": 2563,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "221EC71F0F9EC39D606D24C4C3AF348622D71FF55391B4EE32FFA2D85E8869F0"
+    },
+    {
+      "name": "asset-prop-390x844.jpg",
+      "assetName": "asset-prop",
+      "width": 390,
+      "height": 844,
+      "scrollY": 0,
+      "scrollWidth": 390,
+      "scrollHeight": 2995,
+      "progressbars": 0,
+      "taskCenterDisabled": true,
+      "sha256": "DFB58232295B6B0A4A277F4CA75BC41FB21B6C6F49961DAE57115096959A792D"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "networkFailures": [],
+  "runError": null,
+  "cleanup": {
+    "projectDeleteStatus": 404,
+    "projectAbsentFromActiveList": true
+  },
+  "browserResourcesClosed": {
+    "browserClosed": true,
+    "backendPortClosed": true,
+    "frontendPortClosed": true
+  },
+  "passed": true
+}

@@ -15,6 +15,8 @@ from app.infrastructure.database_models import (
     Asset,
     Episode,
     MediaAsset,
+    ProductionTask,
+    ProductionTaskEvent,
     Project,
     Script,
     Workflow,
@@ -23,6 +25,7 @@ from app.infrastructure.database_models import (
     WorkflowNodeConfig,
     WorkflowVersion,
 )
+from app.schemas.production import CanvasTaskProjectionRead
 from app.schemas.workflows import (
     BusinessReferenceInput,
     BusinessReferenceRead,
@@ -308,6 +311,21 @@ async def _resolve_references(
                 cross_project=not same_project,
             )
 
+    task_ids = grouped["task"]
+    if task_ids:
+        tasks = list(
+            (
+                await session.scalars(select(ProductionTask).where(ProductionTask.id.in_(task_ids)))
+            ).all()
+        )
+        for task in tasks:
+            same_project = task.project_id == workflow.project_id
+            resolved[("task", task.id)] = ResolvedReference(
+                task.title,
+                same_project,
+                cross_project=not same_project,
+            )
+
     return resolved
 
 
@@ -321,6 +339,7 @@ async def _node_reads(
     result: list[WorkflowNodeRead] = []
     for node in nodes:
         reference = None
+        task_projection = None
         if node.ref_type is not None and node.ref_id is not None:
             kind = cast(BusinessRefKind, node.ref_type)
             found = references.get((kind, node.ref_id))
@@ -332,11 +351,37 @@ async def _node_reads(
             )
             if reference.resolved is False:
                 reference = reference.model_copy(update={"label": "orphaned · 引用已失效"})
+            if kind == "task":
+                task = await session.scalar(
+                    select(ProductionTask).where(
+                        ProductionTask.id == node.ref_id,
+                        ProductionTask.project_id == workflow.project_id,
+                    )
+                )
+                if task is not None:
+                    latest_event = await session.scalar(
+                        select(ProductionTaskEvent)
+                        .where(ProductionTaskEvent.task_id == task.id)
+                        .order_by(ProductionTaskEvent.seq.desc())
+                        .limit(1)
+                    )
+                    task_projection = CanvasTaskProjectionRead(
+                        node_id=node.id,
+                        task_id=task.id,
+                        task_type=task.task_type,
+                        title=task.title,
+                        status=task.status,  # type: ignore[arg-type]
+                        latest_event_seq=latest_event.seq if latest_event else None,
+                        latest_event_type=(latest_event.event_type if latest_event else None),
+                        updated_at=task.updated_at,
+                        route=(f"/projects/{workflow.project_id}/tasks?taskId={task.id}"),
+                    )
         result.append(
             WorkflowNodeRead(
                 **_node_write(node).model_dump(exclude={"business_ref"}),
                 workflow_id=workflow.id,
                 business_ref=reference,
+                task_projection=task_projection,
                 execution_status="not_executable",
                 revision=node.node_revision,
                 created_at=node.created_at,

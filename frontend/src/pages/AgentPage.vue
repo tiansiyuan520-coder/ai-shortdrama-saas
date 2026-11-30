@@ -28,6 +28,7 @@ import {
 } from "../features/agent/format";
 import type {
   AgentApproval,
+  AgentBusinessLink,
   AgentMessage,
   AgentProfile,
   AgentRun,
@@ -39,7 +40,7 @@ import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { studioApi } from "../features/studio/api";
 import { errorMessage, formatDate } from "../features/studio/format";
-import type { Project } from "../features/studio/types";
+import type { Episode, Project, StudioAsset } from "../features/studio/types";
 
 const route = useRoute();
 const projectId = computed(() => String(route.params.projectId ?? ""));
@@ -55,6 +56,9 @@ const selectedRun = ref<AgentRun | null>(null);
 const steps = ref<AgentStep[]>([]);
 const events = ref<AgentRunEvent[]>([]);
 const approvals = ref<AgentApproval[]>([]);
+const businessLinks = ref<AgentBusinessLink[]>([]);
+const episodes = ref<Episode[]>([]);
+const characterAssets = ref<StudioAsset[]>([]);
 const loading = ref(true);
 const sessionLoading = ref(false);
 const runLoading = ref(false);
@@ -64,6 +68,8 @@ const loadError = ref("");
 const messageText = ref("");
 const selectedSkillIds = ref<string[]>([]);
 const selectedProfileSlug = ref("director");
+const contextEpisodeId = ref("");
+const contextAssetId = ref("");
 const approvalNotes = reactive<Record<string, string>>({});
 let eventSource: EventSource | null = null;
 let pollTimer: number | null = null;
@@ -82,6 +88,15 @@ const availableSkills = computed(
     activeProfile.value?.skill_allowlist.filter((skill) =>
       selectedSession.value?.skill_allowlist.includes(skill),
     ) ?? [],
+);
+const episodeOptions = computed(() =>
+  episodes.value.map((episode) => ({
+    value: episode.id,
+    label: `EP${String(episode.episode_no).padStart(2, "0")} ${episode.title}`,
+  })),
+);
+const assetOptions = computed(() =>
+  characterAssets.value.map((asset) => ({ value: asset.id, label: asset.name })),
 );
 const toolSteps = computed(() => steps.value.filter((step) => step.step_type === "tool_call"));
 const completedToolSteps = computed(() =>
@@ -112,14 +127,20 @@ async function loadInitial() {
   loading.value = true;
   loadError.value = "";
   try {
-    const [projectData, profileData, sessionData] = await Promise.all([
+    const [projectData, profileData, sessionData, episodeData, assetData] = await Promise.all([
       studioApi.getProject(projectId.value),
       agentApi.listProfiles(),
       agentApi.listSessions(projectId.value),
+      studioApi.listEpisodes(projectId.value),
+      studioApi.listAssets(projectId.value, "character"),
     ]);
     project.value = projectData;
     profiles.value = profileData;
     sessions.value = sessionData.items;
+    episodes.value = episodeData.items;
+    characterAssets.value = assetData.items;
+    contextEpisodeId.value = episodeData.items[0]?.id ?? "";
+    contextAssetId.value = assetData.items[0]?.id ?? "";
     selectedProfileSlug.value = profileData[0]?.slug ?? "director";
     if (sessions.value[0]) {
       selectedSessionId.value = sessions.value[0].id;
@@ -135,9 +156,32 @@ async function createSession() {
   sessionLoading.value = true;
   actionError.value = "";
   try {
-    const created = await agentApi.createSession(projectId.value, selectedProfileSlug.value);
+    const context = [
+      contextEpisodeId.value
+        ? {
+            target_type: "EPISODE" as const,
+            target_id: contextEpisodeId.value,
+            role: "PRIMARY" as const,
+          }
+        : null,
+      contextAssetId.value
+        ? {
+            target_type: "ASSET" as const,
+            target_id: contextAssetId.value,
+            role: "REFERENCE" as const,
+          }
+        : null,
+    ].filter((item): item is NonNullable<typeof item> => item !== null);
+    const created = await agentApi.createSession(
+      projectId.value,
+      selectedProfileSlug.value,
+      "单集非媒体制作",
+      context,
+    );
     sessions.value = [created, ...sessions.value];
     selectedSessionId.value = created.id;
+    selectedSession.value = created;
+    await loadSession();
   } catch (cause) {
     actionError.value = errorMessage(cause);
   } finally {
@@ -175,6 +219,7 @@ async function loadSession() {
       selectedRun.value = null;
       steps.value = [];
       events.value = [];
+      businessLinks.value = [];
     }
   } catch (cause) {
     actionError.value = errorMessage(cause);
@@ -192,16 +237,18 @@ async function loadRunDetail() {
   if (!selectedRunId.value) return;
   runLoading.value = true;
   try {
-    const [runData, stepData, eventData, approvalData] = await Promise.all([
+    const [runData, stepData, eventData, approvalData, linkData] = await Promise.all([
       agentApi.getRun(selectedRunId.value),
       agentApi.listSteps(selectedRunId.value),
       agentApi.listEvents(selectedRunId.value),
       agentApi.listApprovals(projectId.value),
+      agentApi.listBusinessLinks(selectedRunId.value, projectId.value),
     ]);
     selectedRun.value = runData;
     steps.value = stepData;
     events.value = eventData;
     approvals.value = approvalData;
+    businessLinks.value = linkData;
     const currentIndex = runs.value.findIndex((run) => run.id === runData.id);
     if (currentIndex >= 0) runs.value[currentIndex] = runData;
     if (isActiveRun.value) {
@@ -303,10 +350,40 @@ function approvalImpact(approval: AgentApproval) {
   return approval.impact_summary.trim() || "服务端未提供业务影响摘要。";
 }
 
+function approvalObjects(approval: AgentApproval) {
+  const found: string[] = [];
+  const visit = (value: unknown, path: string) => {
+    if (found.length >= 8) return;
+    if (Array.isArray(value)) {
+      value.forEach((item) => visit(item, path));
+      return;
+    }
+    if (!value || typeof value !== "object") return;
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      if (
+        typeof item === "string" &&
+        (key.endsWith("_id") || key === "target_id") &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(item)
+      ) {
+        found.push(`${key} · ${item.slice(0, 8)}…`);
+      } else {
+        visit(item, key);
+      }
+    }
+  };
+  visit(approval.parameter_summary, "");
+  return found;
+}
+
 async function decide(approval: AgentApproval, decision: "approved" | "rejected") {
   actionError.value = "";
   try {
-    await agentApi.decideApproval(approval.id, decision, approvalNotes[approval.id]?.trim() ?? "");
+    await agentApi.decideApproval(
+      projectId.value,
+      approval.id,
+      decision,
+      approvalNotes[approval.id]?.trim() ?? "",
+    );
     await loadRunDetail();
   } catch (cause) {
     actionError.value = errorMessage(cause);
@@ -359,8 +436,8 @@ onBeforeUnmount(() => {
     <UiAlert
       v-if="project"
       tone="info"
-      title="当前仅支持项目级上下文"
-      message="剧本、分集和资产的对象级上下文持久化尚未接入。请勿把发送区理解为会自动携带当前对象；用户需要在任务中明确说明项目范围。"
+      title="创作会话会携带真实对象标签"
+      message="分集和角色引用会在服务端校验后保存为创作会话上下文；Agent 仍只能调用当前工作模式授权的生产操作。"
     />
     <UiAlert v-if="actionError" tone="error" title="操作未完成" :message="actionError" closable />
 
@@ -379,6 +456,18 @@ onBeforeUnmount(() => {
               :options="profileOptions"
               placeholder="选择工作模式"
             />
+            <UiSelect
+              v-model="contextEpisodeId"
+              label="分集上下文"
+              :options="episodeOptions"
+              placeholder="可选：选择当前分集"
+            />
+            <UiSelect
+              v-model="contextAssetId"
+              label="角色上下文"
+              :options="assetOptions"
+              placeholder="可选：选择参考角色"
+            />
             <UiButton size="sm" :loading="sessionLoading" @click="createSession">
               新建创作会话
             </UiButton>
@@ -393,9 +482,17 @@ onBeforeUnmount(() => {
             >
               <strong>{{ session.title }}</strong>
               <span
-                >{{ profileLabel(session.profile_slug) }} ·
+                >{{ profileLabel(session.profile_slug) }} · {{ session.production_type }} ·
                 {{ formatDate(session.updated_at) }}</span
               >
+              <div v-if="session.context.length" class="agent-context-tags">
+                <small
+                  v-for="context in session.context"
+                  :key="`${context.target_type}:${context.target_id}`"
+                >
+                  {{ context.target_type }} · {{ context.label }}
+                </small>
+              </div>
             </button>
           </div>
           <p v-else class="agent-muted">尚无创作会话。新建后发送任务会创建真实执行记录。</p>
@@ -429,6 +526,22 @@ onBeforeUnmount(() => {
         />
         <template v-else>
           <UiPanel :title="selectedSession.title" :description="activeProfile?.description" padded>
+            <div class="agent-context-tags agent-context-tags--session">
+              <UiStatusBadge
+                tone="info"
+                :label="`${profileLabel(selectedSession.profile_slug)} · ${selectedSession.production_type}`"
+              />
+              <UiStatusBadge
+                :tone="selectedSession.capability_status === 'READY' ? 'success' : 'warning'"
+                :label="`能力 ${selectedSession.capability_status}`"
+              />
+              <small
+                v-for="context in selectedSession.context"
+                :key="`${context.target_type}:${context.target_id}`"
+              >
+                {{ context.target_type }} · {{ context.label }}
+              </small>
+            </div>
             <div v-if="messages.length" class="agent-message-list" aria-live="polite">
               <article
                 v-for="message in messages"
@@ -498,6 +611,10 @@ onBeforeUnmount(() => {
                   <span>影响摘要</span>
                   <strong>{{ approvalImpact(approval) }}</strong>
                 </div>
+                <div v-if="approvalObjects(approval).length">
+                  <span>涉及对象</span>
+                  <strong>{{ approvalObjects(approval).join("；") }}</strong>
+                </div>
                 <div>
                   <span>风险等级</span>
                   <strong :class="`agent-risk agent-risk--${approval.risk_level}`">
@@ -509,7 +626,8 @@ onBeforeUnmount(() => {
                   <strong>
                     本次执行已记录 {{ totalTokens }} Token（输入
                     {{ selectedRun?.input_tokens ?? 0 }} / 输出
-                    {{ selectedRun?.output_tokens ?? 0 }}）；当前没有钱包或计费事实，不显示金额。
+                    {{ selectedRun?.output_tokens ?? 0 }}）；该生产操作不增加媒体、GPU
+                    或计费成本，模型用量按真实记录展示。
                   </strong>
                 </div>
                 <div>
@@ -615,6 +733,14 @@ onBeforeUnmount(() => {
             </section>
             <div class="agent-result-links">
               <RouterLink
+                v-for="link in businessLinks"
+                :key="`${link.invocation_id}:${link.target_type}:${link.target_id}`"
+                class="button-secondary"
+                :to="link.route"
+              >
+                {{ link.label }} · {{ link.target_type }} · {{ link.action }}
+              </RouterLink>
+              <RouterLink
                 class="button-secondary"
                 :to="{ name: 'project-detail', params: { projectId } }"
               >
@@ -639,11 +765,13 @@ onBeforeUnmount(() => {
                 资产
               </RouterLink>
             </div>
-            <UiAlert
-              tone="info"
-              title="尚未保存结构化对象引用"
-              message="当前结果无法可靠定位到具体业务对象。以上入口只回到真实页面，不从自然语言摘要中推断对象 ID。"
-            />
+            <p class="agent-muted">
+              {{
+                businessLinks.length
+                  ? "以上对象入口来自服务端 Tool 结果链接，不从自然语言摘要推断 ID。"
+                  : "本次执行没有产生可定位的业务对象引用。"
+              }}
+            </p>
           </UiPanel>
         </template>
       </section>
@@ -791,6 +919,29 @@ onBeforeUnmount(() => {
   gap: var(--space-sm);
   padding-bottom: var(--space-md);
   border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.agent-context-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.agent-context-tags small {
+  max-width: 100%;
+  padding: 4px 7px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-deep);
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.agent-context-tags--session {
+  margin-bottom: var(--space-md);
 }
 
 .agent-session-list,

@@ -1,0 +1,45 @@
+{
+  "batch": "phase5-production-foundation",
+  "baseline_sha": "31ebeb3c3e574795961f1a7328e02a8348c6e5b0",
+  "branch": "phase5/production-foundation",
+  "alembic_head": "20261130_0007",
+  "backend": {
+    "ruff": "passed",
+    "format_check": "passed",
+    "pytest": "46 passed",
+    "test_database": "ai_shortdrama_test",
+    "business_database": "ai_shortdrama",
+    "model_credentials": "disabled"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "9 files / 27 tests passed",
+    "build": "passed",
+    "modules": 144
+  },
+  "migration": {
+    "empty_database_cycle": "passed",
+    "baseline_data_cycle": "passed",
+    "dev_active_projects": 7,
+    "dev_backfilled_profiles": 7,
+    "organization_mismatches": 0
+  },
+  "runtime": {
+    "compose_config": "passed",
+    "frontend_http": 200,
+    "backend_ready_http": 200,
+    "api_docs_http": 200,
+    "openapi_paths": 56
+  },
+  "browser": {
+    "viewports": ["1440x900", "768x1024", "390x844"],
+    "page_checks": 21,
+    "screenshots": 21,
+    "horizontal_overflows": 0,
+    "loading_states": 0,
+    "progressbars": 0,
+    "console_errors": 0,
+    "page_errors": 0
+  }
+}

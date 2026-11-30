@@ -99,8 +99,177 @@ export type StudioAsset = {
   usage_status: string;
   reference_media: MediaReference[];
   episodes: EpisodeReference[];
+  current_version_id: string | null;
+  current_version_no: number | null;
+  revision: number;
+  legacy: boolean;
+  content_digest: string | null;
+  basis_digest: string | null;
   created_at: string;
   updated_at: string;
+};
+
+export type AssetVersionDetail = {
+  gender: string;
+  age_description: string;
+  personality: string;
+  appearance: string;
+  background: string;
+  role: string;
+  scene_type: string;
+  location: string;
+  time_atmosphere: string;
+  lighting_atmosphere: string;
+  style_description: string;
+  prop_type: string;
+  prop_appearance: string;
+  usage_status: string;
+};
+
+export type AssetMediaBinding = {
+  id: string;
+  asset_version_id: string | null;
+  asset_variant_version_id: string | null;
+  media_id: string;
+  display_name: string;
+  media_kind: MediaKind;
+  role: string;
+  ordinal: number;
+  content_url: string;
+  created_at: string;
+};
+
+export type AssetVersion = {
+  id: string;
+  project_id: string;
+  asset_id: string;
+  asset_type: AssetType;
+  version_no: number;
+  display_name: string;
+  summary: string;
+  description: string;
+  alias_summary: string;
+  status: AssetStatus;
+  content_digest: string;
+  basis_digest: string;
+  detail: AssetVersionDetail;
+  media_bindings: AssetMediaBinding[];
+  created_by: string;
+  created_at: string;
+};
+
+export type AssetAlias = {
+  id: string;
+  asset_id: string;
+  alias: string;
+  normalized_alias: string;
+  locale: string;
+  source: string;
+  created_at: string;
+};
+
+export type AssetVariantType =
+  "COSTUME" | "AGE" | "INJURY" | "WEATHER" | "STATE" | "PRODUCT_CONFIGURATION";
+
+export type AssetVariant = {
+  id: string;
+  project_id: string;
+  asset_id: string;
+  variant_type: AssetVariantType;
+  name: string;
+  status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+  current_version_id: string | null;
+  revision: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type AssetVariantVersion = {
+  id: string;
+  project_id: string;
+  asset_id: string;
+  variant_id: string;
+  version_no: number;
+  display_name: string;
+  description: string;
+  attributes: Record<string, unknown>;
+  attributes_schema_version: number;
+  source_asset_version_id: string;
+  source_asset_version_no: number;
+  source_asset_version_digest: string;
+  media_bindings: AssetMediaBinding[];
+  content_digest: string;
+  basis_digest: string;
+  created_by: string;
+  created_at: string;
+};
+
+export type CharacterState = {
+  id: string;
+  project_id: string;
+  character_asset_id: string;
+  name: string;
+  status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+  current_version_id: string | null;
+  revision: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CharacterStateVersion = {
+  id: string;
+  project_id: string;
+  character_asset_id: string;
+  state_id: string;
+  version_no: number;
+  age_description: string;
+  injury_state: string;
+  emotion_state: string;
+  knowledge_state: string;
+  physical_state: string;
+  valid_from_episode_id: string | null;
+  valid_to_episode_id: string | null;
+  reason: string;
+  content_digest: string;
+  created_by: string;
+  created_at: string;
+};
+
+export type CharacterOutfit = {
+  id: string;
+  project_id: string;
+  character_asset_id: string;
+  name: string;
+  status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+  current_version_id: string | null;
+  revision: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CharacterOutfitVersion = {
+  id: string;
+  project_id: string;
+  character_asset_id: string;
+  outfit_id: string;
+  version_no: number;
+  display_name: string;
+  description: string;
+  asset_variant_version_id: string | null;
+  content_digest: string;
+  created_by: string;
+  created_at: string;
+};
+
+export type CharacterStateOutfitLink = {
+  id: string;
+  character_asset_id: string;
+  character_state_version_id: string;
+  character_outfit_version_id: string;
+  outfit_display_name: string;
+  role: string;
+  ordinal: number;
+  created_at: string;
 };
 
 export type AssetInput = {

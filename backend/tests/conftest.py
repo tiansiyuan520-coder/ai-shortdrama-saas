@@ -23,6 +23,8 @@ from app.infrastructure.database_models import (
     AgentSession,
     AgentStep,
     AgentToolInvocation,
+    ProductionTask,
+    ProductionTaskAttempt,
     Project,
 )
 from app.main import create_app
@@ -94,6 +96,44 @@ async def _cleanup_test_database(database_url: str) -> None:
                 .values(status="closed")
             )
             await connection.execute(
+                update(ProductionTaskAttempt)
+                .where(ProductionTaskAttempt.status.in_(["CREATED", "RUNNING"]))
+                .values(
+                    status="CANCELLED",
+                    cancel_requested_at=now,
+                    finished_at=now,
+                    lease_expires_at=None,
+                    updated_at=now,
+                )
+            )
+            await connection.execute(
+                update(ProductionTask)
+                .where(
+                    ProductionTask.status.in_(
+                        [
+                            "CREATED",
+                            "QUEUED",
+                            "RUNNING",
+                            "WAITING_INPUT",
+                            "WAITING_APPROVAL",
+                            "FAILED",
+                            "BLOCKED",
+                        ]
+                    )
+                )
+                .values(
+                    status="CANCELLED",
+                    cancel_requested_at=now,
+                    finished_at=now,
+                    revision=ProductionTask.revision + 1,
+                )
+            )
+            await connection.execute(
+                update(ProductionTask)
+                .where(ProductionTask.current_attempt_id.is_not(None))
+                .values(current_attempt_id=None)
+            )
+            await connection.execute(
                 update(Project)
                 .where(Project.deleted_at.is_(None))
                 .values(status="archived", deleted_at=now)
@@ -109,6 +149,23 @@ async def _cleanup_test_database(database_url: str) -> None:
             )
             if active_runs:
                 raise RuntimeError("测试数据库清理后仍存在可被 Worker 领取的 Run")
+            queued_tasks = await connection.scalar(
+                select(func.count())
+                .select_from(ProductionTask)
+                .where(ProductionTask.status == "QUEUED")
+            )
+            running_tasks = await connection.scalar(
+                select(func.count())
+                .select_from(ProductionTask)
+                .where(ProductionTask.status == "RUNNING")
+            )
+            active_attempts = await connection.scalar(
+                select(func.count())
+                .select_from(ProductionTaskAttempt)
+                .where(ProductionTaskAttempt.status.in_(["CREATED", "RUNNING"]))
+            )
+            if queued_tasks or running_tasks or active_attempts:
+                raise RuntimeError("测试数据库清理后仍存在活动 Production Task 或 Attempt")
     finally:
         await engine.dispose()
 

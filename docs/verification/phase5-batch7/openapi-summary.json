@@ -1,0 +1,10 @@
+{
+  "paths": 215,
+  "operations": 327,
+  "taskProjection": {
+    "attemptLeaseOwnerExposed": false,
+    "taskOutputDigestExposed": true,
+    "sseSupportsLastEventId": true,
+    "sseSupportsAfterSeq": true
+  }
+}

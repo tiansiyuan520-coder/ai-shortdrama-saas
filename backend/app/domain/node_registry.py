@@ -23,6 +23,7 @@ CATEGORIES = (
     NodeCategoryRead(id="scene", name="场景", description="场景档案与参考"),
     NodeCategoryRead(id="prop", name="道具", description="道具档案与连续性"),
     NodeCategoryRead(id="storyboard", name="分镜", description="镜头与分镜结构"),
+    NodeCategoryRead(id="task", name="制作任务", description="只读 Production Task 状态"),
     NodeCategoryRead(id="media", name="素材", description="图片、视频、音频和文档"),
     NodeCategoryRead(id="text", name="文本", description="节点自有文本数据"),
     NodeCategoryRead(id="io", name="输入输出", description="工作流输入与输出契约"),
@@ -60,6 +61,7 @@ DATA_TYPE_COMPATIBILITY: dict[NodeDataType, frozenset[NodeDataType]] = {
     "character": frozenset({"character"}),
     "scene": frozenset({"scene"}),
     "prop": frozenset({"prop"}),
+    "task": frozenset({"task"}),
 }
 
 
@@ -105,6 +107,7 @@ BUSINESS_NODE_CONFIG: tuple[
     ("business.scene", "场景", "scene", "场景引用", "scene", "scene", "scene"),
     ("business.prop", "道具", "prop", "道具引用", "prop", "prop", "prop"),
     ("business.media", "素材", "media", "素材引用", "media", "media", "media"),
+    ("business.task", "制作任务", "task", "任务引用", "task", "task", "task"),
 )
 
 _NODE_DEFINITIONS: dict[str, NodeDefinitionRead] = {

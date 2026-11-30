@@ -1,0 +1,57 @@
+{
+  "batch": "phase5-story-script-foundation",
+  "baseline_sha": "31ebeb3c3e574795961f1a7328e02a8348c6e5b0",
+  "branch": "phase5/production-foundation",
+  "alembic_head": "20261130_0010",
+  "backend": {
+    "ruff": "passed",
+    "format_check": "passed",
+    "formatted_files": 111,
+    "pytest": "56 passed",
+    "duration_seconds": 23.52,
+    "test_database": "ai_shortdrama_test",
+    "business_database": "ai_shortdrama",
+    "model_credentials": "disabled"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "9 files / 27 tests passed",
+    "build": "passed",
+    "modules": 154
+  },
+  "migration": {
+    "head": "20261130_0010",
+    "single_0010_cycle": "passed",
+    "joint_0009_0010_cycle": "passed",
+    "old_business_tables_preserved": "13/13",
+    "production_tables_preserved": "6/6",
+    "story_tables_preserved_across_0010_cycle": "14/14",
+    "alembic_check": "no new upgrade operations",
+    "version_current_boolean_columns": 0,
+    "active_projects_after_acceptance": 0,
+    "active_production_tasks": 0,
+    "active_production_attempts": 0
+  },
+  "runtime": {
+    "backend_ready_http": 200,
+    "openapi_http": 200,
+    "openapi_paths": 78,
+    "source_cross_project": 404,
+    "structured_cross_project": 404,
+    "restart_persistence": "source version and anchor readable",
+    "temporary_projects_soft_deleted": true
+  },
+  "browser": {
+    "viewports": ["1440x900", "768x1024", "390x844"],
+    "page_checks": 18,
+    "screenshots": 18,
+    "screenshot_dimension_mismatches": 0,
+    "horizontal_overflows": 0,
+    "loading_states": 0,
+    "progressbars": 0,
+    "console_errors": 0,
+    "missing_expected_pages": 0,
+    "task_center_enabled_checks": 0
+  }
+}

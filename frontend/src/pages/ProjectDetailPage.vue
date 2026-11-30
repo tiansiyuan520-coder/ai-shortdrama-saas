@@ -552,22 +552,21 @@ onMounted(loadProject);
         <div>
           <p class="eyebrow">ADVANCED</p>
           <h2>高级编排与诊断</h2>
-          <p>工作流画布与 AI 运行诊断集中在这里，不占用日常创作入口。</p>
+          <p>工作流画布、项目制作任务与 AI 运行诊断集中在这里，不占用日常创作入口。</p>
         </div>
         <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
       </RouterLink>
     </div>
 
-    <section class="overview-task-boundary" aria-label="任务中心能力边界">
+    <section class="overview-task-boundary" aria-label="项目制作任务入口">
       <div>
-        <p class="eyebrow">TASK CENTER / NOT AVAILABLE</p>
-        <h2>任务中心尚未开放</h2>
-        <p>
-          真实 Task
-          事实源尚未接入。本页只显示业务统计和制作入口，不展示任务进度、成功率、耗时或虚拟成本。
-        </p>
+        <p class="eyebrow">PRODUCTION TASKS / PROJECT SCOPE</p>
+        <h2>项目制作任务</h2>
+        <p>查看持久化 Task、Attempt、Event、checkpoint、依赖与 blocker；全局任务中心仍保持禁用。</p>
       </div>
-      <span class="status-pill">未开放</span>
+      <RouterLink class="button-secondary" :to="routeFor('project-production-tasks')">
+        打开任务工作台 →
+      </RouterLink>
     </section>
 
     <AppDialog

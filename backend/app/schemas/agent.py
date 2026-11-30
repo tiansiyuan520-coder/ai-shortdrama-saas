@@ -35,6 +35,8 @@ class AgentProfileRead(AgentModel):
     version: int
     skill_allowlist: list[str]
     tool_scope: list[str]
+    supported_production_types: list[str]
+    capability_policy: str
     model_policy: dict[str, Any]
     provider_configured: bool
 
@@ -70,10 +72,38 @@ class AgentSkillRead(AgentModel):
     references: list[str]
 
 
+class AgentContextSelection(AgentModel):
+    target_type: Literal[
+        "SCRIPT",
+        "EPISODE",
+        "SCENE",
+        "SHOT",
+        "STORYBOARD",
+        "ASSET",
+        "PROMPT",
+        "ARTIFACT",
+        "PRODUCTION_TASK",
+    ]
+    target_id: UUID
+    target_version_id: UUID | None = None
+    role: Literal["PRIMARY", "REFERENCE"] = "REFERENCE"
+
+
+class AgentContextRead(AgentModel):
+    target_type: str
+    target_id: UUID
+    target_version_id: UUID | None
+    role: str
+    ordinal: int
+    label: str
+    route: str
+
+
 class AgentSessionCreate(AgentModel):
     profile_slug: str = Field(default="director", min_length=1, max_length=80)
     title: str = Field(default="新对话", min_length=1, max_length=200)
     budget_limit_tokens: int = Field(default=100_000, ge=1_000, le=10_000_000)
+    context: list[AgentContextSelection] = Field(default_factory=list, max_length=20)
 
 
 class AgentSessionRead(AgentModel):
@@ -87,6 +117,10 @@ class AgentSessionRead(AgentModel):
     tool_scope_snapshot: list[str]
     skill_allowlist: list[str]
     budget_limit_tokens: int
+    production_type: str
+    generation_route: str
+    capability_status: str
+    context: list[AgentContextRead] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 
@@ -164,6 +198,19 @@ class AgentRunEventRead(AgentModel):
     event_type: str
     payload: dict[str, Any]
     actor_ref: str
+    created_at: datetime
+
+
+class AgentBusinessLinkRead(AgentModel):
+    id: UUID
+    run_id: UUID
+    invocation_id: UUID
+    target_type: str
+    target_id: UUID
+    target_version_id: UUID | None
+    action: Literal["CREATED", "UPDATED", "REFERENCED"]
+    label: str
+    route: str
     created_at: datetime
 
 

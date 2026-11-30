@@ -130,7 +130,12 @@ onMounted(load);
             />
             <UiStatusBadge tone="neutral" :label="`${profile.tool_scope.length} 项操作`" />
             <UiStatusBadge tone="neutral" :label="`${profile.skill_allowlist.length} 项创作技能`" />
+            <UiStatusBadge
+              tone="info"
+              :label="profile.supported_production_types.join(' / ') || '仅只读'"
+            />
           </div>
+          <p class="agent-admin-caption">{{ profile.capability_policy }}</p>
           <h3>允许的操作</h3>
           <code v-for="tool in profile.tool_scope" :key="tool">{{ tool }}</code>
           <h3>模型策略</h3>
@@ -255,6 +260,11 @@ onMounted(load);
   flex-wrap: wrap;
   gap: var(--space-xs);
   margin: var(--space-sm) 0;
+}
+
+.agent-admin-caption {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
 }
 
 .agent-admin-grid code {

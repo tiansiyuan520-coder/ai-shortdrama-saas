@@ -26,8 +26,20 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
     key: "create",
     label: "创作",
     routeName: "project-scripts",
-    activeRoutes: ["project-scripts", "project-episodes"],
+    activeRoutes: [
+      "project-story",
+      "project-scripts",
+      "project-episodes",
+      "project-episode-outline",
+      "project-episode-script",
+      "project-storyboard",
+    ],
     children: [
+      {
+        label: "故事",
+        routeName: "project-story",
+        activeRoutes: ["project-story"],
+      },
       {
         label: "剧本",
         routeName: "project-scripts",
@@ -36,7 +48,12 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
       {
         label: "分集",
         routeName: "project-episodes",
-        activeRoutes: ["project-episodes"],
+        activeRoutes: ["project-episodes", "project-episode-outline", "project-episode-script"],
+      },
+      {
+        label: "分镜",
+        routeName: "project-storyboard",
+        activeRoutes: ["project-storyboard"],
       },
     ],
   },
@@ -44,7 +61,14 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
     key: "assets",
     label: "资产",
     routeName: "project-characters",
-    activeRoutes: ["project-characters", "project-scenes", "project-props", "project-media"],
+    activeRoutes: [
+      "project-characters",
+      "project-scenes",
+      "project-props",
+      "project-media",
+      "project-professional-assets",
+      "project-asset-detail",
+    ],
     children: [
       {
         label: "角色",
@@ -66,6 +90,11 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
         routeName: "project-media",
         activeRoutes: ["project-media"],
       },
+      {
+        label: "专业资料",
+        routeName: "project-professional-assets",
+        activeRoutes: ["project-professional-assets"],
+      },
     ],
   },
   {
@@ -85,12 +114,34 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
     key: "advanced",
     label: "高级",
     routeName: "project-workflows",
-    activeRoutes: ["project-workflows", "project-workflow-editor", "project-agent-admin"],
+    activeRoutes: [
+      "project-workflows",
+      "project-workflow-editor",
+      "project-agent-admin",
+      "project-production-review",
+      "project-production-tasks",
+      "project-exports",
+    ],
     children: [
+      {
+        label: "交付导出",
+        routeName: "project-exports",
+        activeRoutes: ["project-exports"],
+      },
       {
         label: "工作流",
         routeName: "project-workflows",
         activeRoutes: ["project-workflows", "project-workflow-editor"],
+      },
+      {
+        label: "制作审核",
+        routeName: "project-production-review",
+        activeRoutes: ["project-production-review"],
+      },
+      {
+        label: "制作任务",
+        routeName: "project-production-tasks",
+        activeRoutes: ["project-production-tasks"],
       },
       {
         label: "AI 运行诊断",

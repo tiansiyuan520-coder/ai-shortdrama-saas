@@ -1,6 +1,8 @@
 import { API_BASE_URL, request } from "../../shared/api/client";
 import type {
   AgentApproval,
+  AgentBusinessLink,
+  AgentContextSelection,
   AgentMcpConnection,
   AgentMcpTest,
   AgentMessage,
@@ -18,11 +20,21 @@ export const agentApi = {
   listProfiles: () => request<AgentProfile[]>("/agent-profiles"),
   listSessions: (projectId: string) =>
     request<AgentSessionList>(`/projects/${projectId}/agent-sessions`),
-  createSession: (projectId: string, profileSlug: string, title = "新对话") =>
+  createSession: (
+    projectId: string,
+    profileSlug: string,
+    title = "新对话",
+    context: AgentContextSelection[] = [],
+  ) =>
     request<AgentSession>(`/projects/${projectId}/agent-sessions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ profile_slug: profileSlug, title, budget_limit_tokens: 100000 }),
+      body: JSON.stringify({
+        profile_slug: profileSlug,
+        title,
+        budget_limit_tokens: 100000,
+        context,
+      }),
     }),
   getSession: (sessionId: string) => request<AgentSession>(`/agent-sessions/${sessionId}`),
   listMessages: (sessionId: string) =>
@@ -38,14 +50,23 @@ export const agentApi = {
   getRun: (runId: string) => request<AgentRun>(`/agent-runs/${runId}`),
   listSteps: (runId: string) => request<AgentStep[]>(`/agent-runs/${runId}/steps`),
   listEvents: (runId: string) => request<AgentRunEvent[]>(`/agent-runs/${runId}/events`),
+  listBusinessLinks: (runId: string, projectId: string) =>
+    request<AgentBusinessLink[]>(
+      `/agent-runs/${runId}/business-links?project_id=${encodeURIComponent(projectId)}`,
+    ),
   cancelRun: (runId: string) =>
     request<AgentRun>(`/agent-runs/${runId}/cancel`, { method: "POST" }),
   listApprovals: (projectId: string, status = "pending") =>
     request<AgentApproval[]>(
       `/agent-approvals?status=${encodeURIComponent(status)}&project_id=${encodeURIComponent(projectId)}`,
     ),
-  decideApproval: (approvalId: string, decision: "approved" | "rejected", note = "") =>
-    request<AgentApproval>(`/agent-approvals/${approvalId}/decide`, {
+  decideApproval: (
+    projectId: string,
+    approvalId: string,
+    decision: "approved" | "rejected",
+    note = "",
+  ) =>
+    request<AgentApproval>(`/agent-approvals/${approvalId}/decide?project_id=${projectId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ decision, note }),

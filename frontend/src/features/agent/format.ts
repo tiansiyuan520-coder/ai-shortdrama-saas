@@ -45,6 +45,15 @@ const TOOL_BUSINESS_LABELS: Record<string, string> = {
   "asset.create_character": "创建角色资产",
   "canvas.create_reference_node": "创建画布引用节点",
   "mcp.local.echo_project": "调用本地项目回显",
+  "production.get_context": "读取生产上下文",
+  "production.create_storyboard_bundle": "创建场景事件镜头分镜",
+  "anime.create_character_design": "创建 2D 角色设计与三视图",
+  "motion_comic.create_panel": "创建动态漫 Panel",
+  "prompt.create_version": "创建 Prompt 新版本",
+  "review.approve_and_lock": "提交审核并锁定版本",
+  "artifact.record_version": "创建 Artifact 与 Basis",
+  "production.schedule_checks": "调度单集生产校验",
+  "production.get_task_status": "读取生产任务状态",
 };
 
 export function toolBusinessLabel(toolId: string): string {

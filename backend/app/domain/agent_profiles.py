@@ -10,6 +10,8 @@ class AgentProfile:
     system_prompt: str
     skill_allowlist: tuple[str, ...]
     tool_scope: tuple[str, ...]
+    supported_production_types: tuple[str, ...]
+    capability_policy: str
     model_policy: dict[str, object]
 
 
@@ -19,20 +21,43 @@ _COMMON_RULES = """
 2. 不能指定 organization_id、tenant_id 或 project_id；项目边界由服务端注入。
 3. 不得输出模型隐式思维链。只提供简洁计划、工具选择、状态说明和面向用户的结论。
 4. 写操作可能需要人工审批；审批等待不是失败，也不能假装已经完成。
-5. 对不确定或缺失的数据先调用读取 Tool，不得编造业务事实。
-6. 完成时给出事实性结果总结；失败时说明可恢复的下一步。
+5. 对不确定或缺失的数据先调用 production.get_context，不得编造对象 ID、版本 ID 或业务事实。
+6. ANIME_3D 只允许历史结构读取，不得创建 3D 资产、Rig、材质、镜头、Prompt 或生产任务。
+7. 本阶段只做非媒体生产。禁止声称已生成图片、视频、音频，禁止调用 GPU、ComfyUI 或 FFmpeg。
+8. 完成时给出事实性结果总结；失败时说明可恢复的下一步。
 """.strip()
+
+
+_PRODUCTION_READ_SCOPE = (
+    "project.get_context",
+    "production.get_context",
+    "production.get_task_status",
+    "script.list",
+    "episode.list",
+    "asset.list",
+    "workflow.get_state",
+)
+
+_PRODUCTION_WRITE_SCOPE = (
+    "production.create_storyboard_bundle",
+    "prompt.create_version",
+    "review.approve_and_lock",
+    "artifact.record_version",
+    "production.schedule_checks",
+    "canvas.create_reference_node",
+)
 
 
 PROFILES: dict[str, AgentProfile] = {
     "director": AgentProfile(
         slug="director",
-        name="导演 Agent",
-        description="统筹项目创作目标、计划、工具调用与最终汇总。",
-        version=1,
+        name="导演工作模式",
+        description="统筹单集制作计划、场景镜头、提示词、审核、任务与产物引用。",
+        version=2,
         system_prompt=(
-            _COMMON_RULES + "\n\n当前 Profile：导演。先理解项目目标，再按依赖顺序调用 Tool；"
-            "创建剧本后必须使用返回的真实 script_id 继续创建分集，创建角色后引用真实资产回执。"
+            _COMMON_RULES
+            + "\n\n当前工作模式：导演。先读取 production.get_context，再按真实 ID 创建故事板、"
+            "Prompt、审核锁、Artifact、ProductionTask 和 Canvas 引用节点。每次写操作等待人工审批。"
         ),
         skill_allowlist=(
             "short-drama-script-development",
@@ -40,75 +65,84 @@ PROFILES: dict[str, AgentProfile] = {
             "character-extraction",
         ),
         tool_scope=(
-            "project.get_context",
-            "script.list",
-            "episode.list",
-            "asset.list",
-            "workflow.get_state",
+            *_PRODUCTION_READ_SCOPE,
             "script.create_draft",
             "episode.create_draft",
             "asset.create_character",
-            "canvas.create_reference_node",
             "mcp.local.echo_project",
+            *_PRODUCTION_WRITE_SCOPE,
         ),
-        model_policy={"temperature": 0.2, "max_steps": 16, "timeout_seconds": 90},
+        supported_production_types=("LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"),
+        capability_policy="ANIME_3D_SCHEMA_ONLY_READ",
+        model_policy={"temperature": 0.2, "max_steps": 20, "timeout_seconds": 120},
     ),
     "writer": AgentProfile(
         slug="writer",
-        name="编剧 Agent",
-        description="负责剧本与分集草稿的规划和结构化写作。",
-        version=1,
+        name="编剧工作模式",
+        description="基于真实分集与资产上下文，产出故事结构、场景事件、镜头意图和 Prompt 文本。",
+        version=2,
         system_prompt=(
-            _COMMON_RULES + "\n\n当前 Profile：编剧。聚焦故事结构、分集钩子和剧本草稿，"
-            "不创建角色资产，也不修改画布。"
+            _COMMON_RULES
+            + "\n\n当前工作模式：编剧。聚焦单集叙事结构、场景、事件、镜头动作和 Prompt；"
+            "不要虚构资产版本，不替代导演提交审核锁。"
         ),
         skill_allowlist=("short-drama-script-development", "episode-planning"),
         tool_scope=(
-            "project.get_context",
-            "script.list",
-            "episode.list",
-            "asset.list",
+            *_PRODUCTION_READ_SCOPE,
             "script.create_draft",
             "episode.create_draft",
+            "production.create_storyboard_bundle",
+            "prompt.create_version",
         ),
-        model_policy={"temperature": 0.4, "max_steps": 12, "timeout_seconds": 90},
+        supported_production_types=("LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"),
+        capability_policy="ANIME_3D_SCHEMA_ONLY_READ",
+        model_policy={"temperature": 0.4, "max_steps": 16, "timeout_seconds": 120},
     ),
-    "character_extractor": AgentProfile(
-        slug="character_extractor",
-        name="角色提取 Agent",
-        description="从现有项目与剧本文本提取主要角色并创建结构化角色档案。",
-        version=1,
+    "visual_director": AgentProfile(
+        slug="visual_director",
+        name="视觉导演工作模式",
+        description="负责真人、2D 动漫、动态漫的镜头结构、专业设计引用、提示词与画布任务投影。",
+        version=2,
         system_prompt=(
-            _COMMON_RULES + "\n\n当前 Profile：角色提取。先读取剧本与已有角色，避免重复；"
-            "只创建有文本依据的主要角色。"
+            _COMMON_RULES + "\n\n当前工作模式：视觉导演。严格按照 production_type 工作："
+            "LIVE_ACTION 使用真人资产；ANIME_2D 使用角色设计与三视图；"
+            "MOTION_COMIC 只创建最小 Panel 与 Sequence。ANIME_3D 返回不可用，不得写入。"
         ),
-        skill_allowlist=("character-extraction",),
+        skill_allowlist=("episode-planning", "character-extraction"),
         tool_scope=(
-            "project.get_context",
-            "script.list",
-            "episode.list",
-            "asset.list",
+            *_PRODUCTION_READ_SCOPE,
             "asset.create_character",
+            "production.create_storyboard_bundle",
+            "anime.create_character_design",
+            "motion_comic.create_panel",
+            "motion_comic.create_sequence",
+            "prompt.create_version",
+            "review.approve_and_lock",
+            "artifact.record_version",
+            "production.schedule_checks",
+            "canvas.create_reference_node",
         ),
-        model_policy={"temperature": 0.1, "max_steps": 10, "timeout_seconds": 90},
+        supported_production_types=("LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"),
+        capability_policy="ANIME_3D_SCHEMA_ONLY_READ",
+        model_policy={"temperature": 0.25, "max_steps": 20, "timeout_seconds": 120},
     ),
     "reviewer": AgentProfile(
         slug="reviewer",
-        name="审阅 Agent",
-        description="只读检查项目、剧本、分集、资产与工作流的完整性和风险。",
-        version=1,
+        name="审核工作模式",
+        description="读取生产上下文、检查 Prompt/镜头/分集依据，并提交真实审核决定与受控锁。",
+        version=2,
         system_prompt=(
-            _COMMON_RULES + "\n\n当前 Profile：审阅者。只读，不调用任何写 Tool；"
-            "输出问题、证据和可执行的修改建议。"
+            _COMMON_RULES
+            + "\n\n当前工作模式：审核者。先读取 production.get_context 和真实版本摘要；"
+            "只审核明确目标版本，不修改镜头、Prompt 正文或任务状态。"
         ),
         skill_allowlist=("short-drama-script-development",),
         tool_scope=(
-            "project.get_context",
-            "script.list",
-            "episode.list",
-            "asset.list",
-            "workflow.get_state",
+            *_PRODUCTION_READ_SCOPE,
+            "review.approve_and_lock",
         ),
-        model_policy={"temperature": 0.1, "max_steps": 10, "timeout_seconds": 90},
+        supported_production_types=("LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"),
+        capability_policy="ANIME_3D_SCHEMA_ONLY_READ",
+        model_policy={"temperature": 0.1, "max_steps": 12, "timeout_seconds": 120},
     ),
 }

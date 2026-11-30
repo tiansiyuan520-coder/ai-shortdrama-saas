@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ApiError
-from app.infrastructure.database_models import MediaAsset, Project
+from app.infrastructure.database_models import DEFAULT_ORGANIZATION_ID, MediaAsset, Project
 
 
 def utcnow() -> datetime:
@@ -14,7 +14,11 @@ def utcnow() -> datetime:
 
 async def get_project_or_404(session: AsyncSession, project_id: UUID) -> Project:
     project = await session.scalar(
-        select(Project).where(Project.id == project_id, Project.deleted_at.is_(None))
+        select(Project).where(
+            Project.id == project_id,
+            Project.organization_id == DEFAULT_ORGANIZATION_ID,
+            Project.deleted_at.is_(None),
+        )
     )
     if project is None:
         raise ApiError(404, "PROJECT_NOT_FOUND", "项目不存在或无权访问")

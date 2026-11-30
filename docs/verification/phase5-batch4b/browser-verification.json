@@ -1,0 +1,822 @@
+{
+  "verifiedAt": "2026-11-29T20:45:03.200Z",
+  "appBase": "http://127.0.0.1:5174",
+  "apiBase": "http://127.0.0.1:8001/api/v1",
+  "productionProjects": {
+    "liveAction": "3f5ad36b-cb33-4485-8cd8-2541e171ce27",
+    "anime2d": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+    "motionComic": "0ee94498-30bc-4c97-b31f-432c5aca9fdd"
+  },
+  "checks": {
+    "backendRestartPersistence": true,
+    "uiLiveCreation": true,
+    "uiAnimeCreation": true,
+    "mediaUploadedThroughUi": true,
+    "refreshPersistence": true,
+    "screenshotsExactSize": true,
+    "screenshotsNoHorizontalOverflow": true,
+    "screenshotsNoProgress": true,
+    "screenshotHashesUnique": true,
+    "backendPortClosed": true,
+    "frontendPortClosed": true,
+    "browserClosed": true
+  },
+  "created": {
+    "context": {
+      "liveCharacter": {
+        "id": "b02ecf51-a032-46cb-82a5-2ddb6db5abed",
+        "project_id": "3f5ad36b-cb33-4485-8cd8-2541e171ce27",
+        "asset_type": "character",
+        "name": "陆沉",
+        "aliases": "",
+        "summary": "",
+        "description": "",
+        "status": "draft",
+        "gender": "",
+        "age_description": "",
+        "personality": "",
+        "appearance": "",
+        "background": "",
+        "role": "",
+        "scene_type": "",
+        "location": "",
+        "time_atmosphere": "",
+        "lighting_atmosphere": "",
+        "style_description": "",
+        "prop_type": "",
+        "prop_appearance": "",
+        "usage_status": "",
+        "reference_media": [],
+        "episodes": [],
+        "current_version_id": "c11ce393-1600-4e2c-90a1-fd743e43cba2",
+        "current_version_no": 1,
+        "revision": 1,
+        "legacy": false,
+        "content_digest": "b892cbf2e8b77dd1d76cf90ca496a407c53810ec675a74277daeef283381d2e6",
+        "basis_digest": "50207f6e2454ed2aea905a8a325688cc47689ffeb080d540940eb63ac205e21f",
+        "created_at": "2026-11-29T20:44:23.947678Z",
+        "updated_at": "2026-11-29T20:44:23.947678Z"
+      },
+      "liveScene": {
+        "id": "4c97b076-cf69-43d1-983f-6e4b3f830227",
+        "project_id": "3f5ad36b-cb33-4485-8cd8-2541e171ce27",
+        "asset_type": "scene",
+        "name": "港区仓库",
+        "aliases": "",
+        "summary": "",
+        "description": "",
+        "status": "draft",
+        "gender": "",
+        "age_description": "",
+        "personality": "",
+        "appearance": "",
+        "background": "",
+        "role": "",
+        "scene_type": "",
+        "location": "",
+        "time_atmosphere": "",
+        "lighting_atmosphere": "",
+        "style_description": "",
+        "prop_type": "",
+        "prop_appearance": "",
+        "usage_status": "",
+        "reference_media": [],
+        "episodes": [],
+        "current_version_id": "d5e46bc4-506c-49cf-a1a9-5eb9dbbc7e5a",
+        "current_version_no": 1,
+        "revision": 1,
+        "legacy": false,
+        "content_digest": "aae8d3cd4452d916be250c4b23235da81f371f6f1eba3a04745aae3b3bb75822",
+        "basis_digest": "f3a78a20a1fe173de5db13afd417423889e1b9a13971e0299e9b15f9889f495d",
+        "created_at": "2026-11-29T20:44:24.016459Z",
+        "updated_at": "2026-11-29T20:44:24.016459Z"
+      },
+      "animeCharacter": {
+        "id": "6983d7dd-34bf-4838-b214-ecde09284eb0",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "asset_type": "character",
+        "name": "苏禾",
+        "aliases": "",
+        "summary": "",
+        "description": "",
+        "status": "draft",
+        "gender": "",
+        "age_description": "",
+        "personality": "",
+        "appearance": "",
+        "background": "",
+        "role": "",
+        "scene_type": "",
+        "location": "",
+        "time_atmosphere": "",
+        "lighting_atmosphere": "",
+        "style_description": "",
+        "prop_type": "",
+        "prop_appearance": "",
+        "usage_status": "",
+        "reference_media": [],
+        "episodes": [],
+        "current_version_id": "21f84001-4655-4674-9b5b-e1ffe54e60d3",
+        "current_version_no": 1,
+        "revision": 1,
+        "legacy": false,
+        "content_digest": "c9d2d70fe952876ad9c029955d785ff02f3b3a642c93d1f872060e52b537b093",
+        "basis_digest": "6712c68bd53a44e4c7a6713ad8dc028951af4c85e9fa9780a4f432ed1ed194df",
+        "created_at": "2026-11-29T20:44:24.050877Z",
+        "updated_at": "2026-11-29T20:44:24.050877Z"
+      },
+      "episode": {
+        "id": "15f3738c-d13d-46ca-a361-53e3b308ac3c",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "script_id": "7f52f44c-e94f-472c-acdc-8363269c59ae",
+        "episode_no": 1,
+        "order_index": 0,
+        "title": "第一集",
+        "summary": "",
+        "content": "第一集正文",
+        "duration_seconds": 90,
+        "status": "draft",
+        "created_at": "2026-11-29T20:44:24.100892Z",
+        "updated_at": "2026-11-29T20:44:24.100892Z"
+      }
+    },
+    "live": {
+      "profile": {
+        "id": "7136a459-7558-4e22-b80d-30e4fbe0be0d",
+        "project_id": "3f5ad36b-cb33-4485-8cd8-2541e171ce27",
+        "name": "陆沉表演档案·浏览器",
+        "character_asset_id": "b02ecf51-a032-46cb-82a5-2ddb6db5abed",
+        "scene_asset_id": null,
+        "prop_asset_id": null,
+        "design_id": null,
+        "episode_id": null,
+        "character_design_id": null,
+        "panel_order": null,
+        "status": "ACTIVE",
+        "current_version_id": "fbb86d9a-16a1-4963-b806-d121ac0e4557",
+        "revision": 2,
+        "created_at": "2026-11-29T20:44:28.350780Z",
+        "updated_at": "2026-11-29T20:44:29.747250Z"
+      },
+      "profileVersion": {
+        "id": "fbb86d9a-16a1-4963-b806-d121ac0e4557",
+        "project_id": "3f5ad36b-cb33-4485-8cd8-2541e171ce27",
+        "profile_id": "7136a459-7558-4e22-b80d-30e4fbe0be0d",
+        "version_no": 1,
+        "character_asset_id": "b02ecf51-a032-46cb-82a5-2ddb6db5abed",
+        "source_asset_version_id": "c11ce393-1600-4e2c-90a1-fd743e43cba2",
+        "variant_version_id": null,
+        "outfit_version_id": null,
+        "performer_description": "",
+        "performance_tone": "克制、寡言、警觉",
+        "speech_rhythm": "短句，重音落在数字",
+        "accent": "",
+        "language": "",
+        "body_language": "",
+        "comedic_rhythm": "",
+        "emotion_rhythm": "",
+        "voice_description": "低声、近耳式对白",
+        "makeup_hair_description": "",
+        "performance_direction": "",
+        "skin_tone_age_appearance": "",
+        "injury_effects": "",
+        "stunt_requirements": "",
+        "portrait_authorization_status": "PENDING",
+        "portrait_authorization_note": "",
+        "portrait_authorization_expires_on": null,
+        "content_digest": "407246929a1bc9b8a0e06cedda3f4dff57f0e32bdacd1881f66e013a809029b4",
+        "basis_digest": "2279104b2ff39e62ccd544135c15b49585cdbba360816f315d3e384c554f72d0",
+        "media": [
+          {
+            "id": "7b53f0ca-5f6d-4d94-89f4-1a47e72f1ce3",
+            "media_id": "ac985c53-9ccc-467c-9f7c-0e38d2fd7e40",
+            "display_name": "陆沉定妆参考",
+            "media_kind": "image",
+            "role": "REFERENCE",
+            "ordinal": 0,
+            "media_sha256": "3996d7fa4185531cc1a6b6a3d2bd4f19cf0be4fbedb480767df5d62a346fadb0",
+            "content_url": "/api/v1/media/ac985c53-9ccc-467c-9f7c-0e38d2fd7e40/content"
+          }
+        ],
+        "created_by": "development-user",
+        "created_at": "2026-11-29T20:44:29.747250Z"
+      },
+      "camera": {
+        "id": "0bbf0e27-b4df-464f-9ad9-58cd62299339",
+        "project_id": "3f5ad36b-cb33-4485-8cd8-2541e171ce27",
+        "name": "仓库机位 A·浏览器",
+        "character_asset_id": null,
+        "scene_asset_id": "4c97b076-cf69-43d1-983f-6e4b3f830227",
+        "prop_asset_id": null,
+        "design_id": null,
+        "episode_id": null,
+        "character_design_id": null,
+        "panel_order": null,
+        "status": "ACTIVE",
+        "current_version_id": "0bfe57fc-c970-4534-839c-a7951cf14f71",
+        "revision": 2,
+        "created_at": "2026-11-29T20:44:30.730523Z",
+        "updated_at": "2026-11-29T20:44:31.241034Z"
+      },
+      "cameraVersion": {
+        "id": "0bfe57fc-c970-4534-839c-a7951cf14f71",
+        "project_id": "3f5ad36b-cb33-4485-8cd8-2541e171ce27",
+        "setup_id": "0bbf0e27-b4df-464f-9ad9-58cd62299339",
+        "version_no": 1,
+        "scene_asset_id": "4c97b076-cf69-43d1-983f-6e4b3f830227",
+        "source_scene_asset_version_id": "d5e46bc4-506c-49cf-a1a9-5eb9dbbc7e5a",
+        "shot_size": "中景",
+        "angle": "平视",
+        "camera_position": "",
+        "lens_range": "35mm",
+        "movement": "缓慢横移",
+        "frame_rate": "",
+        "stabilization": "",
+        "composition": "",
+        "axis_line": "",
+        "lighting_coordination": "",
+        "audio_requirements": "",
+        "reusable": true,
+        "ordinal": 0,
+        "purpose": "",
+        "content_digest": "92eabb4d1e749e36514e2e25032921891b338964a8a7a1aaff8bd8b3a9dde090",
+        "basis_digest": "6f69e3a17b1acd95bfecad9d03b4155d8d845ac324a507fea1b03c3b42b39200",
+        "media": [],
+        "created_by": "development-user",
+        "created_at": "2026-11-29T20:44:31.241034Z"
+      },
+      "uploadedMediaId": "ac985c53-9ccc-467c-9f7c-0e38d2fd7e40"
+    },
+    "anime": {
+      "styleBible": {
+        "id": "3d351036-a4d8-4cb7-8814-eee90c6d8e90",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "status": "ACTIVE",
+        "current_version_id": "01eb92e3-9630-4db0-8c29-75b23acf60fd",
+        "revision": 2,
+        "created_at": "2026-11-29T20:44:32.614614Z",
+        "updated_at": "2026-11-29T20:44:33.118415Z"
+      },
+      "styleVersion": {
+        "id": "01eb92e3-9630-4db0-8c29-75b23acf60fd",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "style_bible_id": "3d351036-a4d8-4cb7-8814-eee90c6d8e90",
+        "version_no": 1,
+        "schema_version": 1,
+        "line_style": "干净主线，局部粗细变化",
+        "color_palette": "深夜靛蓝与码头暖橙对比",
+        "shadow_style": "两段赛璐璐阴影",
+        "material_rendering": "",
+        "background_style": "",
+        "camera_language": "",
+        "composition_rules": "",
+        "proportion_rules": "",
+        "character_silhouette_rules": "",
+        "eye_rules": "",
+        "hair_rules": "",
+        "costume_rules": "",
+        "discouraged_styles": "",
+        "reference_sources": "",
+        "consistency_rules": "眼睛高光方向和光源一致",
+        "content_digest": "f5da0cacf94288fb2a837d29cd6e641f6848ead5f2e6370f6b5bb8790e7e5d0e",
+        "basis_digest": "975851fb91414eca30cd5f5034de88202af158f72592f0d0cba5ac4713454f7a",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T20:44:33.118415Z"
+      },
+      "design": {
+        "id": "072e9b49-b875-463c-a761-4a6422a764e5",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "name": "苏禾标准设计·浏览器",
+        "character_asset_id": "6983d7dd-34bf-4838-b214-ecde09284eb0",
+        "scene_asset_id": null,
+        "prop_asset_id": null,
+        "design_id": null,
+        "episode_id": null,
+        "character_design_id": null,
+        "panel_order": null,
+        "status": "ACTIVE",
+        "current_version_id": "2621f011-d9cf-4598-8694-6abdea754f21",
+        "revision": 2,
+        "created_at": "2026-11-29T20:44:34.096088Z",
+        "updated_at": "2026-11-29T20:44:35.445698Z"
+      },
+      "designVersion": {
+        "id": "2621f011-d9cf-4598-8694-6abdea754f21",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "design_id": "072e9b49-b875-463c-a761-4a6422a764e5",
+        "version_no": 1,
+        "character_asset_id": "6983d7dd-34bf-4838-b214-ecde09284eb0",
+        "source_asset_version_id": "21f84001-4655-4674-9b5b-e1ffe54e60d3",
+        "style_bible_version_id": "01eb92e3-9630-4db0-8c29-75b23acf60fd",
+        "schema_version": 1,
+        "concept": "沉静的海港记录者",
+        "silhouette": "短外套与斜挎包形成不对称三角",
+        "proportions": "七头身，手脚略修长",
+        "line_language": "主线 2px，局部折线强化",
+        "color_notes": "",
+        "expression_notes": "",
+        "costume_notes": "",
+        "consistency_notes": "",
+        "content_digest": "337646d3ded005b4aa869191eef2575a3ab52e3b21047da1a7417ed48791a6a7",
+        "basis_digest": "9782755fbb4c09dd8dbea30e9f7e87bc14ac8861a5f6f71a8b686f3c978289eb",
+        "media": [
+          {
+            "id": "077401e5-54ff-418e-93f2-abb86e629d4f",
+            "media_id": "ab56907b-451f-4d69-9c84-e5f938ae1149",
+            "display_name": "苏禾设计参考",
+            "media_kind": "image",
+            "role": "REFERENCE",
+            "ordinal": 0,
+            "media_sha256": "63ba05e521a8d3e3a967ac66432b8ab7ce397cf2762cf5412b9b8176167a8395",
+            "content_url": "/api/v1/media/ab56907b-451f-4d69-9c84-e5f938ae1149/content"
+          }
+        ],
+        "model_sheet_version_ids": [],
+        "created_by": "development-user",
+        "created_at": "2026-11-29T20:44:35.445698Z"
+      },
+      "modelSheet": {
+        "id": "819f424e-4433-4279-8b30-0a0e85f52dde",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "design_version_id": "2621f011-d9cf-4598-8694-6abdea754f21",
+        "version_no": 1,
+        "title": "苏禾三视图·浏览器",
+        "description": "",
+        "views": [
+          {
+            "id": "2d98c7e3-7ebc-4376-a57b-46e7dc259340",
+            "view_type": "FRONT",
+            "ordinal": 0,
+            "illustration_note": "正面全身比例",
+            "media": []
+          },
+          {
+            "id": "a5afe557-c0a2-48f4-95b1-649e317caa01",
+            "view_type": "THREE_QUARTER",
+            "ordinal": 1,
+            "illustration_note": "三分之四侧动态",
+            "media": []
+          },
+          {
+            "id": "bfec6283-8e20-45e8-883f-203b5b308b79",
+            "view_type": "SIDE",
+            "ordinal": 2,
+            "illustration_note": "侧面轮廓",
+            "media": []
+          }
+        ],
+        "content_digest": "3bdd6e1d512e13834f5bffb4c772159fbafff02d7386ec3bf1e533bd6ba60a6d",
+        "basis_digest": "36ac1202c9f3d992fb22bd5c348f18772c47fe5a787ce8e0133c5ed2cb632edc",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T20:44:36.022284Z"
+      },
+      "timeline": {
+        "id": "9564f2f1-87f1-403b-b1a6-adae494c154d",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "name": "第一集角色线·浏览器",
+        "character_asset_id": null,
+        "scene_asset_id": null,
+        "prop_asset_id": null,
+        "design_id": null,
+        "episode_id": "15f3738c-d13d-46ca-a361-53e3b308ac3c",
+        "character_design_id": "072e9b49-b875-463c-a761-4a6422a764e5",
+        "panel_order": null,
+        "status": "ACTIVE",
+        "current_version_id": "6b6114b4-f328-4f38-ac01-0be991468750",
+        "revision": 2,
+        "created_at": "2026-11-29T20:44:36.980717Z",
+        "updated_at": "2026-11-29T20:44:37.482592Z"
+      },
+      "timelineVersion": {
+        "id": "6b6114b4-f328-4f38-ac01-0be991468750",
+        "project_id": "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+        "timeline_id": "9564f2f1-87f1-403b-b1a6-adae494c154d",
+        "version_no": 1,
+        "episode_id": "15f3738c-d13d-46ca-a361-53e3b308ac3c",
+        "character_design_id": "072e9b49-b875-463c-a761-4a6422a764e5",
+        "title": "苏禾码头回望",
+        "duration_ms": 2200,
+        "frame_rate": "24fps",
+        "notes": "",
+        "tracks": [
+          {
+            "id": "7970c295-1f9f-48a9-b436-ffce7f8e1674",
+            "track_type": "CHARACTER",
+            "name": "苏禾动作轨",
+            "ordinal": 0,
+            "notes": "角色动作设计",
+            "events": [
+              {
+                "id": "d9fb0f8f-97bc-4f53-8887-98bc77615467",
+                "event_type": "ACTION",
+                "start_ms": 0,
+                "end_ms": 1200,
+                "ordinal": 0,
+                "character_action_version_id": null,
+                "expression_version_id": null,
+                "pose_version_id": null,
+                "media_id": null,
+                "description": "回身看向码头"
+              }
+            ]
+          },
+          {
+            "id": "01da0b0b-a820-4145-b2df-510764af2e3f",
+            "track_type": "TEXT",
+            "name": "字幕轨",
+            "ordinal": 1,
+            "notes": "",
+            "events": [
+              {
+                "id": "f55a418c-e611-4cbc-8c51-9d4001015159",
+                "event_type": "SUBTITLE",
+                "start_ms": 300,
+                "end_ms": 1800,
+                "ordinal": 0,
+                "character_action_version_id": null,
+                "expression_version_id": null,
+                "pose_version_id": null,
+                "media_id": null,
+                "description": "字幕提示"
+              }
+            ]
+          }
+        ],
+        "content_digest": "2bfef0d97bdce3538d92ae1b7478ee85fb49c657b848e326eced38a59ba3f082",
+        "basis_digest": "da1194d7f003c441a5c2e6c8f2d5c5f0ce55c316482282713005f62c79a4ac3a",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T20:44:37.482592Z"
+      }
+    },
+    "motion": {
+      "panel": {
+        "id": "a4f4f8d3-8e8f-4e74-bfa9-6b9182547cfa",
+        "project_id": "0ee94498-30bc-4c97-b31f-432c5aca9fdd",
+        "name": "第一格·浏览器",
+        "character_asset_id": null,
+        "scene_asset_id": null,
+        "prop_asset_id": null,
+        "design_id": null,
+        "episode_id": null,
+        "character_design_id": null,
+        "panel_order": 0,
+        "status": "DRAFT",
+        "current_version_id": null,
+        "revision": 1,
+        "created_at": "2026-11-29T20:44:38.388641Z",
+        "updated_at": "2026-11-29T20:44:38.388641Z"
+      },
+      "panelVersion": {
+        "id": "7e087a17-053d-478e-b345-00642bdf28da",
+        "project_id": "0ee94498-30bc-4c97-b31f-432c5aca9fdd",
+        "panel_id": "a4f4f8d3-8e8f-4e74-bfa9-6b9182547cfa",
+        "version_no": 1,
+        "composition": "人物在右，旧钥匙在左下前景",
+        "reading_rhythm": "由左至右，停留 800ms",
+        "enter_direction": "LEFT",
+        "exit_direction": "RIGHT",
+        "camera_hint": "轻推近",
+        "subtitle_hint": "左下",
+        "sound_hint": "",
+        "character_design_versions": [],
+        "scene_design_versions": [],
+        "prop_design_versions": [],
+        "media": [],
+        "content_digest": "d303372ca50b5516a5cc625df5302610c157f2af2eb5de73c155addbfeef4b23",
+        "basis_digest": "4681c91154752c12b1662a6891043a22da0faef94e8095e560158fca5ab14b52",
+        "created_by": "development-user",
+        "created_at": "2026-11-29T20:44:38.411010Z"
+      }
+    },
+    "persistedAfterRestart": {
+      "liveProfile": "fbb86d9a-16a1-4963-b806-d121ac0e4557",
+      "camera": "0bfe57fc-c970-4534-839c-a7951cf14f71",
+      "design": "2621f011-d9cf-4598-8694-6abdea754f21",
+      "timeline": "6b6114b4-f328-4f38-ac01-0be991468750",
+      "panel": "7e087a17-053d-478e-b345-00642bdf28da"
+    }
+  },
+  "screenshots": [
+    {
+      "product": "live-action",
+      "section": "top",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\live-action-1440x900.png",
+      "sha256": "A842779BFEA3DAE88FF641D5D3B69D9E0F4CA8501D0D8F0F1FE78B54CF8F62E3",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "live-action",
+      "section": "detail",
+      "detailText": "仓库机位 A·浏览器",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\live-action-1440x900-detail.png",
+      "sha256": "543A9D67DB0461612186F18F03351260424436E59AB417227A67D2E4E12D3BA4",
+      "horizontalOverflow": false,
+      "scrollY": 1477,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "live-action",
+      "section": "top",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\live-action-768x1024.png",
+      "sha256": "CB5B9EC00556CA1924B28F9F7AA4CCCB8BEA184E34E230D9D0A6DB614B8B5BE1",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "live-action",
+      "section": "detail",
+      "detailText": "仓库机位 A·浏览器",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\live-action-768x1024-detail.png",
+      "sha256": "1FCA8B2632214793994142FCE5B317B03CCA55BF90C826CDAC4561AF0D26AA2D",
+      "horizontalOverflow": false,
+      "scrollY": 1457,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "live-action",
+      "section": "top",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\live-action-390x844.png",
+      "sha256": "3363CD869B9AAFA1DDCAA56A533FBAD27D6B38B91C5C998926EB4FEB54BE7268",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "live-action",
+      "section": "detail",
+      "detailText": "仓库机位 A·浏览器",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\live-action-390x844-detail.png",
+      "sha256": "2358903BACBF1A346BC6642876381D616E6885B6F37DD759530431423A20D8C6",
+      "horizontalOverflow": false,
+      "scrollY": 2057,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "anime-2d",
+      "section": "top",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\anime-2d-1440x900.png",
+      "sha256": "171D22E33E24344C5CE109F26EFF789C3D442CCAED92D5FF550FBDB528EA9CE2",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "anime-2d",
+      "section": "detail",
+      "detailText": "第一集角色线·浏览器",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\anime-2d-1440x900-detail.png",
+      "sha256": "BE32BE6B5C387F91913F2AED4F77FFFC15232A1DDE6464C5D1BE45D1C3CFD864",
+      "horizontalOverflow": false,
+      "scrollY": 3217,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "anime-2d",
+      "section": "top",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\anime-2d-768x1024.png",
+      "sha256": "87C2306DC7941DC18F379C9950AB9C670A0DB0B31DB567322A4CA0286F434863",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "anime-2d",
+      "section": "detail",
+      "detailText": "第一集角色线·浏览器",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\anime-2d-768x1024-detail.png",
+      "sha256": "382DA53D270E854D5690BC1D9557ED3F750A4AF4A63180FC11C09851D4B451F6",
+      "horizontalOverflow": false,
+      "scrollY": 3170,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "anime-2d",
+      "section": "top",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\anime-2d-390x844.png",
+      "sha256": "FA97FE7AE2D4DD1169E816D95D38C0C3F7BE81E9FDC5CAA961CCAE46AB62703A",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "anime-2d",
+      "section": "detail",
+      "detailText": "第一集角色线·浏览器",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\anime-2d-390x844-detail.png",
+      "sha256": "521F43EDB79B888DF681214E777B238C555C8FB82653DC3672A51FEE05DD5449",
+      "horizontalOverflow": false,
+      "scrollY": 4213,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "motion-comic",
+      "section": "top",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "actual": {
+        "width": 1440,
+        "height": 900
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\motion-comic-1440x900.png",
+      "sha256": "1CF2BA6110E42B86E64832FDFA3C24A71AF220C476F05684E39556E9ABCFA785",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "motion-comic",
+      "section": "top",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "actual": {
+        "width": 768,
+        "height": 1024
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\motion-comic-768x1024.png",
+      "sha256": "2A2E87790E94E2C9FA8D5456C7F683236682A9C09FB9E8390B0E420E0C4A4502",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    },
+    {
+      "product": "motion-comic",
+      "section": "top",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "actual": {
+        "width": 390,
+        "height": 844
+      },
+      "file": "D:\\AI短剧平台\\docs\\verification\\phase5-batch4b\\motion-comic-390x844.png",
+      "sha256": "7795564DC658E006559C795B233049051433B63575E7F362E34ECEAFDBEB5733",
+      "horizontalOverflow": false,
+      "scrollY": 0,
+      "progressBars": 0,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "networkFailures": []
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "networkFailures": [],
+  "failedResponses": [],
+  "cleanup": {
+    "projectsSoftDeleted": true,
+    "projectIds": [
+      "3f5ad36b-cb33-4485-8cd8-2541e171ce27",
+      "b8de7cb4-8c47-415f-9cf8-65710b403f27",
+      "0ee94498-30bc-4c97-b31f-432c5aca9fdd"
+    ],
+    "onlyNormalComposeServicesRetained": true
+  },
+  "runError": null,
+  "passed": true
+}

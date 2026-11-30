@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.schemas.production import CanvasTaskProjectionRead
+
 ExecutionStatus = Literal["idle", "not_executable"]
 NodeDataType = Literal[
     "string",
@@ -22,6 +24,7 @@ NodeDataType = Literal[
     "character",
     "scene",
     "prop",
+    "task",
 ]
 PortDirection = Literal["input", "output"]
 BusinessRefKind = Literal[
@@ -31,6 +34,7 @@ BusinessRefKind = Literal[
     "character",
     "scene",
     "prop",
+    "task",
     "media",
 ]
 WorkflowIssueSeverity = Literal["error", "warning"]
@@ -114,6 +118,7 @@ class WorkflowNodeWrite(WorkflowModel):
 class WorkflowNodeRead(WorkflowNodeWrite):
     workflow_id: UUID
     business_ref: BusinessReferenceRead | None = None
+    task_projection: CanvasTaskProjectionRead | None = None
     execution_status: ExecutionStatus
     revision: int
     created_at: datetime

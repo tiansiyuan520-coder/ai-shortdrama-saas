@@ -15,6 +15,8 @@ describe("agent business wording", () => {
     expect(toolBusinessLabel("episode.create_draft")).toBe("创建分集草稿");
     expect(toolBusinessLabel("asset.create_character")).toBe("创建角色资产");
     expect(toolBusinessLabel("canvas.create_reference_node")).toBe("创建画布引用节点");
+    expect(toolBusinessLabel("production.create_storyboard_bundle")).toBe("创建场景事件镜头分镜");
+    expect(toolBusinessLabel("prompt.create_version")).toBe("创建 Prompt 新版本");
     expect(toolBusinessLabel("unknown.tool")).toBe("未识别的操作");
   });
 

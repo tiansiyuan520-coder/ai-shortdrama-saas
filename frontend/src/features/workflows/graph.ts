@@ -27,6 +27,7 @@ const COMPATIBLE_TYPES: Record<NodeDataType, readonly NodeDataType[]> = {
   character: ["character"],
   scene: ["scene"],
   prop: ["prop"],
+  task: ["task"],
 };
 
 export function createId(): string {

@@ -371,6 +371,18 @@ onMounted(async () => {
           <button class="text-button" type="button" @click="openEdit(episode)">
             编辑内容与关联
           </button>
+          <RouterLink
+            class="text-button"
+            :to="{ name: 'project-episode-outline', params: { projectId, episodeId: episode.id } }"
+          >
+            分集大纲
+          </RouterLink>
+          <RouterLink
+            class="text-button"
+            :to="{ name: 'project-episode-script', params: { projectId, episodeId: episode.id } }"
+          >
+            结构化剧本
+          </RouterLink>
         </div>
       </article>
     </div>

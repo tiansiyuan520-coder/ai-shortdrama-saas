@@ -1,0 +1,25 @@
+{
+  "verifiedAt": "2026-11-30T04:39:00+08:00",
+  "developmentDatabase": "ai_shortdrama",
+  "beforeRevision": "20261130_0013",
+  "afterRevision": "20261130_0014",
+  "backup": {
+    "path": ".codex-local/phase5-batch4b-dev-before-0014.dump",
+    "format": "pg_dump custom",
+    "bytes": 5771094,
+    "restoredComparisonDatabase": "ai_shortdrama_batch4b_before_test"
+  },
+  "comparison": {
+    "method": "Per-table row count plus SHA-256 over sorted PostgreSQL row_to_json text; all non-professional tables except alembic_version.",
+    "tablesCompared": 67,
+    "mismatches": 0,
+    "professionalTablesAdded": 42,
+    "totalSqlAlchemyTables": 109
+  },
+  "migrationValidation": {
+    "freshUpgrade": true,
+    "downgradeTo": "20261130_0013",
+    "reUpgrade": true,
+    "alembicCheck": "No new upgrade operations detected"
+  }
+}

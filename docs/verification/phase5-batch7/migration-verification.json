@@ -1,0 +1,20 @@
+{
+  "beforeHead": "20261130_0016",
+  "afterHead": "20261130_0017",
+  "developmentBackup": {
+    "path": ".codex-local/phase5-batch7-dev-before-0017.dump",
+    "bytes": 6404727
+  },
+  "isolatedTestDatabase": "ai_shortdrama_batch7_test",
+  "sequence": [
+    "0017",
+    "0016",
+    "0017"
+  ],
+  "downgradeBehavior": "删除本批新增 ref_type=task 的 Canvas 节点及其节点配置/边；Task/Attempt/Event/Dependency 历史保留",
+  "alembicCheck": "no new upgrade operations",
+  "newTables": [
+    "production_task_blockers",
+    "production_task_checkpoints"
+  ]
+}

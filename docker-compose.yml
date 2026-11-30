@@ -114,6 +114,51 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "from pathlib import Path; assert b'app.agent.worker' in Path('/proc/1/cmdline').read_bytes()",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  production-worker:
+    build:
+      context: ./backend
+    command: ["python", "-m", "app.production_worker"]
+    environment:
+      APP_ENV: development
+      APP_LOG_LEVEL: INFO
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-ai_shortdrama}:${POSTGRES_PASSWORD:-change-me-for-local-development}@postgres:5432/${POSTGRES_DB:-ai_shortdrama}
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-5}
+      DATABASE_POOL_TIMEOUT_SECONDS: ${DATABASE_POOL_TIMEOUT_SECONDS:-5}
+      PRODUCTION_WORKER_POLL_SECONDS: ${PRODUCTION_WORKER_POLL_SECONDS:-1}
+      PRODUCTION_WORKER_LEASE_SECONDS: ${PRODUCTION_WORKER_LEASE_SECONDS:-120}
+      PRODUCTION_WORKER_HEARTBEAT_SECONDS: ${PRODUCTION_WORKER_HEARTBEAT_SECONDS:-10}
+      PRODUCTION_WORKER_MAX_ATTEMPTS: ${PRODUCTION_WORKER_MAX_ATTEMPTS:-3}
+      PRODUCTION_WORKER_BACKOFF_SECONDS: ${PRODUCTION_WORKER_BACKOFF_SECONDS:-1}
+      PRODUCTION_TASK_TIMEOUT_SECONDS: ${PRODUCTION_TASK_TIMEOUT_SECONDS:-60}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "from pathlib import Path; assert b'app.production_worker' in Path('/proc/1/cmdline').read_bytes()",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     restart: unless-stopped
 
   frontend:
