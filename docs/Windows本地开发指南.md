@@ -114,6 +114,42 @@ uv run python -m app.production_worker
 
 Vite 开发服务器会把 `/api` 代理到 `http://127.0.0.1:8000`。如 PostgreSQL 或缓存未启动，API 存活检查仍应成功，依赖就绪检查会返回 `503` 和 `degraded`。
 
+### Ark 图片生成
+
+真实图片任务由 `production-worker` 执行。Key 和模型只通过本地 `.env` 或进程环境注入，不要写入源码、日志或截图：
+
+```powershell
+$env:MEDIA_PROVIDER="ark"
+# Agent Plan 使用 /api/plan/v3；标准 Ark 使用 /api/v3。
+$env:ARK_API_BASE_URL="https://ark.cn-beijing.volces.com/api/plan/v3"
+$env:ARK_API_KEY="<从密钥系统注入>"
+$env:ARK_IMAGE_MODEL="doubao-seedream-5.0-flash"
+$env:ARK_IMAGE_TIMEOUT_SECONDS="60"
+$env:ARK_IMAGE_DOWNLOAD_TIMEOUT_SECONDS="30"
+$env:ARK_IMAGE_MAX_OUTPUT_BYTES="52428800"
+```
+
+Agent Plan 是访问入口，不是具体模型 ID；换模型只改 `ARK_IMAGE_MODEL`。Windows 当前进程中的同名环境变量会覆盖 Compose `.env`，重建 backend/production-worker 前应检查两者注入的配置一致，且不要把密钥值打印到终端或证据文件。
+
+第六阶段 C 的本地模拟视频必须在运行 Compose 的进程或 `.env` 中显式设置：
+
+```powershell
+$env:ENABLE_DEV_SIMULATED_VIDEO="true"
+$env:SIMULATED_VIDEO_DELAY_MS="250"
+$env:SIMULATED_VIDEO_TASK_TIMEOUT_SECONDS="60"
+docker compose up -d --no-deps backend production-worker frontend
+```
+
+该开关只用于 development/test；`APP_ENV=production` 无条件拒绝。模拟 Provider 不发起外部视频网络请求、不产生真实费用，输出固定 CC0 fixture，不得作为 Seedance/可灵等真实能力证据。
+
+启动/重建 Compose 时这些变量会注入 backend 和 production-worker。只检查配置是否存在：
+
+```powershell
+docker compose exec -T backend python -c "from app.core.config import Settings; s=Settings(); print(s.ark_provider_configured)"
+```
+
+不要打印 Key。模型未开通时 Ark 会返回 404 `ModelNotOpen`，页面和 Job 必须显示真实失败；不能使用 Mock、DeepSeek 或占位图替代。
+
 ## 6. 测试
 
 前端：

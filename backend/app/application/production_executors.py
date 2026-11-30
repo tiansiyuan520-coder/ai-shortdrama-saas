@@ -6,7 +6,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.application import artifacts, prompts
+from app.application import artifacts, media_generation, prompts, video_generation
 from app.application.common import get_project_or_404
 from app.application.version_governance import (
     propagate_stale,
@@ -39,6 +39,7 @@ class ExecutorDefinition:
 @dataclass(frozen=True)
 class ExecutorResult:
     summary: dict[str, object]
+    already_completed: bool = False
 
     @property
     def output_digest(self) -> str:
@@ -65,6 +66,16 @@ EXECUTORS = {
         key="GOVERNANCE_VALIDATE",
         version=1,
         description="校验 VersionLock、ReviewDecision 与真实目标版本摘要",
+    ),
+    "MEDIA_IMAGE_GENERATE": ExecutorDefinition(
+        key="MEDIA_IMAGE_GENERATE",
+        version=1,
+        description="调用 Ark 图片 Provider、下载验证并提交 Media/Artifact",
+    ),
+    "MEDIA_VIDEO_GENERATE": ExecutorDefinition(
+        key="MEDIA_VIDEO_GENERATE",
+        version=1,
+        description="读取本地 fixture 模拟视频，不调用任何外部视频 Provider",
     ),
 }
 
@@ -127,11 +138,32 @@ async def _validate_version_lock(
 async def execute_task(
     session: AsyncSession,
     task: ProductionTask,
+    *,
+    image_execution: media_generation.ImageExecutionContext | None = None,
+    video_execution: video_generation.VideoExecutionContext | None = None,
 ) -> ExecutorResult:
     definition = EXECUTORS.get(task.task_type)
     if definition is None:
         raise ExecutorError("UNKNOWN_EXECUTOR", "任务类型没有注册真实 Executor")
     await get_project_or_404(session, task.project_id)
+    if task.task_type == "MEDIA_IMAGE_GENERATE":
+        if image_execution is None:
+            raise ExecutorError("IMAGE_EXECUTION_CONTEXT_REQUIRED", "图片任务缺少执行上下文")
+        summary = await media_generation.execute_image_generation(
+            session,
+            task,
+            image_execution,
+        )
+        return ExecutorResult(summary, already_completed=True)
+    if task.task_type == "MEDIA_VIDEO_GENERATE":
+        if video_execution is None:
+            raise ExecutorError("VIDEO_EXECUTION_CONTEXT_REQUIRED", "视频任务缺少模拟执行上下文")
+        summary = await video_generation.execute_video_generation(
+            session,
+            task,
+            video_execution,
+        )
+        return ExecutorResult(summary, already_completed=True)
     if task.task_type == "PROMPT_VALIDATE":
         if task.target_version_id is None:
             raise ExecutorError("TARGET_VERSION_REQUIRED", "Prompt 校验缺少目标版本")

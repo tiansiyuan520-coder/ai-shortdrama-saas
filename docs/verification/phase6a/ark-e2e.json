@@ -1,0 +1,181 @@
+{
+  "status": "BLOCKED_PROVIDER_MODEL_ACCESS",
+  "capabilities": {
+    "provider_key": "ark",
+    "configured": true,
+    "model_key": "doubao-seedream-5-0-flash-260915",
+    "endpoint_url": "https://ark.cn-beijing.volces.com/api/v3/images/generations",
+    "credential_status": "CONFIGURED",
+    "capabilities": {
+      "media_type": "IMAGE",
+      "input_modalities": [
+        "TEXT"
+      ],
+      "generation_count": 1,
+      "prompt_languages": [
+        "zh",
+        "en"
+      ],
+      "output_formats": [
+        "png",
+        "jpeg"
+      ],
+      "download_retry": true,
+      "submission_resume": false,
+      "pricing": "UNPRICED"
+    },
+    "limits": {
+      "min_pixels": 921600,
+      "max_pixels": 8294400,
+      "min_aspect": 0.0625,
+      "max_aspect": 16,
+      "configured_max_width": 2880,
+      "configured_max_height": 2880,
+      "max_output_bytes": 52428800,
+      "max_active_jobs_per_project": 2,
+      "daily_job_limit_per_project": 50
+    }
+  },
+  "project_id": "1e519aee-e034-4784-88a3-3b2fcf9967c5",
+  "scene_id": "7d936c62-ae81-4fd3-8a57-cddc717b0e85",
+  "scene_version_id": "521c73c3-a77c-4bf6-b1d9-459c88655127",
+  "prompt_id": "7433dc8e-a040-480f-b268-4b0b562ac744",
+  "prompt_version_id": "7748312b-bffb-4f20-96d0-616c8a33d059",
+  "job": {
+    "id": "dadff60d-368d-4d5e-b04e-2e91eb483f30",
+    "project_id": "1e519aee-e034-4784-88a3-3b2fcf9967c5",
+    "production_task_id": "a46b1707-4698-4abe-a3f5-dfdd56753b46",
+    "prompt_id": "7433dc8e-a040-480f-b268-4b0b562ac744",
+    "prompt_version_id": "7748312b-bffb-4f20-96d0-616c8a33d059",
+    "target_type": "SCENE",
+    "target_id": "7d936c62-ae81-4fd3-8a57-cddc717b0e85",
+    "target_version_id": "521c73c3-a77c-4bf6-b1d9-459c88655127",
+    "provider_key": "ark",
+    "model_key": "doubao-seedream-5-0-flash-260915",
+    "endpoint_url": "https://ark.cn-beijing.volces.com/api/v3/images/generations",
+    "capability_snapshot": {
+      "seed": 20261130,
+      "width": 1280,
+      "height": 720,
+      "pricing": "UNPRICED",
+      "model_key": "doubao-seedream-5-0-flash-260915",
+      "media_type": "IMAGE",
+      "image_count": 1,
+      "target_type": "SCENE",
+      "endpoint_url": "https://ark.cn-beijing.volces.com/api/v3/images/generations",
+      "provider_key": "ark",
+      "output_format": "png",
+      "response_format": "url",
+      "prompt_adapter_key": "live-action-image-v1",
+      "target_version_type": "SCENE_VERSION",
+      "prompt_version_locked": false,
+      "prompt_adapter_version": 1,
+      "prompt_adapter_capability": {
+        "image": false,
+        "video": false,
+        "text_structure": true,
+        "provider_called": false
+      }
+    },
+    "requested_size": "1280x720",
+    "width": 1280,
+    "height": 720,
+    "seed": 20261130,
+    "image_count": 1,
+    "idempotency_key": "phase6a-ark50-1796049919",
+    "request_digest": "6533bc81eb1a10ef2c9f740c07be7c2ac74ee73361aed1ae6aa829298c2cc80d",
+    "status": "FAILED",
+    "provider_request_id": "021796049923010f2aa58d54c9d99740e93421e20223e30c80d3e",
+    "error_class": "WORKER",
+    "error_code": "MEDIA_PROVIDER_MODEL_NOT_ACTIVATED",
+    "error_summary": "Your account 2133766915 has not activated the model doubao-seedream-5-0-flash-260915. Please activate the model service in the Ark Console. Request id: 021796049923010f2aa58d54c9d99740e93421e20223e30c80d3e",
+    "requested_by": "development-user",
+    "submitted_at": null,
+    "completed_at": "2026-11-30T14:45:23.013415Z",
+    "revision": 4,
+    "created_at": "2026-11-30T14:45:21.102078Z",
+    "updated_at": "2026-11-30T14:45:22.986531Z"
+  },
+  "attempts": [
+    {
+      "id": "bf7c177f-3372-41fa-a72b-9f9b95410c27",
+      "project_id": "1e519aee-e034-4784-88a3-3b2fcf9967c5",
+      "job_id": "dadff60d-368d-4d5e-b04e-2e91eb483f30",
+      "production_task_attempt_id": "ec024776-1517-4cd7-8c62-ddc9bc4a83a4",
+      "attempt_no": 1,
+      "status": "FAILED",
+      "provider_request_id": "021796049923010f2aa58d54c9d99740e93421e20223e30c80d3e",
+      "http_status": 404,
+      "error_class": "AUTH",
+      "error_code": "MEDIA_PROVIDER_MODEL_NOT_ACTIVATED",
+      "error_summary": "Your account 2133766915 has not activated the model doubao-seedream-5-0-flash-260915. Please activate the model service in the Ark Console. Request id: 021796049923010f2aa58d54c9d99740e93421e20223e30c80d3e",
+      "submission_possible": false,
+      "request_digest": "6533bc81eb1a10ef2c9f740c07be7c2ac74ee73361aed1ae6aa829298c2cc80d",
+      "response_digest": null,
+      "duration_ms": 397,
+      "started_at": "2026-11-30T14:45:22.468478Z",
+      "submitted_at": null,
+      "downloaded_at": null,
+      "finished_at": "2026-11-30T14:45:22.971123Z",
+      "created_at": "2026-11-30T14:45:22.468478Z",
+      "updated_at": "2026-11-30T14:45:22.973890Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "aa920a50-636c-42f5-8368-b3fdcdcd36b9",
+      "job_id": "dadff60d-368d-4d5e-b04e-2e91eb483f30",
+      "attempt_id": null,
+      "seq": 1,
+      "event_type": "queued",
+      "payload": {
+        "size": "1280x720",
+        "model": "doubao-seedream-5-0-flash-260915",
+        "pricing": "UNPRICED",
+        "prompt_version_id": "7748312b-bffb-4f20-96d0-616c8a33d059",
+        "production_task_id": "a46b1707-4698-4abe-a3f5-dfdd56753b46"
+      },
+      "actor_ref": "development-user",
+      "created_at": "2026-11-30T14:45:21.102078Z"
+    },
+    {
+      "id": "715f2bb4-6d79-40df-9681-a8fbc407821f",
+      "job_id": "dadff60d-368d-4d5e-b04e-2e91eb483f30",
+      "attempt_id": null,
+      "seq": 2,
+      "event_type": "submitting",
+      "payload": {
+        "size": "1280x720",
+        "model": "doubao-seedream-5-0-flash-260915",
+        "attempt_id": "None",
+        "attempt_no": 1,
+        "resume_download": false
+      },
+      "actor_ref": "6c4e1b1df580:1:76f8e2ee",
+      "created_at": "2026-11-30T14:45:22.468478Z"
+    },
+    {
+      "id": "0687950d-dec0-4a25-b51b-7db34aec5805",
+      "job_id": "dadff60d-368d-4d5e-b04e-2e91eb483f30",
+      "attempt_id": "bf7c177f-3372-41fa-a72b-9f9b95410c27",
+      "seq": 3,
+      "event_type": "failed",
+      "payload": {
+        "attempt_id": "bf7c177f-3372-41fa-a72b-9f9b95410c27",
+        "attempt_no": 1,
+        "error_code": "MEDIA_PROVIDER_MODEL_NOT_ACTIVATED",
+        "request_id": "021796049923010f2aa58d54c9d99740e93421e20223e30c80d3e",
+        "duration_ms": 397,
+        "error_class": "AUTH",
+        "http_status": 404,
+        "error_summary": "Your account 2133766915 has not activated the model doubao-seedream-5-0-flash-260915. Please activate the model service in the Ark Console. Request id: 021796049923010f2aa58d54c9d99740e93421e20223e30c80d3e",
+        "submission_possible": false
+      },
+      "actor_ref": "6c4e1b1df580:1:76f8e2ee",
+      "created_at": "2026-11-30T14:45:22.973890Z"
+    }
+  ],
+  "usage": [],
+  "outputs": [],
+  "elapsed_ms": 2219
+}

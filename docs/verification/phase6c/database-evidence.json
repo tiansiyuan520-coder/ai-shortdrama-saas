@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-01",
+  "alembic_head": "20261201_0028",
+  "media_provider_models": {
+    "total_video_models_when_simulation_enabled": 7,
+    "available_video_models_when_simulation_enabled": 1,
+    "total_read_only_real_candidates_when_simulation_disabled": 6,
+    "simulated_video": {
+      "model_key": "simulated-video-v1",
+      "media_type": "VIDEO",
+      "enabled": true,
+      "verification_status": "SIMULATED_ONLY",
+      "pricing_status": "SIMULATED_NO_CHARGE",
+      "service_gate": "ENABLE_DEV_SIMULATED_VIDEO and APP_ENV != production"
+    },
+    "real_video_candidates": [
+      "ark / seedance-2.5",
+      "kling / kling-video",
+      "dashscope / wan2.6-video",
+      "vidu / vidu-video",
+      "minimax / minimax-hailuo-video",
+      "pixverse / pixverse-video"
+    ],
+    "real_video_candidates_enabled": 0,
+    "real_video_candidates_verified": 0
+  },
+  "project_video_jobs": [
+    {
+      "job_id": "0c9d8934-2cb8-4480-a07e-34bcd243c684",
+      "status": "SIMULATED_SUCCEEDED",
+      "generation_mode": "TEXT_TO_VIDEO",
+      "attempts": 1,
+      "events": 4,
+      "outputs": 1,
+      "usage": 1
+    },
+    {
+      "job_id": "26b14c16-5af3-40d1-972c-0ea4bec9a7d0",
+      "status": "SIMULATED_SUCCEEDED",
+      "generation_mode": "FIRST_LAST_FRAME",
+      "attempts": 1,
+      "events": 4,
+      "outputs": 1,
+      "usage": 1
+    },
+    {
+      "job_id": "7e61290b-b17e-48fe-ac59-f6ecd894f159",
+      "status": "SIMULATED_SUCCEEDED",
+      "generation_mode": "TEXT_TO_VIDEO",
+      "attempts": 1,
+      "events": 4,
+      "outputs": 1,
+      "usage": 1
+    }
+  ],
+  "restart_verification": "backend and production-worker restart kept both Compose jobs SUCCEEDED, attempt count 1, and Content API byte/SHA readable"
+}

@@ -42,6 +42,127 @@ class Settings(BaseSettings):
     redis_connect_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
     media_root: str = Field(default="./data/media", validation_alias="MEDIA_ROOT")
     media_max_upload_bytes: int = Field(default=50 * 1024 * 1024, ge=1024, le=1024 * 1024 * 1024)
+    media_provider: str = Field(default="", validation_alias="MEDIA_PROVIDER")
+    media_default_image_model_key: str = Field(
+        default="doubao-seedream-5.0-flash",
+        validation_alias="MEDIA_DEFAULT_IMAGE_MODEL_KEY",
+    )
+    media_provider_timeout_seconds: float = Field(
+        default=60.0,
+        gt=0,
+        le=300,
+        validation_alias="MEDIA_PROVIDER_TIMEOUT_SECONDS",
+    )
+    media_provider_poll_seconds: float = Field(
+        default=0.5,
+        gt=0,
+        le=10,
+        validation_alias="MEDIA_PROVIDER_POLL_SECONDS",
+    )
+    media_max_active_jobs_per_project: int = Field(
+        default=2,
+        ge=1,
+        le=20,
+        validation_alias="MEDIA_MAX_ACTIVE_JOBS_PER_PROJECT",
+    )
+    media_daily_jobs_per_project: int = Field(
+        default=50,
+        ge=1,
+        le=10_000,
+        validation_alias="MEDIA_DAILY_JOB_LIMIT_PER_PROJECT",
+    )
+    enable_dev_simulated_video: bool = Field(
+        default=False,
+        validation_alias="ENABLE_DEV_SIMULATED_VIDEO",
+    )
+    simulated_video_delay_ms: int = Field(
+        default=0,
+        ge=0,
+        le=60_000,
+        validation_alias="SIMULATED_VIDEO_DELAY_MS",
+    )
+    simulated_video_task_timeout_seconds: int = Field(
+        default=60,
+        ge=1,
+        le=300,
+        validation_alias="SIMULATED_VIDEO_TASK_TIMEOUT_SECONDS",
+    )
+    ark_api_base_url: str = Field(
+        default="https://ark.cn-beijing.volces.com/api/v3",
+        validation_alias="ARK_API_BASE_URL",
+    )
+    ark_api_key: SecretStr = Field(default=SecretStr(""), validation_alias="ARK_API_KEY")
+    ark_image_model: str = Field(default="", validation_alias="ARK_IMAGE_MODEL")
+    ark_image_timeout_seconds: float = Field(
+        default=60.0,
+        gt=0,
+        le=300,
+        validation_alias="ARK_IMAGE_TIMEOUT_SECONDS",
+    )
+    ark_image_download_timeout_seconds: float = Field(
+        default=30.0,
+        gt=0,
+        le=120,
+        validation_alias="ARK_IMAGE_DOWNLOAD_TIMEOUT_SECONDS",
+    )
+    ark_image_max_output_bytes: int = Field(
+        default=50 * 1024 * 1024,
+        ge=1024,
+        le=512 * 1024 * 1024,
+        validation_alias="ARK_IMAGE_MAX_OUTPUT_BYTES",
+    )
+    ark_image_max_width: int = Field(
+        default=2880,
+        ge=1280,
+        le=6000,
+        validation_alias="ARK_IMAGE_MAX_WIDTH",
+    )
+    ark_image_max_height: int = Field(
+        default=2880,
+        ge=1280,
+        le=6000,
+        validation_alias="ARK_IMAGE_MAX_HEIGHT",
+    )
+    ark_image_max_redirects: int = Field(
+        default=3,
+        ge=0,
+        le=5,
+        validation_alias="ARK_IMAGE_MAX_REDIRECTS",
+    )
+    ark_image_watermark: bool = Field(
+        default=False,
+        validation_alias="ARK_IMAGE_WATERMARK",
+    )
+    dashscope_api_base_url: str = Field(
+        default="",
+        validation_alias="DASHSCOPE_API_BASE_URL",
+    )
+    dashscope_api_key: SecretStr = Field(
+        default=SecretStr(""),
+        validation_alias="DASHSCOPE_API_KEY",
+    )
+    bfl_api_base_url: str = Field(
+        default="https://api.bfl.ai/v1",
+        validation_alias="BFL_API_BASE_URL",
+    )
+    bfl_api_key: SecretStr = Field(default=SecretStr(""), validation_alias="BFL_API_KEY")
+    tencent_api_base_url: str = Field(
+        default="https://aiart.tencentcloudapi.com",
+        validation_alias="TENCENT_AIART_API_BASE_URL",
+    )
+    tencent_secret_id: SecretStr = Field(
+        default=SecretStr(""),
+        validation_alias="TENCENTCLOUD_SECRET_ID",
+    )
+    tencent_secret_key: SecretStr = Field(
+        default=SecretStr(""),
+        validation_alias="TENCENTCLOUD_SECRET_KEY",
+    )
+    tencent_region: str = Field(default="ap-guangzhou", validation_alias="TENCENT_REGION")
+    tencent_image_logo_add: bool = Field(
+        default=False,
+        validation_alias="TENCENT_IMAGE_LOGO_ADD",
+    )
     export_max_items: int = Field(default=1000, ge=1, le=1000, validation_alias="EXPORT_MAX_ITEMS")
     export_max_item_bytes: int = Field(
         default=50 * 1024 * 1024,
@@ -152,3 +273,44 @@ class Settings(BaseSettings):
     @cached_property
     def normalized_agent_provider(self) -> str:
         return self.agent_provider.strip().lower() or "openai"
+
+    @cached_property
+    def normalized_media_provider(self) -> str:
+        return self.media_provider.strip().lower()
+
+    @cached_property
+    def simulated_video_enabled(self) -> bool:
+        return bool(self.environment in {"development", "test"} and self.enable_dev_simulated_video)
+
+    @cached_property
+    def ark_image_endpoint(self) -> str:
+        return f"{self.ark_api_base_url.rstrip('/')}/images/generations"
+
+    @cached_property
+    def ark_provider_configured(self) -> bool:
+        return bool(
+            self.normalized_media_provider == "ark"
+            and self.ark_image_model.strip()
+            and self.ark_api_key.get_secret_value().strip()
+        )
+
+    def provider_configured(self, provider_key: str) -> bool:
+        normalized = provider_key.strip().lower()
+        if normalized == "ark":
+            return bool(self.ark_api_key.get_secret_value().strip())
+        if normalized == "dashscope":
+            return bool(
+                self.dashscope_api_base_url.strip()
+                and self.dashscope_api_key.get_secret_value().strip()
+            )
+        if normalized == "bfl":
+            return bool(
+                self.bfl_api_base_url.strip() and self.bfl_api_key.get_secret_value().strip()
+            )
+        if normalized == "tencent":
+            return bool(
+                self.tencent_api_base_url.strip()
+                and self.tencent_secret_id.get_secret_value().strip()
+                and self.tencent_secret_key.get_secret_value().strip()
+            )
+        return False

@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "alembic_head": "20261130_0025",
+  "previous_head": "20261130_0023",
+  "downgrade_upgrade": "PASS 0025 -> 0024 -> 0025",
+  "alembic_check": "No new upgrade operations detected",
+  "metadata_tables": 169,
+  "backup": {
+    "initial_path": ".codex-local/phase6a-before-0024.dump",
+    "initial_size_bytes": 7017813,
+    "before_scope_fk_path": ".codex-local/phase6a-before-0025.dump",
+    "before_scope_fk_size_bytes": 7060127
+  },
+  "replay_database": "ai_shortdrama_phase6a_replay_0024",
+  "existing_tables_compared": 164,
+  "existing_rows_compared": 52710,
+  "existing_table_count_hash_mismatch": 0,
+  "aggregate_md5": "0fb0c84c6728e11afd3916a693787f9e",
+  "new_tables": [
+    "media_generation_jobs",
+    "media_generation_attempts",
+    "media_generation_events",
+    "media_generation_outputs",
+    "media_provider_usage"
+  ],
+  "scope_constraints_added_in_0025": [
+    "fk_media_generation_jobs_prompt_scope",
+    "fk_media_generation_events_attempt_scope"
+  ]
+}

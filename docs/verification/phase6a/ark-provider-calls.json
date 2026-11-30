@@ -1,0 +1,43 @@
+{
+  "status": "BLOCKED_PROVIDER_MODEL_ACCESS",
+  "credential_presence": "ARK_API_KEY_PRESENT",
+  "credential_status": "CONFIGURED",
+  "endpoint": "https://ark.cn-beijing.volces.com/api/v3/images/generations",
+  "attempts": [
+    {
+      "model": "doubao-seedream-5-5-261028",
+      "job_id": "96a72df9-b19d-47c0-b1da-2ac66c16ff8e",
+      "provider_request_id": "02179604980804800056b3041b0d991ed41cbed734fffb86ee872",
+      "http_status": 404,
+      "error_code": "ModelNotOpen",
+      "duration_ms": 416,
+      "submission_possible": false
+    },
+    {
+      "model": "doubao-seedream-4-0-260415",
+      "job_id": "d0fb8e29-b809-4592-9b61-de2d554574c2",
+      "provider_request_id": "021796049855520c1c101af9eebb417c253ad03e8acb94174d407",
+      "http_status": 404,
+      "error_code": "ModelNotOpen",
+      "duration_ms": 379,
+      "submission_possible": false
+    },
+    {
+      "model": "doubao-seedream-5-0-flash-260915",
+      "job_id": "dadff60d-368d-4d5e-b04e-2e91eb483f30",
+      "provider_request_id": "021796049923010f2aa58d54c9d99740e93421e20223e30c80d3e",
+      "http_status": 404,
+      "error_code": "MEDIA_PROVIDER_MODEL_NOT_ACTIVATED",
+      "duration_ms": 397,
+      "submission_possible": false
+    }
+  ],
+  "usage": null,
+  "media": null,
+  "outputs": [],
+  "notes": [
+    "All calls reached the official Ark endpoint and returned auditable request ids.",
+    "The account has not activated the tested image models, so no image or usage exists.",
+    "No placeholder image, fake usage, or successful browser screenshot was produced."
+  ]
+}

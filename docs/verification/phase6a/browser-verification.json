@@ -1,0 +1,101 @@
+{
+  "status": "PASS_REAL_FAILURE_STATE",
+  "browser": "Chrome/158.0.8127.89",
+  "route": "/projects/1e519aee-e034-4784-88a3-3b2fcf9967c5/media-generation",
+  "jobId": "dadff60d-368d-4d5e-b04e-2e91eb483f30",
+  "realProviderState": "FAILED / ModelNotOpen / no output or usage",
+  "viewports": [
+    {
+      "viewport": "1440x900",
+      "expected": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshot": "media-generation-1440x900.png",
+      "screenshotDimensions": {
+        "width": 1440,
+        "height": 900
+      },
+      "screenshotSha256": "2E3655B495501976E28B82DA572B31001A3CD8A68EB4FED863F069DCC230A4D7",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "bodyScrollWidth": 1425,
+      "bodyScrollHeight": 2370,
+      "horizontalOverflow": false,
+      "title": "AI 图片生成",
+      "status": "",
+      "hasErrorCode": true,
+      "hasProviderRequest": true,
+      "hasFakeProgress": false,
+      "images": 0,
+      "model": "doubao-seedream-5-0-flash-260915 · 1280x720",
+      "bodyTextLength": 1997,
+      "refreshed": true,
+      "jobId": "dadff60d-368d-4d5e-b04e-2e91eb483f30"
+    },
+    {
+      "viewport": "768x1024",
+      "expected": {
+        "width": 768,
+        "height": 1024
+      },
+      "screenshot": "media-generation-768x1024.png",
+      "screenshotDimensions": {
+        "width": 768,
+        "height": 1024
+      },
+      "screenshotSha256": "AB403CF962CEAE262109E91160F17CE700C6AD9CD63C94250AED6BDD31333D12",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "bodyScrollWidth": 753,
+      "bodyScrollHeight": 3036,
+      "horizontalOverflow": false,
+      "title": "AI 图片生成",
+      "status": "",
+      "hasErrorCode": true,
+      "hasProviderRequest": true,
+      "hasFakeProgress": false,
+      "images": 0,
+      "model": "doubao-seedream-5-0-flash-260915 · 1280x720",
+      "bodyTextLength": 1823,
+      "refreshed": false,
+      "jobId": "dadff60d-368d-4d5e-b04e-2e91eb483f30"
+    },
+    {
+      "viewport": "390x844",
+      "expected": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshot": "media-generation-390x844.png",
+      "screenshotDimensions": {
+        "width": 390,
+        "height": 844
+      },
+      "screenshotSha256": "0BA06CC9FB9C53E0A23BD1CD4BFEE47BEA5405D4565C1A47A9A94CDF5EBD02C4",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "bodyScrollWidth": 390,
+      "bodyScrollHeight": 4224,
+      "horizontalOverflow": false,
+      "title": "AI 图片生成",
+      "status": "",
+      "hasErrorCode": true,
+      "hasProviderRequest": true,
+      "hasFakeProgress": false,
+      "images": 0,
+      "model": "doubao-seedream-5-0-flash-260915 · 1280x720",
+      "bodyTextLength": 1807,
+      "refreshed": false,
+      "jobId": "dadff60d-368d-4d5e-b04e-2e91eb483f30"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "networkFailures": [],
+  "notes": [
+    "The page renders persisted Job, Attempt, Event and real provider request id.",
+    "No success image was fabricated because the Ark account has not activated the configured image model.",
+    "Polling only reloads database facts and does not generate simulated progress."
+  ]
+}

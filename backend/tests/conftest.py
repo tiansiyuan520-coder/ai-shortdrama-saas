@@ -182,6 +182,15 @@ def _run_test_migrations(database_url: str) -> None:
             "AGENT_API_KEY": "",
             "OPENAI_API_KEY": "",
             "DEEPSEEK_API_KEY": "",
+            "MEDIA_PROVIDER": "",
+            "ARK_API_KEY": "",
+            "ARK_IMAGE_MODEL": "",
+            "ARK_API_BASE_URL": "",
+            "DASHSCOPE_API_KEY": "",
+            "DASHSCOPE_API_BASE_URL": "",
+            "BFL_API_KEY": "",
+            "TENCENTCLOUD_SECRET_ID": "",
+            "TENCENTCLOUD_SECRET_KEY": "",
         }
     )
     completed = subprocess.run(
@@ -233,6 +242,16 @@ def pytest_sessionstart(session: pytest.Session) -> None:
             "AGENT_THINKING_ENABLED": "false",
             "OPENAI_API_KEY": "",
             "DEEPSEEK_API_KEY": "",
+            "MEDIA_PROVIDER": "",
+            "ARK_API_KEY": "",
+            "ARK_IMAGE_MODEL": "",
+            "ARK_API_BASE_URL": "",
+            "ARK_IMAGE_WATERMARK": "false",
+            "DASHSCOPE_API_KEY": "",
+            "DASHSCOPE_API_BASE_URL": "",
+            "BFL_API_KEY": "",
+            "TENCENTCLOUD_SECRET_ID": "",
+            "TENCENTCLOUD_SECRET_KEY": "",
             "PYTEST_BUSINESS_DATABASE_NAME": _ISOLATION_TARGET.business_database_name,
             "PYTEST_TEST_DATABASE_NAME": _ISOLATION_TARGET.test_database_name,
         }

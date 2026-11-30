@@ -37,3 +37,6 @@ def configure_logging(level: str) -> None:
     handler.setFormatter(JsonFormatter())
     handler.addFilter(RequestContextFilter())
     logging.basicConfig(level=level.upper(), handlers=[handler], force=True)
+    # httpx INFO logs include complete request URLs. Provider result URLs can be
+    # short-lived signed links, so transport logs stay at WARNING or higher.
+    logging.getLogger("httpx").setLevel(logging.WARNING)

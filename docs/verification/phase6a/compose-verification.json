@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "service_count": 6,
+  "all_running": true,
+  "all_healthy": true,
+  "services": [
+    "agent-worker",
+    "backend",
+    "frontend",
+    "postgres",
+    "production-worker",
+    "redis"
+  ]
+}

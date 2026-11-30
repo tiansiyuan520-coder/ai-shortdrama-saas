@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "browser_process_count": 0,
+  "playwright_used": false,
+  "temporary_vite_started": false,
+  "temporary_backend_started": false,
+  "port_5174_listening": false,
+  "port_8001_listening": false,
+  "port_9222_listening": false
+}

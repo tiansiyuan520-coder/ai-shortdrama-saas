@@ -10,6 +10,7 @@ from app.application.authorization import (
 )
 from app.application.common import get_media_or_404, get_project_or_404, utcnow
 from app.application.production_profiles import ensure_profile
+from app.core.config import Settings
 from app.core.errors import ApiError
 from app.infrastructure.database_models import (
     DEFAULT_ORGANIZATION_ID,
@@ -129,6 +130,16 @@ async def create_project(session: AsyncSession, payload: ProjectCreate) -> Proje
         user_ref=actor.user_ref,
     )
     await session.flush()
+    from app.application.image_models import ensure_project_image_models
+
+    settings = session.info.get("settings")
+    if not isinstance(settings, Settings):
+        raise ApiError(500, "SETTINGS_CONTEXT_MISSING", "项目创建缺少设置上下文")
+    await ensure_project_image_models(
+        session,
+        project,
+        settings,
+    )
     return project_dto(project, profile)
 
 

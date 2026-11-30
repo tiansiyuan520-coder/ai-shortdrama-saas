@@ -1881,6 +1881,15 @@ from app.infrastructure.completeness_models import (  # noqa: E402, F401
     ScriptParseDraft,
     StructuredScriptRewriteDraft,
 )
+from app.infrastructure.media_generation_models import (  # noqa: E402, F401
+    MediaGenerationAttempt,
+    MediaGenerationEvent,
+    MediaGenerationJob,
+    MediaGenerationOutput,
+    MediaProviderModel,
+    MediaProviderUsage,
+    ProjectImageModel,
+)
 from app.infrastructure.production_export_models import (  # noqa: E402, F401
     ProductionExport,
     ProductionExportItem,

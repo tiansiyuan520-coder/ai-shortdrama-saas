@@ -1,0 +1,19 @@
+{
+  "config": "passed",
+  "frontend_image_build": "passed",
+  "backend_image_build": "passed",
+  "production_worker_image_build": "passed",
+  "initial_network_blocker": "ghcr.io/astral-sh/uv:0.13.10 TLS handshake timeout / EOF",
+  "retry_result": "all images built after network recovered",
+  "services": {
+    "frontend": "healthy",
+    "backend": "healthy",
+    "postgres": "healthy",
+    "redis": "healthy",
+    "agent-worker": "healthy",
+    "production-worker": "healthy"
+  },
+  "ready_endpoint_http": 200,
+  "openapi_http": 200,
+  "alembic_head": "20261130_0027"
+}

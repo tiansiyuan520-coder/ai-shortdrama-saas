@@ -2,7 +2,13 @@
 
 面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段、深色 UI/UX 基础与第四阶段 Agent 智能系统已合并 `main`。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；PR #5 已通过普通 merge commit 合并，PR CI 与合并后 `main` CI 均全绿。画布仍只是 Workflow 的可视化编辑器。
 
-当前补充完善分支 `phase5/completeness-hardening` 已补齐制作类型受控转换、剧本解析/连续性草稿确认、指定 Scene/角色/对白局部重写草稿、Agent 创作 Tool、PromptAdapter、动态漫结构、分镜编辑与最小组织/项目成员 Scope。Production 在没有可信认证 Adapter 前失败关闭；该能力不是完整登录/RBAC/RLS。等待总控复核，不 commit、push、PR 或 merge。
+当前工作分支为 `phase6/media-generation-foundation`。第五阶段补充完善与第六阶段 A/B 的全部未提交成果保留；Production 在没有可信认证 Adapter 前失败关闭，该能力不是完整登录/RBAC/RLS。
+
+第六阶段 A 已完成图片媒体任务底座、火山方舟 Ark/Agent Plan 图片 Provider、ProductionTask/Worker 纵切、受控下载、Media/Artifact/Usage 持久化 API 与“AI 生成”前端。Agent Plan 下的 `doubao-seedream-5.0-flash` 已完成真实成功纵切：HTTP 200、3,600 Token、11,692 ms Provider 耗时、真实 1280×720 PNG、Media/Artifact 原子提交、Worker 重启后无重复提交。早期普通 Ark endpoint 三个模型未开通的失败记录保留，系统仍未使用 Mock、DeepSeek 或占位图冒充结果。
+
+第六阶段 B 已把单环境变量模型升级为服务端 `media_provider_models` 目录与项目级可用性绑定，并新增 Provider Registry/Factory、受控模型选择、禁用/未验证/跨项目 fail-closed 和 Job 能力快照。Agent Plan 的 Seedream 5.5、5.0 Pro、5.0 Flash 已完成真实成功对比；最新 Compose 持久卷和 Pro 中英文文字专项也已验证。
+
+第六阶段 C 在不调用真实视频模型的前提下，把统一媒体 Job/Attempt/Event/Output/Usage 扩展到 `media_type=VIDEO`，支持文生视频、图生视频、首尾帧、画幅、时长、FPS、音轨、数量和 seed 能力字段。唯一可执行 Provider 为默认关闭的 `simulated_video`：只在开发/测试环境显式开启时读取仓内 CC0 MP4 fixture，状态固定为 `SIMULATED_SUCCEEDED / SIMULATED_NO_CHARGE`，不伪造外部 request id 或厂商结果。`APP_ENV=production` 无条件拒绝；Seedance、可灵、Wan、Vidu、MiniMax、PixVerse 等真实视频候选作为只读目录可见但全部 `available=false / DISABLED / UNVERIFIED`，不可提交。当前等待总控复核，不 commit、push、PR 或 merge。
 
 ## 当前能力
 
@@ -35,6 +41,9 @@
 - 真实 DeepSeek 剧本解析/连续性草稿、人工确认写入；StoryBible/CharacterBible/Relationship/Outline/StructuredScript Agent Tool 纵深。
 - PromptAdapter、动态漫气泡/裁切/图层/局部动作、Shot 复制/拆分/合并、故事板/表格双视图和 StructuredScript diff。
 - 指定 Scene/角色/对白局部重写：真实模型只生成 Draft，确认后经既有 Use Case 创建不可变版本；锁定版本、跨项目、无效目标、幂等和 current 冲突均拒绝。
+- 第六阶段 A：ImageProviderPort/Ark Adapter、图片 Job/Attempt/Event/Output/Usage、ProductionTask Worker 图片 Executor、SSRF 与图片头校验、Media/Artifact 原子提交和项目“AI 生成”页面。
+- 第六阶段 B：模型注册表、项目模型绑定、Provider Factory、Ark/DashScope/BFL/Tencent Adapter、动态画幅与格式、模型快照和安全下载提交；三模型真实竞品对比完成。
+- 第六阶段 C：统一 VIDEO 媒体参数、视频模型能力目录、模拟视频 Worker、真实文件字节/SHA/时长/FPS/音轨、取消/失败/超时/恢复和图片/视频统一页面。
 - OrganizationMembership 与 ProjectMembership 同时进入项目列表、项目访问、成员添加及 Agent/Worker 授权链；`DISABLED` 成员无法靠另一层 membership 绕过。
 - PostgreSQL 业务事实源、Alembic 双向迁移、统一错误和 OpenAPI。
 - 本地 Storage Adapter 持久卷；可替换为未来 S3 兼容对象存储。
@@ -119,6 +128,29 @@ $env:AGENT_API_KEY="<从密钥系统注入>"
 $env:AGENT_THINKING_ENABLED="false"
 ```
 
+火山方舟 Ark/Agent Plan 图片 Provider 配置（Agent Plan 是访问入口，模型名仍按实际可用模型或 Endpoint ID 填写，源码不硬编码）：
+
+```powershell
+$env:MEDIA_PROVIDER="ark"
+# Agent Plan 使用 /api/plan/v3；标准 Ark 使用 /api/v3。
+$env:ARK_API_BASE_URL="https://ark.cn-beijing.volces.com/api/plan/v3"
+$env:ARK_API_KEY="<从密钥系统注入>"
+$env:ARK_IMAGE_MODEL="doubao-seedream-5.0-flash"
+$env:ARK_IMAGE_TIMEOUT_SECONDS="60"
+$env:ARK_IMAGE_MAX_OUTPUT_BYTES="52428800"
+```
+
+模型目录默认键与新增 Provider 凭据均只通过环境变量或密钥系统注入：
+
+```powershell
+$env:MEDIA_DEFAULT_IMAGE_MODEL_KEY="doubao-seedream-5.0-flash"
+$env:DASHSCOPE_API_BASE_URL="<业务空间专属 HTTPS Base URL>"
+$env:DASHSCOPE_API_KEY="<从密钥系统注入>"
+$env:BFL_API_KEY="<从密钥系统注入>"
+$env:TENCENTCLOUD_SECRET_ID="<从密钥系统注入>"
+$env:TENCENTCLOUD_SECRET_KEY="<从密钥系统注入>"
+```
+
 后端 pytest 强制使用独立 `TEST_DATABASE_URL` 与 `TEST_REDIS_URL`。数据库名必须包含 `_test`，且不能与 `DATABASE_URL` 相同；pytest 会自动迁移测试库、清空模型凭据，并在成功或失败后取消遗留 Run、撤销 lease 和软删除测试项目。真实 `agent-worker` 可以保持运行，不需要人工停止。
 
 ## 开始开发前
@@ -149,6 +181,7 @@ $env:AGENT_THINKING_ENABLED="false"
 - [第四阶段 Agent 智能系统执行报告](docs/第四阶段Agent智能系统执行报告.md)
 - [UI/UX 升级阶段规划](docs/UIUX升级阶段规划.md)
 - [短剧制作平台交互调研与工作台调整建议](docs/短剧制作平台交互调研与工作台调整建议.md)
+- [第六阶段整体产品体验深度调研与重构报告](docs/第六阶段整体产品体验深度调研与重构报告-2026-12-01.md)
 - [V1 工作区交互参考清单](docs/V1工作区交互参考清单.md)
 - [V1 工作区信息架构审计](docs/V1工作区信息架构审计.md)
 - [V1 工作区交互线框评审](docs/V1工作区交互线框评审.md)
@@ -228,6 +261,12 @@ V1 工作区第一轮产品化前端已完成五组项目导航、当前集与�
 - [第五阶段第八批 Agent Tool 与单集纵切执行报告](docs/第五阶段第八批AgentTool与单集纵切执行报告.md)
 - [第五阶段第九批导出硬化与封板执行报告](docs/第五阶段第九批导出硬化与封板执行报告.md)
 - [第五阶段补充完善生产闭环补齐执行报告](docs/第五阶段补充完善生产闭环补齐执行报告.md)
+- [第六阶段 A 媒体任务底座与 Ark 图片生成执行报告](docs/第六阶段A媒体任务底座与Ark图片生成执行报告.md)
+- [第六阶段 B 热门图片模型市调与多 Provider 接入执行报告](docs/第六阶段B热门图片模型市调与多Provider接入执行报告.md)
+- [第六阶段 B 图片模型市场调研](docs/phase6b/图片模型市场调研.md)
+- [第六阶段 B 模型实测对比](docs/phase6b/模型实测对比.json)
+- [第六阶段 C 视频生成能力底座与本地模拟执行报告](docs/第六阶段C视频生成能力底座与本地模拟执行报告.md)
+- [第六阶段 C 视频模型市场调研](docs/phase6c/视频模型市场调研.md)
 - [第五阶段生产引擎最终验收报告](docs/第五阶段生产引擎最终验收报告.md)
 - [第五阶段生产引擎最终能力与限制](docs/第五阶段生产引擎最终能力与限制.md)
 - [第五阶段开发总进度与任务追踪](docs/第五阶段开发进度与任务追踪.md)

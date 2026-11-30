@@ -1,0 +1,15 @@
+{
+  "head": "20261130_0027",
+  "previous_head": "20261130_0026",
+  "partial_rollback": "0027 -> 0026 -> 0027 and 0026 -> 0025 -> 0027 passed",
+  "empty_database_cycle": "upgrade head -> downgrade base -> upgrade head passed",
+  "alembic_check": "no new operations",
+  "backup": {
+    "path": ".codex-local/phase6b-before-0026.dump",
+    "size_bytes": 7068031
+  },
+  "runtime_models": {
+    "verified": 3,
+    "disabled_unverified": 7
+  }
+}

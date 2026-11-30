@@ -4,7 +4,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_LINK_MODE=copy
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /uvx /bin/
+# Install the pinned official uv package from PyPI. This avoids making local
+# builds depend on a second registry after the Python base image is available.
+RUN pip install --no-cache-dir uv==0.13.10
 
 WORKDIR /app
 COPY pyproject.toml uv.lock ./

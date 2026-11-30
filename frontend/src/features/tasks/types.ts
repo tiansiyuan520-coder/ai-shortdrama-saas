@@ -165,6 +165,8 @@ export const PRODUCTION_TASK_TYPE_LABELS: Record<string, string> = {
   STALE_PROPAGATE: "Stale 传播",
   ARTIFACT_RECURRENCY_CHECK: "Artifact 重算",
   GOVERNANCE_VALIDATE: "治理一致性校验",
+  MEDIA_IMAGE_GENERATE: "AI 图片生成",
+  MEDIA_VIDEO_GENERATE: "本地模拟视频生成",
   GENERIC: "通用任务",
 };
 

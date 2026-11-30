@@ -958,3 +958,180 @@ MotionComicPanelVersion API 现返回并保存：
 - `REWRITE_TARGET_OUT_OF_SCOPE`
 - `REWRITE_PATCH_STALE`
 - `STRUCTURED_SCRIPT_REWRITE_DRAFT_NOT_EDITABLE`
+
+## 20. 第六阶段 B：图片模型注册与多 Provider 媒体生成
+
+`20261130_0026` 后，图片模型选择以服务端目录和项目绑定为事实源。Ark、DashScope、BFL、Tencent 通过统一 Provider Port；Google、OpenAI、Stability 等到后续 Adapter，目录中保持禁用。
+
+### 20.1 项目模型目录
+
+`GET /projects/{project_id}/media/image-models`
+
+仅返回项目绑定启用、全局启用且 `verification_status=VERIFIED` 的 IMAGE 模型。每项包含稳定 `model_key`、Provider 实际 `provider_model_key`、显示名、服务端派生的公开 `endpoint_url`、`provider_configured`、能力快照、`pricing_status` 和项目 `default`。`endpoint_url` 仅用于展示所选模型实际请求地址，不包含密钥、Authorization、签名参数或服务端私有 Base URL 配置。
+
+### 20.2 Provider capability
+
+`GET /projects/{project_id}/media/image-provider`
+
+返回 Provider、当前 `ARK_IMAGE_MODEL`、配置状态、endpoint、capability、项目并发/日上限、输出字节上限和 `UNPRICED` 成本状态。不返回 Key、secret ref 或环境变量值。未配置时 `credential_status=BLOCKED_PROVIDER_CREDENTIALS`；Key 存在但模型未开通只能在真实调用时识别。
+
+### 20.3 图片 Job
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/projects/{project_id}/media/image-jobs` | 创建真实图片任务；要求 `Idempotency-Key` |
+| GET | `/projects/{project_id}/media/image-jobs` | 项目 Job 列表 |
+| GET | `/media/image-jobs/{job_id}?project_id=` | Job 详情 |
+| GET | `/media/image-jobs/{job_id}/attempts?project_id=` | Provider 提交/下载尝试 |
+| GET | `/media/image-jobs/{job_id}/events?project_id=` | 追加事件 |
+| GET | `/media/image-jobs/{job_id}/outputs?project_id=` | 真实 Media/Artifact Output |
+| GET | `/media/image-jobs/{job_id}/usage?project_id=` | Provider usage 与成本状态 |
+| POST | `/media/image-jobs/{job_id}/cancel?project_id=` | 取消业务任务；不伪装 Provider 已收单回滚 |
+| POST | `/media/image-jobs/{job_id}/retry?project_id=` | 仅在未发现可能提交时重新排队 |
+| POST | `/media/image-jobs/{job_id}/retry-download?project_id=` | 仅使用已保存 Provider URL 重试下载 |
+
+### 20.4 图片 Job 创建与边界
+
+创建请求：
+
+```json
+{
+  "prompt_version_id": "uuid",
+  "target_type": "SCENE",
+  "target_id": "uuid",
+  "target_version_id": "uuid",
+  "model_id": "uuid-or-null",
+  "width": 1280,
+  "height": 720,
+  "seed": 20261201,
+  "output_format": "png"
+}
+```
+
+服务端边界：
+
+- `target_type` 仅允许 ASSET / SCENE / SHOT / STORYBOARD。
+- PromptVersion 必须 current + ACTIVE，Adapter 已注册且制作类型/用途匹配。
+- Prompt stable target 必须与 Job target 一致；target version 必须同项目。
+- `model_id` 只能引用当前项目已启用且已验证的服务端模型；省略时使用项目唯一默认模型。
+- width/height/output_format 必须匹配冻结的 capability snapshot；单次固定 1 图。
+- client 不能指定 Provider 任意模型名、endpoint、secret、Base URL 或 result URL。
+- 项目并发和每日上限返回 429；Provider 未配置返回 503 `MEDIA_PROVIDER_NOT_CONFIGURED`。
+- 未注册、未验证、禁用或不属于当前项目的模型返回 409 `MEDIA_MODEL_NOT_AVAILABLE`。
+- 同幂等键不同模型/内容返回 409 `IDEMPOTENCY_KEY_REUSED`。
+
+### 20.5 状态与错误
+
+Job 状态：
+
+`QUEUED → SUBMITTING → SUBMITTED → DOWNLOADING → COMMITTING → SUCCEEDED`
+
+失败分支：
+
+- `FAILED`
+- `DOWNLOAD_FAILED`
+- `CANCELLED`
+
+稳定错误：
+
+- `MEDIA_PROVIDER_NOT_CONFIGURED`
+- `MEDIA_PROVIDER_AUTH_FAILED`
+- `MEDIA_PROVIDER_MODEL_NOT_ACTIVATED`
+- `MEDIA_PROVIDER_QUOTA_EXCEEDED`
+- `MEDIA_PROVIDER_RATE_LIMITED`
+- `MEDIA_PROVIDER_CONTENT_REJECTED`
+- `MEDIA_PROVIDER_CONNECT_FAILED`
+- `MEDIA_PROVIDER_UNAVAILABLE`
+- `MEDIA_PROVIDER_RESPONSE_INVALID`
+- `MEDIA_PROVIDER_SUBMISSION_UNKNOWN`
+- `MEDIA_DOWNLOAD_SCHEME_REJECTED`
+- `MEDIA_DOWNLOAD_PRIVATE_ADDRESS`
+- `MEDIA_DOWNLOAD_REDIRECT_LIMIT`
+- `MEDIA_DOWNLOAD_MIME_REJECTED`
+- `MEDIA_DOWNLOAD_TOO_LARGE`
+- `MEDIA_IMAGE_HEADER_INVALID`
+- `MEDIA_IMAGE_MIME_MISMATCH`
+- `MEDIA_IMAGE_SIZE_MISMATCH`
+- `MEDIA_PROVIDER_USAGE_MISSING`
+- `MEDIA_TARGET_SCOPE_DENIED`
+- `PROMPT_VERSION_NOT_CURRENT`
+- `PROMPT_TARGET_MISMATCH`
+- `MEDIA_PROJECT_CONCURRENCY_LIMIT`
+- `MEDIA_PROJECT_DAILY_LIMIT`
+- `MEDIA_MODEL_NOT_AVAILABLE`
+- `MEDIA_DEFAULT_MODEL_MISSING`
+- `MEDIA_MODEL_SIZE_UNSUPPORTED`
+- `MEDIA_MODEL_OUTPUT_FORMAT_UNSUPPORTED`
+- `MEDIA_PROVIDER_ADAPTER_UNAVAILABLE`
+
+Output 返回真实 `media_id/artifact_id/artifact_version_id/mime_type/size_bytes/sha256/width/height/content_url`。Usage 返回图片数、Token、尺寸、执行耗时和 `cost_status`；未知成本不得返回 0。
+
+## 21. 第六阶段 C：视频模型与本地模拟任务
+
+### 21.1 模型与能力
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/projects/{project_id}/media/video-models` | 返回当前项目可用的视频模型；默认关闭时为空 |
+| GET | `/projects/{project_id}/media/video-capabilities` | 返回模拟开关、环境、明确禁止外部视频调用，以及真实视频 Provider 的 DISABLED/UNVERIFIED 状态 |
+
+`video-models` 返回完整 VIDEO 目录。开发模拟开启时共 7 条：`simulated-video-v1` 为唯一 `available=true` 的默认项；Seedance 2.5、可灵、Wan 2.6、Vidu、MiniMax/Hailuo、PixVerse 共 6 条以 `available=false` 只读展示。模拟关闭时仍返回这 6 条真实候选，全部 `available=false` 且 `default_model_id=null`。每项返回能力摘要、验证/价格状态与 `unavailable_reason`。模拟项公开 endpoint 固定 `local://simulated-video/no-network`；不返回 Key、私有 URL 或客户端可覆盖 endpoint。
+
+### 21.2 Job API
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/projects/{project_id}/media/video-jobs` | 创建模拟视频 Job；要求 `Idempotency-Key` |
+| GET | `/projects/{project_id}/media/video-jobs` | 项目视频 Job 列表 |
+| GET | `/media/video-jobs/{job_id}?project_id=` | Job 详情 |
+| GET | `/media/video-jobs/{job_id}/attempts?project_id=` | 模拟 Attempt |
+| GET | `/media/video-jobs/{job_id}/events?project_id=` | 追加式模拟事件 |
+| GET | `/media/video-jobs/{job_id}/outputs?project_id=` | 真实视频文件 Media/Artifact |
+| GET | `/media/video-jobs/{job_id}/usage?project_id=` | generated_videos、时长、FPS、音轨和成本状态 |
+| POST | `/media/video-jobs/{job_id}/cancel?project_id=` | 取消模拟任务 |
+| POST | `/media/video-jobs/{job_id}/retry?project_id=` | 仅 FAILED/TIMED_OUT 显式重试 |
+
+创建请求：
+
+```json
+{
+  "prompt_version_id": "uuid",
+  "target_type": "SCENE",
+  "target_id": "uuid",
+  "target_version_id": "uuid",
+  "model_id": "uuid-or-null",
+  "generation_mode": "TEXT_TO_VIDEO",
+  "first_frame_media_id": "uuid-or-null",
+  "last_frame_media_id": "uuid-or-null",
+  "width": 960,
+  "height": 540,
+  "duration_seconds": 5,
+  "fps": 30,
+  "audio_enabled": true,
+  "video_count": 1,
+  "seed": null,
+  "output_format": "mp4"
+}
+```
+
+服务端边界：
+
+- `generation_mode` 只允许 `TEXT_TO_VIDEO / IMAGE_TO_VIDEO / FIRST_LAST_FRAME`，并校验对应 frame 输入。
+- 参数必须命中冻结的 capability snapshot；模拟模型只支持 960×540、5 秒、30 FPS、含音轨、1 个视频、MP4。
+- 客户端提交 `endpoint_url`、`provider_key`、Key、Authorization 或任意 Provider 参数返回 422。
+- `APP_ENV=production` 无条件返回 `SIMULATED_VIDEO_PRODUCTION_BLOCKED`。
+- 关闭开关返回 `MEDIA_SIMULATED_VIDEO_DISABLED`；真实/未知/禁用/未验证模型返回 `MEDIA_MODEL_NOT_AVAILABLE`。
+
+### 21.3 状态与输出
+
+视频状态：
+
+- `QUEUED`
+- `SIMULATING`
+- `COMMITTING`
+- `SIMULATED_SUCCEEDED`
+- `FAILED`
+- `TIMED_OUT`
+- `CANCELLED`
+
+模拟事件固定包含 `simulated=true`、`real_provider_called=false`；成功事件为 `simulated_succeeded`。Output 返回真实文件 bytes 的 `mime_type/output_format/size_bytes/sha256/width/height/duration_ms/fps/audio_enabled` 和 Content API URL。Usage 使用 `SIMULATED_NO_CHARGE`，不得伪造真实 Provider 费用。
