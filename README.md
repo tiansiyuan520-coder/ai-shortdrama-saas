@@ -2,13 +2,13 @@
 
 面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段、深色 UI/UX 基础与第四阶段 Agent 智能系统已合并 `main`。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；PR #5 已通过普通 merge commit 合并，PR CI 与合并后 `main` CI 均全绿。画布仍只是 Workflow 的可视化编辑器。
 
-当前工作分支为 `phase6/media-generation-foundation`。第五阶段补充完善与第六阶段 A/B 的全部未提交成果保留；Production 在没有可信认证 Adapter 前失败关闭，该能力不是完整登录/RBAC/RLS。
+当前发布分支为 `phase6/media-generation-foundation-final`。第六阶段实现已通过总控审核并推送；Production 在没有可信认证 Adapter 前失败关闭，该能力不是完整登录/RBAC/RLS。
 
 第六阶段 A 已完成图片媒体任务底座、火山方舟 Ark/Agent Plan 图片 Provider、ProductionTask/Worker 纵切、受控下载、Media/Artifact/Usage 持久化 API 与“AI 生成”前端。Agent Plan 下的 `doubao-seedream-5.0-flash` 已完成真实成功纵切：HTTP 200、3,600 Token、11,692 ms Provider 耗时、真实 1280×720 PNG、Media/Artifact 原子提交、Worker 重启后无重复提交。早期普通 Ark endpoint 三个模型未开通的失败记录保留，系统仍未使用 Mock、DeepSeek 或占位图冒充结果。
 
 第六阶段 B 已把单环境变量模型升级为服务端 `media_provider_models` 目录与项目级可用性绑定，并新增 Provider Registry/Factory、受控模型选择、禁用/未验证/跨项目 fail-closed 和 Job 能力快照。Agent Plan 的 Seedream 5.5、5.0 Pro、5.0 Flash 已完成真实成功对比；最新 Compose 持久卷和 Pro 中英文文字专项也已验证。
 
-第六阶段 C 在不调用真实视频模型的前提下，把统一媒体 Job/Attempt/Event/Output/Usage 扩展到 `media_type=VIDEO`，支持文生视频、图生视频、首尾帧、画幅、时长、FPS、音轨、数量和 seed 能力字段。唯一可执行 Provider 为默认关闭的 `simulated_video`：只在开发/测试环境显式开启时读取仓内 CC0 MP4 fixture，状态固定为 `SIMULATED_SUCCEEDED / SIMULATED_NO_CHARGE`，不伪造外部 request id 或厂商结果。`APP_ENV=production` 无条件拒绝；Seedance、可灵、Wan、Vidu、MiniMax、PixVerse 等真实视频候选作为只读目录可见但全部 `available=false / DISABLED / UNVERIFIED`，不可提交。当前等待总控复核，不 commit、push、PR 或 merge。
+第六阶段 C 在不调用真实视频模型的前提下，把统一媒体 Job/Attempt/Event/Output/Usage 扩展到 `media_type=VIDEO`，支持文生视频、图生视频、首尾帧、画幅、时长、FPS、音轨、数量和 seed 能力字段。唯一可执行 Provider 为默认关闭的 `simulated_video`：只在开发/测试环境显式开启时读取仓内 CC0 MP4 fixture，状态固定为 `SIMULATED_SUCCEEDED / SIMULATED_NO_CHARGE`，不伪造外部 request id 或厂商结果。`APP_ENV=production` 无条件拒绝；Seedance、可灵、Wan、Vidu、MiniMax、PixVerse 等真实视频候选作为只读目录可见但全部 `available=false / DISABLED / UNVERIFIED`，不可提交。第六阶段已通过总控审核，实现提交 `2bc0c79` 已推送至 `phase6/media-generation-foundation-final`。
 
 ## 当前能力
 
