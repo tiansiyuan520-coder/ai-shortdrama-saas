@@ -1,0 +1,24 @@
+{
+  "verifiedAt": "2026-11-30T17:34:00+08:00",
+  "head": "20261130_0023",
+  "previousHead": "20261130_0022",
+  "metadataTables": 164,
+  "newTables": ["structured_script_rewrite_drafts"],
+  "fullChain": "upgrade head -> downgrade base -> upgrade head",
+  "batchRollback": "0023 -> 0022 -> 0023",
+  "alembicCheck": "No new upgrade operations detected",
+  "developmentBackup": {
+    "file": ".codex-local/phase5-rewrite-dev-before-0023.dump",
+    "bytes": 6991665
+  },
+  "temporaryMigrationDatabase": "ai_shortdrama_rewrite_empty_0023",
+  "dataPreservation": {
+    "replayDatabase": "ai_shortdrama_rewrite_replay_0023",
+    "existingTableCount": 163,
+    "existingTotalRows": 52530,
+    "mismatchCount": 0,
+    "beforeAggregateSha256": "C52E0BE85897E807E82C041E6284494AE43325AB837B77874CC6064AB7D248F0",
+    "afterExistingAggregateSha256": "C52E0BE85897E807E82C041E6284494AE43325AB837B77874CC6064AB7D248F0"
+  },
+  "passed": true
+}

@@ -2385,6 +2385,11 @@ class MotionComicPanelVersion(Base, ImmutableVersion):
     camera_hint: Mapped[str] = mapped_column(Text(), nullable=False, default="")
     subtitle_hint: Mapped[str] = mapped_column(Text(), nullable=False, default="")
     sound_hint: Mapped[str] = mapped_column(Text(), nullable=False, default="")
+    crop_x: Mapped[int] = mapped_column(Integer(), nullable=False, default=0)
+    crop_y: Mapped[int] = mapped_column(Integer(), nullable=False, default=0)
+    crop_width: Mapped[int | None] = mapped_column(Integer())
+    crop_height: Mapped[int | None] = mapped_column(Integer())
+    transition: Mapped[str] = mapped_column(String(80), nullable=False, default="")
 
 
 class PanelReferenceCommon:

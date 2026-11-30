@@ -11,6 +11,11 @@ from sqlalchemy import func, select
 from app.application.agent_tools import ToolContext, ToolExecutionError, ToolRegistry
 from app.application.production_worker import ProductionWorker
 from app.core.config import Settings
+from app.infrastructure.completeness_models import (
+    MotionComicPanelDialogue,
+    MotionComicPanelLayer,
+    MotionComicPanelMotion,
+)
 from app.infrastructure.database import Database
 from app.infrastructure.database_models import (
     AgentSession,
@@ -583,6 +588,45 @@ async def test_anime_motion_3d_and_context_scope(tmp_path: Path) -> None:
                 "enter_direction": "从右进入",
                 "exit_direction": "向左离场",
                 "sound_hint": "雨声",
+                "crop_x": 10,
+                "crop_y": 20,
+                "crop_width": 800,
+                "crop_height": 1200,
+                "transition": "PANEL_CUT",
+                "dialogues": [
+                    {
+                        "bubble_type": "SPEECH",
+                        "text": "怎么会是我的名字？",
+                        "x": 40,
+                        "y": 30,
+                        "width": 240,
+                        "height": 100,
+                        "ordinal": 0,
+                    }
+                ],
+                "layers": [
+                    {
+                        "layer_type": "BACKGROUND",
+                        "note": "雨夜档案架",
+                        "ordinal": 0,
+                    },
+                    {
+                        "layer_type": "FOREGROUND",
+                        "note": "密卷前景",
+                        "ordinal": 1,
+                    },
+                ],
+                "motions": [
+                    {
+                        "motion_type": "PUSH",
+                        "start_ms": 0,
+                        "end_ms": 1200,
+                        "amount": 12,
+                        "direction": "IN",
+                        "note": "缓慢推近",
+                        "ordinal": 0,
+                    }
+                ],
             },
             motion_context,
         )
@@ -616,6 +660,30 @@ async def test_anime_motion_3d_and_context_scope(tmp_path: Path) -> None:
                     select(func.count())
                     .select_from(MotionComicPanel)
                     .where(MotionComicPanel.project_id == UUID(motion_id))
+                )
+                == 1
+            )
+            assert (
+                await verify.scalar(
+                    select(func.count())
+                    .select_from(MotionComicPanelDialogue)
+                    .where(MotionComicPanelDialogue.project_id == UUID(motion_id))
+                )
+                == 1
+            )
+            assert (
+                await verify.scalar(
+                    select(func.count())
+                    .select_from(MotionComicPanelLayer)
+                    .where(MotionComicPanelLayer.project_id == UUID(motion_id))
+                )
+                == 2
+            )
+            assert (
+                await verify.scalar(
+                    select(func.count())
+                    .select_from(MotionComicPanelMotion)
+                    .where(MotionComicPanelMotion.project_id == UUID(motion_id))
                 )
                 == 1
             )

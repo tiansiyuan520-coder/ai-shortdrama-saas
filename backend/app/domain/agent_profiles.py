@@ -47,6 +47,17 @@ _PRODUCTION_WRITE_SCOPE = (
     "canvas.create_reference_node",
 )
 
+_CONTENT_WRITE_SCOPE = (
+    "story_bible.create_version",
+    "character_bible.create_version",
+    "character_relationship.create_version",
+    "episode_outline.create_version",
+    "script.parse_draft.create",
+    "structured_script.create_from_parse_draft",
+    "continuity.scan",
+    "continuity.create_issue",
+)
+
 
 PROFILES: dict[str, AgentProfile] = {
     "director": AgentProfile(
@@ -70,6 +81,7 @@ PROFILES: dict[str, AgentProfile] = {
             "episode.create_draft",
             "asset.create_character",
             "mcp.local.echo_project",
+            *_CONTENT_WRITE_SCOPE,
             *_PRODUCTION_WRITE_SCOPE,
         ),
         supported_production_types=("LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"),
@@ -93,6 +105,7 @@ PROFILES: dict[str, AgentProfile] = {
             "episode.create_draft",
             "production.create_storyboard_bundle",
             "prompt.create_version",
+            *_CONTENT_WRITE_SCOPE,
         ),
         supported_production_types=("LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"),
         capability_policy="ANIME_3D_SCHEMA_ONLY_READ",
@@ -116,6 +129,17 @@ PROFILES: dict[str, AgentProfile] = {
             "anime.create_character_design",
             "motion_comic.create_panel",
             "motion_comic.create_sequence",
+            "professional_assets.live_action_character_profile",
+            "professional_assets.anime_character_design",
+            "professional_assets.motion_comic_panel",
+            "story_bible.create_version",
+            "character_bible.create_version",
+            "character_relationship.create_version",
+            "episode_outline.create_version",
+            "script.parse_draft.create",
+            "structured_script.create_from_parse_draft",
+            "continuity.scan",
+            "continuity.create_issue",
             "prompt.create_version",
             "review.approve_and_lock",
             "artifact.record_version",
@@ -140,6 +164,8 @@ PROFILES: dict[str, AgentProfile] = {
         tool_scope=(
             *_PRODUCTION_READ_SCOPE,
             "review.approve_and_lock",
+            "continuity.scan",
+            "continuity.create_issue",
         ),
         supported_production_types=("LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"),
         capability_policy="ANIME_3D_SCHEMA_ONLY_READ",

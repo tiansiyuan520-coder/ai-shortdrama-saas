@@ -852,6 +852,41 @@ class MotionComicPanelCreate(NamedStableCreate):
     panel_order: int = Field(default=0, ge=0)
 
 
+class MotionComicDialogueInput(ProfessionalModel):
+    bubble_type: Literal["SPEECH", "THOUGHT", "NARRATION", "SOUND"] = "SPEECH"
+    text: str = Field(min_length=1, max_length=5000)
+    x: int = Field(default=0, ge=0, le=10000)
+    y: int = Field(default=0, ge=0, le=10000)
+    width: int = Field(default=100, gt=0, le=10000)
+    height: int = Field(default=100, gt=0, le=10000)
+    ordinal: int = Field(ge=0)
+
+
+class MotionComicLayerInput(ProfessionalModel):
+    layer_type: Literal["CHARACTER", "BACKGROUND", "FOREGROUND", "EFFECT"]
+    asset_version_id: UUID | None = None
+    media_id: UUID | None = None
+    note: str = Field(default="", max_length=20_000)
+    ordinal: int = Field(ge=0)
+
+
+class MotionComicMotionInput(ProfessionalModel):
+    motion_type: Literal["PAN", "ZOOM", "PUSH", "PULL", "SHAKE", "LOCAL_ACTION", "EXPRESSION"]
+    target_ordinal: int | None = Field(default=None, ge=0)
+    start_ms: int = Field(ge=0)
+    end_ms: int = Field(gt=0)
+    amount: float = Field(default=0, ge=-100000, le=100000)
+    direction: str = Field(default="", max_length=30)
+    note: str = Field(default="", max_length=20_000)
+    ordinal: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def validate_time(self):
+        if self.end_ms <= self.start_ms:
+            raise ValueError("motion end_ms 必须大于 start_ms")
+        return self
+
+
 class MotionComicReferenceInput(ProfessionalModel):
     id: UUID
     role: str = Field(default="REFERENCE", max_length=80)
@@ -866,6 +901,14 @@ class MotionComicPanelVersionCreate(CurrentMutation):
     camera_hint: str = Field(default="", max_length=20_000)
     subtitle_hint: str = Field(default="", max_length=20_000)
     sound_hint: str = Field(default="", max_length=20_000)
+    crop_x: int = Field(default=0, ge=0, le=100000)
+    crop_y: int = Field(default=0, ge=0, le=100000)
+    crop_width: int | None = Field(default=None, gt=0, le=100000)
+    crop_height: int | None = Field(default=None, gt=0, le=100000)
+    transition: str = Field(default="", max_length=80)
+    dialogues: list[MotionComicDialogueInput] = Field(default_factory=list, max_length=50)
+    layers: list[MotionComicLayerInput] = Field(default_factory=list, max_length=50)
+    motions: list[MotionComicMotionInput] = Field(default_factory=list, max_length=100)
     character_design_versions: list[MotionComicReferenceInput] = Field(
         default_factory=list, max_length=50
     )
@@ -890,6 +933,14 @@ class MotionComicPanelVersionRead(ProfessionalModel):
     camera_hint: str
     subtitle_hint: str
     sound_hint: str
+    crop_x: int
+    crop_y: int
+    crop_width: int | None
+    crop_height: int | None
+    transition: str
+    dialogues: list[MotionComicDialogueInput] = Field(default_factory=list)
+    layers: list[MotionComicLayerInput] = Field(default_factory=list)
+    motions: list[MotionComicMotionInput] = Field(default_factory=list)
     character_design_versions: list[MotionComicReferenceInput]
     scene_design_versions: list[MotionComicReferenceInput]
     prop_design_versions: list[MotionComicReferenceInput]

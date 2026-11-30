@@ -4,7 +4,15 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Response, status
 
 from app.api.v1.dependencies import SessionDep
-from app.application import projects
+from app.application import completeness, projects
+from app.application.production_profiles import ensure_profile
+from app.schemas.completeness import (
+    ProjectMembershipCreate,
+    ProjectMembershipRead,
+    ProjectTypeConversionPreview,
+    ProjectTypeConversionRead,
+    ProjectTypeConversionRequest,
+)
 from app.schemas.studio import (
     ProjectCreate,
     ProjectListRead,
@@ -35,7 +43,8 @@ async def create_project(payload: ProjectCreate, session: SessionDep) -> Project
 @router.get("/{project_id}", response_model=ProjectRead)
 async def get_project(project_id: UUID, session: SessionDep) -> ProjectRead:
     project = await projects.get_project_or_404(session, project_id)
-    return projects.project_dto(project)
+    profile = await ensure_profile(session, project)
+    return projects.project_dto(project, profile)
 
 
 @router.patch("/{project_id}", response_model=ProjectRead)
@@ -52,3 +61,49 @@ async def delete_project(project_id: UUID, session: SessionDep) -> Response:
     await projects.delete_project(session, project_id)
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get(
+    "/{project_id}/production-type-conversion-preview",
+    response_model=ProjectTypeConversionPreview,
+)
+async def preview_production_type_conversion(
+    project_id: UUID,
+    target_type: str,
+    session: SessionDep,
+) -> ProjectTypeConversionPreview:
+    return await completeness.preview_conversion(session, project_id, target_type)
+
+
+@router.post(
+    "/{project_id}/production-type-conversion",
+    response_model=ProjectTypeConversionRead,
+)
+async def apply_production_type_conversion(
+    project_id: UUID,
+    payload: ProjectTypeConversionRequest,
+    session: SessionDep,
+) -> ProjectTypeConversionRead:
+    result = await completeness.apply_conversion(session, project_id, payload)
+    await session.commit()
+    return result
+
+
+@router.get("/{project_id}/memberships", response_model=list[ProjectMembershipRead])
+async def list_project_memberships(
+    project_id: UUID, session: SessionDep
+) -> list[ProjectMembershipRead]:
+    return await completeness.list_memberships(session, project_id)
+
+
+@router.post(
+    "/{project_id}/memberships",
+    response_model=ProjectMembershipRead,
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_project_membership(
+    project_id: UUID, payload: ProjectMembershipCreate, session: SessionDep
+) -> ProjectMembershipRead:
+    result = await completeness.add_membership(session, project_id, payload)
+    await session.commit()
+    return result

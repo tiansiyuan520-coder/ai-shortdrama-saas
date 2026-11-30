@@ -1,0 +1,39 @@
+{
+  "verifiedAt": "2026-11-30T17:36:00+08:00",
+  "services": [
+    {
+      "service": "frontend",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "backend",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "postgres",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "redis",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "agent-worker",
+      "state": "running",
+      "health": "healthy"
+    },
+    {
+      "service": "production-worker",
+      "state": "running",
+      "health": "healthy"
+    }
+  ],
+  "dockerDaemonRecoveredDuringVerification": true,
+  "rewriteBrowserComposeCheckPassed": true,
+  "productionWorkerRetained": true,
+  "passed": true
+}

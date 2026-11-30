@@ -56,4 +56,39 @@ export const storyboardApi = {
       `/projects/${projectId}/episodes/${episodeId}/${paths[kind]}/reorder`,
       json("POST", { ordered_ids: orderedIds }),
     ),
+  copyShot: (projectId: string, shotId: string) =>
+    request<Record<string, unknown>>(
+      `/shots/${shotId}/copy?project_id=${encodeURIComponent(projectId)}`,
+      { method: "POST" },
+    ),
+  splitShot: (
+    projectId: string,
+    shotId: string,
+    splitAtMs: number,
+    revision: number,
+    currentVersionId: string | null,
+  ) =>
+    request<Record<string, unknown>>(
+      `/shots/${shotId}/split?project_id=${encodeURIComponent(projectId)}`,
+      json("POST", {
+        split_at_ms: splitAtMs,
+        base_revision: revision,
+        expected_current_version_id: currentVersionId,
+      }),
+    ),
+  mergeShots: (
+    projectId: string,
+    shotId: string,
+    targetShotId: string,
+    revision: number,
+    currentVersionId: string | null,
+  ) =>
+    request<Record<string, unknown>>(
+      `/shots/${shotId}/merge?project_id=${encodeURIComponent(projectId)}`,
+      json("POST", {
+        target_shot_id: targetShotId,
+        base_revision: revision,
+        expected_current_version_id: currentVersionId,
+      }),
+    ),
 };

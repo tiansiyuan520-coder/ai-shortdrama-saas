@@ -16,7 +16,9 @@ import type {
   StoryBible,
   StoryBibleVersion,
   StoryRule,
+  ScriptVersionDiff,
   StructuredScript,
+  StructuredScriptRewriteDraft,
   StructuredScriptVersion,
 } from "./types";
 
@@ -303,6 +305,50 @@ export const storyApi = {
       json("POST", {
         base_revision: baseRevision,
         expected_current_version_id: expectedVersionId,
+      }),
+    ),
+  diffStructuredScriptVersions: (projectId: string, fromVersionId: string, toVersionId: string) =>
+    request<ScriptVersionDiff>(
+      `/structured-script-versions/diff?project_id=${encodeURIComponent(projectId)}` +
+        `&from_version_id=${encodeURIComponent(fromVersionId)}` +
+        `&to_version_id=${encodeURIComponent(toVersionId)}`,
+    ),
+  listStructuredScriptRewriteDrafts: (projectId: string, episodeId: string) =>
+    request<StructuredScriptRewriteDraft[]>(
+      `/projects/${projectId}/structured-script-rewrite-drafts` +
+        `?episode_id=${encodeURIComponent(episodeId)}`,
+    ),
+  generateStructuredScriptRewriteDraft: (
+    projectId: string,
+    payload: {
+      source_version_id: string;
+      target_type: "SCENE" | "CHARACTER" | "DIALOGUE";
+      target_id: string;
+      instruction: string;
+    },
+  ) =>
+    request<StructuredScriptRewriteDraft>(
+      `/projects/${projectId}/structured-script-rewrite-drafts/generate`,
+      {
+        ...json("POST", payload),
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": `rewrite-${crypto.randomUUID()}`,
+        },
+        timeoutMs: 120_000,
+      },
+    ),
+  confirmStructuredScriptRewriteDraft: (
+    projectId: string,
+    draftId: string,
+    baseRevision: number,
+    expectedCurrentVersionId: string | null,
+  ) =>
+    request<StructuredScriptVersion>(
+      `/projects/${projectId}/structured-script-rewrite-drafts/${draftId}/confirm`,
+      json("POST", {
+        base_revision: baseRevision,
+        expected_current_version_id: expectedCurrentVersionId,
       }),
     ),
 };

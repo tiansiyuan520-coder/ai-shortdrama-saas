@@ -124,6 +124,10 @@ async def create_structured_script(
     episode_id: str,
     speaker_id: str,
     label: str,
+    *,
+    make_current: bool = True,
+    base_revision: int = 1,
+    expected_current_version_id: str | None = None,
 ) -> dict:
     response = await client.post(
         f"/api/v1/episodes/{episode_id}/structured-script/versions",
@@ -131,9 +135,9 @@ async def create_structured_script(
         json={
             "format_tier": "STRUCTURED",
             "schema_version": 1,
-            "make_current": True,
-            "base_revision": 1,
-            "expected_current_version_id": None,
+            "make_current": make_current,
+            "base_revision": base_revision,
+            "expected_current_version_id": expected_current_version_id,
             "scenes": [
                 {
                     "scene_key": str(uuid4()),
@@ -198,6 +202,44 @@ async def test_scene_event_shot_storyboard_and_sequence_workspace(
             character["id"],
             "旧档案室",
         )
+        structured_revision = await client.get(
+            f"/api/v1/episodes/{episode['id']}/structured-script",
+            params={"project_id": project_id},
+        )
+        assert structured_revision.status_code == 200, structured_revision.text
+        structured_second = await create_structured_script(
+            client,
+            project_id,
+            episode["id"],
+            character["id"],
+            "旧档案室修订",
+            make_current=True,
+            base_revision=structured_revision.json()["revision"],
+            expected_current_version_id=structured["id"],
+        )
+        script_diff = await client.get(
+            "/api/v1/structured-script-versions/diff",
+            params={
+                "project_id": project_id,
+                "from_version_id": structured["id"],
+                "to_version_id": structured_second["id"],
+            },
+        )
+        assert script_diff.status_code == 200, script_diff.text
+        assert script_diff.json()["added_lines"] == 1
+        assert script_diff.json()["removed_lines"] == 1
+        assert "旧档案室修订" in script_diff.json()["unified_diff"]
+        outline_responses = await asyncio.gather(
+            client.get(
+                f"/api/v1/episodes/{episode['id']}/outline",
+                params={"project_id": project_id},
+            ),
+            client.get(
+                f"/api/v1/episodes/{episode['id']}/outline/versions",
+                params={"project_id": project_id},
+            ),
+        )
+        assert [response.status_code for response in outline_responses] == [200, 200]
         script_scene = structured["scenes"][0]
         script_line = script_scene["blocks"][0]["lines"][0]
         media = await upload_media(client, project_id, "分镜参考.png")
@@ -480,6 +522,55 @@ async def test_scene_event_shot_storyboard_and_sequence_workspace(
             "S02 回身",
             "S01 缺页特写",
         ]
+        current_shots = await client.get(
+            f"/api/v1/projects/{project_id}/shots",
+            params={"episode_id": episode["id"]},
+        )
+        assert current_shots.status_code == 200, current_shots.text
+        current_by_id = {row["id"]: row for row in current_shots.json()}
+        shot_one_current = current_by_id[shot_one.json()["id"]]
+        shot_two_current = current_by_id[shot_two.json()["id"]]
+        copied = await client.post(
+            f"/api/v1/shots/{shot_one.json()['id']}/copy",
+            params={"project_id": project_id},
+        )
+        assert copied.status_code == 200, copied.text
+        assert copied.json()["script_lines"][0]["script_line_id"] == script_line["id"]
+        split = await client.post(
+            f"/api/v1/shots/{shot_one.json()['id']}/split",
+            params={"project_id": project_id},
+            json={
+                "split_at_ms": 600,
+                "base_revision": shot_one_current["revision"],
+                "expected_current_version_id": shot_one_current["current_version_id"],
+            },
+        )
+        assert split.status_code == 200, split.text
+        assert split.json()["duration_ms"] == 600
+        assert split.json()["script_lines"][0]["script_line_id"] == script_line["id"]
+        merged = await client.post(
+            f"/api/v1/shots/{shot_one.json()['id']}/merge",
+            params={"project_id": project_id},
+            json={
+                "target_shot_id": shot_two_current["id"],
+                "base_revision": shot_one_current["revision"],
+                "expected_current_version_id": shot_one_current["current_version_id"],
+            },
+        )
+        assert merged.status_code == 200, merged.text
+        assert merged.json()["duration_ms"] == 2100
+        assert merged.json()["script_lines"][0]["script_line_id"] == script_line["id"]
+        stale_split = await client.post(
+            f"/api/v1/shots/{shot_one.json()['id']}/split",
+            params={"project_id": project_id},
+            json={
+                "split_at_ms": 600,
+                "base_revision": shot_one_current["revision"] - 1,
+                "expected_current_version_id": shot_one_current["current_version_id"],
+            },
+        )
+        assert stale_split.status_code == 409
+        assert stale_split.json()["error"]["code"] == "REVISION_CONFLICT"
         duplicate_shot_order = await client.post(
             f"/api/v1/projects/{project_id}/episodes/{episode['id']}/shots/reorder",
             json={"ordered_ids": [shot_two.json()["id"], shot_two.json()["id"]]},
@@ -626,12 +717,47 @@ async def test_scene_event_shot_storyboard_and_sequence_workspace(
             json={
                 "composition": "人物在右",
                 "reading_rhythm": "停留 1 秒",
+                "crop_x": 20,
+                "crop_y": 30,
+                "crop_width": 720,
+                "crop_height": 1080,
+                "transition": "PANEL_CUT",
+                "dialogues": [
+                    {
+                        "bubble_type": "THOUGHT",
+                        "text": "这页是谁改的？",
+                        "x": 40,
+                        "y": 60,
+                        "width": 260,
+                        "height": 110,
+                        "ordinal": 0,
+                    }
+                ],
+                "layers": [
+                    {"layer_type": "BACKGROUND", "note": "雨夜档案架", "ordinal": 0},
+                    {"layer_type": "CHARACTER", "note": "沈禾", "ordinal": 1},
+                ],
+                "motions": [
+                    {
+                        "motion_type": "LOCAL_ACTION",
+                        "start_ms": 100,
+                        "end_ms": 900,
+                        "amount": 8,
+                        "direction": "RIGHT",
+                        "note": "手指翻页",
+                        "ordinal": 0,
+                    }
+                ],
                 "make_current": True,
                 "base_revision": 1,
                 "expected_current_version_id": None,
             },
         )
         assert panel_version.status_code == 201, panel_version.text
+        assert panel_version.json()["crop_width"] == 720
+        assert len(panel_version.json()["dialogues"]) == 1
+        assert len(panel_version.json()["layers"]) == 2
+        assert panel_version.json()["motions"][0]["motion_type"] == "LOCAL_ACTION"
         sequence = await client.post(
             f"/api/v1/projects/{motion_project}/motion-comic-sequences",
             json={"episode_id": motion_episode["id"], "name": "第一段阅读"},

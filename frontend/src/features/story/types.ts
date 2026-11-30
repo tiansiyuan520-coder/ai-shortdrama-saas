@@ -264,3 +264,46 @@ export type StructuredScriptVersion = {
   scenes: ScriptScene[];
   plain_text: string;
 };
+
+export type ScriptVersionDiff = {
+  from_version_id: string;
+  to_version_id: string;
+  unified_diff: string;
+  added_lines: number;
+  removed_lines: number;
+  impact: {
+    source_version_id: string;
+    shots: number;
+    prompts: number;
+    artifacts: number;
+    downstream_artifacts: number;
+  };
+};
+
+export type StructuredScriptRewriteDraft = {
+  id: string;
+  project_id: string;
+  episode_id: string;
+  source_structured_script_version_id: string;
+  target_type: "SCENE" | "CHARACTER" | "DIALOGUE";
+  target_id: string;
+  instruction: string;
+  status: string;
+  summary: string;
+  scene_heading: string | null;
+  patches: Array<{
+    target_line_id: string;
+    original_text: string;
+    proposed_text: string;
+  }>;
+  impact: ScriptVersionDiff["impact"];
+  source_digest: string;
+  request_digest: string;
+  model_name: string;
+  input_tokens: number;
+  output_tokens: number;
+  duration_ms: number;
+  confirmed_version_id: string | null;
+  created_at: string;
+  confirmed_at: string | null;
+};

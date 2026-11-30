@@ -998,7 +998,11 @@ class AgentInvocationBusinessLink(Base):
             "target_type IN ('SCRIPT', 'EPISODE', 'SCENE', 'SHOT', 'STORYBOARD', "
             "'ASSET', 'PROMPT', 'ARTIFACT', 'PRODUCTION_TASK', 'VERSION_LOCK', "
             "'REVIEW_DECISION', 'MOTION_PANEL', 'MOTION_SEQUENCE', 'ANIME_DESIGN', "
-            "'ANIME_MODEL_SHEET', 'ANIME_STYLE_BIBLE', 'CANVAS_NODE')",
+            "'ANIME_MODEL_SHEET', 'ANIME_STYLE_BIBLE', 'CANVAS_NODE', "
+            "'STORY_BIBLE_VERSION', 'CHARACTER_BIBLE_VERSION', "
+            "'CHARACTER_RELATIONSHIP_VERSION', 'EPISODE_OUTLINE_VERSION', "
+            "'SCRIPT_PARSE_DRAFT', 'CONTINUITY_SCAN_DRAFT', "
+            "'STRUCTURED_SCRIPT_VERSION', 'CONTINUITY_ISSUE')",
             name="ck_agent_invocation_business_links_type",
         ),
         CheckConstraint(
@@ -1865,6 +1869,17 @@ from app.infrastructure.asset_models import (  # noqa: E402, F401
     CharacterStateVersion,
     PropAssetVersionDetail,
     SceneAssetVersionDetail,
+)
+from app.infrastructure.completeness_models import (  # noqa: E402, F401
+    ContinuityScanDraft,
+    MotionComicPanelDialogue,
+    MotionComicPanelLayer,
+    MotionComicPanelMotion,
+    OrganizationMembership,
+    ProjectMembership,
+    ProjectTypeConversionEvent,
+    ScriptParseDraft,
+    StructuredScriptRewriteDraft,
 )
 from app.infrastructure.production_export_models import (  # noqa: E402, F401
     ProductionExport,

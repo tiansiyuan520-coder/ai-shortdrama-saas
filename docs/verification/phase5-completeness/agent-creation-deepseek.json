@@ -1,0 +1,3145 @@
+{
+  "verifiedAt": "2026-11-30T08:18:29.373Z",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "projectId": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+  "setup": {
+    "project": {
+      "id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+      "name": "第五阶段补充完善 DeepSeek Agent 创作纵切",
+      "description": "",
+      "cover_media_id": null,
+      "project_type": "drama",
+      "content_mode": "drama",
+      "genre": "",
+      "style": "",
+      "target_audience": "",
+      "planned_episode_count": 1,
+      "episode_duration_seconds": 90,
+      "status": "planning",
+      "created_at": "2026-11-30T08:17:50.230988Z",
+      "updated_at": "2026-11-30T08:17:50.230988Z",
+      "production_type": "LIVE_ACTION",
+      "capability_status": "READY"
+    },
+    "script": {
+      "id": "e2ffebca-30de-4eec-8b32-13cf74ca39f6",
+      "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+      "title": "回声档案",
+      "description": "真实 Agent 创作写入验收",
+      "content": "雨夜，林夏在废弃档案室找到一卷记录自己未来的档案。周宁赶来阻止她继续阅读，但林夏已经听见门外另一个自己的声音。",
+      "status": "draft",
+      "current_revision": 1,
+      "created_at": "2026-11-30T08:17:50.253466Z",
+      "updated_at": "2026-11-30T08:17:50.253466Z"
+    },
+    "episode": {
+      "id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+      "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+      "script_id": "e2ffebca-30de-4eec-8b32-13cf74ca39f6",
+      "episode_no": 1,
+      "order_index": 0,
+      "title": "未来档案",
+      "summary": "林夏发现记录未来的档案，并在门外听见另一个自己的声音。",
+      "content": "林夏：这卷宗为什么写着明天？\n周宁：别再翻了。门外的人不是我们。\n林夏：可她的声音和我一样。",
+      "duration_seconds": 90,
+      "status": "draft",
+      "created_at": "2026-11-30T08:17:50.265357Z",
+      "updated_at": "2026-11-30T08:17:50.265357Z"
+    },
+    "characters": [
+      {
+        "id": "febb7f80-f2fe-49af-b6a4-acead317a0a7",
+        "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+        "asset_type": "character",
+        "name": "林夏",
+        "aliases": "",
+        "summary": "",
+        "description": "调查未来档案的年轻女性，冷静但执拗。",
+        "status": "active",
+        "gender": "",
+        "age_description": "",
+        "personality": "",
+        "appearance": "",
+        "background": "",
+        "role": "",
+        "scene_type": "",
+        "location": "",
+        "time_atmosphere": "",
+        "lighting_atmosphere": "",
+        "style_description": "",
+        "prop_type": "",
+        "prop_appearance": "",
+        "usage_status": "",
+        "reference_media": [],
+        "episodes": [],
+        "current_version_id": "6d289620-3a39-40d3-b382-41d416aab272",
+        "current_version_no": 1,
+        "revision": 1,
+        "legacy": false,
+        "content_digest": "9a80390dceee8d32ffd123dae20558c796519ff302f0545d4a64921edbe7fc29",
+        "basis_digest": "2b291e01e89d02489849b2339a5236becb03cf1f7d3b33dc15d0339d032b0a1f",
+        "created_at": "2026-11-30T08:17:50.286756Z",
+        "updated_at": "2026-11-30T08:17:50.286756Z"
+      },
+      {
+        "id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+        "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+        "asset_type": "character",
+        "name": "周宁",
+        "aliases": "",
+        "summary": "",
+        "description": "试图阻止林夏继续调查的档案管理员。",
+        "status": "active",
+        "gender": "",
+        "age_description": "",
+        "personality": "",
+        "appearance": "",
+        "background": "",
+        "role": "",
+        "scene_type": "",
+        "location": "",
+        "time_atmosphere": "",
+        "lighting_atmosphere": "",
+        "style_description": "",
+        "prop_type": "",
+        "prop_appearance": "",
+        "usage_status": "",
+        "reference_media": [],
+        "episodes": [],
+        "current_version_id": "0bfce85e-035c-497c-8d6e-c39003cca3b9",
+        "current_version_no": 1,
+        "revision": 1,
+        "legacy": false,
+        "content_digest": "9d4f56f6f6e4f806975892e2d37fbb723033da05e9019e91c55b75627aceebe4",
+        "basis_digest": "211f50c3b46beb2705f11d3aa506f6dca4cd60bb5482a0cf633d517798be3b3c",
+        "created_at": "2026-11-30T08:17:50.326727Z",
+        "updated_at": "2026-11-30T08:17:50.326727Z"
+      }
+    ]
+  },
+  "session": {
+    "id": "c4edc194-db21-416f-966d-02c453b1df2a",
+    "initialStatus": "created",
+    "finalStatus": "idle",
+    "toolScopeSnapshot": [
+      "project.get_context",
+      "production.get_context",
+      "production.get_task_status",
+      "script.list",
+      "episode.list",
+      "asset.list",
+      "workflow.get_state",
+      "script.create_draft",
+      "episode.create_draft",
+      "asset.create_character",
+      "mcp.local.echo_project",
+      "story_bible.create_version",
+      "character_bible.create_version",
+      "character_relationship.create_version",
+      "episode_outline.create_version",
+      "script.parse_draft.create",
+      "structured_script.create_from_parse_draft",
+      "continuity.scan",
+      "continuity.create_issue",
+      "production.create_storyboard_bundle",
+      "prompt.create_version",
+      "review.approve_and_lock",
+      "artifact.record_version",
+      "production.schedule_checks",
+      "canvas.create_reference_node"
+    ],
+    "modelPolicy": {
+      "temperature": 0.2,
+      "max_steps": 20,
+      "timeout_seconds": 120,
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "thinking_enabled": false
+    },
+    "context": [
+      {
+        "target_type": "EPISODE",
+        "target_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+        "target_version_id": null,
+        "role": "PRIMARY",
+        "ordinal": 0,
+        "label": "EP01 未来档案",
+        "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/episodes?episodeId=b4d95755-035a-4ec6-9cd5-625be7a726c8"
+      },
+      {
+        "target_type": "ASSET",
+        "target_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7",
+        "target_version_id": "6d289620-3a39-40d3-b382-41d416aab272",
+        "role": "REFERENCE",
+        "ordinal": 1,
+        "label": "林夏",
+        "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/assets/febb7f80-f2fe-49af-b6a4-acead317a0a7"
+      },
+      {
+        "target_type": "ASSET",
+        "target_id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+        "target_version_id": "0bfce85e-035c-497c-8d6e-c39003cca3b9",
+        "role": "REFERENCE",
+        "ordinal": 2,
+        "label": "周宁",
+        "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/assets/6dec49ed-d3f1-48d7-9198-396eeb326553"
+      }
+    ]
+  },
+  "runId": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+  "terminal": {
+    "run": {
+      "id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+      "session_id": "c4edc194-db21-416f-966d-02c453b1df2a",
+      "parent_run_id": null,
+      "profile_slug": "director",
+      "goal": "你现在执行真实、非媒体、可审计的 Agent 创作写入纵切。必须实际调用 Tool，不能只列计划，\n不能使用 Mock，不能生成图片、视频或音频，也不能伪造任何 UUID。\n\n项目真实分集 episode_id=b4d95755-035a-4ec6-9cd5-625be7a726c8，角色 ID 为 febb7f80-f2fe-49af-b6a4-acead317a0a7、6dec49ed-d3f1-48d7-9198-396eeb326553。\n先调用 production.get_context 读取真实上下文，然后严格按下列顺序，每次只调用一个写 Tool，\n等待人工审批结果后继续：\n1. story_bible.create_version：根据本项目真实标题、剧本和分集内容生成完整 Story Bible，\n   premise/theme/logline/worldview/core_conflict/narrative_voice/tone/visual_premise 必须具体且非空；\n   可添加不改变事实的通用叙事规则。make_current=true，base_revision=1，\n   expected_current_version_id=null。\n2. character_bible.create_version：分别针对上下文中两个真实角色各调用一次，使用 Tool 返回或上下文中的\n   真实 asset_id；角色职能、公开身份、目标、动机、缺陷、知识边界必须从剧本内容推导。\n   每次 make_current=true，base_revision=1，expected_current_version_id=null。\n3. character_relationship.create_version：用两个真实角色 ID 创建一条有方向的关系，\n   relation_key 由你依据剧情拟定；version.make_current=true，base_revision=1，\n   expected_current_version_id=null。\n4. episode_outline.create_version：为真实 episode_id 创建分集大纲，characters 必须引用两个真实角色 ID，\n   sources 留空；make_current=true，base_revision=1，expected_current_version_id=null。\n5. script.parse_draft.create：把真实剧本解析成至少一个 Scene、一个 Block 和一个 Line；\n   episode_id=b4d95755-035a-4ec6-9cd5-625be7a726c8，script_revision_no=1，所有 source_excerpt 必须来自上面的真实分集内容；\n   candidates 使用真实角色名，不得填写伪造 matched_asset_id。\n6. structured_script.create_from_parse_draft：使用第 5 步 Tool 回执中的真实 draft_id，\n   base_revision=1，expected_current_version_id=null。\n7. 完成后用 complete 返回简洁事实摘要，列出每个 Tool 返回的稳定 ID、版本 ID 和版本号。\n\n所有业务内容必须由你根据真实剧本生成。禁止跨项目 ID，禁止跳过写 Tool。",
+      "status": "completed",
+      "plan": {
+        "summary": "按顺序完成 6 个真实写 Tool 调用（均经人工审批），全部基于 production.get_context 的真实 ID，未生成任何媒体。",
+        "next_action": {
+          "kind": "complete",
+          "has_tool_call": false
+        },
+        "selected_skill_ids": []
+      },
+      "result_summary": "纵切已完成，全部为真实非媒体写入，无 Mock、无伪造 UUID、无图片/视频/音频生成。\n\n项目：第五阶段补充完善 DeepSeek Agent 创作纵切（9eff7db6-5b27-47e3-a039-5291366aeea1）\n分集：未来档案（b4d95755-035a-4ec6-9cd5-625be7a726c8，第 1 集）\n角色：林夏 febb7f80-f2fe-49af-b6a4-acead317a0a7；周宁 6dec49ed-d3f1-48d7-9198-396eeb326553\n\n1) story_bible.create_version\n   story_bible_id = c3c3ab41-ccc4-4202-a14b-4e1889e92bae\n   version_id = a7068af0-16e0-40ca-9329-d84830669877，version_no = 1（current）\n\n2) character_bible.create_version（林夏）\n   character_bible_id = e0f35c70-1e48-49be-825f-1c3f16368e18\n   version_id = c594abd7-5e69-44ee-9652-606d3667f53d，version_no = 1（current）\n\n3) character_bible.create_version（周宁）\n   character_bible_id = cf2792ab-8451-4d10-8df6-39b29025348b\n   version_id = f5bc3e75-3f0a-4534-bda7-358138b54200，version_no = 1（current）\n\n4) character_relationship.create_version（林夏 → 周宁，有向）\n   relationship_id = 0fce917c-e12d-49b4-84a1-e94ea9808ac5\n   version_id = 8da1cf79-3e84-4410-9de6-419efd913798，version_no = 1（current）\n\n5) episode_outline.create_version（episode b4d95755-…，characters 引用两个真实角色，sources 为空）\n   episode_outline_id = 43a3de82-582e-4ad7-b4b5-9257dfb49bdc\n   version_id = 7c02200a-13db-43d9-9665-56fecdba753e，version_no = 1（current）\n\n6) script.parse_draft.create（script_revision_no=1，1 个 Scene，含 Block 与 Line，source_excerpt 取自真实分集内容，candidates 使用真实角色名且未填 matched_asset_id）\n   draft_id = 7f163402-6d4c-451e-897e-63d1cf6ef307，status = DRAFT\n\n7) structured_script.create_from_parse_draft（draft_id 同上，base_revision=1，expected_current_version_id=null）\n   structured_script_version_id = 80269e69-d6dd-4ae0-bbbb-f18bf7b3ee88\n\n说明与可恢复下一步：本次任务范围止于结构化剧本版本，尚未创建 Scene/Shot/Storyboard、Prompt、审核锁、Artifact、ProductionTask 与 Canvas 引用节点；如需继续，可在当前 structured_script_version_id 基础上依次执行 production.create_storyboard_bundle → prompt.create_version → review.approve_and_lock → artifact.record_version → production.schedule_checks → canvas.create_reference_node。",
+      "model_policy": {
+        "model": "deepseek-flash",
+        "provider": "deepseek",
+        "max_steps": 20,
+        "temperature": 0.2,
+        "timeout_seconds": 120,
+        "thinking_enabled": false
+      },
+      "tool_scope_snapshot": [
+        "project.get_context",
+        "production.get_context",
+        "production.get_task_status",
+        "script.list",
+        "episode.list",
+        "asset.list",
+        "workflow.get_state",
+        "script.create_draft",
+        "episode.create_draft",
+        "asset.create_character",
+        "mcp.local.echo_project",
+        "story_bible.create_version",
+        "character_bible.create_version",
+        "character_relationship.create_version",
+        "episode_outline.create_version",
+        "script.parse_draft.create",
+        "structured_script.create_from_parse_draft",
+        "continuity.scan",
+        "continuity.create_issue",
+        "production.create_storyboard_bundle",
+        "prompt.create_version",
+        "review.approve_and_lock",
+        "artifact.record_version",
+        "production.schedule_checks",
+        "canvas.create_reference_node"
+      ],
+      "input_tokens": 120367,
+      "output_tokens": 4571,
+      "attempt_count": 1,
+      "created_at": "2026-11-30T08:17:50.426104Z",
+      "updated_at": "2026-11-30T08:18:28.439549Z",
+      "started_at": "2026-11-30T08:17:51.253021Z",
+      "finished_at": "2026-11-30T08:18:28.440440Z",
+      "cancel_requested_at": null
+    },
+    "wallDurationMs": 38801
+  },
+  "modelUsage": {
+    "input_tokens": 120367,
+    "output_tokens": 4571,
+    "modelDurationMs": 28900,
+    "wallDurationMs": 38801
+  },
+  "steps": [
+    {
+      "id": "41cba229-1ce1-414b-a2d9-dacb8a517bc7",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 1,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 2881,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history"
+        ]
+      },
+      "output_summary": {
+        "kind": "tool_call",
+        "message": "",
+        "tool_id": "production.get_context",
+        "plan_summary": "先读取真实生产上下文，获取项目标题、剧本正文、分集内容与角色资产版本 ID，再按顺序逐个执行写 Tool。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 12833,
+      "output_tokens": 145,
+      "duration_ms": 2099,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:17:51.264893Z",
+      "started_at": "2026-11-30T08:17:51.270385Z",
+      "finished_at": "2026-11-30T08:17:53.391543Z"
+    },
+    {
+      "id": "fd916909-ffe4-48bc-8772-da56b7a6d3e2",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 2,
+      "step_type": "tool_call",
+      "status": "succeeded",
+      "input_summary": {
+        "policy": "allow",
+        "tool_id": "production.get_context",
+        "category": "read",
+        "args_summary": {
+          "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8"
+        },
+        "tool_version": 1
+      },
+      "output_summary": {
+        "shots": [],
+        "tasks": [],
+        "assets": [
+          {
+            "name": "周宁",
+            "summary": "",
+            "asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+            "asset_type": "character",
+            "asset_version_id": "0bfce85e-035c-497c-8d6e-c39003cca3b9"
+          },
+          {
+            "name": "林夏",
+            "summary": "",
+            "asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7",
+            "asset_type": "character",
+            "asset_version_id": "6d289620-3a39-40d3-b382-41d416aab272"
+          }
+        ],
+        "scenes": [],
+        "episode": {
+          "title": "未来档案",
+          "summary": "林夏发现记录未来的档案，并在门外听见另一个自己的声音。",
+          "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+          "episode_no": 1
+        },
+        "project": {
+          "id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+          "name": "第五阶段补充完善 DeepSeek Agent 创作纵切"
+        },
+        "prompts": [],
+        "reviews": [],
+        "artifacts": [],
+        "workflows": [],
+        "production": {
+          "production_type": "LIVE_ACTION",
+          "generation_route": "STORYBOARD",
+          "capability_status": "READY"
+        },
+        "storyboards": [],
+        "anime_designs": [],
+        "motion_panels": [],
+        "structured_script": null
+      },
+      "model_name": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_ms": 0,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:17:53.401766Z",
+      "started_at": "2026-11-30T08:17:53.404779Z",
+      "finished_at": "2026-11-30T08:17:53.439363Z"
+    },
+    {
+      "id": "18e2e158-3af7-4720-85b0-4ebcc543ac29",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 3,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 3841,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history",
+          "tool_results"
+        ]
+      },
+      "output_summary": {
+        "kind": "tool_call",
+        "message": "",
+        "tool_id": "story_bible.create_version",
+        "plan_summary": "上下文已读取（项目「第五阶段补充完善 DeepSeek Agent 创作纵切」，分集《未来档案》，角色林夏/周宁，LIVE_ACTION + STORYBOARD 路线）。按顺序执行写操作，每次一个 Tool 并等待审批。第 1 步：创建 Story Bible 版本。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 13177,
+      "output_tokens": 688,
+      "duration_ms": 5529,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:17:53.473378Z",
+      "started_at": "2026-11-30T08:17:53.478769Z",
+      "finished_at": "2026-11-30T08:17:59.028156Z"
+    },
+    {
+      "id": "e78f2071-1262-410e-b302-935f4b147be4",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 4,
+      "step_type": "tool_call",
+      "status": "succeeded",
+      "input_summary": {
+        "policy": "approval",
+        "tool_id": "story_bible.create_version",
+        "category": "write",
+        "args_summary": {
+          "tone": "冷静、悬疑、略带压迫感的都市惊悚基调，日常办公细节中逐步渗入不安。",
+          "rules": {
+            "count": 3,
+            "items": [
+              {
+                "text": "档案内容一旦被读取即视为已记录事实，剧中不出现对档案文字的随意改写。",
+                "ordinal": 0,
+                "rule_type": "NARRATIVE"
+              },
+              {
+                "text": "所有超常信息只通过档案文本与声音呈现，不引入超自然视觉特效。",
+                "ordinal": 1,
+                "rule_type": "NARRATIVE"
+              },
+              {
+                "text": "林夏与周宁的职务关系与档案室空间布局在各集中保持一致。",
+                "ordinal": 2,
+                "rule_type": "CONTINUITY"
+              }
+            ]
+          },
+          "theme": "当人提前得知自己的未来时，是选择服从记录，还是承担改写记录的风险；真相与自我认知之间的裂缝。",
+          "logline": "档案管理员林夏发现一份记录着未来的档案，在追查其来源的过程中，于档案室门外听见了另一个自己的声音。",
+          "premise": "现代都市中，档案管理员林夏在整理一批未归档的旧档案时，发现其中一份文件记录的内容尚未发生，却精确写着她当天稍后将经历的事。她循着档案的线索追查来源，最终在档案室门外听见了另一个自己的声音。",
+          "worldview": "故事发生在当代都市的一处公共档案馆与相邻的档案室走廊。世界遵循现实物理规则，唯一异常是存在一批来源不明的档案，其内容会提前记录尚未发生的事件。档案体系本身有严格的编号、归档与借阅制度，任何未归档文件都属于违规存在，因此发现异常档案的人首先面对的是制度压力而非超自然解释。",
+          "make_current": true,
+          "base_revision": 1,
+          "core_conflict": "林夏作为档案管理者必须维护记录的权威与秩序，但这份记录未来的档案直接威胁她对现实的确信；她越是想证明档案是伪造的，档案内容就越准确地应验。",
+          "visual_premise": "以档案室冷白荧光灯、密集档案架与纸质文件的质感为主视觉，构图强调纵深与遮挡，人物常被档案架切割；关键转折处使用门外走廊的逆光与声音先于画面出现的方式制造悬念。",
+          "narrative_voice": "第三人称限知视角，紧贴林夏的感官与判断，语言克制、以档案编号与时间戳等具体细节推进，避免全知解释。",
+          "expected_current_version_id": null
+        },
+        "tool_version": 1
+      },
+      "output_summary": {
+        "version_id": "a7068af0-16e0-40ca-9329-d84830669877",
+        "version_no": 1,
+        "story_bible_id": "c3c3ab41-ccc4-4202-a14b-4e1889e92bae"
+      },
+      "model_name": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_ms": 0,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:17:59.039139Z",
+      "started_at": "2026-11-30T08:18:00.083157Z",
+      "finished_at": "2026-11-30T08:18:00.102150Z"
+    },
+    {
+      "id": "a29db2b5-2a98-4d17-a7ac-3dec635b7e51",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 5,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 4036,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history",
+          "tool_results"
+        ]
+      },
+      "output_summary": {
+        "kind": "tool_call",
+        "message": "",
+        "tool_id": "character_bible.create_version",
+        "plan_summary": "Story Bible v1 已创建（story_bible_id=c3c3ab41-ccc4-4202-a14b-4e1889e92bae，version_id=a7068af0-16e0-40ca-9329-d84830669877）。下一步：为角色「林夏」创建 Character Bible 版本。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 13253,
+      "output_tokens": 508,
+      "duration_ms": 3701,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:00.138216Z",
+      "started_at": "2026-11-30T08:18:00.144962Z",
+      "finished_at": "2026-11-30T08:18:03.871321Z"
+    },
+    {
+      "id": "712574ef-6bd1-4219-9102-dc61b50c6553",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 6,
+      "step_type": "tool_call",
+      "status": "succeeded",
+      "input_summary": {
+        "policy": "approval",
+        "tool_id": "character_bible.create_version",
+        "category": "write",
+        "args_summary": {
+          "version": {
+            "flaw": "过度依赖记录与逻辑，遇到无法解释的现象时先怀疑自己而不是求证他人，习惯独自承担",
+            "goal": "弄清那份记录着尚未发生之事的档案究竟从何而来，并确认门外那个与自己相同的声音是谁",
+            "secret": "她私下抄录了档案中关于自己的条目，没有上报",
+            "growth_arc": "从相信纸面记录即事实，到承认有些真相必须亲自面对门外的人才能确认",
+            "motivation": "档案上写着她尚未经历的事，这动摇了她对现实与自我唯一性的基本信任，她必须验证真相才能继续正常生活",
+            "age_context": "青年，刚独立承担档案室夜班工作",
+            "make_current": true,
+            "base_revision": 1,
+            "role_function": "主角／发现者：推动全剧悬念的第一视角人物",
+            "key_experience": "在档案室发现一份记录未来的档案，随后在门外听见另一个自己的声音",
+            "knowledge_rule": "只知道自己亲眼读到的档案内容与亲耳听到的声音，不知道门外声音的来源与动机",
+            "public_identity": "普通档案整理员，日常在档案室处理旧卷宗，性格安静、守规矩",
+            "private_identity": "对时间与记录异常极度敏感的人，习惯把一切写进自己的私人笔记",
+            "restriction_rule": "不得提前获知档案中尚未被她读到的条目内容，也不得知道另一个自己的真实身份",
+            "expected_current_version_id": null
+          },
+          "asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7"
+        },
+        "tool_version": 1
+      },
+      "output_summary": {
+        "version_id": "c594abd7-5e69-44ee-9652-606d3667f53d",
+        "version_no": 1,
+        "character_bible_id": "e0f35c70-1e48-49be-825f-1c3f16368e18"
+      },
+      "model_name": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_ms": 0,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:03.887981Z",
+      "started_at": "2026-11-30T08:18:04.949608Z",
+      "finished_at": "2026-11-30T08:18:04.983292Z"
+    },
+    {
+      "id": "e1806bbf-4deb-4ce2-8cb7-0fb1f3446740",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 7,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 4239,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history",
+          "tool_results"
+        ]
+      },
+      "output_summary": {
+        "kind": "tool_call",
+        "message": "",
+        "tool_id": "character_bible.create_version",
+        "plan_summary": "已完成：上下文读取、Story Bible v1、林夏角色圣经 v1。下一步为第二个真实角色（周宁 6dec49ed-d3f1-48d7-9198-396eeb326553）创建角色圣经版本。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 13332,
+      "output_tokens": 525,
+      "duration_ms": 4166,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:05.022341Z",
+      "started_at": "2026-11-30T08:18:05.027217Z",
+      "finished_at": "2026-11-30T08:18:09.213448Z"
+    },
+    {
+      "id": "74610328-fbcd-43b1-8189-64b0d45fc9ae",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 8,
+      "step_type": "tool_call",
+      "status": "succeeded",
+      "input_summary": {
+        "policy": "approval",
+        "tool_id": "character_bible.create_version",
+        "category": "write",
+        "args_summary": {
+          "version": {
+            "flaw": "只以声音与暗示介入，从不直接说明真相，导致林夏误判为威胁而更加执意翻查",
+            "goal": "在门外阻止或引导林夏继续翻阅记录未来的档案，把林夏留在当前时间线",
+            "secret": "门外声音与林夏本人同源，档案已记录了她的未来",
+            "growth_arc": "从被误认为同事的日常存在，逐步暴露为与林夏同源却不同选择的镜像，最终成为林夏必须直面的自我",
+            "motivation": "知晓档案会改写使用者自身，试图以熟悉的声音让林夏停下，避免她成为档案的一部分",
+            "age_context": "与林夏相近的成年职场年龄，具体年龄剧本未明示",
+            "make_current": true,
+            "base_revision": 1,
+            "role_function": "对手/镜像角色：在门外以“另一个林夏的声音”出现，构成主角认知与身份的对抗面",
+            "key_experience": "曾先于林夏发现记录未来的档案，并已付出代价，因此只能在门外以声音示警",
+            "knowledge_rule": "只知道档案已写下的内容与自身经历，不知道林夏此刻的具体选择与尚未发生的分支",
+            "public_identity": "档案室同事，与林夏在同一处档案环境中共事，日常以普通同事身份出现",
+            "private_identity": "其真实身份与“未来档案”的来源相关，可能是档案系统的另一名使用者或另一个时间线的林夏",
+            "restriction_rule": "不得在门外场景中直接现身或说出完整真相，只能通过声音、敲门与片段化台词传递信息",
+            "expected_current_version_id": null
+          },
+          "asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553"
+        },
+        "tool_version": 1
+      },
+      "output_summary": {
+        "version_id": "f5bc3e75-3f0a-4534-bda7-358138b54200",
+        "version_no": 1,
+        "character_bible_id": "cf2792ab-8451-4d10-8df6-39b29025348b"
+      },
+      "model_name": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_ms": 0,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:09.224567Z",
+      "started_at": "2026-11-30T08:18:10.269976Z",
+      "finished_at": "2026-11-30T08:18:10.294723Z"
+    },
+    {
+      "id": "a68f1707-d92b-4ed8-9e8a-68d0978efd9c",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 9,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 4442,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history",
+          "tool_results"
+        ]
+      },
+      "output_summary": {
+        "kind": "tool_call",
+        "message": "",
+        "tool_id": "character_relationship.create_version",
+        "plan_summary": "已完成：上下文读取、Story Bible v1、两个角色 Bible v1。下一步按顺序创建角色关系版本（林夏 → 周宁，DIRECTED）。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 13409,
+      "output_tokens": 379,
+      "duration_ms": 2093,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:10.330447Z",
+      "started_at": "2026-11-30T08:18:10.335637Z",
+      "finished_at": "2026-11-30T08:18:12.451432Z"
+    },
+    {
+      "id": "f6f6aaef-1108-498f-a723-91f7d439645a",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 10,
+      "step_type": "tool_call",
+      "status": "succeeded",
+      "input_summary": {
+        "policy": "approval",
+        "tool_id": "character_relationship.create_version",
+        "category": "write",
+        "args_summary": {
+          "version": {
+            "summary": "林夏追查一份记录未来的档案，线索指向周宁；周宁掌握档案来源的关键信息，却对林夏隐瞒部分真相。",
+            "intensity": 65,
+            "make_current": true,
+            "base_revision": 1,
+            "end_event_ref": "林夏在门外听见另一个自己的声音",
+            "private_truth": "周宁早已知晓档案会记录林夏的未来，并刻意控制信息流向，以观察林夏在门外听见另一个自己声音后的反应。",
+            "relation_type": "调查者与被调查对象",
+            "public_summary": "两人因档案事务产生工作层面的接触，林夏主动向周宁求证。",
+            "start_event_ref": "林夏发现记录未来的档案",
+            "expected_current_version_id": null
+          },
+          "relation_key": "linxia_seeks_zhounings_archive",
+          "direction_type": "DIRECTED",
+          "to_character_asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+          "from_character_asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7"
+        },
+        "tool_version": 1
+      },
+      "output_summary": {
+        "version_id": "8da1cf79-3e84-4410-9de6-419efd913798",
+        "version_no": 1,
+        "relationship_id": "0fce917c-e12d-49b4-84a1-e94ea9808ac5"
+      },
+      "model_name": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_ms": 0,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:12.463288Z",
+      "started_at": "2026-11-30T08:18:13.505863Z",
+      "finished_at": "2026-11-30T08:18:13.533428Z"
+    },
+    {
+      "id": "2adc4923-d660-405d-b170-58a9640c3e00",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 11,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 4650,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history",
+          "tool_results"
+        ]
+      },
+      "output_summary": {
+        "kind": "tool_call",
+        "message": "",
+        "tool_id": "episode_outline.create_version",
+        "plan_summary": "已完成上下文读取、Story Bible、两个角色圣经与角色关系版本创建。下一步：为真实 episode_id 创建分集大纲版本（characters 引用两个真实角色 ID，sources 留空）。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 13484,
+      "output_tokens": 512,
+      "duration_ms": 3497,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:13.570686Z",
+      "started_at": "2026-11-30T08:18:13.575691Z",
+      "finished_at": "2026-11-30T08:18:17.093779Z"
+    },
+    {
+      "id": "8e508811-63b7-4ff7-8c39-121b7776a7c1",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 12,
+      "step_type": "tool_call",
+      "status": "succeeded",
+      "input_summary": {
+        "policy": "approval",
+        "tool_id": "episode_outline.create_version",
+        "category": "write",
+        "args_summary": {
+          "version": {
+            "hook": "一份记录着尚未发生之事的档案，让林夏开始怀疑自己是否只是被记录的对象。",
+            "title": "未来档案",
+            "climax": "档案中关于她本人的最后一条记录即将应验，门外传来与她完全相同的声音。",
+            "sources": {
+              "count": 0,
+              "items": []
+            },
+            "summary": "林夏在档案室发现一份标注着未来日期的档案，其中记载的事件正逐一应验。她试图追查档案来源，却在门外听见另一个自己的声音，现实与记录的边界开始崩塌。",
+            "conflict": "林夏想弄清档案为何能预知未来并阻止被记录的事件，而档案的每一次应验都在削弱她对自我身份的确信。",
+            "characters": {
+              "count": 2,
+              "items": [
+                {
+                  "ordinal": 0,
+                  "role_in_episode": "主角，档案的发现者与追查者",
+                  "character_asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7"
+                },
+                {
+                  "ordinal": 1,
+                  "role_in_episode": "关键对手/知情者，与档案来源相关",
+                  "character_asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553"
+                }
+              ]
+            },
+            "core_event": "林夏发现记录未来的档案，并在门外听见另一个自己的声音。",
+            "ending_hook": "门被推开前的一刻，林夏意识到档案里写的不是未来，而是她正在做的选择。",
+            "make_current": true,
+            "base_revision": 1,
+            "target_duration_seconds": 180,
+            "expected_current_version_id": null
+          },
+          "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8"
+        },
+        "tool_version": 1
+      },
+      "output_summary": {
+        "version_id": "7c02200a-13db-43d9-9665-56fecdba753e",
+        "version_no": 1,
+        "episode_outline_id": "43a3de82-582e-4ad7-b4b5-9257dfb49bdc"
+      },
+      "model_name": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_ms": 0,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:17.104790Z",
+      "started_at": "2026-11-30T08:18:18.151979Z",
+      "finished_at": "2026-11-30T08:18:18.190109Z"
+    },
+    {
+      "id": "a889ca12-e1eb-4a15-8d45-5a64ede00fd1",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 13,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 4854,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history",
+          "tool_results"
+        ]
+      },
+      "output_summary": {
+        "kind": "tool_call",
+        "message": "",
+        "tool_id": "script.parse_draft.create",
+        "plan_summary": "已完成上下文读取、Story Bible、两个角色圣经、角色关系、分集大纲。下一步：创建剧本解析草稿（第 5 步）。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 13564,
+      "output_tokens": 757,
+      "duration_ms": 2988,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:18.225024Z",
+      "started_at": "2026-11-30T08:18:18.230036Z",
+      "finished_at": "2026-11-30T08:18:21.240477Z"
+    },
+    {
+      "id": "0984ac86-9339-4611-a136-cccac00cb3d9",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 14,
+      "step_type": "tool_call",
+      "status": "succeeded",
+      "input_summary": {
+        "policy": "approval",
+        "tool_id": "script.parse_draft.create",
+        "category": "write",
+        "args_summary": {
+          "scenes": {
+            "count": 1,
+            "items": [
+              {
+                "blocks": {
+                  "count": 3,
+                  "items": [
+                    {
+                      "text": "…",
+                      "lines": "…",
+                      "block_type": "…",
+                      "source_excerpt": "…"
+                    },
+                    {
+                      "text": "…",
+                      "lines": "…",
+                      "block_type": "…",
+                      "source_excerpt": "…"
+                    },
+                    {
+                      "text": "…",
+                      "lines": "…",
+                      "block_type": "…",
+                      "source_excerpt": "…"
+                    }
+                  ]
+                },
+                "heading": "内景 档案室 夜",
+                "time_text": "夜",
+                "location_text": "档案室",
+                "source_excerpt": "林夏发现记录未来的档案",
+                "interior_exterior": "INTERIOR"
+              }
+            ]
+          },
+          "candidates": {
+            "count": 4,
+            "items": [
+              {
+                "evidence": "档案室中发现未来档案的主角",
+                "name_hint": "林夏",
+                "unresolved": true,
+                "candidate_type": "CHARACTER"
+              },
+              {
+                "evidence": "门外出现并呼唤林夏的角色",
+                "name_hint": "周宁",
+                "unresolved": true,
+                "candidate_type": "CHARACTER"
+              },
+              {
+                "evidence": "内景 档案室 夜",
+                "name_hint": "档案室",
+                "unresolved": true,
+                "candidate_type": "SCENE"
+              },
+              {
+                "evidence": "林夏发现记录未来的档案",
+                "name_hint": "记录未来的档案",
+                "unresolved": true,
+                "candidate_type": "PROP"
+              }
+            ]
+          },
+          "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+          "source_excerpt": "林夏发现记录未来的档案，并在门外听见另一个自己的声音。",
+          "script_revision_no": 1
+        },
+        "tool_version": 1
+      },
+      "output_summary": {
+        "scenes": 1,
+        "status": "DRAFT",
+        "draft_id": "7f163402-6d4c-451e-897e-63d1cf6ef307"
+      },
+      "model_name": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_ms": 0,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:21.250621Z",
+      "started_at": "2026-11-30T08:18:22.301331Z",
+      "finished_at": "2026-11-30T08:18:22.326813Z"
+    },
+    {
+      "id": "6340b3a4-6490-46bf-b264-1c7348af01c4",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 15,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 5004,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history",
+          "tool_results"
+        ]
+      },
+      "output_summary": {
+        "kind": "tool_call",
+        "message": "",
+        "tool_id": "structured_script.create_from_parse_draft",
+        "plan_summary": "第 6 步：使用第 5 步返回的真实 draft_id 确认解析草稿，创建不可变 StructuredScriptVersion。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 13619,
+      "output_tokens": 164,
+      "duration_ms": 874,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:22.365504Z",
+      "started_at": "2026-11-30T08:18:22.371319Z",
+      "finished_at": "2026-11-30T08:18:23.272687Z"
+    },
+    {
+      "id": "8baedb22-afbb-4069-a910-ec53539e5c0b",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 16,
+      "step_type": "tool_call",
+      "status": "succeeded",
+      "input_summary": {
+        "policy": "approval",
+        "tool_id": "structured_script.create_from_parse_draft",
+        "category": "write",
+        "args_summary": {
+          "draft_id": "7f163402-6d4c-451e-897e-63d1cf6ef307",
+          "base_revision": 1,
+          "expected_current_version_id": null
+        },
+        "tool_version": 1
+      },
+      "output_summary": {
+        "draft_id": "7f163402-6d4c-451e-897e-63d1cf6ef307",
+        "structured_script_version_id": "80269e69-d6dd-4ae0-bbbb-f18bf7b3ee88"
+      },
+      "model_name": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "duration_ms": 0,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:23.289198Z",
+      "started_at": "2026-11-30T08:18:24.345870Z",
+      "finished_at": "2026-11-30T08:18:24.410389Z"
+    },
+    {
+      "id": "6b56420c-b7a3-4c6c-93fa-0c6b07ea078c",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "step_no": 17,
+      "step_type": "model_call",
+      "status": "succeeded",
+      "input_summary": {
+        "profile": "director",
+        "context_chars": 5210,
+        "context_sources": [
+          "system_policy",
+          "project_summary",
+          "session_context",
+          "session_history",
+          "tool_results"
+        ]
+      },
+      "output_summary": {
+        "kind": "complete",
+        "message": "纵切已完成，全部为真实非媒体写入，无 Mock、无伪造 UUID、无图片/视频/音频生成。\n\n项目：第五阶段补充完善 DeepSeek Agent 创作纵切（9eff7db6-5b27-47e3-a039-5291366aeea1）\n分集：未来档案（b4d95755-035a-4ec6-9cd5-625be7a726c8，第 1 集）\n角色：林夏 febb7f80-f2fe-49af-b6a4-acead317a0a7；周宁 6dec49ed-d3f1-48d7-9198-396eeb326553\n\n1) story_bible.create_version\n   story_bible_id = c3c3ab41-ccc4-4202-a14b-4e1889e92bae\n   version_id = a7068af0-16e0-40ca-9329-d84830669877，version_no = 1（current）\n\n2) character_bible.create_version（林夏）\n   character_bible_id = e0f35c70-1e48-49be-825f-1c3f16368e18\n   version_id = c594abd7-5e69-44ee-9652-606d3667f53d，version_no = 1（current）\n\n3) character_bible.create_version（周宁）\n   character_bible_id = cf2792ab-8451-4d10-8df6-39b29025348b\n   version_id = f5bc3e75-3f0a-4534-bda7-358138b54200，version_no = 1（current）\n\n4) character_relationship.create_version（林夏 → 周宁，有向）\n   relationship_id = 0fce917c-e12d-49b4-84a1-e94ea9808ac5\n   version_id = 8da1cf79-3e84-4410-9de6-419efd913798，version_no = 1（current）\n\n5) episode_outline.create_version（episode b4d95755-…，characters 引用两个真实角色，sources 为空）\n   episode_outline_id = 43a3de82-582e-4ad7-b4b5-9257dfb49bdc\n   version_id = 7c02200a-13db-43d9-9665-56fecdba753e，version_no = 1（current）\n\n6) script.parse_draft.create（script_revision_no=1，1 个 Scene，含 Block 与 Line，source_excerpt 取自真实分集内容，candidates 使用真实角色名且未填 matched_asset_id）\n   draft_id = 7f163402-6d4c-451e-897e-63d1cf6ef307，status = DRAFT\n\n7) structured_script.create_from_parse_draft（draft_id 同上，base_revision=1，expected_current_version_id=null）\n   structured_script_version_id = 80269e69-d6dd-4ae0-bbbb-f18bf7b3ee88\n\n说明与可恢复下一步：本次任务范围止于结构化剧本版本，尚未创建 Scene/Shot/Storyboard、Prompt、审核锁、Artifact、ProductionTask 与 Canvas 引用节点；如需继续，可在当前 structured_script_version_id 基础上依次执行 production.create_storyboard_bundle → prompt.create_version → review.approve_and_lock → artifact.record_version → production.schedule_checks → canvas.create_reference_node。",
+        "tool_id": null,
+        "plan_summary": "按顺序完成 6 个真实写 Tool 调用（均经人工审批），全部基于 production.get_context 的真实 ID，未生成任何媒体。"
+      },
+      "model_name": "deepseek-flash",
+      "input_tokens": 13696,
+      "output_tokens": 893,
+      "duration_ms": 3953,
+      "error_code": null,
+      "error_summary": null,
+      "retry_count": 0,
+      "created_at": "2026-11-30T08:18:24.445182Z",
+      "started_at": "2026-11-30T08:18:24.450931Z",
+      "finished_at": "2026-11-30T08:18:28.426841Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "fe8ffcef-61b7-488f-a412-c4eb77e2451e",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 1,
+      "event_type": "run.queued",
+      "payload": {
+        "profile": "director",
+        "goal_preview": "你现在执行真实、非媒体、可审计的 Agent 创作写入纵切。必须实际调用 Tool，不能只列计划，\n不能使用 Mock，不能生成图片、视频或音频，也不能伪造任何 UUID。\n\n项目真实分集 episode_id=b4d95755-035a-4ec6-9cd5-625be7a726c8，角色 ID 为 febb7f80-f2fe-49af-b6a4-acead317a0a7、6dec49ed-d3f1-48d7-9198-396eeb326553。\n先调用 production",
+        "selected_skill_ids": []
+      },
+      "actor_ref": "agent-api",
+      "created_at": "2026-11-30T08:17:50.426104Z"
+    },
+    {
+      "id": "9305d9ac-b824-46b8-9faf-fe9c9eff6973",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 2,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:51.252084Z"
+    },
+    {
+      "id": "e79ea08a-d905-4a05-841d-0abc0df03b87",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 3,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:51.264893Z"
+    },
+    {
+      "id": "de2145d7-6170-4218-b101-ff86761dcb8c",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 4,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "41cba229-1ce1-414b-a2d9-dacb8a517bc7",
+        "step_no": 1,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:51.264893Z"
+    },
+    {
+      "id": "17577e1d-264e-4657-965c-25c6951e06fc",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 5,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:17:51.278515Z"
+    },
+    {
+      "id": "760627e2-fea0-4df4-8edd-48ded2d9aae0",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 6,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "tool_call",
+          "has_tool_call": true
+        },
+        "duration_ms": 2099,
+        "input_tokens": 12833,
+        "output_tokens": 145
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:17:53.383923Z"
+    },
+    {
+      "id": "5862e3f7-b810-4207-aaf8-f7204bc058f1",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 7,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "41cba229-1ce1-414b-a2d9-dacb8a517bc7",
+        "step_no": 1,
+        "step_type": "model_call",
+        "duration_ms": 2099,
+        "input_tokens": 12833,
+        "output_tokens": 145
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:53.389961Z"
+    },
+    {
+      "id": "d8924b6a-dd86-4eac-b371-9f0f66f6392f",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 8,
+      "event_type": "tool.started",
+      "payload": {
+        "step_id": "fd916909-ffe4-48bc-8772-da56b7a6d3e2",
+        "tool_id": "production.get_context",
+        "category": "read",
+        "invocation_id": "bbd6e5ae-6aa3-4e66-b42b-87ab0ae13100"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:53.401766Z"
+    },
+    {
+      "id": "c35d90e0-274d-4986-8b78-10fa608ddc88",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 9,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "queued",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:53.418123Z"
+    },
+    {
+      "id": "a02ff816-0d2a-4204-be35-1649ca2b0707",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 10,
+      "event_type": "tool.succeeded",
+      "payload": {
+        "step_id": "fd916909-ffe4-48bc-8772-da56b7a6d3e2",
+        "tool_id": "production.get_context",
+        "duration_ms": 22,
+        "invocation_id": "bbd6e5ae-6aa3-4e66-b42b-87ab0ae13100",
+        "result_digest": "e734dc3468f924b1bd2b903f15a4727cddfb120ec3239ea4b111f937d17cadbd"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:53.418123Z"
+    },
+    {
+      "id": "e4402af5-fef2-4621-aaed-e59f887cd505",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 11,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:53.460212Z"
+    },
+    {
+      "id": "22feb050-6c70-41a2-bf8b-51669b8a24dd",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 12,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:53.473378Z"
+    },
+    {
+      "id": "b15f8e2a-639b-4df9-960b-87613fa95193",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 13,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "18e2e158-3af7-4720-85b0-4ebcc543ac29",
+        "step_no": 3,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:53.473378Z"
+    },
+    {
+      "id": "62d141ba-14f7-44a2-958b-7485b5bf9cd2",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 14,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:17:53.484664Z"
+    },
+    {
+      "id": "8a3fc546-c272-4c99-90b2-7520e2f80c6a",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 15,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "tool_call",
+          "has_tool_call": true
+        },
+        "duration_ms": 5529,
+        "input_tokens": 13177,
+        "output_tokens": 688
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:17:59.020311Z"
+    },
+    {
+      "id": "54858cdd-ddb0-45db-b787-d426f8cecb26",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 16,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "18e2e158-3af7-4720-85b0-4ebcc543ac29",
+        "step_no": 3,
+        "step_type": "model_call",
+        "duration_ms": 5529,
+        "input_tokens": 13177,
+        "output_tokens": 688
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:59.026432Z"
+    },
+    {
+      "id": "45fda457-ea78-4996-a398-b158bdf3aa53",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 17,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "waiting_approval",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:59.039139Z"
+    },
+    {
+      "id": "7b744c6e-a1cb-44b5-a384-ec5b1eea8e02",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 18,
+      "event_type": "approval.requested",
+      "payload": {
+        "tool_id": "story_bible.create_version",
+        "expires_at": "2026-11-30T08:47:59.044955+00:00",
+        "risk_level": "medium",
+        "approval_id": "c550716b-a2e4-40a2-9ba4-fccf441de9ee",
+        "invocation_id": "6f97285d-2f58-4a20-89f2-717e8ab88ecd"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:17:59.039139Z"
+    },
+    {
+      "id": "d74acd0c-f4c5-45d9-aca7-42312d316a46",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 19,
+      "event_type": "approval.approved",
+      "payload": {
+        "note": "第五阶段补充完善真实 Agent Tool 验收：批准本轮声明的受控业务写入",
+        "tool_id": "story_bible.create_version",
+        "approval_id": "c550716b-a2e4-40a2-9ba4-fccf441de9ee",
+        "invocation_id": "6f97285d-2f58-4a20-89f2-717e8ab88ecd"
+      },
+      "actor_ref": "development-user",
+      "created_at": "2026-11-30T08:17:59.670800Z"
+    },
+    {
+      "id": "d01eabd9-e720-4c47-b87d-8a814397491b",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 20,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:00.074230Z"
+    },
+    {
+      "id": "d8cfde0f-2841-4594-88d5-dea5ec488527",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 21,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "queued",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:00.087279Z"
+    },
+    {
+      "id": "c7003136-b519-483d-9f1b-ec3ea4f9bcd0",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 22,
+      "event_type": "tool.succeeded",
+      "payload": {
+        "step_id": "e78f2071-1262-410e-b302-935f4b147be4",
+        "tool_id": "story_bible.create_version",
+        "duration_ms": 16,
+        "invocation_id": "6f97285d-2f58-4a20-89f2-717e8ab88ecd",
+        "result_digest": "fe33aaccd28128ba024587eb5d2575aaecad7527e50721a26dda3e43dc2d99b4"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:00.087279Z"
+    },
+    {
+      "id": "9653f1b8-ce09-432d-97cd-eb517cd79657",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 23,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:00.123697Z"
+    },
+    {
+      "id": "0a03ca86-b3b4-425b-b7b7-371f886ea190",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 24,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:00.138216Z"
+    },
+    {
+      "id": "441ce7b9-7b7d-4768-a124-9e1b60303da8",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 25,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "a29db2b5-2a98-4d17-a7ac-3dec635b7e51",
+        "step_no": 5,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:00.138216Z"
+    },
+    {
+      "id": "08404878-7aa1-4334-915a-8b770a067d63",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 26,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:00.152186Z"
+    },
+    {
+      "id": "4bbc145e-b747-4177-af6e-c89acf13bbd1",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 27,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "tool_call",
+          "has_tool_call": true
+        },
+        "duration_ms": 3701,
+        "input_tokens": 13253,
+        "output_tokens": 508
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:03.858915Z"
+    },
+    {
+      "id": "d818413c-a4db-4d3e-9118-42219e446393",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 28,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "a29db2b5-2a98-4d17-a7ac-3dec635b7e51",
+        "step_no": 5,
+        "step_type": "model_call",
+        "duration_ms": 3701,
+        "input_tokens": 13253,
+        "output_tokens": 508
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:03.868487Z"
+    },
+    {
+      "id": "f7ec56c7-4175-48f1-9776-cd0e94ee8b47",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 29,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "waiting_approval",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:03.887981Z"
+    },
+    {
+      "id": "d46b6df8-f1df-48ac-897d-f2dbdd77145b",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 30,
+      "event_type": "approval.requested",
+      "payload": {
+        "tool_id": "character_bible.create_version",
+        "expires_at": "2026-11-30T08:48:03.898105+00:00",
+        "risk_level": "medium",
+        "approval_id": "da26e7b6-8290-414e-970b-3647e873ac85",
+        "invocation_id": "6e662c59-89e5-4923-bb31-98e6ad2f0638"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:03.887981Z"
+    },
+    {
+      "id": "62eb25cc-584b-46e6-9e41-25ba57aaca59",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 31,
+      "event_type": "approval.approved",
+      "payload": {
+        "note": "第五阶段补充完善真实 Agent Tool 验收：批准本轮声明的受控业务写入",
+        "tool_id": "character_bible.create_version",
+        "approval_id": "da26e7b6-8290-414e-970b-3647e873ac85",
+        "invocation_id": "6e662c59-89e5-4923-bb31-98e6ad2f0638"
+      },
+      "actor_ref": "development-user",
+      "created_at": "2026-11-30T08:18:04.287084Z"
+    },
+    {
+      "id": "748b98ee-31bb-4930-b06b-4dd88baba850",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 32,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:04.939188Z"
+    },
+    {
+      "id": "8ca50bde-2e6c-46b5-a307-3bee7e0bfadb",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 33,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "queued",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:04.956026Z"
+    },
+    {
+      "id": "4aab6096-5bc7-478a-8767-5a26c698ffde",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 34,
+      "event_type": "tool.succeeded",
+      "payload": {
+        "step_id": "712574ef-6bd1-4219-9102-dc61b50c6553",
+        "tool_id": "character_bible.create_version",
+        "duration_ms": 29,
+        "invocation_id": "6e662c59-89e5-4923-bb31-98e6ad2f0638",
+        "result_digest": "fb03e457b05e1d82421dccce3aa47628f23d7b7fade584c5f9b7ea6e3bde8e07"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:04.956026Z"
+    },
+    {
+      "id": "091579ea-6242-4294-af41-51e047bc8788",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 35,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:05.006978Z"
+    },
+    {
+      "id": "83b67106-957b-4890-9452-5a77f7fe58c0",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 36,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:05.022341Z"
+    },
+    {
+      "id": "28a03daf-98ae-4a09-b135-1d933d6b7816",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 37,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "e1806bbf-4deb-4ce2-8cb7-0fb1f3446740",
+        "step_no": 7,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:05.022341Z"
+    },
+    {
+      "id": "5aa6109a-0a70-41ba-af2c-2165b542adcb",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 38,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:05.034758Z"
+    },
+    {
+      "id": "bd273cb2-3dca-464e-bfa8-5c4ec4f318b7",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 39,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "tool_call",
+          "has_tool_call": true
+        },
+        "duration_ms": 4166,
+        "input_tokens": 13332,
+        "output_tokens": 525
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:09.206083Z"
+    },
+    {
+      "id": "c6b6374c-edf1-4984-84d0-6b08a7394636",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 40,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "e1806bbf-4deb-4ce2-8cb7-0fb1f3446740",
+        "step_no": 7,
+        "step_type": "model_call",
+        "duration_ms": 4166,
+        "input_tokens": 13332,
+        "output_tokens": 525
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:09.211755Z"
+    },
+    {
+      "id": "2ce067ec-5cd7-418b-b990-0081d63f04b5",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 41,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "waiting_approval",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:09.224567Z"
+    },
+    {
+      "id": "e9fac129-49ec-427b-9789-ef5065f6e3da",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 42,
+      "event_type": "approval.requested",
+      "payload": {
+        "tool_id": "character_bible.create_version",
+        "expires_at": "2026-11-30T08:48:09.230329+00:00",
+        "risk_level": "medium",
+        "approval_id": "f88a0ed2-cfda-49b8-9ca4-45070cee0ee4",
+        "invocation_id": "61ac80bb-0e20-42e1-bb14-4aa71c5e48df"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:09.224567Z"
+    },
+    {
+      "id": "a7e7b3e4-ef2e-4247-b08b-2002be7c8e44",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 43,
+      "event_type": "approval.approved",
+      "payload": {
+        "note": "第五阶段补充完善真实 Agent Tool 验收：批准本轮声明的受控业务写入",
+        "tool_id": "character_bible.create_version",
+        "approval_id": "f88a0ed2-cfda-49b8-9ca4-45070cee0ee4",
+        "invocation_id": "61ac80bb-0e20-42e1-bb14-4aa71c5e48df"
+      },
+      "actor_ref": "development-user",
+      "created_at": "2026-11-30T08:18:09.830794Z"
+    },
+    {
+      "id": "33cda0bc-dff0-4e42-8078-903f5bf9a47c",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 44,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:10.260742Z"
+    },
+    {
+      "id": "ac2fe807-3b89-4ce3-9ce0-b82bed60a5cc",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 45,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "queued",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:10.275270Z"
+    },
+    {
+      "id": "c3a01a11-cbc6-4e63-8d5c-7fc09b3a6622",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 46,
+      "event_type": "tool.succeeded",
+      "payload": {
+        "step_id": "74610328-fbcd-43b1-8189-64b0d45fc9ae",
+        "tool_id": "character_bible.create_version",
+        "duration_ms": 21,
+        "invocation_id": "61ac80bb-0e20-42e1-bb14-4aa71c5e48df",
+        "result_digest": "1185d974892aa40994db98a7783350fa2781e6a9b332d50ced5213ddad73430e"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:10.275270Z"
+    },
+    {
+      "id": "2e625e40-958c-4b6a-8b5f-9fb98f9e595a",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 47,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:10.316479Z"
+    },
+    {
+      "id": "7dc62d3b-434e-437b-993d-de2bde38c690",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 48,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:10.330447Z"
+    },
+    {
+      "id": "367a0d3c-624d-4093-aed0-429ba7f2abf4",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 49,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "a68f1707-d92b-4ed8-9e8a-68d0978efd9c",
+        "step_no": 9,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:10.330447Z"
+    },
+    {
+      "id": "6f5c8f89-b546-4eae-ab1d-b1c536ba7644",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 50,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:10.342485Z"
+    },
+    {
+      "id": "e52293cc-5795-4880-ba59-5c58cce01713",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 51,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "tool_call",
+          "has_tool_call": true
+        },
+        "duration_ms": 2093,
+        "input_tokens": 13409,
+        "output_tokens": 379
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:12.441667Z"
+    },
+    {
+      "id": "6378a18a-6a39-4367-b49a-32246c8d7236",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 52,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "a68f1707-d92b-4ed8-9e8a-68d0978efd9c",
+        "step_no": 9,
+        "step_type": "model_call",
+        "duration_ms": 2093,
+        "input_tokens": 13409,
+        "output_tokens": 379
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:12.449441Z"
+    },
+    {
+      "id": "b99a1eb2-d9f4-4f87-a8a8-17fd3d538a20",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 53,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "waiting_approval",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:12.463288Z"
+    },
+    {
+      "id": "5ab79d19-fb1e-4cbc-9b91-8afd9574f880",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 54,
+      "event_type": "approval.requested",
+      "payload": {
+        "tool_id": "character_relationship.create_version",
+        "expires_at": "2026-11-30T08:48:12.469253+00:00",
+        "risk_level": "medium",
+        "approval_id": "a9908fae-5e43-4974-b647-ccb9e060b93c",
+        "invocation_id": "12a0ce39-6f53-488e-a3ca-0765facf194f"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:12.463288Z"
+    },
+    {
+      "id": "b9826b89-657d-43c2-a761-ca1c8eb4321e",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 55,
+      "event_type": "approval.approved",
+      "payload": {
+        "note": "第五阶段补充完善真实 Agent Tool 验收：批准本轮声明的受控业务写入",
+        "tool_id": "character_relationship.create_version",
+        "approval_id": "a9908fae-5e43-4974-b647-ccb9e060b93c",
+        "invocation_id": "12a0ce39-6f53-488e-a3ca-0765facf194f"
+      },
+      "actor_ref": "development-user",
+      "created_at": "2026-11-30T08:18:12.618421Z"
+    },
+    {
+      "id": "70949a35-13a2-45fa-8e2e-dc5f92283e4f",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 56,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:13.496801Z"
+    },
+    {
+      "id": "e6194ac8-ba1b-46e2-a17c-9232c156e843",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 57,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "queued",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:13.510438Z"
+    },
+    {
+      "id": "d2f5dc20-29a8-4c61-aa89-2176dc83bed7",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 58,
+      "event_type": "tool.succeeded",
+      "payload": {
+        "step_id": "f6f6aaef-1108-498f-a723-91f7d439645a",
+        "tool_id": "character_relationship.create_version",
+        "duration_ms": 24,
+        "invocation_id": "12a0ce39-6f53-488e-a3ca-0765facf194f",
+        "result_digest": "d30a3b908bad53032c8a7dc87ae761db8d763a339d7aea132c4df322df7a9de0"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:13.510438Z"
+    },
+    {
+      "id": "04d7c200-ef71-4433-ae1e-4fe32858fac4",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 59,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:13.557362Z"
+    },
+    {
+      "id": "5285d38f-986f-4012-8127-0e67c860f64f",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 60,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:13.570686Z"
+    },
+    {
+      "id": "adba222f-f1f3-4a16-a6cd-2a11a70a504d",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 61,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "2adc4923-d660-405d-b170-58a9640c3e00",
+        "step_no": 11,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:13.570686Z"
+    },
+    {
+      "id": "650a18da-8c37-46ee-a902-b0fa4dacb3c4",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 62,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:13.583199Z"
+    },
+    {
+      "id": "cac3888b-0210-496c-88cf-af8257859c7c",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 63,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "tool_call",
+          "has_tool_call": true
+        },
+        "duration_ms": 3497,
+        "input_tokens": 13484,
+        "output_tokens": 512
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:17.086007Z"
+    },
+    {
+      "id": "e7a6dcaf-3383-41b5-b6d7-4858b360be38",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 64,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "2adc4923-d660-405d-b170-58a9640c3e00",
+        "step_no": 11,
+        "step_type": "model_call",
+        "duration_ms": 3497,
+        "input_tokens": 13484,
+        "output_tokens": 512
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:17.092154Z"
+    },
+    {
+      "id": "00c93323-5270-4e10-ae32-8c7630424898",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 65,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "waiting_approval",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:17.104790Z"
+    },
+    {
+      "id": "e60030cc-bd24-4dd7-aac6-7cb3b0035a3f",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 66,
+      "event_type": "approval.requested",
+      "payload": {
+        "tool_id": "episode_outline.create_version",
+        "expires_at": "2026-11-30T08:48:17.110931+00:00",
+        "risk_level": "medium",
+        "approval_id": "33be3151-dfb2-4e75-ad6e-8527b077e21a",
+        "invocation_id": "5c1fa5ab-3c34-485f-a7e9-f1be97af9000"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:17.104790Z"
+    },
+    {
+      "id": "aa78606d-f1a0-4e47-9433-0a6912d1a020",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 67,
+      "event_type": "approval.approved",
+      "payload": {
+        "note": "第五阶段补充完善真实 Agent Tool 验收：批准本轮声明的受控业务写入",
+        "tool_id": "episode_outline.create_version",
+        "approval_id": "33be3151-dfb2-4e75-ad6e-8527b077e21a",
+        "invocation_id": "5c1fa5ab-3c34-485f-a7e9-f1be97af9000"
+      },
+      "actor_ref": "development-user",
+      "created_at": "2026-11-30T08:18:17.223420Z"
+    },
+    {
+      "id": "dbe1e339-129d-4ede-b04f-379a0f170397",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 68,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:18.141101Z"
+    },
+    {
+      "id": "c0e2b3c2-9a4a-415a-ba78-30fc4611a629",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 69,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "queued",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:18.157827Z"
+    },
+    {
+      "id": "4cadbf3f-671d-40cb-a65b-3d60982daadf",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 70,
+      "event_type": "tool.succeeded",
+      "payload": {
+        "step_id": "8e508811-63b7-4ff7-8c39-121b7776a7c1",
+        "tool_id": "episode_outline.create_version",
+        "duration_ms": 34,
+        "invocation_id": "5c1fa5ab-3c34-485f-a7e9-f1be97af9000",
+        "result_digest": "ab1fe5b47b34acc6e0c0f7cf08f5d00c8111ab4ccc87b79fdfc3a4d3f388d537"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:18.157827Z"
+    },
+    {
+      "id": "483051eb-d7ca-4289-a6a9-81cc68091159",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 71,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:18.212053Z"
+    },
+    {
+      "id": "b8d112bc-58e0-46cb-b88e-043503234eaa",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 72,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:18.225024Z"
+    },
+    {
+      "id": "59163110-6e52-4cbd-8607-0c8a8f40bb27",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 73,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "a889ca12-e1eb-4a15-8d45-5a64ede00fd1",
+        "step_no": 13,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:18.225024Z"
+    },
+    {
+      "id": "34534a8f-9ba1-40dd-9dab-53dc954a1c8d",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 74,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:18.239302Z"
+    },
+    {
+      "id": "4199bdb9-b34b-46f1-b2be-1bc9234f9978",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 75,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "tool_call",
+          "has_tool_call": true
+        },
+        "duration_ms": 2988,
+        "input_tokens": 13564,
+        "output_tokens": 757
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:21.233115Z"
+    },
+    {
+      "id": "b442bfb0-a835-48a5-8684-3a03dc505c66",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 76,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "a889ca12-e1eb-4a15-8d45-5a64ede00fd1",
+        "step_no": 13,
+        "step_type": "model_call",
+        "duration_ms": 2988,
+        "input_tokens": 13564,
+        "output_tokens": 757
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:21.238365Z"
+    },
+    {
+      "id": "956ef49f-2dd8-47cc-b624-5a0c35c7b802",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 77,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "waiting_approval",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:21.250621Z"
+    },
+    {
+      "id": "11575a51-3395-4830-a7dd-23a1d0690fe2",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 78,
+      "event_type": "approval.requested",
+      "payload": {
+        "tool_id": "script.parse_draft.create",
+        "expires_at": "2026-11-30T08:48:21.257237+00:00",
+        "risk_level": "medium",
+        "approval_id": "4fb7852e-3bfc-4497-8083-eb8f8d232167",
+        "invocation_id": "52239084-2ddc-4d79-86ed-b170ed56c7fb"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:21.250621Z"
+    },
+    {
+      "id": "58e6a955-5a89-4122-ab08-5a3590c44dab",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 79,
+      "event_type": "approval.approved",
+      "payload": {
+        "note": "第五阶段补充完善真实 Agent Tool 验收：批准本轮声明的受控业务写入",
+        "tool_id": "script.parse_draft.create",
+        "approval_id": "4fb7852e-3bfc-4497-8083-eb8f8d232167",
+        "invocation_id": "52239084-2ddc-4d79-86ed-b170ed56c7fb"
+      },
+      "actor_ref": "development-user",
+      "created_at": "2026-11-30T08:18:21.860281Z"
+    },
+    {
+      "id": "6db2cd74-9096-4fe0-bd1a-bed2e939c7af",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 80,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:22.290647Z"
+    },
+    {
+      "id": "75004646-4e20-4f94-a331-791b17938955",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 81,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "queued",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:22.306241Z"
+    },
+    {
+      "id": "aa3b8c82-b3ab-41b4-9f58-b1a1111f6367",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 82,
+      "event_type": "tool.succeeded",
+      "payload": {
+        "step_id": "0984ac86-9339-4611-a136-cccac00cb3d9",
+        "tool_id": "script.parse_draft.create",
+        "duration_ms": 22,
+        "invocation_id": "52239084-2ddc-4d79-86ed-b170ed56c7fb",
+        "result_digest": "d8a04559f3af6fc489dc569b7508f2bb62f7cf6f9c524c87385998fdf7bf9297"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:22.306241Z"
+    },
+    {
+      "id": "467f4866-2322-4f78-826b-a0572d644143",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 83,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:22.349031Z"
+    },
+    {
+      "id": "933ba8f5-a8c6-49e5-b069-a09f95fdb057",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 84,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:22.365504Z"
+    },
+    {
+      "id": "e0e9de27-66a0-49df-bd03-670a070c7bc6",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 85,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "6340b3a4-6490-46bf-b264-1c7348af01c4",
+        "step_no": 15,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:22.365504Z"
+    },
+    {
+      "id": "3bc3e57f-0823-47fb-8989-45b4c82da543",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 86,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:22.378694Z"
+    },
+    {
+      "id": "86d23e9d-d418-491e-8a1e-c6d47d600990",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 87,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "tool_call",
+          "has_tool_call": true
+        },
+        "duration_ms": 874,
+        "input_tokens": 13619,
+        "output_tokens": 164
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:23.261168Z"
+    },
+    {
+      "id": "2583ddcc-88ff-48f5-9167-c96a588ba635",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 88,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "6340b3a4-6490-46bf-b264-1c7348af01c4",
+        "step_no": 15,
+        "step_type": "model_call",
+        "duration_ms": 874,
+        "input_tokens": 13619,
+        "output_tokens": 164
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:23.270012Z"
+    },
+    {
+      "id": "d494fdc4-0d87-4c48-8ed0-3d7ec5746dbe",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 89,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "waiting_approval",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:23.289198Z"
+    },
+    {
+      "id": "778fc34c-0293-46c2-b121-3146a735543c",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 90,
+      "event_type": "approval.requested",
+      "payload": {
+        "tool_id": "structured_script.create_from_parse_draft",
+        "expires_at": "2026-11-30T08:48:23.300109+00:00",
+        "risk_level": "high",
+        "approval_id": "d3ea3873-811a-4dfe-8235-67c0067fdf0f",
+        "invocation_id": "f532eb21-063d-4ddf-aa04-59cc978391a5"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:23.289198Z"
+    },
+    {
+      "id": "785aeb58-b224-4545-89c6-bec61fd8e16a",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 91,
+      "event_type": "approval.approved",
+      "payload": {
+        "note": "第五阶段补充完善真实 Agent Tool 验收：批准本轮声明的受控业务写入",
+        "tool_id": "structured_script.create_from_parse_draft",
+        "approval_id": "d3ea3873-811a-4dfe-8235-67c0067fdf0f",
+        "invocation_id": "f532eb21-063d-4ddf-aa04-59cc978391a5"
+      },
+      "actor_ref": "development-user",
+      "created_at": "2026-11-30T08:18:23.715954Z"
+    },
+    {
+      "id": "316e9bf5-7236-461e-b29d-1d73b7f5dd44",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 92,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:24.336797Z"
+    },
+    {
+      "id": "e0d1368a-969f-4e02-a870-d17bad9f4f54",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 93,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "queued",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:24.350395Z"
+    },
+    {
+      "id": "f05844aa-7239-4470-b80a-9516bc62e1ec",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 94,
+      "event_type": "tool.succeeded",
+      "payload": {
+        "step_id": "8baedb22-afbb-4069-a910-ec53539e5c0b",
+        "tool_id": "structured_script.create_from_parse_draft",
+        "duration_ms": 61,
+        "invocation_id": "f532eb21-063d-4ddf-aa04-59cc978391a5",
+        "result_digest": "78483ac7f417dd3977f9943ac0915eca50180f8090f2b4dd104c2d106c1057b5"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:24.350395Z"
+    },
+    {
+      "id": "94662f1f-38d5-453b-9b62-05ff73520704",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 95,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "planning",
+        "from": "queued"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:24.431027Z"
+    },
+    {
+      "id": "0dbbcef0-56d9-49aa-8336-3164a77bb699",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 96,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "running",
+        "from": "planning"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:24.445182Z"
+    },
+    {
+      "id": "4edfb794-9f30-4897-aea7-66dcc3d79f73",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 97,
+      "event_type": "step.started",
+      "payload": {
+        "step_id": "6b56420c-b7a3-4c6c-93fa-0c6b07ea078c",
+        "step_no": 17,
+        "step_type": "model_call"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:24.445182Z"
+    },
+    {
+      "id": "00b20e97-3150-4d04-b419-81eb9683b7c0",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 98,
+      "event_type": "model.started",
+      "payload": {
+        "profile": "director"
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:24.457497Z"
+    },
+    {
+      "id": "ec5f0cdd-4b51-428f-8d97-980e693d2881",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 99,
+      "event_type": "model.completed",
+      "payload": {
+        "decision": {
+          "kind": "complete",
+          "has_tool_call": false
+        },
+        "duration_ms": 3953,
+        "input_tokens": 13696,
+        "output_tokens": 893
+      },
+      "actor_ref": "agent-runtime",
+      "created_at": "2026-11-30T08:18:28.415742Z"
+    },
+    {
+      "id": "9bf96b77-3aef-455f-91ca-26b7ddd2a71f",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 100,
+      "event_type": "step.succeeded",
+      "payload": {
+        "step_id": "6b56420c-b7a3-4c6c-93fa-0c6b07ea078c",
+        "step_no": 17,
+        "step_type": "model_call",
+        "duration_ms": 3953,
+        "input_tokens": 13696,
+        "output_tokens": 893
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:28.423610Z"
+    },
+    {
+      "id": "7b501b03-ae9c-4618-b46a-9ad5b7d62603",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 101,
+      "event_type": "run.status_changed",
+      "payload": {
+        "to": "completed",
+        "from": "running"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:28.439549Z"
+    },
+    {
+      "id": "f3baa54f-ae43-462a-bcfe-45f92fdcac37",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "seq": 102,
+      "event_type": "run.completed",
+      "payload": {
+        "message_id": "f24d7300-e544-4d3b-8b3a-3873e9f4cb2a"
+      },
+      "actor_ref": "agent-worker",
+      "created_at": "2026-11-30T08:18:28.439549Z"
+    }
+  ],
+  "decisions": [
+    {
+      "approvalId": "c550716b-a2e4-40a2-9ba4-fccf441de9ee",
+      "toolId": "story_bible.create_version",
+      "status": "approved",
+      "parameterSummary": {
+        "tone": "冷静、悬疑、略带压迫感的都市惊悚基调，日常办公细节中逐步渗入不安。",
+        "rules": {
+          "count": 3,
+          "items": [
+            {
+              "text": "档案内容一旦被读取即视为已记录事实，剧中不出现对档案文字的随意改写。",
+              "ordinal": 0,
+              "rule_type": "NARRATIVE"
+            },
+            {
+              "text": "所有超常信息只通过档案文本与声音呈现，不引入超自然视觉特效。",
+              "ordinal": 1,
+              "rule_type": "NARRATIVE"
+            },
+            {
+              "text": "林夏与周宁的职务关系与档案室空间布局在各集中保持一致。",
+              "ordinal": 2,
+              "rule_type": "CONTINUITY"
+            }
+          ]
+        },
+        "theme": "当人提前得知自己的未来时，是选择服从记录，还是承担改写记录的风险；真相与自我认知之间的裂缝。",
+        "logline": "档案管理员林夏发现一份记录着未来的档案，在追查其来源的过程中，于档案室门外听见了另一个自己的声音。",
+        "premise": "现代都市中，档案管理员林夏在整理一批未归档的旧档案时，发现其中一份文件记录的内容尚未发生，却精确写着她当天稍后将经历的事。她循着档案的线索追查来源，最终在档案室门外听见了另一个自己的声音。",
+        "worldview": "故事发生在当代都市的一处公共档案馆与相邻的档案室走廊。世界遵循现实物理规则，唯一异常是存在一批来源不明的档案，其内容会提前记录尚未发生的事件。档案体系本身有严格的编号、归档与借阅制度，任何未归档文件都属于违规存在，因此发现异常档案的人首先面对的是制度压力而非超自然解释。",
+        "make_current": true,
+        "base_revision": 1,
+        "core_conflict": "林夏作为档案管理者必须维护记录的权威与秩序，但这份记录未来的档案直接威胁她对现实的确信；她越是想证明档案是伪造的，档案内容就越准确地应验。",
+        "visual_premise": "以档案室冷白荧光灯、密集档案架与纸质文件的质感为主视觉，构图强调纵深与遮挡，人物常被档案架切割；关键转折处使用门外走廊的逆光与声音先于画面出现的方式制造悬念。",
+        "narrative_voice": "第三人称限知视角，紧贴林夏的感官与判断，语言克制、以档案编号与时间戳等具体细节推进，避免全知解释。",
+        "expected_current_version_id": null
+      },
+      "impactSummary": "创建 Story Bible 版本：通过既有 Story Bible Use Case 创建不可变版本。 将写入或引用当前项目的真实业务对象；本操作不增加外部媒体、GPU 或计费成本。 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。",
+      "requestedAt": "2026-11-30T08:17:59.039139Z",
+      "decidedAt": "2026-11-30T08:17:59.674462Z"
+    },
+    {
+      "approvalId": "da26e7b6-8290-414e-970b-3647e873ac85",
+      "toolId": "character_bible.create_version",
+      "status": "approved",
+      "parameterSummary": {
+        "version": {
+          "flaw": "过度依赖记录与逻辑，遇到无法解释的现象时先怀疑自己而不是求证他人，习惯独自承担",
+          "goal": "弄清那份记录着尚未发生之事的档案究竟从何而来，并确认门外那个与自己相同的声音是谁",
+          "secret": "她私下抄录了档案中关于自己的条目，没有上报",
+          "growth_arc": "从相信纸面记录即事实，到承认有些真相必须亲自面对门外的人才能确认",
+          "motivation": "档案上写着她尚未经历的事，这动摇了她对现实与自我唯一性的基本信任，她必须验证真相才能继续正常生活",
+          "age_context": "青年，刚独立承担档案室夜班工作",
+          "make_current": true,
+          "base_revision": 1,
+          "role_function": "主角／发现者：推动全剧悬念的第一视角人物",
+          "key_experience": "在档案室发现一份记录未来的档案，随后在门外听见另一个自己的声音",
+          "knowledge_rule": "只知道自己亲眼读到的档案内容与亲耳听到的声音，不知道门外声音的来源与动机",
+          "public_identity": "普通档案整理员，日常在档案室处理旧卷宗，性格安静、守规矩",
+          "private_identity": "对时间与记录异常极度敏感的人，习惯把一切写进自己的私人笔记",
+          "restriction_rule": "不得提前获知档案中尚未被她读到的条目内容，也不得知道另一个自己的真实身份",
+          "expected_current_version_id": null
+        },
+        "asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7"
+      },
+      "impactSummary": "创建角色圣经版本：为真实同项目角色创建 Character Bible 不可变版本。 将写入或引用当前项目的真实业务对象；本操作不增加外部媒体、GPU 或计费成本。 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。",
+      "requestedAt": "2026-11-30T08:18:03.887981Z",
+      "decidedAt": "2026-11-30T08:18:04.291314Z"
+    },
+    {
+      "approvalId": "f88a0ed2-cfda-49b8-9ca4-45070cee0ee4",
+      "toolId": "character_bible.create_version",
+      "status": "approved",
+      "parameterSummary": {
+        "version": {
+          "flaw": "只以声音与暗示介入，从不直接说明真相，导致林夏误判为威胁而更加执意翻查",
+          "goal": "在门外阻止或引导林夏继续翻阅记录未来的档案，把林夏留在当前时间线",
+          "secret": "门外声音与林夏本人同源，档案已记录了她的未来",
+          "growth_arc": "从被误认为同事的日常存在，逐步暴露为与林夏同源却不同选择的镜像，最终成为林夏必须直面的自我",
+          "motivation": "知晓档案会改写使用者自身，试图以熟悉的声音让林夏停下，避免她成为档案的一部分",
+          "age_context": "与林夏相近的成年职场年龄，具体年龄剧本未明示",
+          "make_current": true,
+          "base_revision": 1,
+          "role_function": "对手/镜像角色：在门外以“另一个林夏的声音”出现，构成主角认知与身份的对抗面",
+          "key_experience": "曾先于林夏发现记录未来的档案，并已付出代价，因此只能在门外以声音示警",
+          "knowledge_rule": "只知道档案已写下的内容与自身经历，不知道林夏此刻的具体选择与尚未发生的分支",
+          "public_identity": "档案室同事，与林夏在同一处档案环境中共事，日常以普通同事身份出现",
+          "private_identity": "其真实身份与“未来档案”的来源相关，可能是档案系统的另一名使用者或另一个时间线的林夏",
+          "restriction_rule": "不得在门外场景中直接现身或说出完整真相，只能通过声音、敲门与片段化台词传递信息",
+          "expected_current_version_id": null
+        },
+        "asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553"
+      },
+      "impactSummary": "创建角色圣经版本：为真实同项目角色创建 Character Bible 不可变版本。 将写入或引用当前项目的真实业务对象；本操作不增加外部媒体、GPU 或计费成本。 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。",
+      "requestedAt": "2026-11-30T08:18:09.224567Z",
+      "decidedAt": "2026-11-30T08:18:09.833414Z"
+    },
+    {
+      "approvalId": "a9908fae-5e43-4974-b647-ccb9e060b93c",
+      "toolId": "character_relationship.create_version",
+      "status": "approved",
+      "parameterSummary": {
+        "version": {
+          "summary": "林夏追查一份记录未来的档案，线索指向周宁；周宁掌握档案来源的关键信息，却对林夏隐瞒部分真相。",
+          "intensity": 65,
+          "make_current": true,
+          "base_revision": 1,
+          "end_event_ref": "林夏在门外听见另一个自己的声音",
+          "private_truth": "周宁早已知晓档案会记录林夏的未来，并刻意控制信息流向，以观察林夏在门外听见另一个自己声音后的反应。",
+          "relation_type": "调查者与被调查对象",
+          "public_summary": "两人因档案事务产生工作层面的接触，林夏主动向周宁求证。",
+          "start_event_ref": "林夏发现记录未来的档案",
+          "expected_current_version_id": null
+        },
+        "relation_key": "linxia_seeks_zhounings_archive",
+        "direction_type": "DIRECTED",
+        "to_character_asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+        "from_character_asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7"
+      },
+      "impactSummary": "创建角色关系版本：通过既有 Character Relationship Use Case 创建不可变关系版本。 将写入或引用当前项目的真实业务对象；本操作不增加外部媒体、GPU 或计费成本。 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。",
+      "requestedAt": "2026-11-30T08:18:12.463288Z",
+      "decidedAt": "2026-11-30T08:18:12.620673Z"
+    },
+    {
+      "approvalId": "33be3151-dfb2-4e75-ad6e-8527b077e21a",
+      "toolId": "episode_outline.create_version",
+      "status": "approved",
+      "parameterSummary": {
+        "version": {
+          "hook": "一份记录着尚未发生之事的档案，让林夏开始怀疑自己是否只是被记录的对象。",
+          "title": "未来档案",
+          "climax": "档案中关于她本人的最后一条记录即将应验，门外传来与她完全相同的声音。",
+          "sources": {
+            "count": 0,
+            "items": []
+          },
+          "summary": "林夏在档案室发现一份标注着未来日期的档案，其中记载的事件正逐一应验。她试图追查档案来源，却在门外听见另一个自己的声音，现实与记录的边界开始崩塌。",
+          "conflict": "林夏想弄清档案为何能预知未来并阻止被记录的事件，而档案的每一次应验都在削弱她对自我身份的确信。",
+          "characters": {
+            "count": 2,
+            "items": [
+              {
+                "ordinal": 0,
+                "role_in_episode": "主角，档案的发现者与追查者",
+                "character_asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7"
+              },
+              {
+                "ordinal": 1,
+                "role_in_episode": "关键对手/知情者，与档案来源相关",
+                "character_asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553"
+              }
+            ]
+          },
+          "core_event": "林夏发现记录未来的档案，并在门外听见另一个自己的声音。",
+          "ending_hook": "门被推开前的一刻，林夏意识到档案里写的不是未来，而是她正在做的选择。",
+          "make_current": true,
+          "base_revision": 1,
+          "target_duration_seconds": 180,
+          "expected_current_version_id": null
+        },
+        "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8"
+      },
+      "impactSummary": "创建分集大纲版本：通过既有 Episode Outline Use Case 创建不可变版本。 将写入或引用当前项目的真实业务对象；本操作不增加外部媒体、GPU 或计费成本。 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。",
+      "requestedAt": "2026-11-30T08:18:17.104790Z",
+      "decidedAt": "2026-11-30T08:18:17.229207Z"
+    },
+    {
+      "approvalId": "4fb7852e-3bfc-4497-8083-eb8f8d232167",
+      "toolId": "script.parse_draft.create",
+      "status": "approved",
+      "parameterSummary": {
+        "scenes": {
+          "count": 1,
+          "items": [
+            {
+              "blocks": {
+                "count": 3,
+                "items": [
+                  {
+                    "text": "…",
+                    "lines": "…",
+                    "block_type": "…",
+                    "source_excerpt": "…"
+                  },
+                  {
+                    "text": "…",
+                    "lines": "…",
+                    "block_type": "…",
+                    "source_excerpt": "…"
+                  },
+                  {
+                    "text": "…",
+                    "lines": "…",
+                    "block_type": "…",
+                    "source_excerpt": "…"
+                  }
+                ]
+              },
+              "heading": "内景 档案室 夜",
+              "time_text": "夜",
+              "location_text": "档案室",
+              "source_excerpt": "林夏发现记录未来的档案",
+              "interior_exterior": "INTERIOR"
+            }
+          ]
+        },
+        "candidates": {
+          "count": 4,
+          "items": [
+            {
+              "evidence": "档案室中发现未来档案的主角",
+              "name_hint": "林夏",
+              "unresolved": true,
+              "candidate_type": "CHARACTER"
+            },
+            {
+              "evidence": "门外出现并呼唤林夏的角色",
+              "name_hint": "周宁",
+              "unresolved": true,
+              "candidate_type": "CHARACTER"
+            },
+            {
+              "evidence": "内景 档案室 夜",
+              "name_hint": "档案室",
+              "unresolved": true,
+              "candidate_type": "SCENE"
+            },
+            {
+              "evidence": "林夏发现记录未来的档案",
+              "name_hint": "记录未来的档案",
+              "unresolved": true,
+              "candidate_type": "PROP"
+            }
+          ]
+        },
+        "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+        "source_excerpt": "林夏发现记录未来的档案，并在门外听见另一个自己的声音。",
+        "script_revision_no": 1
+      },
+      "impactSummary": "创建剧本解析草稿：保存可校正的模型结构草稿；不直接创建 StructuredScript 版本。 将写入或引用当前项目的真实业务对象；本操作不增加外部媒体、GPU 或计费成本。 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。",
+      "requestedAt": "2026-11-30T08:18:21.250621Z",
+      "decidedAt": "2026-11-30T08:18:21.862746Z"
+    },
+    {
+      "approvalId": "d3ea3873-811a-4dfe-8235-67c0067fdf0f",
+      "toolId": "structured_script.create_from_parse_draft",
+      "status": "approved",
+      "parameterSummary": {
+        "draft_id": "7f163402-6d4c-451e-897e-63d1cf6ef307",
+        "base_revision": 1,
+        "expected_current_version_id": null
+      },
+      "impactSummary": "确认剧本解析草稿：由用户确认的解析草稿创建不可变 StructuredScriptVersion。 将写入或引用当前项目的真实业务对象；本操作不增加外部媒体、GPU 或计费成本。 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。",
+      "requestedAt": "2026-11-30T08:18:23.289198Z",
+      "decidedAt": "2026-11-30T08:18:23.718116Z"
+    }
+  ],
+  "links": [
+    {
+      "id": "2c3243dc-2ac1-4afd-9e8a-d557e0e3c261",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "invocation_id": "6f97285d-2f58-4a20-89f2-717e8ab88ecd",
+      "target_type": "STORY_BIBLE_VERSION",
+      "target_id": "a7068af0-16e0-40ca-9329-d84830669877",
+      "target_version_id": null,
+      "action": "CREATED",
+      "label": "Story Bible v1",
+      "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/story",
+      "created_at": "2026-11-30T08:18:00.087279Z"
+    },
+    {
+      "id": "3e08182a-c00a-41b9-975a-dc19435a58b1",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "invocation_id": "6e662c59-89e5-4923-bb31-98e6ad2f0638",
+      "target_type": "CHARACTER_BIBLE_VERSION",
+      "target_id": "c594abd7-5e69-44ee-9652-606d3667f53d",
+      "target_version_id": null,
+      "action": "CREATED",
+      "label": "Character Bible v1",
+      "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/story",
+      "created_at": "2026-11-30T08:18:04.956026Z"
+    },
+    {
+      "id": "6025eccb-ddb9-4101-82c9-32317755d747",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "invocation_id": "61ac80bb-0e20-42e1-bb14-4aa71c5e48df",
+      "target_type": "CHARACTER_BIBLE_VERSION",
+      "target_id": "f5bc3e75-3f0a-4534-bda7-358138b54200",
+      "target_version_id": null,
+      "action": "CREATED",
+      "label": "Character Bible v1",
+      "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/story",
+      "created_at": "2026-11-30T08:18:10.275270Z"
+    },
+    {
+      "id": "53d173d4-e443-442c-8183-a55fcd6ea5c1",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "invocation_id": "12a0ce39-6f53-488e-a3ca-0765facf194f",
+      "target_type": "CHARACTER_RELATIONSHIP_VERSION",
+      "target_id": "8da1cf79-3e84-4410-9de6-419efd913798",
+      "target_version_id": null,
+      "action": "CREATED",
+      "label": "角色关系 v1",
+      "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/story",
+      "created_at": "2026-11-30T08:18:13.510438Z"
+    },
+    {
+      "id": "366941ce-bd46-4b08-919d-90c936633d49",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "invocation_id": "5c1fa5ab-3c34-485f-a7e9-f1be97af9000",
+      "target_type": "EPISODE_OUTLINE_VERSION",
+      "target_id": "7c02200a-13db-43d9-9665-56fecdba753e",
+      "target_version_id": null,
+      "action": "CREATED",
+      "label": "分集大纲 v1",
+      "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/episodes?episodeId=b4d95755-035a-4ec6-9cd5-625be7a726c8",
+      "created_at": "2026-11-30T08:18:18.157827Z"
+    },
+    {
+      "id": "163acd4e-a698-446c-a43a-8670a142d831",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "invocation_id": "52239084-2ddc-4d79-86ed-b170ed56c7fb",
+      "target_type": "SCRIPT_PARSE_DRAFT",
+      "target_id": "7f163402-6d4c-451e-897e-63d1cf6ef307",
+      "target_version_id": null,
+      "action": "CREATED",
+      "label": "剧本解析草稿",
+      "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/episodes?episodeId=b4d95755-035a-4ec6-9cd5-625be7a726c8",
+      "created_at": "2026-11-30T08:18:22.306241Z"
+    },
+    {
+      "id": "46873ce1-4764-46bc-a096-229fdb72d3fd",
+      "run_id": "7f1f5e5c-6866-4694-b406-14c6f0e23ee8",
+      "invocation_id": "f532eb21-063d-4ddf-aa04-59cc978391a5",
+      "target_type": "STRUCTURED_SCRIPT_VERSION",
+      "target_id": "80269e69-d6dd-4ae0-bbbb-f18bf7b3ee88",
+      "target_version_id": null,
+      "action": "CREATED",
+      "label": "结构化剧本 v1",
+      "route": "/projects/9eff7db6-5b27-47e3-a039-5291366aeea1/episodes/b4d95755-035a-4ec6-9cd5-625be7a726c8/script",
+      "created_at": "2026-11-30T08:18:24.350395Z"
+    }
+  ],
+  "createdBusinessState": {
+    "storyBible": {
+      "id": "c3c3ab41-ccc4-4202-a14b-4e1889e92bae",
+      "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+      "current_version_id": "a7068af0-16e0-40ca-9329-d84830669877",
+      "revision": 2,
+      "status": "ACTIVE",
+      "created_at": "2026-11-30T08:18:00.087279Z",
+      "updated_at": "2026-11-30T08:18:00.087279Z"
+    },
+    "storyVersions": [
+      {
+        "id": "a7068af0-16e0-40ca-9329-d84830669877",
+        "story_bible_id": "c3c3ab41-ccc4-4202-a14b-4e1889e92bae",
+        "version_no": 1,
+        "premise": "现代都市中，档案管理员林夏在整理一批未归档的旧档案时，发现其中一份文件记录的内容尚未发生，却精确写着她当天稍后将经历的事。她循着档案的线索追查来源，最终在档案室门外听见了另一个自己的声音。",
+        "theme": "当人提前得知自己的未来时，是选择服从记录，还是承担改写记录的风险；真相与自我认知之间的裂缝。",
+        "logline": "档案管理员林夏发现一份记录着未来的档案，在追查其来源的过程中，于档案室门外听见了另一个自己的声音。",
+        "worldview": "故事发生在当代都市的一处公共档案馆与相邻的档案室走廊。世界遵循现实物理规则，唯一异常是存在一批来源不明的档案，其内容会提前记录尚未发生的事件。档案体系本身有严格的编号、归档与借阅制度，任何未归档文件都属于违规存在，因此发现异常档案的人首先面对的是制度压力而非超自然解释。",
+        "core_conflict": "林夏作为档案管理者必须维护记录的权威与秩序，但这份记录未来的档案直接威胁她对现实的确信；她越是想证明档案是伪造的，档案内容就越准确地应验。",
+        "narrative_voice": "第三人称限知视角，紧贴林夏的感官与判断，语言克制、以档案编号与时间戳等具体细节推进，避免全知解释。",
+        "tone": "冷静、悬疑、略带压迫感的都市惊悚基调，日常办公细节中逐步渗入不安。",
+        "visual_premise": "以档案室冷白荧光灯、密集档案架与纸质文件的质感为主视觉，构图强调纵深与遮挡，人物常被档案架切割；关键转折处使用门外走廊的逆光与声音先于画面出现的方式制造悬念。",
+        "source_version_id": null,
+        "content_digest": "229f7bd5b3a937792680e875f21b4bdfbf6c8841b3d8e8249ebf08a287a82bd9",
+        "basis_digest": "97c8563ccb46fb13fcb0e179c9c871a741410c836b58c8ed716cefd31c35b588",
+        "created_by": "agent:development-user",
+        "created_at": "2026-11-30T08:18:00.087279Z",
+        "rules": [
+          {
+            "rule_type": "NARRATIVE",
+            "ordinal": 0,
+            "text": "档案内容一旦被读取即视为已记录事实，剧中不出现对档案文字的随意改写。",
+            "id": "3caecad0-08ad-4fb0-b658-ad67f2eb8c80"
+          },
+          {
+            "rule_type": "NARRATIVE",
+            "ordinal": 1,
+            "text": "所有超常信息只通过档案文本与声音呈现，不引入超自然视觉特效。",
+            "id": "91de4033-c8a9-4f57-95f3-8d4758258ab0"
+          },
+          {
+            "rule_type": "CONTINUITY",
+            "ordinal": 2,
+            "text": "林夏与周宁的职务关系与档案室空间布局在各集中保持一致。",
+            "id": "44dacb92-7bd0-4716-9bb3-2fb91fefcca5"
+          }
+        ]
+      }
+    ],
+    "characterBibles": {
+      "items": [
+        {
+          "id": "e0f35c70-1e48-49be-825f-1c3f16368e18",
+          "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+          "asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7",
+          "current_version_id": "c594abd7-5e69-44ee-9652-606d3667f53d",
+          "revision": 2,
+          "status": "ACTIVE",
+          "created_at": "2026-11-30T08:18:04.956026Z",
+          "updated_at": "2026-11-30T08:18:04.956026Z"
+        },
+        {
+          "id": "cf2792ab-8451-4d10-8df6-39b29025348b",
+          "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+          "asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+          "current_version_id": "f5bc3e75-3f0a-4534-bda7-358138b54200",
+          "revision": 2,
+          "status": "ACTIVE",
+          "created_at": "2026-11-30T08:18:10.275270Z",
+          "updated_at": "2026-11-30T08:18:10.275270Z"
+        }
+      ],
+      "total": 2
+    },
+    "relationships": {
+      "items": [
+        {
+          "id": "0fce917c-e12d-49b4-84a1-e94ea9808ac5",
+          "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+          "from_character_asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7",
+          "to_character_asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+          "relation_key": "linxia_seeks_zhounings_archive",
+          "direction_type": "DIRECTED",
+          "current_version_id": "8da1cf79-3e84-4410-9de6-419efd913798",
+          "revision": 2,
+          "status": "ACTIVE",
+          "created_at": "2026-11-30T08:18:13.510438Z",
+          "updated_at": "2026-11-30T08:18:13.510438Z"
+        }
+      ],
+      "total": 1
+    },
+    "outline": {
+      "id": "43a3de82-582e-4ad7-b4b5-9257dfb49bdc",
+      "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+      "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+      "current_version_id": "7c02200a-13db-43d9-9665-56fecdba753e",
+      "revision": 2,
+      "status": "ACTIVE",
+      "created_at": "2026-11-30T08:18:18.157827Z",
+      "updated_at": "2026-11-30T08:18:18.157827Z"
+    },
+    "outlineVersions": [
+      {
+        "id": "7c02200a-13db-43d9-9665-56fecdba753e",
+        "episode_outline_id": "43a3de82-582e-4ad7-b4b5-9257dfb49bdc",
+        "version_no": 1,
+        "title": "未来档案",
+        "hook": "一份记录着尚未发生之事的档案，让林夏开始怀疑自己是否只是被记录的对象。",
+        "summary": "林夏在档案室发现一份标注着未来日期的档案，其中记载的事件正逐一应验。她试图追查档案来源，却在门外听见另一个自己的声音，现实与记录的边界开始崩塌。",
+        "core_event": "林夏发现记录未来的档案，并在门外听见另一个自己的声音。",
+        "conflict": "林夏想弄清档案为何能预知未来并阻止被记录的事件，而档案的每一次应验都在削弱她对自我身份的确信。",
+        "climax": "档案中关于她本人的最后一条记录即将应验，门外传来与她完全相同的声音。",
+        "ending_hook": "门被推开前的一刻，林夏意识到档案里写的不是未来，而是她正在做的选择。",
+        "target_duration_seconds": 180,
+        "content_digest": "6ffaf23553e2ac3af6170d169682a15b7b702244fbd3cdff243d5a08d2993ce3",
+        "basis_digest": "1f29ccd7d5dc80966e76629f22ff1ab095ed5cf92618d6175a1691476d4f1668",
+        "created_by": "agent:development-user",
+        "created_at": "2026-11-30T08:18:18.157827Z",
+        "characters": [
+          {
+            "character_asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7",
+            "role_in_episode": "主角，档案的发现者与追查者",
+            "ordinal": 0
+          },
+          {
+            "character_asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+            "role_in_episode": "关键对手/知情者，与档案来源相关",
+            "ordinal": 1
+          }
+        ],
+        "sources": []
+      }
+    ],
+    "structured": {
+      "id": "c9a53b1b-7bca-46d4-af6a-373f32715f3b",
+      "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+      "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+      "legacy_script_id": "e2ffebca-30de-4eec-8b32-13cf74ca39f6",
+      "current_version_id": "80269e69-d6dd-4ae0-bbbb-f18bf7b3ee88",
+      "revision": 2,
+      "status": "ACTIVE",
+      "created_at": "2026-11-30T08:18:24.350395Z",
+      "updated_at": "2026-11-30T08:18:24.350395Z"
+    },
+    "structuredVersions": [
+      {
+        "id": "80269e69-d6dd-4ae0-bbbb-f18bf7b3ee88",
+        "structured_script_id": "c9a53b1b-7bca-46d4-af6a-373f32715f3b",
+        "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+        "version_no": 1,
+        "legacy_script_id": "e2ffebca-30de-4eec-8b32-13cf74ca39f6",
+        "legacy_script_revision_no": 1,
+        "format_tier": "STRUCTURED",
+        "source_version_id": null,
+        "outline_version_id": null,
+        "schema_version": 1,
+        "content_digest": "4abfe2d24b493018ac92e65a266a663ab9551e169bb0d87da3bacdafc6c836c0",
+        "basis_digest": "bc3e93fb5a555ba99c11e5b56524edbcaeeda237cdede90e2de0227e49fd9ad5",
+        "created_by": "agent:development-user",
+        "created_at": "2026-11-30T08:18:24.350395Z",
+        "scenes": [
+          {
+            "id": "8009bf3a-e220-467f-a7de-401af796eb1d",
+            "scene_key": "1e4e8751-d2a7-5650-b786-6d6535905f87",
+            "scene_order": 0,
+            "heading": "内景 档案室 夜",
+            "location_text": "档案室",
+            "interior_exterior": "INTERIOR",
+            "time_text": "夜",
+            "source_version_id": null,
+            "source_start_codepoint": null,
+            "source_end_codepoint": null,
+            "source_anchor_digest": null,
+            "blocks": [
+              {
+                "id": "b86e5733-91d1-4303-a26e-5035fddca7ab",
+                "block_key": "7242acd0-3e51-58e8-8988-f8d8c779c43e",
+                "block_order": 0,
+                "block_type": "ACTION",
+                "text": "林夏在档案室深处翻找，抽出一份标注着未来日期的档案。",
+                "source_version_id": null,
+                "source_start_codepoint": null,
+                "source_end_codepoint": null,
+                "source_anchor_digest": null,
+                "lines": [
+                  {
+                    "id": "a4c38ec5-0709-4963-91b9-4e9872d09b41",
+                    "line_key": "1c4f77cc-eb9e-5edb-83ad-c9fd0e9b9148",
+                    "line_order": 0,
+                    "line_type": "ACTION",
+                    "speaker_asset_id": null,
+                    "text": "林夏的手指停在一份封皮上写着明日日期的档案上，呼吸一滞。",
+                    "estimated_duration_ms": 4000,
+                    "source_version_id": null,
+                    "source_start_codepoint": null,
+                    "source_end_codepoint": null,
+                    "source_anchor_digest": null
+                  }
+                ]
+              },
+              {
+                "id": "98b472e2-2a01-48a6-b995-70769cae35c2",
+                "block_key": "91022170-02d3-54be-8703-f0aa13f0be41",
+                "block_order": 1,
+                "block_type": "DIALOGUE",
+                "text": "林夏：这不可能……这份档案记录的是明天。",
+                "source_version_id": null,
+                "source_start_codepoint": null,
+                "source_end_codepoint": null,
+                "source_anchor_digest": null,
+                "lines": [
+                  {
+                    "id": "9777ae45-6157-4d3e-8efb-d0adc7e9cbb1",
+                    "line_key": "e1d8508f-9899-5adc-bdf8-5c8f8908404d",
+                    "line_order": 0,
+                    "line_type": "DIALOGUE",
+                    "speaker_asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7",
+                    "text": "这不可能……这份档案记录的是明天。",
+                    "estimated_duration_ms": 3500,
+                    "source_version_id": null,
+                    "source_start_codepoint": null,
+                    "source_end_codepoint": null,
+                    "source_anchor_digest": null
+                  }
+                ]
+              },
+              {
+                "id": "b4e0e9ae-9c23-49fb-942a-971815b390da",
+                "block_key": "8530fb24-a23b-5d1c-8aa3-be8ec50f5cc7",
+                "block_order": 2,
+                "block_type": "ACTION",
+                "text": "门外传来脚步声，随后是另一个与林夏一模一样的声音。",
+                "source_version_id": null,
+                "source_start_codepoint": null,
+                "source_end_codepoint": null,
+                "source_anchor_digest": null,
+                "lines": [
+                  {
+                    "id": "8a8541ae-6e3a-4ac1-a40d-75f730d382ae",
+                    "line_key": "595fab90-c982-51f4-bb11-666c8e256af5",
+                    "line_order": 0,
+                    "line_type": "ACTION",
+                    "speaker_asset_id": null,
+                    "text": "档案室门外响起脚步声，紧接着一个与林夏完全相同的声音低声说话。",
+                    "estimated_duration_ms": 4000,
+                    "source_version_id": null,
+                    "source_start_codepoint": null,
+                    "source_end_codepoint": null,
+                    "source_anchor_digest": null
+                  },
+                  {
+                    "id": "b11de0f1-db68-4392-8ef9-c8f87f900f3e",
+                    "line_key": "27f82a3a-009b-5afa-981b-a25da09dd2b2",
+                    "line_order": 1,
+                    "line_type": "DIALOGUE",
+                    "speaker_asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553",
+                    "text": "（门外，压低声音）林夏，你在里面吗？",
+                    "estimated_duration_ms": 3000,
+                    "source_version_id": null,
+                    "source_start_codepoint": null,
+                    "source_end_codepoint": null,
+                    "source_anchor_digest": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "plain_text": ""
+      }
+    ],
+    "parseDrafts": [
+      {
+        "id": "7f163402-6d4c-451e-897e-63d1cf6ef307",
+        "project_id": "9eff7db6-5b27-47e3-a039-5291366aeea1",
+        "script_id": "e2ffebca-30de-4eec-8b32-13cf74ca39f6",
+        "script_revision_no": 1,
+        "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+        "status": "CONFIRMED",
+        "source_digest": "46168cc7f5f415d65179500df7da3ed2f0e198c4d4a989fcf8694450ae090336",
+        "payload": {
+          "scenes": [
+            {
+              "blocks": [
+                {
+                  "text": "林夏在档案室深处翻找，抽出一份标注着未来日期的档案。",
+                  "lines": [
+                    {
+                      "text": "林夏的手指停在一份封皮上写着明日日期的档案上，呼吸一滞。",
+                      "line_type": "ACTION",
+                      "source_excerpt": "林夏发现记录未来的档案",
+                      "speaker_name_hint": "",
+                      "estimated_duration_ms": 4000
+                    }
+                  ],
+                  "block_type": "ACTION",
+                  "source_excerpt": "林夏发现记录未来的档案"
+                },
+                {
+                  "text": "林夏：这不可能……这份档案记录的是明天。",
+                  "lines": [
+                    {
+                      "text": "这不可能……这份档案记录的是明天。",
+                      "line_type": "DIALOGUE",
+                      "source_excerpt": "林夏发现记录未来的档案",
+                      "speaker_name_hint": "林夏",
+                      "estimated_duration_ms": 3500
+                    }
+                  ],
+                  "block_type": "DIALOGUE",
+                  "source_excerpt": "林夏发现记录未来的档案"
+                },
+                {
+                  "text": "门外传来脚步声，随后是另一个与林夏一模一样的声音。",
+                  "lines": [
+                    {
+                      "text": "档案室门外响起脚步声，紧接着一个与林夏完全相同的声音低声说话。",
+                      "line_type": "ACTION",
+                      "source_excerpt": "并在门外听见另一个自己的声音",
+                      "speaker_name_hint": "",
+                      "estimated_duration_ms": 4000
+                    },
+                    {
+                      "text": "（门外，压低声音）林夏，你在里面吗？",
+                      "line_type": "DIALOGUE",
+                      "source_excerpt": "并在门外听见另一个自己的声音",
+                      "speaker_name_hint": "周宁",
+                      "estimated_duration_ms": 3000
+                    }
+                  ],
+                  "block_type": "ACTION",
+                  "source_excerpt": "并在门外听见另一个自己的声音"
+                }
+              ],
+              "heading": "内景 档案室 夜",
+              "time_text": "夜",
+              "location_text": "档案室",
+              "source_excerpt": "林夏发现记录未来的档案",
+              "interior_exterior": "INTERIOR",
+              "source_end_codepoint": null,
+              "source_start_codepoint": null
+            }
+          ],
+          "candidates": [
+            {
+              "evidence": "档案室中发现未来档案的主角",
+              "name_hint": "林夏",
+              "unresolved": false,
+              "candidate_type": "CHARACTER",
+              "matched_asset_id": "febb7f80-f2fe-49af-b6a4-acead317a0a7"
+            },
+            {
+              "evidence": "门外出现并呼唤林夏的角色",
+              "name_hint": "周宁",
+              "unresolved": false,
+              "candidate_type": "CHARACTER",
+              "matched_asset_id": "6dec49ed-d3f1-48d7-9198-396eeb326553"
+            },
+            {
+              "evidence": "内景 档案室 夜",
+              "name_hint": "档案室",
+              "unresolved": true,
+              "candidate_type": "SCENE",
+              "matched_asset_id": null
+            },
+            {
+              "evidence": "林夏发现记录未来的档案",
+              "name_hint": "记录未来的档案",
+              "unresolved": true,
+              "candidate_type": "PROP",
+              "matched_asset_id": null
+            }
+          ],
+          "episode_id": "b4d95755-035a-4ec6-9cd5-625be7a726c8",
+          "source_excerpt": "林夏发现记录未来的档案，并在门外听见另一个自己的声音。",
+          "script_revision_no": 1
+        },
+        "model_name": "agent-approved-structure",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "duration_ms": 0,
+        "confirmed_version_id": "80269e69-d6dd-4ae0-bbbb-f18bf7b3ee88",
+        "created_at": "2026-11-30T08:18:22.306241Z",
+        "confirmed_at": "2026-11-30T08:18:24.404370Z"
+      }
+    ]
+  },
+  "assertion": {
+    "runCompleted": true,
+    "storyBibleCreated": true,
+    "characterBibleCount": 2,
+    "relationshipCount": 1,
+    "outlineCreated": true,
+    "structuredScriptCreated": true,
+    "parseDraftConfirmed": true,
+    "approvedWrites": 7,
+    "businessLinkCount": 7
+  }
+}

@@ -20,6 +20,11 @@ from app.infrastructure.asset_models import (
     CharacterOutfitVersion,
     CharacterStateVersion,
 )
+from app.infrastructure.completeness_models import (
+    MotionComicPanelDialogue,
+    MotionComicPanelLayer,
+    MotionComicPanelMotion,
+)
 from app.infrastructure.database_models import Asset, Episode, MediaAsset
 from app.infrastructure.professional_models import (
     AnimationEvent,
@@ -2347,6 +2352,9 @@ async def create_panel_version(
             "character_design_versions",
             "scene_design_versions",
             "prop_design_versions",
+            "dialogues",
+            "layers",
+            "motions",
         }
     )
     version_values = {
@@ -2360,6 +2368,9 @@ async def create_panel_version(
         "prop_design_versions": [
             item.model_dump(mode="json") for item in payload.prop_design_versions
         ],
+        "dialogues": [item.model_dump(mode="json") for item in payload.dialogues],
+        "layers": [item.model_dump(mode="json") for item in payload.layers],
+        "motions": [item.model_dump(mode="json") for item in payload.motions],
     }
     version = MotionComicPanelVersion(
         id=uuid4(),
@@ -2419,6 +2430,33 @@ async def create_panel_version(
         media=media,
         anime=True,
     )
+    for item in payload.dialogues:
+        session.add(
+            MotionComicPanelDialogue(
+                organization_id=version.organization_id,
+                project_id=project_id,
+                panel_version_id=version.id,
+                **item.model_dump(),
+            )
+        )
+    for item in payload.layers:
+        session.add(
+            MotionComicPanelLayer(
+                organization_id=version.organization_id,
+                project_id=project_id,
+                panel_version_id=version.id,
+                **item.model_dump(),
+            )
+        )
+    for item in payload.motions:
+        session.add(
+            MotionComicPanelMotion(
+                organization_id=version.organization_id,
+                project_id=project_id,
+                panel_version_id=version.id,
+                **item.model_dump(),
+            )
+        )
     if payload.make_current:
         _activate(panel, version)
     await session.flush()
@@ -2464,6 +2502,33 @@ async def panel_version_read(
         target_id=version.id,
         anime=True,
     )
+    dialogues = list(
+        (
+            await session.scalars(
+                select(MotionComicPanelDialogue)
+                .where(MotionComicPanelDialogue.panel_version_id == version.id)
+                .order_by(MotionComicPanelDialogue.ordinal)
+            )
+        ).all()
+    )
+    layers = list(
+        (
+            await session.scalars(
+                select(MotionComicPanelLayer)
+                .where(MotionComicPanelLayer.panel_version_id == version.id)
+                .order_by(MotionComicPanelLayer.ordinal)
+            )
+        ).all()
+    )
+    motions = list(
+        (
+            await session.scalars(
+                select(MotionComicPanelMotion)
+                .where(MotionComicPanelMotion.panel_version_id == version.id)
+                .order_by(MotionComicPanelMotion.ordinal)
+            )
+        ).all()
+    )
     return MotionComicPanelVersionRead(
         id=version.id,
         project_id=version.project_id,
@@ -2476,6 +2541,46 @@ async def panel_version_read(
         camera_hint=version.camera_hint,
         subtitle_hint=version.subtitle_hint,
         sound_hint=version.sound_hint,
+        crop_x=version.crop_x,
+        crop_y=version.crop_y,
+        crop_width=version.crop_width,
+        crop_height=version.crop_height,
+        transition=version.transition,
+        dialogues=[
+            {
+                "bubble_type": item.bubble_type,
+                "text": item.text,
+                "x": item.x,
+                "y": item.y,
+                "width": item.width,
+                "height": item.height,
+                "ordinal": item.ordinal,
+            }
+            for item in dialogues
+        ],
+        layers=[
+            {
+                "layer_type": item.layer_type,
+                "asset_version_id": item.asset_version_id,
+                "media_id": item.media_id,
+                "note": item.note,
+                "ordinal": item.ordinal,
+            }
+            for item in layers
+        ],
+        motions=[
+            {
+                "motion_type": item.motion_type,
+                "target_ordinal": item.target_ordinal,
+                "start_ms": item.start_ms,
+                "end_ms": item.end_ms,
+                "amount": item.amount,
+                "direction": item.direction,
+                "note": item.note,
+                "ordinal": item.ordinal,
+            }
+            for item in motions
+        ],
         character_design_versions=[
             {
                 "id": row.character_design_version_id,

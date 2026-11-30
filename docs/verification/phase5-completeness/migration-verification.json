@@ -1,0 +1,20 @@
+{
+  "head": "20261130_0022",
+  "previousHead": "20261130_0021",
+  "metadataTables": 163,
+  "newTables": 8,
+  "fullChain": "upgrade head -> downgrade base -> upgrade head",
+  "batchRollback": "0022 -> 0021 -> 0022",
+  "alembicCheck": "No new upgrade operations detected",
+  "developmentBackup": {
+    "file": ".codex-local/phase5-completeness-dev-before-0022.dump",
+    "bytes": 6820748
+  },
+  "temporaryMigrationDatabase": "ai_shortdrama_completeness_migration_0022",
+  "dataPreservation": {
+    "existingTableCount": 155,
+    "existingTotalRows": 51442,
+    "mismatchCount": 0,
+    "beforeAggregateSha256": "D634404DCEAB64B1EF4F175659FAE724222FA46CF9906782CCA7430698A56C3C"
+  }
+}

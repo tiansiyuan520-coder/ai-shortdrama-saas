@@ -1,93 +1,155 @@
-# 第五阶段第九批：导出、硬化与封板
+# 第五阶段补充完善：生产闭环补齐
 
-## 1. 边界
+## 1. 目标与基线
 
-第八批已通过独立复核。本批完成版本化项目导出包、完整性清单、最终性能/安全/浏览器/迁移/恢复门禁和第五阶段封板文档。
+原 V2.0 的“指定 10 集演示项目数量”不再作为硬门禁，但补齐影响真实产品闭环的能力。本任务不是大范围 UI 改版，也不进入真实媒体生成。
 
-基线：分支 `phase5/production-foundation`，HEAD `31ebeb3`，Alembic `20261130_0020`，后端 `79 passed`，前端 27 tests / 174 modules，OpenAPI 216/327。
+- 工作区：`D:\AI短剧平台`
+- 新分支：`phase5/completeness-hardening`
+- 内容基线：远程 `main` 的第五阶段合并树
+- Alembic 基线：`20261130_0021`
+- 后端基线：83 passed
+- 前端基线：27 tests / 179 modules
+- OpenAPI 基线：225 paths / 339 operations
 
-完整保留全部未提交修改。本批完成前不 commit、push、PR、合并。不得进入真实媒体生成、GPU、计费或第十阶段 UI 改版。
+完整保留工作区。不得 reset、checkout 到旧分支、rebase 远程主分支、提交、push、创建 PR 或合并；由总控在最终复核后发布。
 
-## 2. Export 数据模型
+## 2. 子批 A：制作类型选择与受控转换
 
-新增稳定/版本化导出结构：
+### 2.1 创建项目选择制作类型
 
-- `production_exports`
-- `production_export_versions`
-- `production_export_items`
+- 项目创建请求和前端创建表单增加制作类型选择：
+  - LIVE_ACTION
+  - ANIME_2D
+  - ANIME_3D（明确“结构预研、不可生产”）
+  - MOTION_COMIC
+- 新 UI 必须要求选择；旧 API 兼容可保留 UNSPECIFIED 默认，但不得让正式工作台猜测类型。
+- 创建时以事务写入 ProjectProductionProfile，不允许项目已创建但 Profile 丢失。
+- 测试四种类型创建、Profile 回读、非法/缺失状态。
 
-要求：
+### 2.2 受控转换
 
-- 稳定 Export 归属 Project，保存 current_version_id、revision、status。
-- ExportVersion 不可变，保存 manifest schema/app/schema version、export digest、basis digest、ZIP media ID、创建人和时间。
-- ExportItem 保存相对路径、source type/id/version、media ID、SHA-256、MIME、size、ordinal。
-- 所有来源必须同项目、真实存在并符合目标类型；跨项目或缺失来源拒绝。
-- 导出只包含当前已选版本快照，不复制可变 current 指针作为唯一依据。
-- 不在 JSON manifest 中藏关键关系；数据库表是事实源。
-- 同一项目重复导出可由幂等键复用或明确创建新版本，规则一致并测试。
+- 新增项目制作类型转换预览 API/UI，比较旧/新类型的资产、场景、镜头、Prompt、Artifact 和任务数量。
+- 明确转换影响：保留历史、保留稳定 ID、不把旧专业资料自动伪装成新类型。
+- 转换必须：预览、显式确认、revision/expected current、写入审计事件。
+- 有正式资产或锁定内容时不得仅改 type 字段完成转换。
+- ANIME_3D 只能转为/保持“不可生产”的预研状态，除非以后另行授权。
+- 项目成员/权限不足时转换拒绝。
 
-## 3. ZIP 与 Manifest
+## 3. 子批 B：剧本解析与 Agent 创作写入
 
-- 使用 Python 标准库生成真实 ZIP，通过现有 MediaStoragePort 持久化，不保存临时本地绝对路径。
-- Manifest 使用规范 JSON，包含 schema version、项目/Export/Version、生成时间、文件相对路径、SHA-256、MIME、size 和 basis。
-- ZIP 中不得包含 `.env`、密钥、内部绝对路径、数据库连接串或临时文件。
-- 生成后重新读取 ZIP，逐项校验 CRC/hash、条目数、重复路径和路径穿越。
-- 提供 manifest 下载和 ZIP content 读取。
-- 删除被 Export 引用的媒体必须 `409 MEDIA_IN_USE`。
-- 导出为确定性可验证文件；不得用预置 ZIP、固定摘要或 Mock 冒充。
+### 3.1 自动剧本解析
 
-## 4. API 与前端
+- 以现有 Script / ScriptRevision / Episode 为来源，生成可校正的 `parse_draft`：
+  - ScriptScene
+  - Block/Line
+  - 人物候选与真实 Asset 匹配
+  - 场景、道具、服装、事件候选
+  - Shot 候选
+  - Source Anchor / ScriptLine 追溯
+- 模型生成的结构必须先成为草稿，用户确认后才能创建 StructuredScriptVersion。
+- 禁止模型伪造不存在的 Asset ID；未匹配候选保留 name_hint 和 unresolved 状态。
+- 解析结果必须验证 Episode/Project/ScriptRevision 一致，Anchor 可追溯。
+- 前端提供解析预览、校正、确认写入、错误/空/加载状态。
 
-项目级 API：
+### 3.2 Agent 创作工具
 
-- Export 列表/创建/读取。
-- Version 历史/current activation。
-- Manifest JSON 下载。
-- Package ZIP 下载。
-- 完整性验证结果。
+新增真实 Tool：
 
-项目级前端页面或现有工作台入口：
+- `story_bible.create_version`
+- `character_bible.create_version`
+- `character_relationship.create_version`
+- `episode_outline.create_version`
+- `structured_script.create_from_parse_draft`
+- `script.parse_draft.create`
+- `professional_assets.*` 的最小受控写入能力（真人/2D/动态漫）
 
-- 创建导出、选择真实范围/版本、显示 manifest 项和大小。
-- 显示 project scope、version、digest、文件数、验证状态。
-- 下载 manifest/ZIP，错误/空/加载状态完整。
-- 不展示媒体生成、GPU 或计费假能力。
+所有写 Tool 必须：
 
-## 5. 硬化要求
+- Tool Registry、严格 Schema、Policy、审批、幂等。
+- 使用既有 Application Use Case，不直接写 SQL。
+- 只接受真实 Project Scope 内对象。
+- 与 Agent Run/Invocation 建立业务链接。
+- 无法生成/校验时明确失败，不返回聊天假完成。
 
-- 全项目/Export 作用域与 RLS 边界说明。
-- 路径穿越、ZIP bomb 风险、重复路径、超大文件/总大小限制。
-- Manifest schema 与 JSON 解析上限。
-- 防止将内部对象 key、密码、Token、真实 Provider 密钥写入 ZIP/日志/报告。
-- API 下载头正确、Content-Type/SHA 头一致。
-- 项目软删除后 Export 入口 404。
-- 性能门禁：真实 1,000 项导出或等价上限，记录耗时、内存/大小、ZIP 项数和 hash 校验。
-- 并发导出/版本激活一致且幂等。
+## 4. 子批 C：连续性检查
 
-## 6. 最终测试
+新增 `continuity.scan` / `continuity.create_issue` 受控能力：
 
-- 后端全仓 Ruff/format 与真实 PostgreSQL/Valkey 全量 pytest。
+- 读取当前 Episode/Scene/Shot/CharacterState/Outfit/Prop/Prompt 和来源剧本。
+- 用真实模型发现：
+  - 服装、伤势、道具归属冲突。
+  - 死亡/离场后再次出场。
+  - 知情状态冲突。
+  - 时间、地点、空间关系和镜头方向冲突。
+  - 角色外观和 AssetVersion 引用冲突。
+- 每个问题必须包含 evidence refs、定位对象、严重度和修改建议。
+- AI 输出先作为草稿，用户确认后创建 ContinuityIssue；已有 Issue 版本与事件保留。
+- 识别结果必须经过服务端校验，不能只保存模型自由文本。
+- 无模型或模型失败时明确返回，不生成假问题。
+- 前端提供一次项目/分集扫描、问题复核和确认入口。
+
+## 5. 子批 D：Prompt Adapter、动态漫与分镜编辑增强
+
+### 5.1 Prompt Adapter
+
+- 定义统一 PromptAdapter 接口：
+  - adapter_key、adapter_version。
+  - 真人/2D/动态漫结构映射。
+  - capability snapshot。
+  - 目标生成任务关联。
+  - 图像/视频/动画未来用途枚举。
+- 本阶段不调用模型 Provider，只提供注册、解析、能力校验和结构输出。
+- PromptVersion 增加 adapter key/version、target generation purpose 和可选 generation task ref。
+- 未注册 Adapter、类型不匹配和 3D 不可用明确拒绝。
+
+### 5.2 动态漫
+
+把动态漫从 Panel/Sequence 最小结构补强为真实制作规划：
+
+- 对白框/气泡文字。
+- 画面裁切。
+- 局部动态、表情变化、局部动作。
+- 平移、推拉、镜头运动。
+- 角色/背景/前景/特效层引用。
+- 阅读顺序、单格时长和转场。
+- 所有子项使用独立表或可查询结构，不能塞入大 JSON。
+
+### 5.3 分镜与剧本编辑增强
+
+- Shot 支持复制、拆分、合并；保留来源 ScriptLine 和版本历史。
+- 至少两种分镜视图：故事板 + 表格。
+- Script/StructuredScript 版本差异接口和 UI。
+- 指定 Scene/角色/对白的局部重写可以生成新版本草稿，不能覆盖锁定版本。
+- 变更后展示受影响 Shot、Prompt、Artifact 的提示。
+
+## 6. 访问隔离最小闭环
+
+当前无正式登录。本补充至少要建立可验证的权限领域，而不是宣称已有完整 RBAC：
+
+- OrganizationMembership、ProjectMembership、角色 OWNER/EDITOR/REVIEWER/VIEWER。
+- 服务端 Authorization Port，测试中可注入可信 actor；生产默认拒绝匿名外部访问。
+- Project/Asset/Export/Task/Agent API 统一检查 Project Membership。
+- 不依赖前端传 organization_id 来决定租户。
+- 为 PostgreSQL RLS 预留 session context 和迁移说明；若本批不启用 RLS，必须提供数据库复合约束、所有入口校验和跨租户负向测试。
+- 完整登录、SSO、邀请邮件和计费仍不开发。
+
+## 7. 必须验证
+
+- 后端全仓 Ruff/format，真实 PostgreSQL/Valkey 全量 pytest。
 - 前端 lint/typecheck/test/build。
-- 全部迁移 `upgrade -> downgrade -> upgrade`，开发库升级前备份并比较数据。
-- OpenAPI、Compose 六服务健康、Agent Worker、production-worker、SSE。
-- 真实 Chrome 三档 1440x900、768x1024、390x844，创建导出、下载 manifest/ZIP、验证内容与刷新。
-- 浏览器结束关闭 Chrome/Playwright、临时 Vite/后端，确认 `5174/8001` 无监听。
-- `git diff --check`、高置信度敏感信息扫描、Markdown/JSON 验证。
+- 所有新迁移可回滚，开发库备份，既有数据 mismatch 0。
+- 真实 DeepSeek：
+  - 文本剧本解析成功并确认写入 StructuredScript。
+  - Agent 创建 StoryBible/CharacterBible/Outline/StructuredScript。
+  - 连续性扫描返回真实问题并确认写入。
+- 真人、2D、动态漫最小链路回归；3D 正确拒绝生产写入。
+- Script 差异、Shot 复制/拆分/合并、Prompt Adapter、动态漫结构验证。
+- Compose 六服务健康；OpenAPI/JSON/Markdown 校验。
+- 浏览器三档测试和资源关闭；`5174/8001` 无监听。
 
-## 7. 封板交付
+## 8. 文档
 
-新增：
+新增补充分批执行报告和 `docs/verification/phase5-completeness/`，更新 README、开发进度、工作日志、第五阶段追踪、数据库、API、ADR、最终能力限制和组件清单。
 
-- `docs/第五阶段第九批导出硬化与封板执行报告.md`
-- `docs/第五阶段生产引擎最终验收报告.md`
-- `docs/verification/phase5-batch9/`
-
-更新 README、开发进度、工作日志、第五阶段追踪、数据库、API、ADR、开源组件清单和最终能力/限制说明。
-
-报告必须包含真实功能、文件、迁移、API、测试、性能、安全、浏览器、已知问题、未完成项和阶段完成结论。
-
-## 8. Git 边界
-
-执行台本批只完成实现和验证，不 commit/push/PR/合并。完成后停止，等待总控独立最终复核。
-
-总控复核通过后，才允许在唯一阶段分支创建 Conventional Commit、推送一次、创建唯一第五阶段 PR，CI 全绿后普通 merge 到 `main`；禁止 force-push、squash 和删除历史分支。
+完成后停止，等待总控复核。不得自行 commit、push、PR 或合并。

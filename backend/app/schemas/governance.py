@@ -88,6 +88,10 @@ class PromptConstraintInput(GovernanceModel):
 class PromptVersionCreate(CurrentVersionMutation):
     instruction: str = Field(min_length=1, max_length=50_000)
     negative_prompt: str = Field(default="", max_length=20_000)
+    adapter_key: str = Field(default="", max_length=80)
+    adapter_version: int = Field(default=0, ge=0)
+    generation_purpose: str = Field(default="", max_length=40)
+    generation_task_ref: UUID | None = None
     schema_version: int = Field(default=1, ge=1, le=100)
     references: list[PromptReferenceInput] = Field(default_factory=list, max_length=100)
     constraints: list[PromptConstraintInput] = Field(default_factory=list, max_length=100)
@@ -115,6 +119,10 @@ class PromptVersionRead(GovernanceModel):
     version_no: int
     instruction: str
     negative_prompt: str
+    adapter_key: str
+    adapter_version: int
+    generation_purpose: str
+    generation_task_ref: UUID | None
     schema_version: int
     content_digest: str
     basis_digest: str

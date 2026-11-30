@@ -1,0 +1,11 @@
+{
+  "markdownFiles": 11,
+  "jsonFiles": 15,
+  "checkedRelativeLinks": 60,
+  "openapiPaths": 242,
+  "openapiOperations": 359,
+  "sensitivePatternHits": 0,
+  "gitDiffCheck": "passed",
+  "errors": [],
+  "passed": true
+}

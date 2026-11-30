@@ -12,6 +12,7 @@ import type { Episode, MediaAsset, StudioAsset } from "../features/studio/types"
 import { storyApi } from "../features/story/api";
 import type { ScriptLine, ScriptScene, StructuredScriptVersion } from "../features/story/types";
 import { API_BASE_URL } from "../shared/api/client";
+import { professionalApi } from "../features/professional/api";
 import { storyboardApi } from "../features/storyboard/api";
 import type { StableItem, WorkspaceItemKind } from "../features/storyboard/types";
 import type { ProductionProfile } from "../features/professional/types";
@@ -37,6 +38,7 @@ const collections = reactive<Record<WorkspaceItemKind, StableItem[]>>({
   sequence: [],
 });
 const versions = reactive<Record<string, Record<string, unknown>[]>>({});
+const viewMode = ref<"storyboard" | "table">("storyboard");
 
 const kinds = computed<WorkspaceItemKind[]>(() => {
   if (profile.value?.production_type === "MOTION_COMIC") {
@@ -103,6 +105,39 @@ const versionForm = reactive<Record<string, string | number | null>>({});
 
 const deleteOpen = ref(false);
 const deleteTarget = ref<{ kind: WorkspaceItemKind; stable: StableItem } | null>(null);
+const splitOpen = ref(false);
+const splitTarget = ref<StableItem | null>(null);
+const splitAtMs = ref(500);
+const mergeOpen = ref(false);
+const mergeTarget = ref<StableItem | null>(null);
+const mergeOtherId = ref("");
+const motionEditorOpen = ref(false);
+const motionEditTarget = ref<StableItem | null>(null);
+const motionEditForm = reactive<Record<string, string | number | null>>({});
+
+function currentVersion(stable: StableItem): Record<string, unknown> | null {
+  return (
+    versions[stable.id]?.find((row) => row.id === stable.current_version_id) ??
+    versions[stable.id]?.[0] ??
+    null
+  );
+}
+
+function shotDuration(stable: StableItem): number {
+  const duration = Number(currentVersion(stable)?.duration_ms ?? 0);
+  return Number.isFinite(duration) && duration > 0 ? duration : 1000;
+}
+
+function versionItems(stable: StableItem, key: string): Array<Record<string, unknown>> {
+  const value = currentVersion(stable)?.[key];
+  return Array.isArray(value) ? (value as Array<Record<string, unknown>>) : [];
+}
+
+function mergeCandidates(stable: StableItem): StableItem[] {
+  return collections.shot.filter(
+    (item) => item.id !== stable.id && item.scene_id === stable.scene_id,
+  );
+}
 
 function defaultSceneAssetRef(): Array<Record<string, unknown>> {
   const asset = sceneAssets.value[0];
@@ -504,6 +539,140 @@ async function activate(kind: WorkspaceItemKind, stable: StableItem, versionId: 
   }
 }
 
+async function copyShot(stable: StableItem) {
+  saving.value = true;
+  error.value = "";
+  try {
+    await storyboardApi.copyShot(projectId.value, stable.id);
+    await loadWorkspace();
+  } catch (cause) {
+    error.value = errorMessage(cause);
+  } finally {
+    saving.value = false;
+  }
+}
+
+function openSplit(stable: StableItem) {
+  splitTarget.value = stable;
+  splitAtMs.value = Math.max(100, Math.floor(shotDuration(stable) / 2));
+  splitOpen.value = true;
+}
+
+async function confirmSplit() {
+  const stable = splitTarget.value;
+  if (!stable) return;
+  saving.value = true;
+  error.value = "";
+  try {
+    await storyboardApi.splitShot(
+      projectId.value,
+      stable.id,
+      splitAtMs.value,
+      stable.revision,
+      stable.current_version_id,
+    );
+    splitOpen.value = false;
+    await loadWorkspace();
+  } catch (cause) {
+    error.value = errorMessage(cause);
+  } finally {
+    saving.value = false;
+  }
+}
+
+function openMerge(stable: StableItem) {
+  mergeTarget.value = stable;
+  mergeOtherId.value = mergeCandidates(stable)[0]?.id ?? "";
+  mergeOpen.value = true;
+}
+
+async function confirmMerge() {
+  const stable = mergeTarget.value;
+  if (!stable || !mergeOtherId.value) return;
+  saving.value = true;
+  error.value = "";
+  try {
+    await storyboardApi.mergeShots(
+      projectId.value,
+      stable.id,
+      mergeOtherId.value,
+      stable.revision,
+      stable.current_version_id,
+    );
+    mergeOpen.value = false;
+    await loadWorkspace();
+  } catch (cause) {
+    error.value = errorMessage(cause);
+  } finally {
+    saving.value = false;
+  }
+}
+
+function openMotionEditor(panel: StableItem) {
+  const existing = currentVersion(panel) ?? {};
+  motionEditTarget.value = panel;
+  for (const key of Object.keys(motionEditForm)) delete motionEditForm[key];
+  motionEditForm.composition = String(existing.composition ?? "");
+  motionEditForm.reading_rhythm = String(existing.reading_rhythm ?? "");
+  motionEditForm.enter_direction = String(existing.enter_direction ?? "");
+  motionEditForm.exit_direction = String(existing.exit_direction ?? "");
+  motionEditForm.sound_hint = String(existing.sound_hint ?? "");
+  motionEditForm.crop_x = Number(existing.crop_x ?? 0);
+  motionEditForm.crop_y = Number(existing.crop_y ?? 0);
+  motionEditForm.crop_width = Number(existing.crop_width ?? 800);
+  motionEditForm.crop_height = Number(existing.crop_height ?? 1200);
+  motionEditForm.transition = String(existing.transition ?? "");
+  motionEditForm.dialogues_json = versionJson(existing.dialogues ?? []);
+  motionEditForm.layers_json = versionJson(existing.layers ?? []);
+  motionEditForm.motions_json = versionJson(existing.motions ?? []);
+  motionEditorOpen.value = true;
+}
+
+async function saveMotionPanelVersion() {
+  const panel = motionEditTarget.value;
+  if (!panel) return;
+  saving.value = true;
+  error.value = "";
+  try {
+    const readArray = (field: string) => {
+      const raw = motionEditForm[field];
+      const parsed = JSON.parse(String(raw ?? "[]")) as unknown;
+      if (!Array.isArray(parsed)) throw new Error(`${field} 必须是 JSON 数组`);
+      return parsed;
+    };
+    const created = await professionalApi.createVersion(projectId.value, "motion-panel", panel.id, {
+      composition: String(motionEditForm.composition ?? ""),
+      reading_rhythm: String(motionEditForm.reading_rhythm ?? ""),
+      enter_direction: String(motionEditForm.enter_direction ?? ""),
+      exit_direction: String(motionEditForm.exit_direction ?? ""),
+      sound_hint: String(motionEditForm.sound_hint ?? ""),
+      crop_x: Number(motionEditForm.crop_x ?? 0),
+      crop_y: Number(motionEditForm.crop_y ?? 0),
+      crop_width: Number(motionEditForm.crop_width ?? 0) || null,
+      crop_height: Number(motionEditForm.crop_height ?? 0) || null,
+      transition: String(motionEditForm.transition ?? ""),
+      dialogues: readArray("dialogues_json"),
+      layers: readArray("layers_json"),
+      motions: readArray("motions_json"),
+      make_current: true,
+      base_revision: panel.revision,
+      expected_current_version_id: panel.current_version_id,
+    });
+    motionPanelVersions.value[panel.id] = [
+      created,
+      ...(motionPanelVersions.value[panel.id] ?? []).filter((row) => row.id !== created.id),
+    ];
+    versions[panel.id] = motionPanelVersions.value[panel.id]!;
+    panel.current_version_id = String(created.id);
+    panel.revision += 1;
+    motionEditorOpen.value = false;
+  } catch (cause) {
+    error.value = errorMessage(cause);
+  } finally {
+    saving.value = false;
+  }
+}
+
 async function move(kind: WorkspaceItemKind, index: number, delta: number) {
   if (kind === "storyboard" || kind === "sequence") return;
   const list = [...collections[kind]];
@@ -644,7 +813,94 @@ onMounted(load);
         <span>{{
           currentStructured ? `结构化剧本 v${currentStructured.version_no}` : "尚未创建结构化剧本"
         }}</span>
+        <div class="view-switch" role="group" aria-label="分镜视图切换">
+          <button
+            type="button"
+            :class="{ active: viewMode === 'storyboard' }"
+            @click="viewMode = 'storyboard'"
+          >
+            故事板
+          </button>
+          <button
+            type="button"
+            :class="{ active: viewMode === 'table' }"
+            @click="viewMode = 'table'"
+          >
+            表格
+          </button>
+        </div>
       </div>
+
+      <section
+        v-if="profile?.production_type === 'MOTION_COMIC'"
+        class="storyboard-section motion-editor"
+      >
+        <div class="storyboard-section__heading">
+          <div>
+            <p class="eyebrow">MOTION COMIC PANELS</p>
+            <h2>动态漫面板结构</h2>
+            <p>对白气泡、裁切、分层、局部动作、运镜和转场使用独立可查询字段。</p>
+          </div>
+        </div>
+        <StatePanel
+          v-if="!motionPanels.length"
+          title="暂无动态漫面板"
+          message="先在动态漫专业资料中创建 Panel。"
+        />
+        <div v-else class="storyboard-cards">
+          <article v-for="panel in motionPanels" :key="panel.id" class="storyboard-card">
+            <header>
+              <div>
+                <p class="eyebrow">R{{ panel.revision }} · {{ panel.status }}</p>
+                <h3>{{ panel.name }}</h3>
+              </div>
+              <span class="status-pill" data-status="active">
+                v{{ currentVersion(panel)?.version_no ?? "—" }}
+              </span>
+            </header>
+            <template v-if="currentVersion(panel)">
+              <p>{{ String(currentVersion(panel)?.composition ?? "未填写构图") }}</p>
+              <p class="storyboard-digest">
+                裁切 {{ currentVersion(panel)?.crop_x }},{{ currentVersion(panel)?.crop_y }} ·
+                {{ currentVersion(panel)?.crop_width }}×{{ currentVersion(panel)?.crop_height }} ·
+                转场 {{ currentVersion(panel)?.transition || "未设置" }}
+              </p>
+              <div class="motion-structure">
+                <span>对白 {{ versionItems(panel, "dialogues").length }}</span>
+                <span>图层 {{ versionItems(panel, "layers").length }}</span>
+                <span>动作 {{ versionItems(panel, "motions").length }}</span>
+              </div>
+              <div
+                v-for="dialogue in versionItems(panel, 'dialogues')"
+                :key="`d-${String(dialogue.ordinal)}`"
+                class="motion-detail"
+              >
+                气泡 · {{ dialogue.bubble_type }} · {{ dialogue.text }}
+              </div>
+              <div
+                v-for="layer in versionItems(panel, 'layers')"
+                :key="`l-${String(layer.ordinal)}`"
+                class="motion-detail"
+              >
+                图层 · {{ layer.layer_type }} · {{ layer.note }}
+              </div>
+              <div
+                v-for="motion in versionItems(panel, 'motions')"
+                :key="`m-${String(motion.ordinal)}`"
+                class="motion-detail"
+              >
+                动作 · {{ motion.motion_type }} · {{ motion.start_ms }}–{{ motion.end_ms }}ms ·
+                {{ motion.note }}
+              </div>
+            </template>
+            <footer>
+              <button class="button-secondary" type="button" @click="openMotionEditor(panel)">
+                编辑面板版本
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
 
       <section v-for="kind in kinds" :key="kind" class="storyboard-section">
         <div class="storyboard-section__heading">
@@ -663,76 +919,156 @@ onMounted(load);
           title="暂无记录"
           :message="`创建${labels[kind]}并保存不可变版本。`"
         />
-        <div v-else class="storyboard-cards">
-          <article
-            v-for="(stable, index) in collections[kind]"
-            :key="stable.id"
-            class="storyboard-card"
-          >
-            <header>
-              <div>
-                <p class="eyebrow">R{{ stable.revision }} · {{ stable.status }}</p>
-                <h3>{{ stable.name }}</h3>
-              </div>
-              <span v-if="stable.current_version_id" class="status-pill" data-status="active">
-                v{{
+        <template v-else-if="viewMode === 'storyboard'">
+          <div class="storyboard-cards">
+            <article
+              v-for="(stable, index) in collections[kind]"
+              :key="stable.id"
+              class="storyboard-card"
+            >
+              <header>
+                <div>
+                  <p class="eyebrow">R{{ stable.revision }} · {{ stable.status }}</p>
+                  <h3>{{ stable.name }}</h3>
+                </div>
+                <span v-if="stable.current_version_id" class="status-pill" data-status="active">
+                  v{{
+                    versions[stable.id]?.find((row) => row.id === stable.current_version_id)
+                      ?.version_no
+                  }}
+                </span>
+              </header>
+              <p class="storyboard-digest">
+                {{
                   versions[stable.id]?.find((row) => row.id === stable.current_version_id)
-                    ?.version_no
+                    ?.content_digest ?? "尚无当前版本"
                 }}
-              </span>
-            </header>
-            <p class="storyboard-digest">
-              {{
-                versions[stable.id]?.find((row) => row.id === stable.current_version_id)
-                  ?.content_digest ?? "尚无当前版本"
-              }}
-            </p>
-            <div class="storyboard-version-list">
-              <div v-for="version in versions[stable.id] ?? []" :key="String(version.id)">
-                <span>v{{ version.version_no }}</span>
-                <small>{{ String(version.title ?? "") }}</small>
-                <button
-                  v-if="stable.current_version_id !== String(version.id)"
-                  class="text-button"
-                  type="button"
-                  @click="activate(kind, stable, String(version.id))"
-                >
-                  激活
-                </button>
-                <span v-else class="status-pill" data-status="active">当前</span>
+              </p>
+              <div class="storyboard-version-list">
+                <div v-for="version in versions[stable.id] ?? []" :key="String(version.id)">
+                  <span>v{{ version.version_no }}</span>
+                  <small>{{ String(version.title ?? "") }}</small>
+                  <button
+                    v-if="stable.current_version_id !== String(version.id)"
+                    class="text-button"
+                    type="button"
+                    @click="activate(kind, stable, String(version.id))"
+                  >
+                    激活
+                  </button>
+                  <span v-else class="status-pill" data-status="active">当前</span>
+                </div>
               </div>
-            </div>
-            <footer>
-              <button class="button-secondary" type="button" @click="openVersion(stable, kind)">
-                保存新版本
-              </button>
-              <div v-if="kind === 'scene' || kind === 'event' || kind === 'shot'">
-                <button
-                  class="text-button"
-                  type="button"
-                  :disabled="index === 0"
-                  @click="move(kind, index, -1)"
-                >
-                  ↑
+              <footer>
+                <button class="button-secondary" type="button" @click="openVersion(stable, kind)">
+                  保存新版本
                 </button>
+                <div v-if="kind === 'shot'" class="shot-actions">
+                  <button class="text-button" type="button" @click="copyShot(stable)">复制</button>
+                  <button class="text-button" type="button" @click="openSplit(stable)">拆分</button>
+                  <button
+                    class="text-button"
+                    type="button"
+                    :disabled="!mergeCandidates(stable).length"
+                    @click="openMerge(stable)"
+                  >
+                    合并
+                  </button>
+                </div>
+                <div v-if="kind === 'scene' || kind === 'event' || kind === 'shot'">
+                  <button
+                    class="text-button"
+                    type="button"
+                    :disabled="index === 0"
+                    @click="move(kind, index, -1)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    class="text-button"
+                    type="button"
+                    :disabled="index === collections[kind].length - 1"
+                    @click="move(kind, index, 1)"
+                  >
+                    ↓
+                  </button>
+                </div>
                 <button
-                  class="text-button"
+                  class="button-danger-ghost"
                   type="button"
-                  :disabled="index === collections[kind].length - 1"
-                  @click="move(kind, index, 1)"
+                  @click="requestDelete(kind, stable)"
                 >
-                  ↓
+                  归档
                 </button>
-              </div>
-              <button
-                class="button-danger-ghost"
-                type="button"
-                @click="requestDelete(kind, stable)"
-              >
-                归档
-              </button>
-            </footer>
-          </article>
+              </footer>
+            </article>
+          </div>
+        </template>
+        <div v-else class="storyboard-table-wrap">
+          <table class="storyboard-table">
+            <thead>
+              <tr>
+                <th>顺序</th>
+                <th>名称</th>
+                <th>状态</th>
+                <th>当前版本</th>
+                <th>内容摘要</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(stable, index) in collections[kind]" :key="stable.id">
+                <td>{{ stable.item_order ?? "—" }}</td>
+                <td>{{ stable.name }}</td>
+                <td>{{ stable.status }}</td>
+                <td>{{ currentVersion(stable)?.version_no ?? "—" }}</td>
+                <td class="digest-cell">
+                  {{ currentVersion(stable)?.content_digest ?? "尚无当前版本" }}
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button class="text-button" type="button" @click="openVersion(stable, kind)">
+                      新版本
+                    </button>
+                    <template v-if="kind === 'shot'">
+                      <button class="text-button" type="button" @click="copyShot(stable)">
+                        复制
+                      </button>
+                      <button class="text-button" type="button" @click="openSplit(stable)">
+                        拆分
+                      </button>
+                      <button
+                        class="text-button"
+                        type="button"
+                        :disabled="!mergeCandidates(stable).length"
+                        @click="openMerge(stable)"
+                      >
+                        合并
+                      </button>
+                    </template>
+                    <button
+                      v-if="kind === 'scene' || kind === 'event' || kind === 'shot'"
+                      class="text-button"
+                      type="button"
+                      :disabled="index === 0"
+                      @click="move(kind, index, -1)"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      v-if="kind === 'scene' || kind === 'event' || kind === 'shot'"
+                      class="text-button"
+                      type="button"
+                      :disabled="index === collections[kind].length - 1"
+                      @click="move(kind, index, 1)"
+                    >
+                      ↓
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </section>
     </template>
@@ -941,6 +1277,115 @@ onMounted(load);
       </form>
     </AppDialog>
 
+    <AppDialog
+      :open="splitOpen"
+      :title="`拆分 ${splitTarget?.name ?? 'Shot'}`"
+      description="创建新的稳定 Shot 和不可变版本，来源 ScriptLine 与资产引用会保留。"
+      @close="splitOpen = false"
+    >
+      <form class="studio-form" @submit.prevent="confirmSplit">
+        <label class="field field--full">
+          <span>拆分时间点（毫秒）*</span>
+          <input v-model.number="splitAtMs" type="number" min="100" required />
+        </label>
+        <p class="field--full">
+          原镜头 {{ splitTarget ? shotDuration(splitTarget) : 0 }}ms，后半段时长为
+          {{ Math.max(100, (splitTarget ? shotDuration(splitTarget) : 0) - splitAtMs) }}ms。
+        </p>
+        <div class="form-actions field--full">
+          <button class="button-secondary" type="button" @click="splitOpen = false">取消</button>
+          <button class="button-primary" type="submit" :disabled="saving">确认拆分</button>
+        </div>
+      </form>
+    </AppDialog>
+
+    <AppDialog
+      :open="mergeOpen"
+      :title="`合并 ${mergeTarget?.name ?? 'Shot'}`"
+      description="只能合并同场景镜头；新镜头继承来源引用并保留原镜头历史。"
+      @close="mergeOpen = false"
+    >
+      <form class="studio-form" @submit.prevent="confirmMerge">
+        <label class="field field--full">
+          <span>合并对象 *</span>
+          <select v-model="mergeOtherId" required>
+            <option value="">请选择同场景 Shot</option>
+            <option
+              v-for="candidate in mergeTarget ? mergeCandidates(mergeTarget) : []"
+              :key="candidate.id"
+              :value="candidate.id"
+            >
+              {{ candidate.name }}
+            </option>
+          </select>
+        </label>
+        <div class="form-actions field--full">
+          <button class="button-secondary" type="button" @click="mergeOpen = false">取消</button>
+          <button class="button-primary" type="submit" :disabled="saving || !mergeOtherId">
+            确认合并
+          </button>
+        </div>
+      </form>
+    </AppDialog>
+
+    <AppDialog
+      :open="motionEditorOpen"
+      :title="`编辑 ${motionEditTarget?.name ?? '动态漫面板'}`"
+      :wide="true"
+      description="保存新的不可变 PanelVersion；对白、图层和动作分别持久化到独立表。"
+      @close="motionEditorOpen = false"
+    >
+      <form class="studio-form" @submit.prevent="saveMotionPanelVersion">
+        <label class="field field--full"
+          ><span>画面构图</span><textarea v-model="motionEditForm.composition" rows="2" />
+        </label>
+        <label class="field"
+          ><span>阅读节奏</span><input v-model="motionEditForm.reading_rhythm"
+        /></label>
+        <label class="field"><span>转场</span><input v-model="motionEditForm.transition" /></label>
+        <label class="field"
+          ><span>入画方向</span><input v-model="motionEditForm.enter_direction"
+        /></label>
+        <label class="field"
+          ><span>离场方向</span><input v-model="motionEditForm.exit_direction"
+        /></label>
+        <label class="field field--full"
+          ><span>声音提示</span><input v-model="motionEditForm.sound_hint"
+        /></label>
+        <label class="field"
+          ><span>裁切 X</span><input v-model.number="motionEditForm.crop_x" type="number" min="0"
+        /></label>
+        <label class="field"
+          ><span>裁切 Y</span><input v-model.number="motionEditForm.crop_y" type="number" min="0"
+        /></label>
+        <label class="field"
+          ><span>裁切宽</span
+          ><input v-model.number="motionEditForm.crop_width" type="number" min="1"
+        /></label>
+        <label class="field"
+          ><span>裁切高</span
+          ><input v-model.number="motionEditForm.crop_height" type="number" min="1"
+        /></label>
+        <label class="field field--full"
+          ><span>对白气泡 JSON</span><textarea v-model="motionEditForm.dialogues_json" rows="4" />
+        </label>
+        <label class="field field--full"
+          ><span>角色/背景/前景/特效层 JSON</span
+          ><textarea v-model="motionEditForm.layers_json" rows="4" />
+        </label>
+        <label class="field field--full"
+          ><span>局部动作、表情、平移、推拉 JSON</span
+          ><textarea v-model="motionEditForm.motions_json" rows="5" />
+        </label>
+        <div class="form-actions field--full">
+          <button class="button-secondary" type="button" @click="motionEditorOpen = false">
+            取消
+          </button>
+          <button class="button-primary" type="submit" :disabled="saving">保存并激活</button>
+        </div>
+      </form>
+    </AppDialog>
+
     <AppDialog :open="deleteOpen" title="归档编排资料？" @close="deleteOpen = false">
       <div class="danger-confirm">
         <p>
@@ -961,6 +1406,7 @@ onMounted(load);
 <style scoped>
 .storyboard-page {
   display: grid;
+  min-width: 0;
   gap: 24px;
 }
 
@@ -979,7 +1425,33 @@ onMounted(load);
   padding: 16px 20px;
 }
 
+.view-switch {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+  padding: 3px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+}
+
+.view-switch button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.view-switch button.active {
+  color: var(--color-text-primary);
+  background: var(--color-action-soft-strong);
+}
+
 .storyboard-section {
+  min-width: 0;
   padding: 22px;
 }
 
@@ -1039,6 +1511,63 @@ onMounted(load);
   gap: 6px;
 }
 
+.shot-actions,
+.table-actions,
+.motion-structure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.motion-structure,
+.motion-detail {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.motion-detail {
+  padding: 6px 8px;
+  border-left: 2px solid var(--color-action-soft-strong);
+  background: var(--color-bg-deep);
+}
+
+.storyboard-table-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.storyboard-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: collapse;
+}
+
+.storyboard-table th,
+.storyboard-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.storyboard-table th {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  background: var(--color-bg-deep);
+}
+
+.digest-cell {
+  max-width: 320px;
+  overflow-wrap: anywhere;
+  font-family: monospace;
+  font-size: 0.72rem;
+}
+
 @media (max-width: 700px) {
   .storyboard-section {
     padding: 16px;
@@ -1047,6 +1576,15 @@ onMounted(load);
   .storyboard-section__heading {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .view-switch {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .view-switch button {
+    flex: 1;
   }
 }
 </style>

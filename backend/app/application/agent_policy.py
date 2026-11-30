@@ -25,7 +25,9 @@ class PolicyGate:
         "path",
         "file_path",
         "api_key",
-        "secret",
+        "secret_key",
+        "access_token",
+        "refresh_token",
         "password",
     }
 

@@ -23,9 +23,11 @@ from app.application.agent_tools import (
     ToolExecutionError,
     ToolRegistry,
 )
+from app.application.authorization import authorize_project_for_user
 from app.application.common import utcnow
 from app.core.config import Settings
 from app.core.database_safety import is_test_database_url
+from app.core.errors import ApiError
 from app.domain.agent_runtime import (
     AgentRuntimePort,
     InvalidStateTransition,
@@ -398,6 +400,15 @@ class AgentRunWorker:
             agent_session = await session.get(AgentSession, run.session_id)
             if agent_session is None:
                 raise ToolExecutionError("AGENT_SESSION_NOT_FOUND", "Agent Session 不存在")
+            try:
+                await authorize_project_for_user(
+                    session,
+                    run.project_id,
+                    agent_session.user_ref,
+                    minimum_role="VIEWER",
+                )
+            except ApiError as exc:
+                raise ToolExecutionError(exc.code, exc.message) from exc
             definition_version = await session.get(
                 AgentDefinitionVersion, run.definition_version_id
             )
@@ -625,6 +636,15 @@ class AgentRunWorker:
             session_root = await session.get(AgentSession, run.session_id)
             if session_root is None:
                 raise ToolExecutionError("AGENT_SESSION_NOT_FOUND", "Agent Session 不存在")
+            try:
+                await authorize_project_for_user(
+                    session,
+                    run.project_id,
+                    session_root.user_ref,
+                    minimum_role="VIEWER",
+                )
+            except ApiError as exc:
+                raise ToolExecutionError(exc.code, exc.message) from exc
             tool_context = ToolContext(
                 session=session,
                 settings=self.settings,
@@ -779,6 +799,15 @@ class AgentRunWorker:
             run_for_context = await tool_session.get(AgentRun, run.id)
             if run_for_context is None:
                 return
+            try:
+                await authorize_project_for_user(
+                    tool_session,
+                    run.project_id,
+                    session_root.user_ref,
+                    minimum_role="VIEWER",
+                )
+            except ApiError as exc:
+                raise ToolExecutionError(exc.code, exc.message) from exc
             tool_context = ToolContext(
                 session=tool_session,
                 settings=self.settings,
