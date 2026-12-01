@@ -2,7 +2,7 @@ name: Engineering foundation CI
 
 on:
   push:
-    branches: ["main", "phase4/**", "phase5/**", "phase6/**", "phase3/**", "design/**"]
+    branches: ["main", "phase3/**", "phase4/**", "phase5/**", "phase6/**", "phase-ui/**", "design/**"]
   pull_request:
 
 permissions:
