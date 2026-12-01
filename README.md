@@ -2,7 +2,7 @@
 
 面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段、深色 UI/UX 基础与第四阶段 Agent 智能系统已合并 `main`。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；PR #5 已通过普通 merge commit 合并，PR CI 与合并后 `main` CI 均全绿。画布仍只是 Workflow 的可视化编辑器。
 
-当前工作分支为 `phase-ui/creator-workspaces`（工作区含第 4B 批未提交改动，公共基线提交 `1e8fd7f212985a418b6fefa2b4963235a569f7d4`）：多入口创作与三工作空间交互改造第 1、2、3、4A 批已通过总控复核；第 4B 批实现、迁移、自动化、Compose、真实 Chrome 与真实 Ark 新生成→下载→采用→重启恢复闭环均已验证，技术验收完成。历史第六阶段发布分支 `phase6/media-generation-foundation-final` 已通过总控审核并推送；Production 在没有可信认证 Adapter 前失败关闭，该能力不是完整登录/RBAC/RLS。
+当前工作分支为 `phase-ui/creator-workspaces`（第 4B 批实现提交 `f76aeb3` 已推送）：多入口创作与三工作空间交互改造第 1、2、3、4A 批已通过总控复核；第 4B 批实现、迁移、自动化、Compose、真实 Chrome 与真实 Ark 新生成→下载→采用→重启恢复闭环均已验证，技术验收完成。历史第六阶段发布分支 `phase6/media-generation-foundation-final` 已通过总控审核并推送；Production 在没有可信认证 Adapter 前失败关闭，该能力不是完整登录/RBAC/RLS。
 
 第六阶段 A 已完成图片媒体任务底座、火山方舟 Ark/Agent Plan 图片 Provider、ProductionTask/Worker 纵切、受控下载、Media/Artifact/Usage 持久化 API 与“AI 生成”前端。Agent Plan 下的 `doubao-seedream-5.0-flash` 已完成真实成功纵切：HTTP 200、3,600 Token、11,692 ms Provider 耗时、真实 1280×720 PNG、Media/Artifact 原子提交、Worker 重启后无重复提交。早期普通 Ark endpoint 三个模型未开通的失败记录保留，系统仍未使用 Mock、DeepSeek 或占位图冒充结果。
 
