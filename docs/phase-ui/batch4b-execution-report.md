@@ -7,7 +7,7 @@
 - 起始基线：`1e8fd7f212985a418b6fefa2b4963235a569f7d4`（含 `b878af4` 第 4A 批业务成果与 `1e8fd7f` 文档一致性修正）
 - 批次范围：完整第 4B 批“对象上下文真实图片生成”（服务端上下文契约 + 候选图片采用/放弃链路 + 标准制作台完整图片生成工作台 + 双向迁移 `20261201_0032` + 前后端测试）
 - 越界核查：未引入第 4C（视频）、TTS、3D、ComfyUI、GPU、AI 导演、无限画布能力；未修改第 4A 批文本生成正式行为，未混入第 4A `PREVIEW_ONLY` 文本接受链路；未 push、未建 PR、未 merge
-- **当前封板状态**：**实现、迁移、自动化、Compose、真实 Chrome 与真实 Provider 新生成闭环均通过，4B 技术验收完成**；实现提交 `f76aeb3` 已推送，最终 CI 待确认
+- **当前封板状态**：**实现、迁移、自动化、Compose、真实 Chrome、真实 Provider 新生成闭环和 GitHub Actions CI 均通过，4B 技术验收完成**
 
 ## 2. 完成的 4B 功能
 
@@ -89,6 +89,6 @@
 ## 7. 已知问题、未完成内容与第 4C 批边界
 
 - **真实闭环结果**：本轮已完成“新发起真实 Ark 图片任务 → 成功后下载 → 采用 → backend/production-worker 重启恢复”；详情见 `docs/verification/phase-ui/batch4b/live-ark-close-verification.json` 与本地真实图片证据 `docs/verification/phase-ui/batch4b/context-image-live-close-1280x720.png`。
-- **Git 状态**：实现提交 `f76aeb3`（`feat(media): complete batch 4b context image generation`）已推送 `origin/phase-ui/creator-workspaces`；未建 PR 或 merge，推送后的 CI 结果待确认。
+- **Git 状态**：实现提交 `f76aeb3`（`feat(media): complete batch 4b context image generation`）与 CI 触发修复提交 `167816d` 已推送 `origin/phase-ui/creator-workspaces`；Actions run `46662190319` 的 Frontend、Backend、Compose configuration 三个 job 均成功。未建 PR 或 merge。
 - **已知注意点**：`media_generation_jobs` 既有数据库约束 `ck_media_generation_jobs_dimensions_count` 限定单次 `IMAGE` 任务 `image_count = 1`，本批保持单张提交以不破坏既有约束；若后续需单次多张候选，可作为后续增量调整。
 - **第 4C 批边界**：视频生成（文生视频、图生视频、首尾帧视频）、TTS、3D 渲染、AI 导演状态机与无限画布提升均不在本批范围，需在第 4B 批本机验收通过并获负责人授权后再启动。

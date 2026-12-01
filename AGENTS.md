@@ -36,9 +36,9 @@
 ## 当前项目状态
 
 - 阶段：多入口创作与三工作空间交互改造，第 1、2、3、4A 批已通过总控复核；第 4B 批实现及真实 Ark 新生成→下载→采用→重启恢复闭环已完成并提交。
-- 当前分支：`phase-ui/creator-workspaces`（第 4B 批实现提交 `f76aeb3` 已推送 `origin/phase-ui/creator-workspaces`，最终 CI 待确认）。
+- 当前分支：`phase-ui/creator-workspaces`（第 4B 批实现与 CI 触发修复提交 `167816d` 已推送；Actions run `46662190319` 全绿）。
 - 数据库基线：Alembic head `20261201_0032`。
-- 下一步：确认第 4B 批推送后的 CI 结果；通过后由项目负责人决定是否启动第 4C。
+- 下一步：第 4B 批已完成；由项目负责人决定是否启动第 4C。
 - 私有仓库：`ai-shortdrama-saas`。
 
 ## 交接包 V1 约束
