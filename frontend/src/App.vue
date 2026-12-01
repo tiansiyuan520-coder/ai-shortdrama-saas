@@ -3,7 +3,6 @@ import { computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { UiButton } from "./design-system";
-import ProjectContextRail from "./features/studio/components/ProjectContextRail.vue";
 import {
   buildProductNavigation,
   isProductNavigationItemActive,
@@ -19,7 +18,7 @@ const router = useRouter();
 const activeRoute = computed(() => String(route.name ?? ""));
 const activeWorkspaceGroup = computed(() => resolveProjectWorkspaceGroup(activeRoute.value));
 const activeLabel = computed(() =>
-  typeof route.meta.title === "string" ? route.meta.title : "项目工作台",
+  typeof route.meta.title === "string" ? route.meta.title : "项目",
 );
 const hasProjectContext = computed(() => Boolean(route.params.projectId));
 const projectId = computed(() => {
@@ -28,13 +27,6 @@ const projectId = computed(() => {
 });
 const productNavigation = computed(() => buildProductNavigation(projectId.value));
 const workspaceStore = useProjectWorkspaceStore();
-const compactContext = computed(
-  () =>
-    activeWorkspaceGroup.value?.key === "director" || activeWorkspaceGroup.value?.key === "canvas",
-);
-const showContextRail = computed(
-  () => hasProjectContext.value && activeRoute.value !== "project-workbench",
-);
 const activeWorkspaceLabel = computed(
   () => activeWorkspaceGroup.value?.label ?? WORKSPACE_MODE_LABELS[workspaceStore.workspaceMode],
 );
@@ -92,13 +84,7 @@ watch(
       </div>
     </header>
 
-    <div
-      class="app-workspace-shell"
-      :class="{
-        'app-workspace-shell--context': showContextRail,
-        'app-workspace-shell--compact-context': showContextRail && compactContext,
-      }"
-    >
+    <div class="app-workspace-shell">
       <aside class="app-rail">
         <nav aria-label="应用导航">
           <button
@@ -128,8 +114,6 @@ watch(
           </button>
         </nav>
       </aside>
-
-      <ProjectContextRail v-if="showContextRail" />
 
       <main class="app-main">
         <RouterView />

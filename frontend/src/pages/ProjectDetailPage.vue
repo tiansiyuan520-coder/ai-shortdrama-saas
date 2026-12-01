@@ -3,9 +3,7 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import AppDialog from "../features/studio/components/AppDialog.vue";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StatePanel from "../features/studio/components/StatePanel.vue";
-import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { agentApi } from "../features/agent/api";
 import { tasksApi } from "../features/tasks/api";
 import { studioApi } from "../features/studio/api";
@@ -31,6 +29,7 @@ import {
   EPISODE_STATUS_LABELS,
   MEDIA_KIND_LABELS,
   PROJECT_STATUS_LABELS,
+  PROJECT_TYPE_LABELS,
   PRODUCTION_TYPE_LABELS,
   SCRIPT_STATUS_LABELS,
   WORKSPACE_MODE_LABELS,
@@ -124,6 +123,59 @@ const assetGroups = computed(() =>
     label: ASSET_TYPE_LABELS[type],
     items: assets.value.filter((item) => item.asset_type === type),
   })),
+);
+const mediaLibraryGroups = computed(() => {
+  const groupedAssets = (type: StudioAsset["asset_type"]) =>
+    assets.value
+      .filter((asset) => asset.asset_type === type)
+      .flatMap((asset) =>
+        asset.reference_media.map((item) => ({
+          id: `${asset.id}-${item.media_id}`,
+          display_name: `${asset.name} · ${item.display_name}`,
+          media_kind: item.media_kind,
+          content_url: item.content_url,
+        })),
+      );
+  const linkedMediaIds = new Set(
+    assets.value.flatMap((asset) => asset.reference_media.map((item) => item.media_id)),
+  );
+  const looseMedia = media.value.filter((item) => !linkedMediaIds.has(item.id));
+  return [
+    { key: "character", label: "角色参考", items: groupedAssets("character") },
+    { key: "scene", label: "场景参考", items: groupedAssets("scene") },
+    { key: "prop", label: "道具参考", items: groupedAssets("prop") },
+    {
+      key: "image",
+      label: "图片素材",
+      items: looseMedia
+        .filter((item) => item.media_kind === "image")
+        .map((item) => ({ ...item, id: item.id })),
+    },
+    {
+      key: "video",
+      label: "视频素材",
+      items: looseMedia
+        .filter((item) => item.media_kind === "video")
+        .map((item) => ({ ...item, id: item.id })),
+    },
+    {
+      key: "audio",
+      label: "声音素材",
+      items: looseMedia
+        .filter((item) => item.media_kind === "audio")
+        .map((item) => ({ ...item, id: item.id })),
+    },
+    {
+      key: "document",
+      label: "文档与其他",
+      items: looseMedia
+        .filter((item) => item.media_kind === "document" || item.media_kind === "other")
+        .map((item) => ({ ...item, id: item.id })),
+    },
+  ];
+});
+const hasGroupedMedia = computed(() =>
+  mediaLibraryGroups.value.some((group) => group.items.length),
 );
 const assetCounts = computed(() => ({
   character: assets.value.filter((item) => item.asset_type === "character").length,
@@ -310,32 +362,58 @@ onMounted(loadProject);
       <button type="button" class="text-button" @click="router.push({ name: 'projects' })">
         ← 所有项目
       </button>
-      <ProjectTabs :project-id="projectId" />
     </div>
-
-    <StudioPageHeader
-      eyebrow="继续创作"
-      :title="project.name"
-      :description="project.description || '从当前作品状态继续进入 AI 导演、标准制作台或无限画布。'"
-    >
-      <template #actions>
-        <button class="button-secondary" type="button" @click="openEdit">编辑项目</button>
-        <button class="button-danger-ghost" type="button" @click="deleteOpen = true">
-          删除项目
-        </button>
-      </template>
-    </StudioPageHeader>
 
     <div v-if="error" class="inline-alert inline-alert--error" role="alert">
       <span>{{ error }}</span>
       <button type="button" @click="error = ''">关闭</button>
     </div>
 
-    <section class="continue-strip" aria-label="继续创作">
-      <div class="continue-strip__copy">
-        <p class="eyebrow">CONTINUE CREATING</p>
-        <h2>{{ currentEpisode ? currentEpisode.title : "从项目资料继续" }}</h2>
-        <p>上次使用 {{ currentWorkspaceLabel }}。当前作品的剧本、资产、分镜和创作位置都已保存。</p>
+    <header class="overview-hero">
+      <div class="overview-hero__cover">
+        <img v-if="cover" :src="cover.content_url" :alt="project.name" />
+        <span v-else aria-hidden="true">{{ project.name.slice(0, 2) }}</span>
+      </div>
+
+      <div class="overview-hero__copy">
+        <div class="overview-hero__kicker">
+          <span class="status-pill" :data-status="project.status">
+            {{ PROJECT_STATUS_LABELS[project.status] }}
+          </span>
+          <span>
+            {{
+              project.production_type === "UNSPECIFIED"
+                ? "作品类型待确认"
+                : PRODUCTION_TYPE_LABELS[project.production_type]
+            }}
+          </span>
+          <span>{{ currentWorkspaceLabel }}</span>
+        </div>
+        <h1>{{ project.name }}</h1>
+        <p class="overview-hero__description">
+          {{ project.description || "这部作品还没有填写简介。" }}
+        </p>
+        <dl class="overview-hero__facts">
+          <div>
+            <dt>题材</dt>
+            <dd>{{ styleSelection?.genre.label || project.genre || "未设置" }}</dd>
+          </div>
+          <div>
+            <dt>视觉风格</dt>
+            <dd>{{ selectedStyle?.name || project.style || "未设置" }}</dd>
+          </div>
+          <div>
+            <dt>计划集数</dt>
+            <dd>{{ project.planned_episode_count }} 集</dd>
+          </div>
+          <div>
+            <dt>单集时长</dt>
+            <dd>{{ formatDuration(project.episode_duration_seconds) }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="overview-hero__actions">
         <RouterLink
           class="button-primary"
           :to="{
@@ -346,136 +424,25 @@ onMounted(loadProject);
         >
           继续 {{ currentWorkspaceLabel }}
         </RouterLink>
-      </div>
-      <div class="continue-strip__workspaces">
-        <RouterLink
-          :to="{
-            name: 'project-director',
-            params: { projectId },
-            query: currentEpisode ? { episodeId: currentEpisode.id } : undefined,
-          }"
-        >
-          <span>AI 导演</span>
-          <strong>由 AI 带路</strong>
-          <small>适合只有灵感或希望逐步确认</small>
-        </RouterLink>
-        <RouterLink
-          :to="{
-            name: 'project-workbench',
-            params: { projectId },
-            query: currentEpisode ? { episodeId: currentEpisode.id } : undefined,
-          }"
-        >
-          <span>标准制作台</span>
-          <strong>连续专业制作</strong>
-          <small>故事、资产、剧本、分镜与交付</small>
-        </RouterLink>
-        <RouterLink :to="{ name: 'project-workflows', params: { projectId } }">
-          <span>无限画布</span>
-          <strong>自由组织关系</strong>
-          <small>使用真实业务引用搭建创作流程</small>
-        </RouterLink>
-      </div>
-      <div class="continue-strip__signals">
-        <div>
-          <span>待确认</span>
-          <strong>{{ pendingApprovalCount + waitingApprovalTaskCount }}</strong>
-        </div>
-        <div>
-          <span>失败任务</span>
-          <strong>{{ failedTaskCount }}</strong>
-        </div>
-        <div>
-          <span>阻塞任务</span>
-          <strong>{{ blockedTaskCount }}</strong>
-        </div>
-      </div>
-    </section>
-
-    <section class="overview-summary" aria-label="项目概况">
-      <div class="overview-summary__identity">
-        <div class="overview-summary__cover">
-          <img v-if="cover" :src="cover.content_url" :alt="project.name" />
-          <span v-else aria-hidden="true">{{ project.name.slice(0, 2) }}</span>
-        </div>
-        <div>
-          <p class="eyebrow">PROJECT / CURRENT STATE</p>
-          <div class="overview-summary__status">
-            <span class="status-pill" :data-status="project.status">
-              {{ PROJECT_STATUS_LABELS[project.status] }}
-            </span>
-            <span>
-              {{
-                project.production_type === "UNSPECIFIED"
-                  ? "作品类型待确认"
-                  : PRODUCTION_TYPE_LABELS[project.production_type]
-              }}
-            </span>
-            <span v-if="project.genre">{{ project.genre }}</span>
-          </div>
-          <p class="overview-summary__copy">
-            {{ project.description || "尚未填写项目简介。" }}
-          </p>
-        </div>
-      </div>
-      <dl class="overview-summary__facts">
-        <div>
-          <dt>预计集数</dt>
-          <dd>{{ project.planned_episode_count }}</dd>
-        </div>
-        <div>
-          <dt>已建分集</dt>
-          <dd>{{ episodes.length }}</dd>
-        </div>
-        <div>
-          <dt>待完成</dt>
-          <dd>{{ unfinishedEpisodeCount }}</dd>
-        </div>
-        <div>
-          <dt>单集时长</dt>
-          <dd>{{ formatDuration(project.episode_duration_seconds) }}</dd>
-        </div>
-      </dl>
-    </section>
-
-    <section class="overview-style-band" aria-label="项目视觉风格">
-      <div class="overview-style-band__visual">
-        <img
-          v-if="selectedStyle"
-          :src="selectedStyle.cover.content_url"
-          :alt="selectedStyle.cover.alt_text"
-        />
-        <div v-else class="overview-style-band__placeholder" aria-hidden="true">风</div>
-      </div>
-      <div class="overview-style-band__copy">
-        <p class="eyebrow">PROJECT LOOK / THEME × VISUAL STYLE</p>
-        <h2>{{ selectedStyle?.name || "视觉风格尚未选择" }}</h2>
-        <div v-if="styleSelection" class="overview-style-band__meta">
-          <span>题材 · {{ styleSelection.genre.label }}</span>
-          <span>{{ PRODUCTION_TYPE_LABELS[styleSelection.production_type] }}</span>
-          <span>风格版本 v{{ selectedStyle?.version_no }}</span>
-        </div>
-        <p v-if="selectedStyle">{{ selectedStyle.one_line_description }}</p>
-        <p v-else>
-          故事题材与视觉风格分开保存。打开风格库查看完整样例后，再确认当前项目的画面方向。
-        </p>
-        <small v-if="selectedStyle" class="overview-style-band__rights">
-          开发期样例，商用前必须替换或完成来源与授权复核
-        </small>
-      </div>
-      <div class="overview-style-band__actions">
+        <button class="button-secondary" type="button" @click="openEdit">项目资料</button>
         <button
           class="button-secondary"
           type="button"
           :disabled="!styleLibraryAvailable"
           @click="openStyleLibrary"
         >
-          {{ selectedStyle ? "查看或更换风格" : "打开风格库" }}
+          {{ selectedStyle ? "更换视觉风格" : "选择视觉风格" }}
         </button>
-        <span v-if="!styleLibraryAvailable">请先确认作品类型</span>
-        <span v-else>不是一级导航，随项目设置保存</span>
+        <button class="button-danger-ghost" type="button" @click="deleteOpen = true">
+          移入回收箱
+        </button>
+        <div class="overview-hero__signals">
+          <span>待确认 {{ pendingApprovalCount + waitingApprovalTaskCount }}</span>
+          <span :class="{ alert: failedTaskCount }">失败 {{ failedTaskCount }}</span>
+          <span :class="{ alert: blockedTaskCount }">阻塞 {{ blockedTaskCount }}</span>
+        </div>
       </div>
-    </section>
+    </header>
 
     <div class="overview-focus-grid">
       <section class="overview-current-episode">
@@ -613,160 +580,221 @@ onMounted(loadProject);
       </RouterLink>
     </div>
 
-    <div class="overview-content-grid">
-      <section class="content-band overview-panel">
-        <div class="content-band__heading">
-          <div>
-            <p class="eyebrow">EPISODE BOARD</p>
-            <h2>分集状态</h2>
-          </div>
-          <RouterLink :to="routeFor('project-episodes')">管理分集 →</RouterLink>
+    <details class="overview-more">
+      <summary>
+        <div>
+          <p class="eyebrow">PROJECT LIBRARY</p>
+          <h2>更多项目资料</h2>
+          <span>分集、剧本、素材、角色、场景、道具与制作任务</span>
         </div>
-        <p v-if="!episodes.length" class="muted-copy">
-          尚无分集。{{
-            scripts.length ? "创建第一集后，这里会显示真实制作状态。" : "请先创建剧本。"
-          }}
-        </p>
-        <div v-else class="project-episode-list">
-          <RouterLink
-            v-for="episode in episodes"
-            :key="episode.id"
-            :to="episodeRoute(episode)"
-            :class="{ active: episode.id === currentEpisode?.id }"
-          >
-            <span class="project-episode-list__number">
-              EP {{ String(episode.episode_no).padStart(2, "0") }}
-            </span>
+        <strong>展开查看</strong>
+      </summary>
+      <div class="overview-more__body">
+        <section class="content-band overview-panel">
+          <div class="content-band__heading">
             <div>
-              <strong>{{ episode.title }}</strong>
-              <small>{{ episode.content ? `${episode.content.length} 字` : "尚无正文" }}</small>
+              <p class="eyebrow">PROJECT PROFILE</p>
+              <h2>作品资料</h2>
             </div>
-            <span class="status-pill" :data-status="episode.status">
-              {{ EPISODE_STATUS_LABELS[episode.status] }}
-            </span>
+            <button class="button-secondary" type="button" @click="openEdit">编辑资料</button>
+          </div>
+          <p class="muted-copy">{{ project.description || "尚未填写作品简介。" }}</p>
+          <dl class="overview-profile-facts">
+            <div>
+              <dt>内容类型</dt>
+              <dd>{{ PROJECT_TYPE_LABELS[project.project_type] }}</dd>
+            </div>
+            <div>
+              <dt>制作类型</dt>
+              <dd>
+                {{
+                  project.production_type === "UNSPECIFIED"
+                    ? "待确认"
+                    : PRODUCTION_TYPE_LABELS[project.production_type]
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>目标受众</dt>
+              <dd>{{ project.target_audience || "未设置" }}</dd>
+            </div>
+            <div>
+              <dt>创建时间</dt>
+              <dd>{{ formatDate(project.created_at) }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <div class="overview-content-grid">
+          <section class="content-band overview-panel">
+            <div class="content-band__heading">
+              <div>
+                <p class="eyebrow">EPISODE BOARD</p>
+                <h2>分集状态</h2>
+              </div>
+              <RouterLink :to="routeFor('project-episodes')">管理分集 →</RouterLink>
+            </div>
+            <p v-if="!episodes.length" class="muted-copy">
+              尚无分集。{{
+                scripts.length ? "创建第一集后，这里会显示真实制作状态。" : "请先创建剧本。"
+              }}
+            </p>
+            <div v-else class="project-episode-list">
+              <RouterLink
+                v-for="episode in episodes"
+                :key="episode.id"
+                :to="episodeRoute(episode)"
+                :class="{ active: episode.id === currentEpisode?.id }"
+              >
+                <span class="project-episode-list__number">
+                  EP {{ String(episode.episode_no).padStart(2, "0") }}
+                </span>
+                <div>
+                  <strong>{{ episode.title }}</strong>
+                  <small>{{ episode.content ? `${episode.content.length} 字` : "尚无正文" }}</small>
+                </div>
+                <span class="status-pill" :data-status="episode.status">
+                  {{ EPISODE_STATUS_LABELS[episode.status] }}
+                </span>
+              </RouterLink>
+            </div>
+          </section>
+
+          <section class="content-band overview-panel">
+            <div class="content-band__heading">
+              <div>
+                <p class="eyebrow">SCRIPT LIBRARY</p>
+                <h2>项目剧本</h2>
+              </div>
+              <RouterLink :to="routeFor('project-scripts')">管理剧本 →</RouterLink>
+            </div>
+            <p v-if="!scripts.length" class="muted-copy">尚未创建项目剧本。</p>
+            <div v-else class="project-script-list">
+              <RouterLink
+                v-for="script in scripts"
+                :key="script.id"
+                :to="routeFor('project-scripts')"
+              >
+                <div>
+                  <strong>{{ script.title }}</strong>
+                  <small>当前修订 v{{ script.current_revision }}</small>
+                </div>
+                <span class="status-pill" :data-status="script.status">
+                  {{ SCRIPT_STATUS_LABELS[script.status] }}
+                </span>
+              </RouterLink>
+            </div>
+            <div class="overview-meta">
+              <span>风格：{{ project.style || "未设置" }}</span>
+              <span>受众：{{ project.target_audience || "未设置" }}</span>
+              <span>创建：{{ formatDate(project.created_at) }}</span>
+              <span>更新：{{ formatDate(project.updated_at) }}</span>
+            </div>
+          </section>
+        </div>
+
+        <section class="content-band overview-panel">
+          <div class="content-band__heading">
+            <div>
+              <p class="eyebrow">PROJECT MATERIALS</p>
+              <h2>素材与声音分类</h2>
+            </div>
+            <RouterLink :to="routeFor('project-media')">管理全部素材 →</RouterLink>
+          </div>
+          <p v-if="!hasGroupedMedia" class="muted-copy">尚未上传或关联项目素材。</p>
+          <div v-else class="media-category-grid">
+            <article v-for="group in mediaLibraryGroups" :key="group.key">
+              <header>
+                <strong>{{ group.label }}</strong>
+                <span>{{ group.items.length }}</span>
+              </header>
+              <p v-if="!group.items.length" class="muted-copy">暂无</p>
+              <div v-else>
+                <a
+                  v-for="item in group.items.slice(0, 6)"
+                  :key="item.id"
+                  :href="item.content_url"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span>{{ MEDIA_KIND_LABELS[item.media_kind] }}</span>
+                  <strong>{{ item.display_name }}</strong>
+                </a>
+                <small v-if="group.items.length > 6">另有 {{ group.items.length - 6 }} 项</small>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="content-band overview-panel">
+          <div class="content-band__heading">
+            <div>
+              <p class="eyebrow">ASSET LIBRARY</p>
+              <h2>角色、场景与道具</h2>
+            </div>
+          </div>
+          <div class="asset-overview">
+            <div v-for="group in assetGroups" :key="group.type">
+              <div class="asset-overview__head">
+                <span>{{ group.label }}</span>
+                <RouterLink
+                  :to="{
+                    name:
+                      group.type === 'character'
+                        ? 'project-characters'
+                        : group.type === 'scene'
+                          ? 'project-scenes'
+                          : 'project-props',
+                    params: { projectId },
+                  }"
+                >
+                  管理 {{ group.label }} →
+                </RouterLink>
+              </div>
+              <p v-if="!group.items.length" class="muted-copy">尚未创建{{ group.label }}资产。</p>
+              <div v-else class="mini-asset-list">
+                <span v-for="asset in group.items.slice(0, 5)" :key="asset.id">
+                  {{ asset.name }}
+                </span>
+                <span v-if="group.items.length > 5">+{{ group.items.length - 5 }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="overview-entry-grid">
+          <RouterLink class="overview-entry-card" :to="routeFor('project-agent')">
+            <span class="overview-entry-card__mark">助</span>
+            <div>
+              <p class="eyebrow">ASSISTANT</p>
+              <h2>AI 助手</h2>
+              <p>查看创作会话、执行记录、待确认操作和已经保存的创作结果。</p>
+            </div>
+            <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
+          </RouterLink>
+          <RouterLink class="overview-entry-card" :to="routeFor('project-workflows')">
+            <span class="overview-entry-card__mark overview-entry-card__mark--advanced">高</span>
+            <div>
+              <p class="eyebrow">CANVAS</p>
+              <h2>无限画布与项目工具</h2>
+              <p>自由编排创作关系，并集中查看制作任务和项目设置。</p>
+            </div>
+            <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
           </RouterLink>
         </div>
-      </section>
 
-      <section class="content-band overview-panel">
-        <div class="content-band__heading">
+        <section class="overview-task-boundary" aria-label="项目制作任务入口">
           <div>
-            <p class="eyebrow">SCRIPT LIBRARY</p>
-            <h2>项目剧本</h2>
+            <p class="eyebrow">PRODUCTION TASKS / PROJECT SCOPE</p>
+            <h2>项目制作任务</h2>
+            <p>查看真实任务状态、失败原因、阻塞关系和执行记录；全局任务中心仍保持禁用。</p>
           </div>
-          <RouterLink :to="routeFor('project-scripts')">管理剧本 →</RouterLink>
-        </div>
-        <p v-if="!scripts.length" class="muted-copy">尚未创建项目剧本。</p>
-        <div v-else class="project-script-list">
-          <RouterLink v-for="script in scripts" :key="script.id" :to="routeFor('project-scripts')">
-            <div>
-              <strong>{{ script.title }}</strong>
-              <small>当前修订 v{{ script.current_revision }}</small>
-            </div>
-            <span class="status-pill" :data-status="script.status">
-              {{ SCRIPT_STATUS_LABELS[script.status] }}
-            </span>
+          <RouterLink class="button-secondary" :to="routeFor('project-production-tasks')">
+            打开任务工作台 →
           </RouterLink>
-        </div>
-        <div class="overview-meta">
-          <span>风格：{{ project.style || "未设置" }}</span>
-          <span>受众：{{ project.target_audience || "未设置" }}</span>
-          <span>创建：{{ formatDate(project.created_at) }}</span>
-          <span>更新：{{ formatDate(project.updated_at) }}</span>
-        </div>
-      </section>
-    </div>
-
-    <section class="content-band overview-panel">
-      <div class="content-band__heading">
-        <div>
-          <p class="eyebrow">PROJECT MATERIALS</p>
-          <h2>创作素材</h2>
-        </div>
-        <RouterLink :to="routeFor('project-media')">管理全部素材 →</RouterLink>
+        </section>
       </div>
-      <p v-if="!media.length" class="muted-copy">尚未上传项目素材。</p>
-      <div v-else class="project-media-preview">
-        <a
-          v-for="item in media.slice(0, 8)"
-          :key="item.id"
-          :href="item.content_url"
-          target="_blank"
-          rel="noreferrer"
-        >
-          <span>{{ MEDIA_KIND_LABELS[item.media_kind] }}</span>
-          <strong>{{ item.display_name }}</strong>
-        </a>
-      </div>
-    </section>
-
-    <section class="content-band overview-panel">
-      <div class="content-band__heading">
-        <div>
-          <p class="eyebrow">ASSET LIBRARY</p>
-          <h2>角色、场景与道具</h2>
-        </div>
-      </div>
-      <div class="asset-overview">
-        <div v-for="group in assetGroups" :key="group.type">
-          <div class="asset-overview__head">
-            <span>{{ group.label }}</span>
-            <RouterLink
-              :to="{
-                name:
-                  group.type === 'character'
-                    ? 'project-characters'
-                    : group.type === 'scene'
-                      ? 'project-scenes'
-                      : 'project-props',
-                params: { projectId },
-              }"
-            >
-              管理 {{ group.label }} →
-            </RouterLink>
-          </div>
-          <p v-if="!group.items.length" class="muted-copy">尚未创建{{ group.label }}资产。</p>
-          <div v-else class="mini-asset-list">
-            <span v-for="asset in group.items.slice(0, 5)" :key="asset.id">
-              {{ asset.name }}
-            </span>
-            <span v-if="group.items.length > 5">+{{ group.items.length - 5 }}</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="overview-entry-grid">
-      <RouterLink class="overview-entry-card" :to="routeFor('project-agent')">
-        <span class="overview-entry-card__mark">助</span>
-        <div>
-          <p class="eyebrow">ASSISTANT</p>
-          <h2>AI 助手</h2>
-          <p>查看创作会话、执行记录、待确认操作和已经保存的创作结果。</p>
-        </div>
-        <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
-      </RouterLink>
-      <RouterLink class="overview-entry-card" :to="routeFor('project-workflows')">
-        <span class="overview-entry-card__mark overview-entry-card__mark--advanced">高</span>
-        <div>
-          <p class="eyebrow">CANVAS</p>
-          <h2>无限画布与项目工具</h2>
-          <p>自由编排创作关系，并集中查看制作任务和项目设置。</p>
-        </div>
-        <span class="overview-entry-card__arrow" aria-hidden="true">→</span>
-      </RouterLink>
-    </div>
-
-    <section class="overview-task-boundary" aria-label="项目制作任务入口">
-      <div>
-        <p class="eyebrow">PRODUCTION TASKS / PROJECT SCOPE</p>
-        <h2>项目制作任务</h2>
-        <p>查看真实任务状态、失败原因、阻塞关系和执行记录；全局任务中心仍保持禁用。</p>
-      </div>
-      <RouterLink class="button-secondary" :to="routeFor('project-production-tasks')">
-        打开任务工作台 →
-      </RouterLink>
-    </section>
+    </details>
 
     <AppDialog
       :open="editOpen"
@@ -880,20 +908,20 @@ onMounted(loadProject);
 
     <AppDialog
       :open="deleteOpen"
-      title="删除这个项目？"
-      description="项目及其剧本、分集、资产和素材将不再可见。数据库会保留软删除记录，便于审计和后续恢复设计。"
+      title="把这个项目移入回收箱？"
+      description="项目和关联资料会暂时从作品列表隐藏，可以在首页“回收箱”中恢复。"
       @close="deleteOpen = false"
     >
       <div class="danger-confirm">
         <p>
-          确认删除 <strong>{{ project.name }}</strong> 吗？这项操作不能在当前界面撤销。
+          确认把 <strong>{{ project.name }}</strong> 移入回收箱吗？之后可以从首页回收箱恢复。
         </p>
         <div class="form-actions">
           <button class="button-secondary" type="button" @click="deleteOpen = false">
             保留项目
           </button>
           <button class="button-danger" type="button" :disabled="deleting" @click="deleteProject">
-            {{ deleting ? "删除中…" : "确认删除" }}
+            {{ deleting ? "正在移入回收箱…" : "移入回收箱" }}
           </button>
         </div>
       </div>
@@ -908,6 +936,213 @@ onMounted(loadProject);
 </template>
 
 <style scoped>
+.overview-hero {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) minmax(210px, auto);
+  gap: var(--space-lg);
+  align-items: start;
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-panel);
+}
+
+.overview-hero__cover {
+  display: grid;
+  width: 104px;
+  aspect-ratio: 9 / 14;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-paper-muted);
+  background: var(--color-paper);
+  font-family: var(--font-editorial);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-heavy);
+}
+
+.overview-hero__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.overview-hero__copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-sm);
+}
+
+.overview-hero__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.overview-hero__copy h1 {
+  overflow: hidden;
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  letter-spacing: -0.05em;
+  text-overflow: ellipsis;
+}
+
+.overview-hero__description {
+  max-width: 860px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
+  line-height: var(--leading-lg);
+}
+
+.overview-hero__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0 0;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.overview-hero__facts div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.overview-hero__facts dt {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.overview-hero__facts dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-hero__actions {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--space-sm);
+}
+
+.overview-hero__actions .button-primary,
+.overview-hero__actions .button-secondary {
+  justify-content: center;
+  text-align: center;
+}
+
+.overview-hero__signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.overview-hero__signals span {
+  padding: 4px 8px;
+  border-radius: var(--radius-full);
+  color: var(--color-text-tertiary);
+  background: var(--color-bg-deep);
+  font-size: var(--text-xs);
+}
+
+.overview-hero__signals span.alert {
+  color: var(--color-danger-text);
+  background: var(--color-danger-background);
+}
+
+.overview-more {
+  margin-top: var(--space-lg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-panel);
+}
+
+.overview-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  cursor: pointer;
+  list-style: none;
+}
+
+.overview-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.overview-more > summary div {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.overview-more > summary h2 {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-size: var(--text-xl);
+}
+
+.overview-more > summary span {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.overview-more > summary strong {
+  color: var(--color-selection);
+  font-size: var(--text-sm);
+}
+
+.overview-more[open] > summary {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.overview-more__body {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.overview-profile-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin: var(--space-md) 0 0;
+}
+
+.overview-profile-facts div {
+  display: grid;
+  gap: 3px;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+}
+
+.overview-profile-facts dt {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.overview-profile-facts dd {
+  overflow: hidden;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .continue-strip {
   display: grid;
   grid-template-columns: minmax(260px, 0.9fr) minmax(360px, 1.3fr) minmax(150px, 0.45fr);
@@ -1341,7 +1576,7 @@ onMounted(loadProject);
   padding: var(--space-lg);
   background:
     radial-gradient(320px 220px at 90% 0, var(--color-action-soft), transparent 76%),
-    linear-gradient(160deg, #17130e, var(--color-surface-panel) 64%);
+    linear-gradient(160deg, var(--color-bg-deep), var(--color-surface-panel) 64%);
 }
 
 .overview-next-action__mark {
@@ -1380,6 +1615,67 @@ onMounted(loadProject);
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
+}
+
+.media-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-sm);
+}
+
+.media-category-grid article {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-deep);
+}
+
+.media-category-grid article > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.media-category-grid article > header span {
+  color: var(--color-text-tertiary);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+}
+
+.media-category-grid article > div {
+  display: grid;
+  gap: 5px;
+}
+
+.media-category-grid a {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.media-category-grid a span {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.media-category-grid a strong {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-category-grid small {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
 }
 
 .overview-object-grid {
@@ -1600,6 +1896,20 @@ onMounted(loadProject);
 }
 
 @media (max-width: 1120px) {
+  .overview-hero {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+
+  .overview-hero__actions {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .overview-hero__signals {
+    grid-column: 1 / -1;
+  }
+
   .continue-strip {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr);
   }
@@ -1634,6 +1944,37 @@ onMounted(loadProject);
 }
 
 @media (max-width: 760px) {
+  .overview-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-md);
+  }
+
+  .overview-hero__cover {
+    width: 88px;
+  }
+
+  .overview-hero__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-hero__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-profile-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .overview-more > summary {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: var(--space-md);
+  }
+
+  .overview-more__body {
+    padding: var(--space-md);
+  }
+
   .continue-strip {
     grid-template-columns: minmax(0, 1fr);
     padding: var(--space-md);
@@ -1707,6 +2048,14 @@ onMounted(loadProject);
 }
 
 @media (max-width: 480px) {
+  .overview-hero__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .overview-profile-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .continue-strip__workspaces {
     grid-template-columns: minmax(0, 1fr);
   }

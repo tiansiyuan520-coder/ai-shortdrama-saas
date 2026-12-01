@@ -45,12 +45,15 @@ import {
   type WorkbenchSnapshot,
   type WorkbenchStage,
 } from "../features/workbench/model";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import WorkbenchInspector from "../features/workbench/components/WorkbenchInspector.vue";
 import ContextImageGenerationPanel from "../features/context-image-generation/components/ContextImageGenerationPanel.vue";
 import { resolveContextImageTarget } from "../features/context-image-generation/model";
 import type { ContextImageTargetType } from "../features/context-image-generation/types";
+import ContextVideoGenerationPanel from "../features/context-video-generation/components/ContextVideoGenerationPanel.vue";
+import { resolveContextVideoTarget } from "../features/context-video-generation/model";
+import type { ContextVideoTargetType } from "../features/context-video-generation/types";
 import TextGenerationPanel from "../features/text-generation/components/TextGenerationPanel.vue";
+import WorkbenchPipeline from "../features/workbench/components/WorkbenchPipeline.vue";
 import WorkbenchStagePanel from "../features/workbench/components/WorkbenchStagePanel.vue";
 import WorkbenchStatusBar from "../features/workbench/components/WorkbenchStatusBar.vue";
 import { tasksApi } from "../features/tasks/api";
@@ -81,6 +84,7 @@ const currentShotVersion = ref<ShotVersion | null>(null);
 const imageJobs = ref<ImageGenerationJob[]>([]);
 const projectMedia = ref<MediaAsset[]>([]);
 const preferredImageTargetType = ref<ContextImageTargetType | null>(null);
+const preferredVideoTargetType = ref<ContextVideoTargetType | null>(null);
 const videoJobs = ref<VideoGenerationJob[]>([]);
 const tasks = ref<ProductionTask[]>([]);
 const approvals = ref<AgentApproval[]>([]);
@@ -101,7 +105,6 @@ const creatingSession = ref(false);
 const agentError = ref("");
 const agentNotice = ref("");
 const refreshedAt = ref("");
-const stageDrawerOpen = ref(false);
 const inspectorDrawerOpen = ref(false);
 const lastFailedPatch = ref<ProjectWorkspaceStateUpdate | null>(null);
 let loadSequence = 0;
@@ -198,9 +201,37 @@ const projectStyleLabel = computed(
 );
 const taskSignals = computed(() => buildWorkbenchTaskSignals(tasks.value, approvals.value));
 const generatedJobCount = computed(() => imageJobs.value.length + videoJobs.value.length);
-const stageNavigationLabel = computed(
-  () => `${activeStage.value.index}/8 · ${activeStage.value.label}`,
-);
+const intakeGuide = computed(() => {
+  const intake = route.query.intake;
+  if (intake === "script") {
+    return {
+      label: "已有剧本",
+      title: "导入剧本后直接拆解",
+      description: "粘贴或上传已有剧本，确认内容后直接拆分集、场景和镜头。",
+      action: "打开剧本资料",
+      routeName: "project-scripts",
+    };
+  }
+  if (intake === "novel") {
+    return {
+      label: "小说或长文",
+      title: "先把原文改编成剧本草稿",
+      description: "保留小说原文，先生成分集与剧本草稿；你确认后再进入分镜制作。",
+      action: "打开原文与改编入口",
+      routeName: "project-story",
+    };
+  }
+  if (intake === "materials") {
+    return {
+      label: "已有素材",
+      title: "检查已有资料，只补缺失部分",
+      description: "从已有角色、场景和素材继续，不需要重新走一遍全部制作阶段。",
+      action: "检查角色与场景",
+      routeName: "project-characters",
+    };
+  }
+  return null;
+});
 
 function routeTarget(target: {
   routeName: string;
@@ -505,12 +536,21 @@ function normalizeStageQuery() {
 function selectStage(stage: WorkbenchStage) {
   activeStageKey.value = stage.key;
   preferredImageTargetType.value = null;
-  stageDrawerOpen.value = false;
+  preferredVideoTargetType.value = null;
   void router.replace({
     name: "project-workbench",
     params: { projectId: projectId.value },
     query: { ...route.query, stage: stage.key },
   });
+}
+
+function selectPipelineStage(stageKey: StageKey) {
+  const stage = stages.value.find((item) => item.key === stageKey);
+  if (stage) selectStage(stage);
+}
+
+function selectEpisodeFromEvent(event: Event) {
+  void chooseEpisode((event.target as HTMLSelectElement).value);
 }
 
 const textGenerationTarget = computed(() => {
@@ -608,6 +648,27 @@ const contextImageAvailableTypes = computed<ContextImageTargetType[]>(() => {
   return [];
 });
 
+const contextVideoTarget = computed(() =>
+  resolveContextVideoTarget({
+    stageKey: activeStage.value.key,
+    shots: shots.value,
+    storyboards: storyboards.value,
+    currentShotId: workspaceStore.state?.current_shot_id ?? null,
+    currentStoryboardId: workspaceStore.state?.current_storyboard_id ?? null,
+    preferredTargetType: preferredVideoTargetType.value,
+  }),
+);
+
+const contextVideoAvailableTypes = computed<ContextVideoTargetType[]>(() => {
+  if (activeStage.value.key === "storyboard" || activeStage.value.key === "generation") {
+    const types: ContextVideoTargetType[] = [];
+    if (shots.value.length > 0) types.push("SHOT");
+    if (storyboards.value.length > 0) types.push("STORYBOARD");
+    return types;
+  }
+  return [];
+});
+
 async function onContextImageJobCreated() {
   await loadProjectData(false);
 }
@@ -624,7 +685,7 @@ async function createAgentSession() {
     const created = await agentApi.createSession(
       projectId.value,
       selectedProfileSlug.value,
-      `标准制作台 · ${activeStage.value.label}`,
+      `制作台 · ${activeStage.value.label}`,
       inspector.value.agentContext,
     );
     agentNotice.value = `已创建“${created.title}”，上下文由服务端校验。`;
@@ -667,11 +728,10 @@ onBeforeUnmount(() => {
       <RouterLink :to="{ name: 'project-detail', params: { projectId } }">
         ← {{ project?.name || "项目" }}
       </RouterLink>
-      <ProjectTabs :project-id="projectId" />
     </div>
 
     <UiLoadingState v-if="loading" title="正在读取项目制作阶段" />
-    <UiErrorState v-else-if="error" title="无法打开标准制作台" :description="error">
+    <UiErrorState v-else-if="error" title="无法打开制作台" :description="error">
       <UiButton variant="secondary" @click="loadProjectData(true)">重新加载</UiButton>
     </UiErrorState>
 
@@ -687,22 +747,47 @@ onBeforeUnmount(() => {
         </UiButton>
       </UiAlert>
 
+      <WorkbenchPipeline
+        :stages="stages"
+        :active-stage-key="activeStage.key"
+        @select-stage="selectPipelineStage"
+      />
+
+      <aside v-if="intakeGuide" class="workbench-intake-guide">
+        <div>
+          <p>{{ intakeGuide.label }}</p>
+          <strong>{{ intakeGuide.title }}</strong>
+          <span>{{ intakeGuide.description }}</span>
+        </div>
+        <RouterLink
+          class="button-secondary"
+          :to="{ name: intakeGuide.routeName, params: { projectId } }"
+        >
+          {{ intakeGuide.action }}
+        </RouterLink>
+      </aside>
+
       <header class="workbench-commandbar">
-        <div class="commandbar-context">
-          <p>{{ productionTypeLabel }} · {{ projectStyleLabel }}</p>
+        <div class="commandbar-project">
+          <p>制作台 · {{ productionTypeLabel }}</p>
           <h2>{{ project.name }}</h2>
-          <small>{{ PROJECT_TYPE_LABELS[project.project_type] }}</small>
+          <small>{{ projectStyleLabel }} · {{ PROJECT_TYPE_LABELS[project.project_type] }}</small>
         </div>
-        <div class="commandbar-context">
-          <p>当前阶段</p>
-          <strong>{{ activeStage.label }}</strong>
-          <small>{{ activeStage.index }} / 8 · {{ activeStage.stateLabel }}</small>
-        </div>
-        <div class="commandbar-context">
-          <p>当前集</p>
-          <strong>{{ episodeLabel }}</strong>
+        <label class="commandbar-episode">
+          <span>当前分集</span>
+          <select
+            :value="currentEpisode?.id ?? ''"
+            :disabled="!episodes.length"
+            @change="selectEpisodeFromEvent"
+          >
+            <option value="">{{ episodes.length ? "请选择分集" : "尚未创建分集" }}</option>
+            <option v-for="episode in episodes" :key="episode.id" :value="episode.id">
+              EP{{ String(episode.episode_no).padStart(2, "0") }} · {{ episode.title }} ·
+              {{ EPISODE_STATUS_LABELS[episode.status] }}
+            </option>
+          </select>
           <small>{{ currentScript?.title ?? "剧本待选择" }}</small>
-        </div>
+        </label>
         <div class="commandbar-next">
           <div>
             <p>下一安全动作</p>
@@ -715,93 +800,18 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
-      <div class="workbench-mobile-tools" aria-label="工作台面板">
-        <UiButton variant="secondary" size="sm" @click="stageDrawerOpen = true">
-          制作阶段 · {{ stageNavigationLabel }}
-        </UiButton>
+      <div class="workbench-focus-tools">
+        <p>
+          当前细项
+          <strong>{{ activeStage.index }} / 8 · {{ activeStage.label }}</strong>
+          <small>{{ activeStage.stateLabel }}</small>
+        </p>
         <UiButton variant="secondary" size="sm" @click="inspectorDrawerOpen = true">
-          对象检查器与 AI 助手
+          对象详情与 AI 助手
         </UiButton>
       </div>
 
       <div class="workbench-layout">
-        <aside
-          id="workbench-stage-drawer"
-          class="workbench-stage-nav"
-          :class="{ open: stageDrawerOpen }"
-          aria-label="制作阶段与当前集"
-        >
-          <header>
-            <div>
-              <p>PRODUCTION STAGES</p>
-              <h2>制作阶段</h2>
-            </div>
-            <button
-              type="button"
-              class="drawer-close"
-              aria-label="关闭制作阶段面板"
-              @click="stageDrawerOpen = false"
-            >
-              ×
-            </button>
-          </header>
-          <nav class="stage-navigation">
-            <button
-              v-for="stage in stages"
-              :key="stage.key"
-              type="button"
-              :class="{ active: stage.key === activeStage.key }"
-              :aria-current="stage.key === activeStage.key ? 'step' : undefined"
-              @click="selectStage(stage)"
-            >
-              <span>{{ String(stage.index).padStart(2, "0") }}</span>
-              <div>
-                <strong>{{ stage.label }}</strong>
-                <small>{{ stage.stateLabel }}</small>
-              </div>
-              <i :class="`stage-dot stage-dot--${stage.tone}`" aria-hidden="true" />
-            </button>
-          </nav>
-
-          <section class="episode-navigation" aria-labelledby="workbench-episodes-title">
-            <div class="episode-navigation__heading">
-              <div>
-                <p>CURRENT PROJECT EPISODES</p>
-                <h3 id="workbench-episodes-title">当前集列表</h3>
-              </div>
-              <span>{{ episodes.length }}</span>
-            </div>
-            <button
-              v-for="episode in episodes"
-              :key="episode.id"
-              type="button"
-              :class="{ active: episode.id === currentEpisode?.id }"
-              @click="chooseEpisode(episode.id)"
-            >
-              <span>EP{{ String(episode.episode_no).padStart(2, "0") }}</span>
-              <div>
-                <strong>{{ episode.title }}</strong>
-                <small>{{ EPISODE_STATUS_LABELS[episode.status] }}</small>
-              </div>
-            </button>
-            <RouterLink
-              v-if="!episodes.length"
-              :to="{ name: 'project-episodes', params: { projectId }, query: { create: '1' } }"
-            >
-              创建第一集
-            </RouterLink>
-          </section>
-          <p class="stage-nav-save">
-            {{
-              workspaceStore.saving
-                ? "正在保存当前选择…"
-                : workspaceStore.error
-                  ? "当前选择未保存"
-                  : "当前选择来自服务端并已保存"
-            }}
-          </p>
-        </aside>
-
         <main class="workbench-stage-main">
           <WorkbenchStagePanel
             :stage="activeStage"
@@ -827,6 +837,17 @@ onBeforeUnmount(() => {
             :available-target-types="contextImageAvailableTypes"
             :disabled="workspaceStore.saving"
             @select-target-type="preferredImageTargetType = $event"
+            @created="onContextImageJobCreated"
+            @adopted="onContextImageJobCreated"
+          />
+          <ContextVideoGenerationPanel
+            v-if="contextVideoTarget"
+            :project-id="projectId"
+            :target="contextVideoTarget"
+            :project-media="projectMedia"
+            :available-target-types="contextVideoAvailableTypes"
+            :disabled="workspaceStore.saving"
+            @select-target-type="preferredVideoTargetType = $event"
             @created="onContextImageJobCreated"
             @adopted="onContextImageJobCreated"
           />
@@ -886,13 +907,10 @@ onBeforeUnmount(() => {
       </div>
 
       <div
-        v-if="stageDrawerOpen || inspectorDrawerOpen"
+        v-if="inspectorDrawerOpen"
         class="workbench-backdrop"
         aria-hidden="true"
-        @click="
-          stageDrawerOpen = false;
-          inspectorDrawerOpen = false;
-        "
+        @click="inspectorDrawerOpen = false"
       />
     </template>
   </section>
@@ -907,15 +925,16 @@ onBeforeUnmount(() => {
 
 .workbench-commandbar {
   display: grid;
-  grid-template-columns: minmax(160px, 0.9fr) minmax(160px, 0.8fr) minmax(180px, 1fr) minmax(
-      300px,
-      1.7fr
-    );
+  grid-template-columns:
+    minmax(260px, 1.15fr)
+    minmax(220px, 0.72fr)
+    minmax(340px, 1.35fr);
   gap: var(--space-sm);
   margin-top: var(--space-md);
 }
 
-.commandbar-context,
+.commandbar-project,
+.commandbar-episode,
 .commandbar-next {
   min-width: 0;
   padding: var(--space-md);
@@ -924,13 +943,15 @@ onBeforeUnmount(() => {
   background: var(--color-surface-panel);
 }
 
-.commandbar-context {
+.commandbar-project,
+.commandbar-episode {
   display: grid;
   align-content: start;
   gap: 4px;
 }
 
-.commandbar-context p,
+.commandbar-project p,
+.commandbar-episode > span,
 .commandbar-next p {
   margin: 0;
   color: var(--color-action-primary);
@@ -941,8 +962,7 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
-.commandbar-context h2,
-.commandbar-context strong,
+.commandbar-project h2,
 .commandbar-next strong {
   overflow: hidden;
   color: var(--color-text-primary);
@@ -951,19 +971,32 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-.commandbar-context h2 {
+.commandbar-project h2 {
   margin: 0;
   font-family: var(--font-editorial);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
 }
 
-.commandbar-context small,
+.commandbar-project small,
+.commandbar-episode small,
 .commandbar-next small {
   overflow: hidden;
   color: var(--color-text-tertiary);
   font-size: var(--text-xs);
   line-height: var(--leading-sm);
   text-overflow: ellipsis;
+}
+
+.commandbar-episode select {
+  width: 100%;
+  min-height: var(--control-sm);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-primary);
+  background: var(--color-bg-deep);
+  font: inherit;
+  font-size: var(--text-sm);
 }
 
 .commandbar-next {
@@ -1009,202 +1042,85 @@ onBeforeUnmount(() => {
   background: var(--color-action-hover);
 }
 
-.workbench-mobile-tools {
-  display: none;
-  gap: var(--space-sm);
-  margin-top: var(--space-md);
-}
-
-.workbench-layout {
-  display: grid;
-  grid-template-columns: 224px minmax(0, 1fr) 310px;
-  gap: var(--space-md);
-  align-items: start;
-  margin-top: var(--space-md);
-}
-
-.workbench-stage-nav {
-  position: sticky;
-  top: 76px;
-  display: grid;
-  min-width: 0;
-  max-height: calc(100vh - 108px);
-  align-content: start;
-  gap: var(--space-md);
-  padding: var(--space-md);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-deep);
-  overflow-y: auto;
-}
-
-.workbench-stage-nav > header {
+.workbench-focus-tools {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-
-.workbench-stage-nav > header p,
-.episode-navigation__heading p {
-  margin: 0;
-  color: var(--color-action-primary);
-  font-family: var(--font-code);
-  font-size: 0.58rem;
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.08em;
-}
-
-.workbench-stage-nav > header h2,
-.episode-navigation__heading h3 {
-  margin: 4px 0 0;
-  font-family: var(--font-editorial);
-  font-size: var(--text-lg);
-  letter-spacing: -0.03em;
-}
-
-.stage-navigation {
-  display: grid;
-  gap: 4px;
-}
-
-.stage-navigation button,
-.episode-navigation > button {
-  display: grid;
-  width: 100%;
-  min-width: 0;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-sm);
   align-items: center;
-  padding: var(--space-sm);
-  border: 1px solid transparent;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  background: var(--color-bg-deep);
 }
 
-.stage-navigation button > span {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  place-items: center;
-  border-radius: 50%;
+.workbench-focus-tools p {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+  margin: 0;
   color: var(--color-text-tertiary);
-  background: var(--color-surface-panel);
-  font-family: var(--font-code);
-  font-size: 0.62rem;
+  font-size: var(--text-xs);
 }
 
-.stage-navigation button div,
-.episode-navigation > button div {
+.workbench-focus-tools strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.workbench-focus-tools small {
+  color: var(--color-status-warning);
+  font-size: var(--text-xs);
+}
+
+.workbench-intake-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--color-selection-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-selection-soft);
+}
+
+.workbench-intake-guide > div {
   display: grid;
   min-width: 0;
-  gap: 1px;
+  gap: 3px;
 }
 
-.stage-navigation strong,
-.episode-navigation strong {
-  overflow: hidden;
-  font-size: var(--text-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.stage-navigation small,
-.episode-navigation small {
-  overflow: hidden;
-  color: var(--color-text-tertiary);
-  font-size: 0.64rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.stage-navigation button:hover,
-.stage-navigation button.active,
-.episode-navigation > button:hover,
-.episode-navigation > button.active {
-  border-color: var(--color-border-subtle);
-  color: var(--color-text-primary);
-  background: var(--color-surface-panel);
-}
-
-.stage-navigation button.active {
-  border-color: var(--color-action-soft-strong);
-  background: var(--color-action-soft);
-}
-
-.stage-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-text-tertiary);
-}
-
-.stage-dot--success {
-  background: var(--color-status-success);
-}
-
-.stage-dot--warning,
-.stage-dot--info {
-  background: var(--color-status-warning);
-}
-
-.stage-dot--danger {
-  background: var(--color-danger-text);
-}
-
-.episode-navigation {
-  display: grid;
-  gap: 4px;
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--color-divider);
-}
-
-.episode-navigation__heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-xs);
-}
-
-.episode-navigation__heading > span {
-  display: grid;
-  min-width: 22px;
-  height: 22px;
-  place-items: center;
-  border-radius: var(--radius-full);
-  color: var(--color-action-primary);
-  background: var(--color-action-soft);
-  font-family: var(--font-code);
-  font-size: 0.64rem;
-}
-
-.episode-navigation > button {
-  grid-template-columns: 42px minmax(0, 1fr);
-  padding: 7px var(--space-sm);
-}
-
-.episode-navigation > button > span {
-  color: var(--color-action-primary);
-  font-family: var(--font-code);
-  font-size: 0.65rem;
-}
-
-.episode-navigation > a {
-  color: var(--color-action-primary);
+.workbench-intake-guide p {
+  margin: 0;
+  color: var(--color-selection);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
 
-.stage-nav-save {
-  margin: 0;
-  color: var(--color-text-tertiary);
-  font-size: 0.62rem;
+.workbench-intake-guide strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-md);
+}
+
+.workbench-intake-guide span {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
   line-height: var(--leading-sm);
+}
+
+.workbench-intake-guide .button-secondary {
+  flex: 0 0 auto;
+}
+
+.workbench-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+  margin-top: var(--space-md);
 }
 
 .workbench-stage-main,
@@ -1219,115 +1135,49 @@ onBeforeUnmount(() => {
 }
 
 .workbench-inspector-shell {
-  position: sticky;
+  position: fixed;
+  z-index: calc(var(--layer-float) + 2);
   top: 76px;
-  max-height: calc(100vh - 108px);
+  right: 16px;
+  bottom: 16px;
+  display: none;
+  width: min(380px, calc(100vw - 32px));
+  max-height: none;
+  transform: translateX(calc(100% + 24px));
+  transition: transform 180ms var(--motion-easing);
   overflow-y: auto;
+}
+
+.workbench-inspector-shell.open {
+  display: block;
+  transform: translateX(0);
+}
+
+.workbench-inspector-shell .drawer-close--inspector {
+  display: inline-flex;
+  width: 100%;
+  margin-top: var(--space-sm);
+  justify-content: center;
 }
 
 .workbench-layout > :last-child {
   grid-column: 1 / -1;
 }
 
-.drawer-close {
-  display: none;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  color: var(--color-text-secondary);
-  background: var(--color-surface-panel);
-  font: inherit;
-  cursor: pointer;
-}
-
 .workbench-backdrop {
-  display: none;
+  position: fixed;
+  z-index: calc(var(--layer-float) + 1);
+  inset: 60px 0 0;
+  background: rgb(0 0 0 / 45%);
+  backdrop-filter: blur(2px);
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1120px) {
   .workbench-commandbar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
   }
 
   .commandbar-next {
-    grid-column: 1 / -1;
-  }
-
-  .workbench-layout {
-    grid-template-columns: 210px minmax(0, 1fr);
-  }
-
-  .workbench-inspector-shell {
-    display: none;
-    position: fixed;
-    z-index: calc(var(--layer-float) + 2);
-    top: 76px;
-    right: 16px;
-    bottom: 16px;
-    width: min(360px, calc(100vw - 32px));
-    max-height: none;
-    transform: translateX(calc(100% + 24px));
-    transition: transform 180ms var(--motion-easing);
-  }
-
-  .workbench-inspector-shell.open {
-    display: block;
-    transform: translateX(0);
-  }
-
-  .workbench-inspector-shell .drawer-close--inspector {
-    display: inline-flex;
-    width: 100%;
-    margin-top: var(--space-sm);
-    justify-content: center;
-  }
-
-  .workbench-mobile-tools {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-
-  .workbench-backdrop {
-    position: fixed;
-    z-index: calc(var(--layer-float) + 1);
-    inset: 60px 0 0;
-    display: block;
-    background: rgb(0 0 0 / 45%);
-    backdrop-filter: blur(2px);
-  }
-}
-
-@media (max-width: 880px) {
-  .workbench-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .workbench-stage-nav {
-    position: fixed;
-    z-index: calc(var(--layer-float) + 2);
-    top: 76px;
-    bottom: 16px;
-    left: 16px;
-    width: min(300px, calc(100vw - 32px));
-    max-height: none;
-    transform: translateX(calc(-100% - 24px));
-    transition: transform 180ms var(--motion-easing);
-  }
-
-  .workbench-stage-nav.open {
-    transform: translateX(0);
-  }
-
-  .workbench-stage-nav .drawer-close {
-    display: block;
-  }
-
-  .workbench-stage-nav,
-  .workbench-stage-main,
-  .workbench-layout > :last-child {
     grid-column: 1 / -1;
   }
 }
@@ -1346,17 +1196,25 @@ onBeforeUnmount(() => {
     width: 100%;
   }
 
-  .workbench-mobile-tools {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+  .workbench-focus-tools {
+    align-items: stretch;
+    flex-direction: column;
   }
 
-  .workbench-mobile-tools .ui-button {
+  .workbench-intake-guide {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .workbench-intake-guide .button-secondary {
+    width: 100%;
+  }
+
+  .workbench-focus-tools .ui-button {
     width: 100%;
     white-space: normal;
   }
 
-  .workbench-stage-nav,
   .workbench-inspector-shell {
     top: 68px;
     right: 12px;

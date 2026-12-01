@@ -347,6 +347,18 @@ CandidateAdoptionRole = Literal[
     "STORYBOARD_STILL",
     "SHOT_FIRST_FRAME",
     "SHOT_LAST_FRAME",
+    "SHOT_VIDEO_CLIP",
+    "STORYBOARD_VIDEO_PREVIEW",
+]
+
+ContextVideoPurpose = Literal[
+    "SHOT_VIDEO_CLIP",
+    "STORYBOARD_VIDEO_PREVIEW",
+]
+
+VideoCandidateAdoptionRole = Literal[
+    "SHOT_VIDEO_CLIP",
+    "STORYBOARD_VIDEO_PREVIEW",
 ]
 
 ContextImageReferenceUsage = Literal[
@@ -461,6 +473,7 @@ class MediaCandidateAdoptionRead(MediaGenerationModel):
     adoption_role: CandidateAdoptionRole
     status: Literal["ADOPTED", "REJECTED"]
     asset_media_binding_id: UUID | None = None
+    target_video_binding_id: UUID | None = None
     idempotency_key: str
     note: str
     acted_by: str
@@ -519,4 +532,143 @@ class ContextImageGenerationJobRead(MediaGenerationModel):
 
 class ContextImageGenerationJobListRead(MediaGenerationModel):
     items: list[ContextImageGenerationJobRead]
+    total: int
+
+
+class ContextVideoCapabilityRead(MediaGenerationModel):
+    models: list[VideoModelRead]
+    total_models: int
+    default_model_id: UUID | None
+    simulation_enabled: bool
+    production_blocked: bool
+    external_video_provider_calls_allowed: bool
+    cost_status: Literal["LEDGER_UNAVAILABLE", "SIMULATED_NO_CHARGE"]
+    cost_note: str
+    estimated_time_note: str
+    supported_target_types: list[Literal["SHOT", "STORYBOARD"]]
+    supported_purposes: list[ContextVideoPurpose]
+    supported_generation_modes: list[VideoGenerationMode]
+    supported_parameters: list[str]
+
+
+class ContextVideoGenerationJobCreate(MediaGenerationModel):
+    target_type: Literal["SHOT", "STORYBOARD"]
+    target_id: UUID
+    target_version_id: UUID
+    purpose: ContextVideoPurpose
+    generation_mode: VideoGenerationMode = "TEXT_TO_VIDEO"
+    goal: str = Field(min_length=1, max_length=10_000)
+    negative_prompt: str = Field(default="", max_length=4_000)
+    first_frame_media_id: UUID | None = None
+    last_frame_media_id: UUID | None = None
+    width: int = Field(default=960, ge=64, le=8192)
+    height: int = Field(default=540, ge=64, le=8192)
+    duration_seconds: int = Field(default=5, ge=1, le=30)
+    fps: int = Field(default=30, ge=12, le=60)
+    audio_enabled: bool = True
+    video_count: int = Field(default=1, ge=1, le=4)
+    seed: int | None = Field(default=None, ge=0, le=2_147_483_647)
+    output_format: Literal["mp4", "webm"] = "mp4"
+    model_id: UUID | None = None
+    priority: int = Field(default=70, ge=0, le=100)
+
+    @model_validator(mode="after")
+    def validate_geometry(self):
+        pixels = self.width * self.height
+        aspect = self.width / self.height
+        if not 4_096 <= pixels <= 67_108_864:
+            raise ValueError("视频总像素必须在 4096..67108864 范围内")
+        if not 1 / 16 <= aspect <= 16:
+            raise ValueError("视频宽高比必须在 1/16..16 范围内")
+        return self
+
+
+class VideoCandidateAdoptionCreate(MediaGenerationModel):
+    adoption_role: VideoCandidateAdoptionRole
+    expected_target_version_id: UUID
+    note: str = Field(default="", max_length=500)
+
+
+class VideoCandidateRejectCreate(MediaGenerationModel):
+    adoption_role: VideoCandidateAdoptionRole
+    reason: str = Field(default="", max_length=500)
+
+
+class ContextVideoGenerationJobRead(MediaGenerationModel):
+    id: UUID
+    project_id: UUID
+    production_task_id: UUID
+    prompt_id: UUID
+    prompt_version_id: UUID
+    target_type: str
+    target_id: UUID
+    target_version_id: UUID
+    media_type: Literal["VIDEO"] = "VIDEO"
+    purpose: str
+    generation_mode: str
+    goal: str
+    provider_key: str
+    provider_model_id: UUID | None
+    model_key: str
+    display_name: str
+    simulation_only: bool
+    capability_snapshot: dict[str, Any]
+    requested_size: str
+    width: int
+    height: int
+    duration_seconds: int
+    fps: int
+    audio_enabled: bool
+    video_count: int
+    seed: int | None
+    output_format: str
+    first_frame_media_id: UUID | None
+    last_frame_media_id: UUID | None
+    idempotency_key: str
+    request_digest: str
+    status: str
+    provider_request_id: str | None = None
+    cost_status: str
+    estimated_time_note: str
+    error_class: str | None
+    error_code: str | None
+    error_summary: str | None
+    requested_by: str
+    submitted_at: datetime | None = None
+    completed_at: datetime | None = None
+    outputs: list[MediaGenerationOutputRead] = Field(default_factory=list)
+    usage: list[MediaProviderUsageRead] = Field(default_factory=list)
+    adoptions: list[MediaCandidateAdoptionRead] = Field(default_factory=list)
+    created_at: datetime
+    updated_at: datetime
+
+
+class ContextVideoGenerationJobListRead(MediaGenerationModel):
+    items: list[ContextVideoGenerationJobRead]
+    total: int
+
+
+class TargetVideoBindingRead(MediaGenerationModel):
+    id: UUID
+    project_id: UUID
+    target_type: Literal["SHOT", "STORYBOARD"]
+    target_id: UUID
+    target_version_id: UUID
+    binding_role: VideoCandidateAdoptionRole
+    adoption_id: UUID
+    job_id: UUID
+    output_id: UUID
+    media_id: UUID
+    artifact_id: UUID
+    artifact_version_id: UUID
+    is_active: bool
+    bound_by: str
+    bound_at: datetime
+    content_url: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class TargetVideoBindingListRead(MediaGenerationModel):
+    items: list[TargetVideoBindingRead]
     total: int

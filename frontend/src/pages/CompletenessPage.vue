@@ -19,7 +19,6 @@ import {
 } from "../features/completeness/api";
 import { storyApi } from "../features/story/api";
 import type { StructuredScript } from "../features/story/types";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { errorMessage, formatDate } from "../features/studio/format";
 import { studioApi } from "../features/studio/api";
@@ -202,9 +201,7 @@ onMounted(loadPage);
       title="解析与连续性"
       description="模型只生成可校正草稿；确认后才通过 Use Case 写入结构化剧本和 ContinuityIssue。"
     >
-      <template #actions>
-        <ProjectTabs :project-id="projectId" />
-      </template>
+      <template #actions> </template>
     </StudioPageHeader>
     <UiAlert v-if="notice" tone="success" :title="notice" closable @close="notice = ''" />
     <UiAlert

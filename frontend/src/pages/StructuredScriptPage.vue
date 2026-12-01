@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StatePanel from "../features/studio/components/StatePanel.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { studioApi } from "../features/studio/api";
@@ -418,7 +417,6 @@ onMounted(load);
   <section>
     <div class="breadcrumb-row">
       <RouterLink :to="{ name: 'project-episodes', params: { projectId } }">← 分集管理</RouterLink>
-      <ProjectTabs :project-id="projectId" />
     </div>
     <StudioPageHeader
       eyebrow="Structured script"

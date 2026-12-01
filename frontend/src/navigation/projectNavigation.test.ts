@@ -11,7 +11,7 @@ describe("project workspace navigation", () => {
     expect(PROJECT_WORKSPACE_GROUPS.map((group) => group.label)).toEqual([
       "项目概览",
       "AI 导演",
-      "标准制作台",
+      "制作台",
       "无限画布",
     ]);
   });

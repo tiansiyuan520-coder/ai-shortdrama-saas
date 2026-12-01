@@ -4,7 +4,6 @@ import { useRoute } from "vue-router";
 
 import {
   PROJECT_WORKSPACE_GROUPS,
-  resolveProjectWorkspaceChild,
   resolveProjectWorkspaceGroup,
 } from "../../../navigation/projectNavigation";
 
@@ -12,9 +11,6 @@ const props = defineProps<{ projectId: string }>();
 const route = useRoute();
 const activeRoute = computed(() => String(route.name ?? ""));
 const activeGroup = computed(() => resolveProjectWorkspaceGroup(activeRoute.value));
-const activeChild = computed(() =>
-  resolveProjectWorkspaceChild(activeGroup.value, activeRoute.value),
-);
 </script>
 
 <template>
@@ -30,22 +26,6 @@ const activeChild = computed(() =>
         {{ group.label }}
       </RouterLink>
     </nav>
-
-    <nav
-      v-if="activeGroup?.children.length"
-      class="project-workspace-navigation__secondary"
-      :aria-label="`${activeGroup.label}子项`"
-    >
-      <RouterLink
-        v-for="child in activeGroup.children"
-        :key="child.label"
-        :to="{ name: child.routeName, params: { projectId: props.projectId } }"
-        :class="{ active: activeChild?.label === child.label }"
-        :aria-current="activeChild?.label === child.label ? 'page' : undefined"
-      >
-        {{ child.label }}
-      </RouterLink>
-    </nav>
   </div>
 </template>
 
@@ -55,11 +35,9 @@ const activeChild = computed(() =>
   min-width: 0;
   margin-left: auto;
   justify-items: end;
-  gap: 6px;
 }
 
-.project-workspace-navigation__primary,
-.project-workspace-navigation__secondary {
+.project-workspace-navigation__primary {
   display: flex;
   max-width: 100%;
   gap: 2px;
@@ -67,13 +45,11 @@ const activeChild = computed(() =>
   scrollbar-width: none;
 }
 
-.project-workspace-navigation__primary::-webkit-scrollbar,
-.project-workspace-navigation__secondary::-webkit-scrollbar {
+.project-workspace-navigation__primary::-webkit-scrollbar {
   display: none;
 }
 
-.project-workspace-navigation__primary a,
-.project-workspace-navigation__secondary a {
+.project-workspace-navigation__primary a {
   min-height: var(--control-sm);
   display: inline-flex;
   align-items: center;
@@ -103,31 +79,13 @@ const activeChild = computed(() =>
   background: var(--color-action-soft);
 }
 
-.project-workspace-navigation__secondary a {
-  padding: 0 10px;
-  border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
-}
-
-.project-workspace-navigation__secondary a:hover,
-.project-workspace-navigation__secondary a.active {
-  border-color: var(--color-border-subtle);
-  color: var(--color-text-primary);
-  background: var(--color-bg-deep);
-}
-
-.project-workspace-navigation__secondary a.active {
-  color: var(--color-action-primary);
-}
-
 @media (max-width: 900px) {
   .project-workspace-navigation {
     width: 100%;
     justify-items: stretch;
   }
 
-  .project-workspace-navigation__primary,
-  .project-workspace-navigation__secondary {
+  .project-workspace-navigation__primary {
     justify-content: flex-start;
   }
 }

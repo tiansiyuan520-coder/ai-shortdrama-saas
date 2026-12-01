@@ -36,7 +36,6 @@ import type {
   AgentSession,
   AgentStep,
 } from "../features/agent/types";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { studioApi } from "../features/studio/api";
 import { errorMessage, formatDate } from "../features/studio/format";
@@ -441,7 +440,6 @@ onBeforeUnmount(() => {
       <RouterLink :to="{ name: 'project-detail', params: { projectId } }">
         ← {{ project?.name || "项目" }}
       </RouterLink>
-      <ProjectTabs :project-id="projectId" />
     </div>
 
     <StudioPageHeader

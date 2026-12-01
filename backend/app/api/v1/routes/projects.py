@@ -17,6 +17,8 @@ from app.schemas.studio import (
     ProjectCreate,
     ProjectListRead,
     ProjectRead,
+    ProjectRecyclePurgeRead,
+    ProjectRecyclePurgeRequest,
     ProjectUpdate,
     ProjectWorkspaceStateRead,
     ProjectWorkspaceStateUpdate,
@@ -42,6 +44,25 @@ async def list_projects(
 @router.post("", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
 async def create_project(payload: ProjectCreate, session: SessionDep) -> ProjectRead:
     result = await projects.create_project(session, payload)
+    await session.commit()
+    return result
+
+
+@router.get("/recycle-bin", response_model=ProjectListRead)
+async def list_deleted_projects(
+    session: SessionDep,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> ProjectListRead:
+    items, total = await projects.list_deleted_projects(session, limit=limit, offset=offset)
+    return ProjectListRead(items=items, total=total)
+
+
+@router.post("/recycle-bin/purge", response_model=ProjectRecyclePurgeRead)
+async def purge_recycle_bin(
+    payload: ProjectRecyclePurgeRequest, session: SessionDep
+) -> ProjectRecyclePurgeRead:
+    result = await projects.purge_deleted_projects(session, payload.project_ids)
     await session.commit()
     return result
 
@@ -109,6 +130,13 @@ async def delete_project(project_id: UUID, session: SessionDep) -> Response:
     await projects.delete_project(session, project_id)
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{project_id}/restore", response_model=ProjectRead)
+async def restore_project(project_id: UUID, session: SessionDep) -> ProjectRead:
+    result = await projects.restore_project(session, project_id)
+    await session.commit()
+    return result
 
 
 @router.get(

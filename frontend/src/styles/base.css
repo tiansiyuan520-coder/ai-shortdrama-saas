@@ -103,6 +103,12 @@ a {
   flex: 1;
   flex-direction: column;
   gap: var(--space-xs);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.app-rail nav::-webkit-scrollbar {
+  display: none;
 }
 
 .app-rail button {

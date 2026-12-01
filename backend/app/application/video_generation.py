@@ -88,7 +88,15 @@ async def _prompt_and_version(
     session: AsyncSession,
     project_id: UUID,
     prompt_version_id: UUID,
+    *,
+    require_current: bool = True,
 ) -> tuple[Prompt, PromptVersion]:
+    """Load a job's immutable PromptVersion snapshot.
+
+    New jobs must use the prompt's active current version. Worker execution and retry use
+    the PromptVersion frozen on the MediaGenerationJob so a later prompt revision cannot
+    invalidate an already persisted job.
+    """
     version = await session.scalar(
         select(PromptVersion).where(
             PromptVersion.id == prompt_version_id,
@@ -108,7 +116,7 @@ async def _prompt_and_version(
     )
     if prompt is None:
         raise ApiError(404, "PROMPT_NOT_FOUND", "Prompt 不存在")
-    if prompt.current_version_id != version.id or prompt.status != "ACTIVE":
+    if require_current and (prompt.current_version_id != version.id or prompt.status != "ACTIVE"):
         raise ApiError(
             409,
             "PROMPT_VERSION_NOT_CURRENT",
@@ -201,6 +209,7 @@ async def create_video_job(
     idempotency_key: str,
     settings: Settings,
     actor_ref: str,
+    extra_capability_snapshot: dict[str, object] | None = None,
 ) -> tuple[MediaGenerationJob, bool]:
     project = await get_project_or_404(session, project_id)
     await authorize_project(session, project_id, minimum_role="EDITOR")
@@ -292,6 +301,8 @@ async def create_video_job(
         "pricing_status": model.pricing_status,
         "model_capabilities": model.capability_snapshot,
     }
+    if extra_capability_snapshot:
+        capability_snapshot.update(extra_capability_snapshot)
     request_digest = content_digest(
         {
             "project_id": str(project.id),
@@ -843,7 +854,12 @@ async def execute_video_generation(
         session.add(media)
         await session.flush()
 
-        prompt, version = await _prompt_and_version(session, job.project_id, job.prompt_version_id)
+        prompt, version = await _prompt_and_version(
+            session,
+            job.project_id,
+            job.prompt_version_id,
+            require_current=False,
+        )
         artifact_name = f"{prompt.name} · 模拟视频"
         existing_artifact = await session.scalar(
             select(ProductionArtifact)

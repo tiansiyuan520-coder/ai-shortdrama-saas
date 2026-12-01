@@ -1,5 +1,6 @@
 export type ProductNavigationItem = {
-  key: "projects" | "tasks" | "account";
+  key:
+    "projects" | "overview" | "director" | "workbench" | "canvas" | "assets" | "tasks" | "account";
   mark: string;
   label: string;
   hint?: string;
@@ -17,36 +18,10 @@ export type ProductNavigation = {
 const projectItem: ProductNavigationItem = {
   key: "projects",
   mark: "项",
-  label: "项目库",
+  label: "项目",
   disabled: false,
   routeName: "projects",
-  activeRoutes: [
-    "projects",
-    "project-detail",
-    "project-director",
-    "project-workbench",
-    "project-scripts",
-    "project-story",
-    "project-episodes",
-    "project-episode-outline",
-    "project-episode-script",
-    "project-storyboard",
-    "project-completeness",
-    "project-media-generation",
-    "project-characters",
-    "project-scenes",
-    "project-props",
-    "project-media",
-    "project-professional-assets",
-    "project-asset-detail",
-    "project-production-review",
-    "project-production-tasks",
-    "project-exports",
-    "project-workflows",
-    "project-workflow-editor",
-    "project-agent",
-    "project-agent-admin",
-  ],
+  activeRoutes: ["projects"],
 };
 
 const tasksItem: ProductNavigationItem = {
@@ -65,9 +40,89 @@ const accountItem: ProductNavigationItem = {
   disabled: true,
 };
 
+const projectWorkspaceItems: ProductNavigationItem[] = [
+  {
+    key: "overview",
+    mark: "概",
+    label: "概览",
+    disabled: false,
+    routeName: "project-detail",
+    requiresProject: true,
+    activeRoutes: ["project-detail"],
+  },
+  {
+    key: "director",
+    mark: "导",
+    label: "AI导演",
+    disabled: false,
+    routeName: "project-director",
+    requiresProject: true,
+    activeRoutes: ["project-director", "project-agent"],
+  },
+  {
+    key: "workbench",
+    mark: "制",
+    label: "制作台",
+    disabled: false,
+    routeName: "project-workbench",
+    requiresProject: true,
+    activeRoutes: [
+      "project-workbench",
+      "project-story",
+      "project-scripts",
+      "project-episodes",
+      "project-episode-outline",
+      "project-episode-script",
+      "project-storyboard",
+      "project-completeness",
+      "project-media-generation",
+      "project-production-review",
+      "project-production-tasks",
+      "project-exports",
+      "project-agent-admin",
+    ],
+  },
+  {
+    key: "canvas",
+    mark: "画",
+    label: "画布",
+    disabled: false,
+    routeName: "project-workflows",
+    requiresProject: true,
+    activeRoutes: ["project-workflows", "project-workflow-editor"],
+  },
+  {
+    key: "assets",
+    mark: "资",
+    label: "资产",
+    disabled: false,
+    routeName: "project-characters",
+    requiresProject: true,
+    activeRoutes: [
+      "project-characters",
+      "project-scenes",
+      "project-props",
+      "project-media",
+      "project-professional-assets",
+      "project-asset-detail",
+    ],
+  },
+  {
+    key: "tasks",
+    mark: "任",
+    label: "任务",
+    disabled: false,
+    routeName: "project-production-tasks",
+    requiresProject: true,
+    activeRoutes: ["project-production-tasks"],
+  },
+];
+
 export function buildProductNavigation(projectId?: string | null): ProductNavigation {
-  void projectId;
-  return { main: [projectItem, tasksItem], account: accountItem };
+  return {
+    main: projectId ? [projectItem, ...projectWorkspaceItems] : [projectItem, tasksItem],
+    account: accountItem,
+  };
 }
 
 export function isProductNavigationItemActive(

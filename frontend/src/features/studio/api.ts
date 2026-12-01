@@ -34,6 +34,14 @@ import type {
 
 export const studioApi = {
   listProjects: () => request<ListResponse<Project>>("/projects"),
+  listDeletedProjects: (limit = 100, offset = 0) =>
+    request<ListResponse<Project>>(`/projects/recycle-bin?limit=${limit}&offset=${offset}`),
+  purgeDeletedProjects: (projectIds: string[]) =>
+    request<{ purged_count: number }>("/projects/recycle-bin/purge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_ids: projectIds }),
+    }),
   createProject: (payload: ProjectCreateInput) =>
     request<Project>("/projects", {
       method: "POST",
@@ -49,6 +57,8 @@ export const studioApi = {
     }),
   deleteProject: (projectId: string) =>
     request<void>(`/projects/${projectId}`, { method: "DELETE" }),
+  restoreProject: (projectId: string) =>
+    request<Project>(`/projects/${projectId}/restore`, { method: "POST" }),
   getProjectWorkspaceState: (projectId: string) =>
     request<ProjectWorkspaceState>(`/projects/${projectId}/workspace-state`),
   updateProjectWorkspaceState: (projectId: string, payload: ProjectWorkspaceStateUpdate) =>

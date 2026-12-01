@@ -1,0 +1,45 @@
+{
+  "batch": "phase-ui-batch4c-final-acceptance",
+  "generated_at": "2026-12-02T00:58:00+08:00",
+  "status": "passed",
+  "sealed": true,
+  "baseline": {
+    "branch": "phase-ui/creator-workspaces",
+    "source_commit": "1d160de44b991662661a518a73339a13c8ea260d",
+    "workspace_note": "Latest uncommitted owner UI changes were preserved; 4C was integrated into the current main workspace instead of the stale isolation tree.",
+    "committed_or_pushed": false
+  },
+  "backend": {
+    "ruff_check": "passed",
+    "ruff_format": "220 files already formatted",
+    "target_video_tests": "9 passed in 28.82s",
+    "full_tests": "135 passed in 170.15s",
+    "database": "real PostgreSQL/Valkey"
+  },
+  "migration": {
+    "revision": "20261201_0034",
+    "down_revision": "20261201_0033",
+    "chain": "0033 -> 0034 -> 0033 -> 0034",
+    "alembic_check": "No new upgrade operations detected"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "16 files / 62 tests passed",
+    "build": "passed, 230 modules"
+  },
+  "contracts": {
+    "compose_config": "passed",
+    "openapi_paths": 291,
+    "openapi_operations": 414,
+    "context_video_paths": 7,
+    "context_video_operations": 8
+  },
+  "browser": "passed in real Chrome 158.0.8127.89 at 1440x900, 768x1024 and 390x844",
+  "known_boundaries": [
+    "No real external video provider is enabled.",
+    "Seedance, Kling, Wan, Vidu, MiniMax and PixVerse remain disabled/unverified.",
+    "simulated_video is test-only, produces SIMULATED_NO_CHARGE and cannot be adopted as a formal production video.",
+    "The cost ledger is not integrated; no estimated currency amount is displayed."
+  ]
+}

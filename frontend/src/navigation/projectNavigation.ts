@@ -42,7 +42,7 @@ export const PROJECT_WORKSPACE_GROUPS: ProjectWorkspaceGroup[] = [
   },
   {
     key: "workbench",
-    label: "标准制作台",
+    label: "制作台",
     routeName: "project-workbench",
     activeRoutes: [
       "project-workbench",

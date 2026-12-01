@@ -3,7 +3,6 @@ import { computed, onMounted, reactive, ref } from "vue";
 import { useRoute } from "vue-router";
 
 import AppDialog from "../features/studio/components/AppDialog.vue";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StatePanel from "../features/studio/components/StatePanel.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { studioApi } from "../features/studio/api";
@@ -717,7 +716,6 @@ onMounted(load);
   <section class="professional-page">
     <div class="breadcrumb-row">
       <RouterLink :to="{ name: 'project-detail', params: { projectId } }"> ← 项目概览 </RouterLink>
-      <ProjectTabs :project-id="projectId" />
     </div>
 
     <StudioPageHeader

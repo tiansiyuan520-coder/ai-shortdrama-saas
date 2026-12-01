@@ -22,13 +22,14 @@ export type Project = {
   status: ProjectStatus;
   created_at: string;
   updated_at: string;
+  deleted_at: string | null;
   production_type: ProductionType | "UNSPECIFIED";
   capability_status: "READY" | "SCHEMA_ONLY" | "UNAVAILABLE";
 };
 
 export type ProjectInput = Omit<
   Project,
-  "id" | "created_at" | "updated_at" | "capability_status" | "production_type"
+  "id" | "created_at" | "updated_at" | "deleted_at" | "capability_status" | "production_type"
 > & { production_type: ProductionType };
 
 export type ProjectCreateInput = ProjectInput & {
@@ -397,7 +398,7 @@ export const PRODUCTION_TYPE_HINTS: Record<ProductionType, string> = {
 export const WORKSPACE_MODE_LABELS: Record<WorkspaceMode, string> = {
   OVERVIEW: "项目概览",
   AI_DIRECTOR: "AI 导演",
-  STANDARD_WORKBENCH: "标准制作台",
+  STANDARD_WORKBENCH: "制作台",
   CANVAS: "无限画布",
 };
 

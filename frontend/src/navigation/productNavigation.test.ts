@@ -10,19 +10,36 @@ describe("product navigation", () => {
     expect(navigation.account.key).toBe("account");
   });
 
-  it("does not duplicate project navigation in the global rail when a project is open", () => {
+  it("adds project workspace shortcuts when a project is open", () => {
     const navigation = buildProductNavigation("project-1");
-    expect(navigation.main.map((item) => item.key)).toEqual(["projects", "tasks"]);
-    expect(navigation.main.some((item) => item.routeName === "project-characters")).toBe(false);
-    expect(navigation.main.some((item) => item.routeName === "project-workflows")).toBe(false);
-    expect(navigation.main.some((item) => item.routeName === "project-agent")).toBe(false);
+    expect(navigation.main.map((item) => item.key)).toEqual([
+      "projects",
+      "overview",
+      "director",
+      "workbench",
+      "canvas",
+      "assets",
+      "tasks",
+    ]);
+    expect(navigation.main.find((item) => item.key === "canvas")).toMatchObject({
+      routeName: "project-workflows",
+      label: "画布",
+    });
+    expect(navigation.main.find((item) => item.key === "assets")).toMatchObject({
+      routeName: "project-characters",
+      label: "资产",
+    });
   });
 
-  it("keeps unfinished product areas visibly disabled", () => {
-    const navigation = buildProductNavigation("project-1");
-    expect(navigation.main.find((item) => item.key === "tasks")).toMatchObject({
+  it("keeps the global task center disabled but exposes real project tasks", () => {
+    expect(buildProductNavigation(null).main.find((item) => item.key === "tasks")).toMatchObject({
       disabled: true,
       hint: "未开放",
+    });
+    const navigation = buildProductNavigation("project-1");
+    expect(navigation.main.find((item) => item.key === "tasks")).toMatchObject({
+      disabled: false,
+      routeName: "project-production-tasks",
     });
     expect(navigation.account).toMatchObject({ disabled: true, hint: "未开放" });
   });
@@ -41,12 +58,17 @@ describe("product navigation", () => {
     expect(routeNames).not.toContain("design-system");
   });
 
-  it("keeps the project library active across every existing project route", () => {
+  it("activates one current workspace shortcut for every project route", () => {
     const navigation = buildProductNavigation("project-1");
     const project = navigation.main.find((item) => item.key === "projects")!;
-    expect(isProductNavigationItemActive(project, "project-scenes")).toBe(true);
-    expect(isProductNavigationItemActive(project, "project-workflow-editor")).toBe(true);
-    expect(isProductNavigationItemActive(project, "project-agent-admin")).toBe(true);
+    const assets = navigation.main.find((item) => item.key === "assets")!;
+    const canvas = navigation.main.find((item) => item.key === "canvas")!;
+    const workbench = navigation.main.find((item) => item.key === "workbench")!;
+    expect(isProductNavigationItemActive(project, "projects")).toBe(true);
+    expect(isProductNavigationItemActive(project, "project-scenes")).toBe(false);
+    expect(isProductNavigationItemActive(assets, "project-scenes")).toBe(true);
+    expect(isProductNavigationItemActive(canvas, "project-workflow-editor")).toBe(true);
+    expect(isProductNavigationItemActive(workbench, "project-agent-admin")).toBe(true);
     expect(isProductNavigationItemActive(project, "canvas-lab")).toBe(false);
   });
 });

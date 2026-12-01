@@ -1298,3 +1298,41 @@ PUT 请求：
 | POST | `/api/v1/projects/{project_id}/media/context-image-generation/jobs/{job_id}/outputs/{output_id}/adopt` | EDITOR | 必传 `Idempotency-Key`、`adoption_role`、`expected_target_version_id`；仅允许真实 `SUCCEEDED` 输出；校验版本冲突与版本锁（`CONTENT_LOCKED`）；幂等写入 `media_candidate_adoptions` 并在 `ASSET` 目标同步写入 `AssetMediaBinding` |
 | POST | `/api/v1/projects/{project_id}/media/context-image-generation/jobs/{job_id}/outputs/{output_id}/reject` | EDITOR | 必传 `Idempotency-Key`、`adoption_role`；与采用使用同一目标类型/资产子类型用途校验，幂等标记放弃候选，不修改正式业务版本 |
 | GET | `/api/v1/projects/{project_id}/media/context-image-generation/adoptions` | VIEWER | 查询项目级候选采用/放弃关系（支持 `target_type`、`target_id`、`job_id`、`status` 过滤） |
+
+## 27. 交互体验收口：项目回收与批量移除
+
+| 方法 | 路径 | 最低角色 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/v1/projects/recycle-bin` | VIEWER | 列出当前可恢复的已删除项目，支持 `limit/offset`；默认最多 100 项，同时返回总数 |
+| POST | `/api/v1/projects/{project_id}/restore` | OWNER | 将回收箱中的项目及其同批软删除资料恢复，重新出现在活动项目列表 |
+| POST | `/api/v1/projects/recycle-bin/purge` | OWNER | 批量从回收箱移除，请求 `{"project_ids":["uuid", ...]}`，返回 `purged_count` |
+
+回收边界：
+
+- 普通删除写入 `projects.deleted_at`，并同步软删除当次仍活动的脚本、分集、资产、工作流与媒体；已单独删除的历史记录不会被错误恢复。
+- 恢复只接受仍然存在于回收箱、未执行“彻底删除”的同组织/同项目项目。
+- 批量移除只写 `projects.recycle_purged_at`，不再出现在任何项目或回收箱列表，也不能恢复；底层业务记录继续按审计与数据保留策略留存，不执行高风险物理级联删除。
+- 项目不可见、跨组织、缺少成员权限、重复移除和未删除项目均 fail-closed。
+
+## 28. 交互改造第 4C 批：对象上下文视频生成与候选采用
+
+面向标准制作台镜头/分镜上下文的对象视频接口（7 个路径 / 8 个操作；复用既有 Video Job、PromptVersion、ProductionTask、MediaCandidateAdoption，并新增 TargetVideoBinding）：
+
+| 方法 | 路径 | 最低角色 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/v1/projects/{project_id}/media/context-video-generation/capability` | VIEWER | 返回服务端视频模型目录、可用性、默认模型、模拟/生产边界、费用与预计时间说明及支持的生成模式/参数；不返回凭据 |
+| POST | `/api/v1/projects/{project_id}/media/context-video-generation/jobs` | EDITOR | 必传 `Idempotency-Key`；`extra="forbid"`；仅支持 `SHOT / STORYBOARD` 当前版本，校验用途、首尾帧素材、视频模型和项目 Scope，同 savepoint 创建 PromptVersion 与 `QUEUED` Job |
+| GET | `/api/v1/projects/{project_id}/media/context-video-generation/jobs` | VIEWER | 列出持久化 VIDEO 任务，支持 `target_type / target_id`，回填 outputs、usage、adoptions 和冻结 Prompt 摘要 |
+| GET | `/api/v1/projects/{project_id}/media/context-video-generation/jobs/{job_id}` | VIEWER | 查询单个对象上下文视频任务及完整输出/用量/采用记录 |
+| POST | `/api/v1/projects/{project_id}/media/context-video-generation/jobs/{job_id}/outputs/{output_id}/adopt` | EDITOR | 必传 `Idempotency-Key`、`adoption_role`、`expected_target_version_id`；仅允许真实 `SUCCEEDED` 且非模拟输出；校验当前目标版本与 `CONTENT_LOCKED`；写入 adoption 和唯一活跃 TargetVideoBinding |
+| POST | `/api/v1/projects/{project_id}/media/context-video-generation/jobs/{job_id}/outputs/{output_id}/reject` | EDITOR | 必传 `Idempotency-Key`、`adoption_role`；幂等标记放弃，不修改正式业务版本 |
+| GET | `/api/v1/projects/{project_id}/media/context-video-generation/adoptions` | VIEWER | 列出视频采用/放弃关系，支持 `target_type / target_id / job_id / status` |
+| GET | `/api/v1/projects/{project_id}/media/context-video-generation/bindings` | VIEWER | 查询 Shot/Storyboard 正式视频绑定，支持 `target_type / target_id / active_only`；采用新候选时旧活跃绑定变为非活跃 |
+
+边界：
+
+- 请求不能传 Provider、模型 endpoint、Base URL、API Key、成本或账本字段；这些只由服务端模型目录和 Provider Adapter 解析。
+- 创建 Job 要求目标 current version 与 ACTIVE current PromptVersion；Worker 执行和重试使用 Job 冻结的不可变 PromptVersion。
+- `CANCELLED` 为终态，重试返回 `409 MEDIA_VIDEO_RETRY_INVALID`；仅 `FAILED / TIMED_OUT` 可重试。
+- `simulated_video` 输出固定 `SIMULATED_SUCCEEDED / SIMULATED_NO_CHARGE`，无外部 Provider request id；采用返回 `409 SIMULATED_VIDEO_ADOPTION_FORBIDDEN`。
+- Seedance、可灵、Wan、Vidu、MiniMax、PixVerse 仍为禁用/未验证候选，不形成真实视频调用或采用闭环。

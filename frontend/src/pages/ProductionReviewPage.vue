@@ -2,7 +2,6 @@
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StatePanel from "../features/studio/components/StatePanel.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { studioApi } from "../features/studio/api";
@@ -571,9 +570,7 @@ onMounted(loadPage);
       title="画面描述、审核与重新制作"
       description="所有审核摘要从目标版本读取，内容锁、审核结论和结果版本状态分别维护。"
     >
-      <template #actions>
-        <ProjectTabs :project-id="projectId" />
-      </template>
+      <template #actions> </template>
     </StudioPageHeader>
 
     <div class="governance-toolbar">

@@ -26,7 +26,12 @@ from app.infrastructure.database_models import (
     WorkflowNode,
     WorkflowNodeConfig,
 )
-from app.schemas.studio import ProjectCreate, ProjectRead, ProjectUpdate
+from app.schemas.studio import (
+    ProjectCreate,
+    ProjectRead,
+    ProjectRecyclePurgeRead,
+    ProjectUpdate,
+)
 
 
 def project_dto(project: Project, profile: ProjectProductionProfile | None = None) -> ProjectRead:
@@ -46,6 +51,7 @@ def project_dto(project: Project, profile: ProjectProductionProfile | None = Non
             "status",
             "created_at",
             "updated_at",
+            "deleted_at",
         )
     }
     data["content_mode"] = project.project_type
@@ -89,6 +95,58 @@ async def list_projects(
         (
             await session.scalars(
                 query.order_by(Project.updated_at.desc()).limit(limit).offset(offset)
+            )
+        ).all()
+    )
+    profiles = {
+        row.project_id: row
+        for row in (
+            await session.scalars(
+                select(ProjectProductionProfile).where(
+                    ProjectProductionProfile.project_id.in_([item.id for item in projects])
+                )
+            )
+        ).all()
+    }
+    return [project_dto(project, profiles.get(project.id)) for project in projects], total
+
+
+async def list_deleted_projects(
+    session: AsyncSession, *, limit: int = 100, offset: int = 0
+) -> tuple[list[ProjectRead], int]:
+    from app.infrastructure.completeness_models import (
+        OrganizationMembership,
+        ProjectMembership,
+    )
+
+    actor = actor_from_session(session)
+    query = (
+        select(Project)
+        .join(
+            ProjectMembership,
+            (ProjectMembership.project_id == Project.id)
+            & (ProjectMembership.organization_id == Project.organization_id),
+        )
+        .join(
+            OrganizationMembership,
+            (OrganizationMembership.organization_id == Project.organization_id)
+            & (OrganizationMembership.user_ref == actor.user_ref),
+        )
+        .where(
+            Project.deleted_at.is_not(None),
+            Project.recycle_purged_at.is_(None),
+            ProjectMembership.user_ref == actor.user_ref,
+            ProjectMembership.status == "ACTIVE",
+            OrganizationMembership.status == "ACTIVE",
+        )
+    )
+    total = (
+        await session.scalar(select(func.count()).select_from(query.order_by(None).subquery())) or 0
+    )
+    projects = list(
+        (
+            await session.scalars(
+                query.order_by(Project.deleted_at.desc()).limit(limit).offset(offset)
             )
         ).all()
     )
@@ -204,5 +262,107 @@ async def delete_project(session: AsyncSession, project_id: UUID) -> None:
         .values(deleted_at=deleted_at, status="deleted")
     )
     project.deleted_at = deleted_at
-    project.status = "archived"
     await session.flush()
+
+
+async def restore_project(session: AsyncSession, project_id: UUID) -> ProjectRead:
+    from app.infrastructure.completeness_models import (
+        OrganizationMembership,
+        ProjectMembership,
+    )
+
+    actor = actor_from_session(session)
+    project = await session.scalar(
+        select(Project)
+        .join(
+            ProjectMembership,
+            (ProjectMembership.project_id == Project.id)
+            & (ProjectMembership.organization_id == Project.organization_id),
+        )
+        .join(
+            OrganizationMembership,
+            (OrganizationMembership.organization_id == Project.organization_id)
+            & (OrganizationMembership.user_ref == actor.user_ref),
+        )
+        .where(
+            Project.id == project_id,
+            Project.deleted_at.is_not(None),
+            Project.recycle_purged_at.is_(None),
+            ProjectMembership.user_ref == actor.user_ref,
+            ProjectMembership.status == "ACTIVE",
+            OrganizationMembership.status == "ACTIVE",
+        )
+    )
+    if project is None:
+        raise ApiError(404, "PROJECT_NOT_FOUND", "回收箱中没有这个项目")
+    deleted_at = project.deleted_at
+    if deleted_at is None:
+        return project_dto(project)
+
+    for model in (Script, Episode, Asset):
+        await session.execute(
+            update(model)
+            .where(model.project_id == project_id, model.deleted_at == deleted_at)
+            .values(deleted_at=None)
+        )
+    for model in (WorkflowNodeConfig, WorkflowNode, WorkflowEdge, Workflow):
+        await session.execute(
+            update(model)
+            .where(model.project_id == project_id, model.deleted_at == deleted_at)
+            .values(deleted_at=None)
+        )
+    await session.execute(
+        update(MediaAsset)
+        .where(MediaAsset.project_id == project_id, MediaAsset.deleted_at == deleted_at)
+        .values(deleted_at=None, status="active")
+    )
+    project.deleted_at = None
+    await session.flush()
+    profile = await ensure_profile(session, project)
+    await session.refresh(project)
+    await session.refresh(profile)
+    return project_dto(project, profile)
+
+
+async def purge_deleted_projects(
+    session: AsyncSession, project_ids: list[UUID]
+) -> ProjectRecyclePurgeRead:
+    from app.infrastructure.completeness_models import (
+        OrganizationMembership,
+        ProjectMembership,
+    )
+
+    actor = actor_from_session(session)
+    requested_ids = set(project_ids)
+    projects = list(
+        (
+            await session.scalars(
+                select(Project)
+                .join(
+                    ProjectMembership,
+                    (ProjectMembership.project_id == Project.id)
+                    & (ProjectMembership.organization_id == Project.organization_id),
+                )
+                .join(
+                    OrganizationMembership,
+                    (OrganizationMembership.organization_id == Project.organization_id)
+                    & (OrganizationMembership.user_ref == actor.user_ref),
+                )
+                .where(
+                    Project.id.in_(requested_ids),
+                    Project.deleted_at.is_not(None),
+                    Project.recycle_purged_at.is_(None),
+                    ProjectMembership.user_ref == actor.user_ref,
+                    ProjectMembership.status == "ACTIVE",
+                    OrganizationMembership.status == "ACTIVE",
+                )
+            )
+        ).all()
+    )
+    if len(projects) != len(requested_ids):
+        raise ApiError(404, "RECYCLE_PROJECT_NOT_FOUND", "回收箱中没有指定的全部项目")
+    purged_at = utcnow()
+    for project in projects:
+        project.recycle_purged_at = purged_at
+    await session.flush()
+    return ProjectRecyclePurgeRead(purged_count=len(projects))

@@ -99,6 +99,7 @@ export type MediaCandidateAdoption = {
   content_url: string;
   created_at: string;
   updated_at: string;
+  target_video_binding_id?: string | null;
 };
 
 export type MediaCandidateAdoptionList = {

@@ -84,6 +84,7 @@ class Project(Base, TimestampMixin):
     episode_duration_seconds: Mapped[int] = mapped_column(Integer(), nullable=False, default=90)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="planning")
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    recycle_purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Script(Base, TimestampMixin):

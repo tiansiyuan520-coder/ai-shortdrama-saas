@@ -20,7 +20,6 @@ import type {
   AgentSkill,
   ToolManifest,
 } from "../features/agent/types";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { errorMessage } from "../features/studio/format";
 
@@ -93,7 +92,6 @@ onMounted(load);
       <RouterLink :to="{ name: 'project-detail', params: { projectId } }">
         ← 返回项目概览
       </RouterLink>
-      <ProjectTabs :project-id="projectId" />
     </div>
 
     <StudioPageHeader

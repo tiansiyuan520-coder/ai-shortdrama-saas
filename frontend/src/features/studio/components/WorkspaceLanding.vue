@@ -22,7 +22,6 @@ import {
   PROJECT_TYPE_LABELS,
   WORKSPACE_MODE_LABELS,
 } from "../types";
-import ProjectTabs from "./ProjectTabs.vue";
 import StudioPageHeader from "./StudioPageHeader.vue";
 import { useProjectWorkspaceStore } from "../../../stores/projectWorkspace";
 
@@ -83,12 +82,12 @@ const productionTypeHint = computed(() =>
 );
 const title = computed(() =>
   props.mode === "AI_DIRECTOR"
-    ? "从当前资料继续，由 AI 导演带你走下一步。"
+    ? "一句话开始，由 AI 导演带你完成剧本草案。"
     : "按制作阶段继续完成整部短剧。",
 );
 const description = computed(() =>
   props.mode === "AI_DIRECTOR"
-    ? "这里先提供连续、可恢复的导演入口。每一步都读取同一个项目资料，不复制第二套剧本、角色或分镜。"
+    ? "你只需要确认故事方向、人物与风格、剧本草案。分集和分镜交给制作台继续。"
     : "故事、资产、剧本、分集、分镜、生成、审核和交付继续使用现有真实页面；本页负责显示当前阶段和安全下一步。",
 );
 const nextActionTarget = computed(() => {
@@ -99,44 +98,73 @@ const nextActionTarget = computed(() => {
     query: action.query,
   };
 });
-const stages = computed(() => [
-  {
-    label: "故事与源文",
-    description: "准备灵感、小说或已有剧本。",
-    routeName: "project-story",
-    complete: scripts.value.length > 0,
-  },
-  {
-    label: "角色与场景",
-    description: "建立可持续复用的角色、场景和道具。",
-    routeName: "project-characters",
-    complete: assets.value.length > 0,
-  },
-  {
-    label: "剧本与分集",
-    description: "完成剧本，并把内容拆成可制作的分集。",
-    routeName: "project-episodes",
-    complete: episodes.value.length > 0,
-  },
-  {
-    label: "分镜",
-    description: "把剧本内容组织为场景、事件、镜头和故事板。",
-    routeName: "project-storyboard",
-    complete: episodes.value.length > 0,
-  },
-  {
-    label: "画面与镜头生成",
-    description: "只使用已配置的真实模型能力提交任务。",
-    routeName: "project-media-generation",
-    complete: false,
-  },
-  {
-    label: "审核与交付",
-    description: "核对结果、处理问题并导出项目资料。",
-    routeName: "project-exports",
-    complete: false,
-  },
-]);
+const stages = computed(() =>
+  props.mode === "AI_DIRECTOR"
+    ? [
+        {
+          label: "想法与类型",
+          description: "告诉 AI 导演你想拍什么。",
+          routeName: "project-director",
+          complete: Boolean(project.value),
+        },
+        {
+          label: "故事方向",
+          description: "从少量故事方案中确认一个方向。",
+          routeName: "project-story",
+          complete: scripts.value.length > 0,
+        },
+        {
+          label: "人物与风格",
+          description: "确认主要角色和整体视觉方向。",
+          routeName: "project-characters",
+          complete: assets.value.length > 0,
+        },
+        {
+          label: "剧本草案",
+          description: "确认 AI 生成的剧本草案，再交给制作台。",
+          routeName: "project-scripts",
+          complete: scripts.value.length > 0,
+        },
+      ]
+    : [
+        {
+          label: "故事与源文",
+          description: "准备灵感、小说或已有剧本。",
+          routeName: "project-story",
+          complete: scripts.value.length > 0,
+        },
+        {
+          label: "角色与场景",
+          description: "建立可持续复用的角色、场景和道具。",
+          routeName: "project-characters",
+          complete: assets.value.length > 0,
+        },
+        {
+          label: "剧本与分集",
+          description: "完成剧本，并把内容拆成可制作的分集。",
+          routeName: "project-episodes",
+          complete: episodes.value.length > 0,
+        },
+        {
+          label: "分镜",
+          description: "把剧本内容组织为场景、事件、镜头和故事板。",
+          routeName: "project-storyboard",
+          complete: episodes.value.length > 0,
+        },
+        {
+          label: "画面与镜头生成",
+          description: "只使用已配置的真实模型能力提交任务。",
+          routeName: "project-media-generation",
+          complete: false,
+        },
+        {
+          label: "审核与交付",
+          description: "核对结果、处理问题并导出项目资料。",
+          routeName: "project-exports",
+          complete: false,
+        },
+      ],
+);
 
 function routeFor(name: string) {
   return { name, params: { projectId: projectId.value } };
@@ -268,7 +296,6 @@ onMounted(load);
       <RouterLink :to="{ name: 'project-detail', params: { projectId } }">
         ← {{ project?.name || "项目" }}
       </RouterLink>
-      <ProjectTabs :project-id="projectId" />
     </div>
 
     <UiLoadingState v-if="loading" title="正在打开创作工作空间" />
@@ -290,7 +317,7 @@ onMounted(load);
             class="button-primary"
             :to="routeFor('project-workbench')"
           >
-            打开标准制作台
+            打开制作台
           </RouterLink>
           <RouterLink v-else class="button-primary" :to="routeFor('project-director')">
             切换到 AI 导演
@@ -339,7 +366,7 @@ onMounted(load);
             </option>
           </select>
         </label>
-        <label>
+        <label v-if="props.mode !== 'AI_DIRECTOR'">
           <span>当前分镜</span>
           <select
             :value="currentStoryboard?.id ?? ''"
@@ -384,11 +411,21 @@ onMounted(load);
           <div class="workspace-stage-card__heading">
             <div>
               <p class="eyebrow">制作阶段</p>
-              <h2>项目资料已经连通</h2>
+              <h2>
+                {{ props.mode === "AI_DIRECTOR" ? "导演会带你完成这四步" : "项目资料已经连通" }}
+              </h2>
             </div>
             <UiStatusBadge
-              :tone="episodes.length ? 'success' : 'warning'"
-              :label="episodes.length ? '已有可制作分集' : '等待建立分集'"
+              :tone="
+                props.mode === 'AI_DIRECTOR' ? 'info' : episodes.length ? 'success' : 'warning'
+              "
+              :label="
+                props.mode === 'AI_DIRECTOR'
+                  ? '轻量引导'
+                  : episodes.length
+                    ? '已有可制作分集'
+                    : '等待建立分集'
+              "
             />
           </div>
           <div class="workspace-stage-list">
@@ -412,15 +449,15 @@ onMounted(load);
 
       <UiEmptyState
         v-if="!scripts.length && !episodes.length && !assets.length"
-        title="这个项目还没有创作资料"
-        description="从故事与源文开始，现有的真实编辑页面会建立项目资料。AI 导演的自动带路能力将在后续批次接入。"
+        title="先告诉 AI 导演你想拍什么"
+        description="输入故事方向，确认人物和风格，再生成第一版剧本草案。"
       >
         <RouterLink class="button-primary" :to="routeFor('project-story')"
           >准备第一个故事</RouterLink
         >
       </UiEmptyState>
 
-      <section v-else class="workspace-object-strip">
+      <section v-else-if="props.mode !== 'AI_DIRECTOR'" class="workspace-object-strip">
         <RouterLink :to="routeFor('project-scripts')">
           <span>剧本</span>
           <strong>{{ scripts.length }}</strong>

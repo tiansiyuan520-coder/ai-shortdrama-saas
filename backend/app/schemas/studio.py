@@ -90,6 +90,7 @@ class ProjectRead(StudioModel):
     status: ProjectStatus
     created_at: datetime
     updated_at: datetime
+    deleted_at: datetime | None = None
     production_type: str = "UNSPECIFIED"
     capability_status: str = "UNAVAILABLE"
 
@@ -97,6 +98,14 @@ class ProjectRead(StudioModel):
 class ProjectListRead(StudioModel):
     items: list[ProjectRead]
     total: int
+
+
+class ProjectRecyclePurgeRequest(StudioModel):
+    project_ids: list[UUID] = Field(min_length=1, max_length=200)
+
+
+class ProjectRecyclePurgeRead(StudioModel):
+    purged_count: int
 
 
 class ProjectWorkspaceStateUpdate(StudioModel):

@@ -1,0 +1,121 @@
+{
+  "batch": "phase-ui-batch4c-final-acceptance",
+  "generated_at": "2026-12-02T00:58:00+08:00",
+  "status": "passed",
+  "browser": {
+    "name": "Google Chrome",
+    "version": "158.0.8127.89",
+    "frontend_url": "http://127.0.0.1:5175",
+    "api_url": "http://127.0.0.1:8001"
+  },
+  "viewports": [
+    {
+      "requested": "1440x900",
+      "inner_width": 1440,
+      "client_width": 1425,
+      "scroll_width": 1425,
+      "horizontal_overflow": false
+    },
+    {
+      "requested": "768x1024",
+      "inner_width": 768,
+      "client_width": 753,
+      "scroll_width": 753,
+      "horizontal_overflow": false
+    },
+    {
+      "requested": "390x844",
+      "inner_width": 390,
+      "client_width": 375,
+      "scroll_width": 375,
+      "horizontal_overflow": false
+    }
+  ],
+  "ui_checks": {
+    "latest_four_stage_workbench_visible": true,
+    "latest_stage_subnavigation_visible": true,
+    "object_context_video_panel_visible": true,
+    "storyboard_target_selected": true,
+    "simulation_boundary_banner_visible": true,
+    "simulated_badges_visible": true,
+    "video_player_visible": true,
+    "download_link_visible": true,
+    "simulated_adoption_guard_visible": true,
+    "cancelled_not_retryable_text_visible": true,
+    "retry_button_count_on_cancelled_job": 0
+  },
+  "job_evidence": {
+    "job_id": "64d74d8d-bfb5-48c3-8b9f-e7a59fbf7083",
+    "status": "SIMULATED_SUCCEEDED",
+    "simulation_only": true,
+    "provider_key": "simulated_video",
+    "provider_request_id": null,
+    "cost_status": "SIMULATED_NO_CHARGE",
+    "output_count": 1,
+    "usage_count": 1,
+    "media_id": "5bb9cb24-f241-412f-9fed-5ee2360cec0e",
+    "output_sha256": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451",
+    "output_bytes": 1128375,
+    "content_http_status": 200,
+    "content_type": "video/mp4"
+  },
+  "adoption_boundary": {
+    "direct_api_http_status": 409,
+    "error_code": "SIMULATED_VIDEO_ADOPTION_FORBIDDEN"
+  },
+  "cancel_retry_boundary": {
+    "cancelled_job_id": "a197ef6c-70aa-463c-ac38-fa0b6640dd94",
+    "cancelled_status": "CANCELLED",
+    "retry_http_status": 409,
+    "retry_error_code": "MEDIA_VIDEO_RETRY_INVALID"
+  },
+  "recovery": {
+    "page_reload_passed": true,
+    "api_and_production_worker_restart_passed": true,
+    "job_id_unchanged": true,
+    "output_count_after_restart": 1,
+    "usage_count_after_restart": 1,
+    "download_http_status_after_restart": 200,
+    "download_sha256_after_restart": "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451"
+  },
+  "error_logs": {
+    "browser_console_errors": 0,
+    "api_worker_traceback_or_5xx_matches": 0
+  },
+  "screenshots": [
+    {
+      "path": "screenshots/video-panel-1440x900.png",
+      "width": 1425,
+      "height": 891,
+      "sha256": "4a06ac6a08c2330e2c24123ce5923380d61c912e88ecfe9bff5cc8870abaef30"
+    },
+    {
+      "path": "screenshots/video-success-1440x900.png",
+      "width": 1425,
+      "height": 891,
+      "sha256": "44f3cea70db8c14ad1a7f34bbbf121d10e0e1a3e3912f39b5f6843229e8f4d08"
+    },
+    {
+      "path": "screenshots/video-success-768x1024.png",
+      "width": 753,
+      "height": 1004,
+      "sha256": "5924356616aa3b0f89a333a6d3a47672ad1f50dd35f72f7999fd665a5fab76d1"
+    },
+    {
+      "path": "screenshots/video-success-390x844.png",
+      "width": 375,
+      "height": 812,
+      "sha256": "3e85d1669ec28c369c39fdd917ab2c9b37edc3c58655d6e6e262659890af5d7f"
+    },
+    {
+      "path": "screenshots/video-cancel-390x844.png",
+      "width": 375,
+      "height": 812,
+      "sha256": "23d99eee519d5b5e17980f19dc2c54506332d37a74be8fbdcec0443ec76cc559"
+    }
+  ],
+  "limitations": [
+    "This run verifies the latest UI plus the simulated-video boundary, not a real external video provider.",
+    "No claim is made that Seedance, Kling, Wan, Vidu, MiniMax or PixVerse is available."
+  ]
+}

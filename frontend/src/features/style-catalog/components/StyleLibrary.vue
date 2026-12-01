@@ -43,6 +43,7 @@ const loadError = ref("");
 const genreFilter = ref(props.selectedGenreKey ?? "");
 const tagFilter = ref("");
 const previewed = ref<StyleCatalogItem | null>(null);
+const advancedFiltersOpen = ref(false);
 
 const selectedGenreLabel = computed(
   () => catalog.value?.genres.find((genre) => genre.genre_key === genreFilter.value)?.label ?? "",
@@ -109,54 +110,76 @@ onMounted(loadCatalog);
 
 <template>
   <section class="style-library" aria-label="视觉风格库">
-    <header class="style-library__header">
-      <div>
-        <p class="eyebrow">VISUAL STYLE LIBRARY</p>
-        <h3>先看画面，再选风格</h3>
-        <p>
-          当前作品类型：<strong>{{ PRODUCTION_TYPE_LABELS[productionType] }}</strong
-          >。故事题材和视觉风格分开选择，风格卡只描述画面特征。
-        </p>
+    <section class="style-step" aria-labelledby="style-genre-title">
+      <div class="style-step__heading">
+        <span>01</span>
+        <div>
+          <p class="eyebrow">STORY GENRE</p>
+          <h3 id="style-genre-title">先确定故事题材</h3>
+          <p>
+            当前作品类型：{{ PRODUCTION_TYPE_LABELS[productionType] }}。题材决定故事类型，
+            它和后面的画面风格不是同一维度。
+          </p>
+        </div>
       </div>
-      <UiStatusBadge tone="warning" label="开发期样例 · 商用前复核授权" />
-    </header>
+      <div class="genre-choice-grid">
+        <button
+          v-for="genre in catalog?.genres ?? []"
+          :key="genre.genre_key"
+          type="button"
+          :class="{ active: genre.genre_key === genreFilter }"
+          :aria-pressed="genre.genre_key === genreFilter"
+          :disabled="loading || disabled"
+          @click="genreFilter = genre.genre_key"
+        >
+          {{ genre.label }}
+        </button>
+      </div>
+    </section>
 
-    <div class="style-library__filters">
-      <label>
-        <span>故事题材</span>
-        <select v-model="genreFilter" :disabled="loading || disabled">
-          <option value="">先选择一个题材</option>
-          <option
-            v-for="genre in catalog?.genres ?? []"
-            :key="genre.genre_key"
-            :value="genre.genre_key"
-          >
-            {{ genre.label }}
-          </option>
-        </select>
-      </label>
-      <label>
-        <span>风格特征</span>
-        <select v-model="tagFilter" :disabled="loading || disabled">
-          <option value="">全部特征</option>
-          <optgroup v-for="group in tagsByDimension" :key="group.dimension" :label="group.label">
-            <option v-for="tag in group.rows" :key="tag.key" :value="tag.key">
-              {{ tag.label }}
-            </option>
-          </optgroup>
-        </select>
-      </label>
-      <div class="style-library__filter-note">
-        <strong>{{ genreFilter ? `正在查看：${selectedGenreLabel}` : "请选择故事题材" }}</strong>
-        <span>
+    <section class="style-step" aria-labelledby="style-visual-title">
+      <div class="style-step__heading">
+        <span>02</span>
+        <div>
+          <p class="eyebrow">VISUAL DIRECTION</p>
+          <h3 id="style-visual-title">
+            {{
+              genreFilter ? `适合「${selectedGenreLabel}」的画面方向` : "先选题材，再选择画面方向"
+            }}
+          </h3>
+          <p>同一题材可以对应不同色彩、光线、材质和镜头语言。</p>
+        </div>
+        <UiButton
+          variant="ghost"
+          size="sm"
+          :aria-expanded="advancedFiltersOpen"
+          @click="advancedFiltersOpen = !advancedFiltersOpen"
+        >
+          {{ advancedFiltersOpen ? "收起筛选" : "更多筛选" }}
+        </UiButton>
+      </div>
+
+      <div v-if="advancedFiltersOpen" class="style-advanced-filter">
+        <label>
+          <span>按画面特征进一步筛选</span>
+          <select v-model="tagFilter" :disabled="loading || disabled">
+            <option value="">全部特征</option>
+            <optgroup v-for="group in tagsByDimension" :key="group.dimension" :label="group.label">
+              <option v-for="tag in group.rows" :key="tag.key" :value="tag.key">
+                {{ tag.label }}
+              </option>
+            </optgroup>
+          </select>
+        </label>
+        <p>
           {{
             genreFilter
-              ? "卡片会按当前题材与特征筛选；“选择这种风格”会保存稳定风格版本。"
-              : "题材不是画风。先选都市、悬疑、古装等故事题材，再选择视觉表现。"
+              ? "卡片会按题材和画面特征筛选；选中的风格会保存为稳定版本。"
+              : "不选题材也可以浏览样例，但选择按钮会保持关闭。"
           }}
-        </span>
+        </p>
       </div>
-    </div>
+    </section>
 
     <UiLoadingState
       v-if="loading"
@@ -263,7 +286,7 @@ onMounted(loadCatalog);
         </div>
       </section>
 
-      <div class="style-card-grid">
+      <div v-if="!previewed" class="style-card-grid">
         <article
           v-for="item in catalog.items"
           :key="item.style_id"
@@ -327,6 +350,110 @@ onMounted(loadCatalog);
   display: grid;
   min-width: 0;
   gap: var(--space-lg);
+}
+
+.style-step {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-panel);
+}
+
+.style-step__heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-md);
+}
+
+.style-step__heading > span {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--color-selection-border);
+  border-radius: 50%;
+  color: var(--color-text-primary);
+  background: var(--color-selection-soft);
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+}
+
+.style-step__heading h3 {
+  margin: 4px 0;
+  font-family: var(--font-editorial);
+  font-size: var(--text-xl);
+  letter-spacing: -0.03em;
+}
+
+.style-step__heading p:not(.eyebrow) {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+}
+
+.genre-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: var(--space-sm);
+}
+
+.genre-choice-grid button {
+  min-height: 42px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-deep);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.genre-choice-grid button:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
+}
+
+.genre-choice-grid button.active {
+  border-color: var(--color-selection-border);
+  color: var(--color-text-primary);
+  background: var(--color-selection-soft);
+}
+
+.style-advanced-filter {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.style-advanced-filter label {
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.style-advanced-filter select {
+  min-height: var(--control-md);
+  padding: 0 var(--space-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+}
+
+.style-advanced-filter p {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-sm);
 }
 
 .style-library__header {
@@ -555,7 +682,7 @@ onMounted(loadCatalog);
 
 .style-card-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: var(--space-md);
 }
 
@@ -607,7 +734,7 @@ onMounted(loadCatalog);
   bottom: 10px;
   padding: 5px 9px;
   border-radius: var(--radius-full);
-  color: #1a1712;
+  color: var(--color-text-on-accent);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   background: var(--color-action-primary);
@@ -673,11 +800,14 @@ onMounted(loadCatalog);
 }
 
 .style-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
   padding: var(--space-sm) var(--space-md) var(--space-md);
+}
+
+.style-card__footer .ui-button {
+  width: 100%;
 }
 
 .style-library__disclaimer {
@@ -695,16 +825,29 @@ onMounted(loadCatalog);
 }
 
 @media (max-width: 1100px) {
-  .style-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .style-preview {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 720px) {
+  .style-step {
+    padding: var(--space-md);
+  }
+
+  .style-step__heading {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .style-step__heading > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .style-advanced-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .style-library__header {
     flex-direction: column;
   }

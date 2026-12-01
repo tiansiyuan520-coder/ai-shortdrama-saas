@@ -25,7 +25,7 @@ const router = createRouter({
       path: "/projects/:projectId/workbench",
       name: "project-workbench",
       component: () => import("../pages/StandardWorkbenchPage.vue"),
-      meta: { title: "标准制作台" },
+      meta: { title: "制作台" },
     },
     {
       path: "/projects/:projectId/scripts",

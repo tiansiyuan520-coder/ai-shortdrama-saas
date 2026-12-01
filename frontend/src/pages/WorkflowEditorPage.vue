@@ -21,7 +21,6 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { useRoute, useRouter } from "vue-router";
 
 import AppDialog from "../features/studio/components/AppDialog.vue";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StatePanel from "../features/studio/components/StatePanel.vue";
 import { studioApi } from "../features/studio/api";
 import { errorMessage, formatDate } from "../features/studio/format";
@@ -1145,7 +1144,6 @@ watch(
       <RouterLink :to="{ name: 'project-workflows', params: { projectId } }">
         ← 无限画布列表
       </RouterLink>
-      <ProjectTabs :project-id="projectId" />
     </div>
 
     <div v-if="loadError" class="inline-alert inline-alert--error" role="alert">

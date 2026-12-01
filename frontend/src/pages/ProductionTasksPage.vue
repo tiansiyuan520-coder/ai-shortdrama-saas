@@ -28,7 +28,6 @@ import {
   type ProductionTaskEvent,
   type ProductionTaskStatus,
 } from "../features/tasks/types";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { errorMessage } from "../features/studio/format";
 
@@ -562,7 +561,6 @@ onBeforeUnmount(() => {
       <RouterLink :to="{ name: 'project-detail', params: { projectId } }">
         ← 返回项目概览
       </RouterLink>
-      <ProjectTabs :project-id="projectId" />
     </div>
 
     <StudioPageHeader

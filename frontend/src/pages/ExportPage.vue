@@ -21,7 +21,6 @@ import {
   type ExportVersion,
   type ProductionExport,
 } from "../features/exports/types";
-import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import StudioPageHeader from "../features/studio/components/StudioPageHeader.vue";
 import { errorMessage, formatBytes, formatDate } from "../features/studio/format";
 
@@ -297,9 +296,7 @@ onMounted(loadPage);
       title="项目交付导出"
       description="从真实当前版本生成不可变 ZIP 与 manifest；完整性、项目范围和下载摘要均可复核。"
     >
-      <template #actions>
-        <ProjectTabs :project-id="projectId" />
-      </template>
+      <template #actions> </template>
     </StudioPageHeader>
 
     <UiAlert v-if="notice" tone="success" :title="notice" closable @close="notice = ''" />

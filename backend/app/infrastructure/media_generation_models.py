@@ -705,7 +705,8 @@ class MediaCandidateAdoption(Base):
             "adoption_role IN ("
             "'CHARACTER_CONCEPT', 'CHARACTER_TURNAROUND', 'CHARACTER_EXPRESSION', "
             "'CHARACTER_COSTUME', 'SCENE_REFERENCE', 'PROP_REFERENCE', "
-            "'STORYBOARD_STILL', 'SHOT_FIRST_FRAME', 'SHOT_LAST_FRAME')",
+            "'STORYBOARD_STILL', 'SHOT_FIRST_FRAME', 'SHOT_LAST_FRAME', "
+            "'SHOT_VIDEO_CLIP', 'STORYBOARD_VIDEO_PREVIEW')",
             name="ck_media_candidate_adoptions_role",
         ),
         CheckConstraint(
@@ -821,6 +822,138 @@ class MediaCandidateAdoption(Base):
     note: Mapped[str] = mapped_column(String(500), nullable=False, default="")
     acted_by: Mapped[str] = mapped_column(String(120), nullable=False)
     acted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class TargetVideoBinding(Base):
+    __tablename__ = "target_video_bindings"
+    __table_args__ = (
+        CheckConstraint(
+            "target_type IN ('SHOT', 'STORYBOARD')",
+            name="ck_target_video_bindings_target_type",
+        ),
+        CheckConstraint(
+            "binding_role IN ('SHOT_VIDEO_CLIP', 'STORYBOARD_VIDEO_PREVIEW')",
+            name="ck_target_video_bindings_role",
+        ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_target_video_bindings_scope_id",
+        ),
+        UniqueConstraint(
+            "adoption_id",
+            name="uq_target_video_bindings_adoption",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_target_video_bindings_project_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "adoption_id"],
+            [
+                "media_candidate_adoptions.organization_id",
+                "media_candidate_adoptions.project_id",
+                "media_candidate_adoptions.id",
+            ],
+            name="fk_target_video_bindings_adoption_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "job_id"],
+            [
+                "media_generation_jobs.organization_id",
+                "media_generation_jobs.project_id",
+                "media_generation_jobs.id",
+            ],
+            name="fk_target_video_bindings_job_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "output_id"],
+            [
+                "media_generation_outputs.organization_id",
+                "media_generation_outputs.project_id",
+                "media_generation_outputs.id",
+            ],
+            name="fk_target_video_bindings_output_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "media_id"],
+            ["media_assets.organization_id", "media_assets.project_id", "media_assets.id"],
+            name="fk_target_video_bindings_media_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "artifact_id"],
+            [
+                "production_artifacts.organization_id",
+                "production_artifacts.project_id",
+                "production_artifacts.id",
+            ],
+            name="fk_target_video_bindings_artifact_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "artifact_version_id"],
+            [
+                "production_artifact_versions.organization_id",
+                "production_artifact_versions.project_id",
+                "production_artifact_versions.id",
+            ],
+            name="fk_target_video_bindings_artifact_version_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_target_video_bindings_project_target",
+            "project_id",
+            "target_type",
+            "target_id",
+            "is_active",
+        ),
+        Index(
+            "uq_target_video_bindings_active_role",
+            "project_id",
+            "target_type",
+            "target_id",
+            "binding_role",
+            unique=True,
+            postgresql_where=text("is_active"),
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    target_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_version_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    binding_role: Mapped[str] = mapped_column(String(40), nullable=False)
+    adoption_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    job_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    output_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    media_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    artifact_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    artifact_version_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean(), nullable=False, default=True)
+    bound_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    bound_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     created_at: Mapped[datetime] = mapped_column(

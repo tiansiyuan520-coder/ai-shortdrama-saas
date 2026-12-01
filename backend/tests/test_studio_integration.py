@@ -293,3 +293,31 @@ async def test_full_studio_workflow_persists_and_cleans_relations(tmp_path: Path
         assert (await client.get(f"/api/v1/projects/{project_id}")).status_code == 404
         assert (await client.get(f"/api/v1/episodes/{episode_ids[0]}")).status_code == 404
         assert (await client.get(f"/api/v1/scripts/{script_id}")).status_code == 404
+
+        recycle = await client.get("/api/v1/projects/recycle-bin")
+        assert recycle.status_code == 200
+        assert project_id in {item["id"] for item in recycle.json()["items"]}
+        assert next(item for item in recycle.json()["items"] if item["id"] == project_id)[
+            "deleted_at"
+        ]
+
+        restored = await client.post(f"/api/v1/projects/{project_id}/restore")
+        assert restored.status_code == 200, restored.text
+        assert restored.json()["deleted_at"] is None
+        assert (await client.get(f"/api/v1/projects/{project_id}")).status_code == 200
+        assert (await client.get(f"/api/v1/projects/{project_id}/episodes")).json()["total"] == 2
+        assert (await client.get(f"/api/v1/scripts/{script_id}")).status_code == 200
+        assert (await client.get(f"/api/v1/media/{media_id}/content")).status_code == 200
+        recycle_after_restore = await client.get("/api/v1/projects/recycle-bin")
+        assert project_id not in {item["id"] for item in recycle_after_restore.json()["items"]}
+
+        assert (await client.delete(f"/api/v1/projects/{project_id}")).status_code == 204
+        purged = await client.post(
+            "/api/v1/projects/recycle-bin/purge",
+            json={"project_ids": [project_id]},
+        )
+        assert purged.status_code == 200, purged.text
+        assert purged.json()["purged_count"] == 1
+        recycle_after_purge = await client.get("/api/v1/projects/recycle-bin")
+        assert project_id not in {item["id"] for item in recycle_after_purge.json()["items"]}
+        assert (await client.post(f"/api/v1/projects/{project_id}/restore")).status_code == 404
