@@ -36,7 +36,7 @@
 ## 当前项目状态
 
 - 阶段：多入口创作与三工作空间交互改造，第 1、2、3、4A、4B 批已完成；第 4C 批对象上下文视频生成已在本机最新工作区通过真实 PostgreSQL/Valkey、迁移、前端构建、真实 Chrome 三档和服务重启验收。
-- 当前分支：`phase-ui/creator-workspaces`（远端 HEAD 为 `1d160de`；本次 4C 与负责人最新 UI 改动尚未 commit/push）。
+- 当前分支：`phase-ui/creator-workspaces`（远端 HEAD 为 `855589f`；交互收口与 4C 已提交并推送）。
 - 数据库基线：Alembic head `20261201_0034`（保留用户未提交的 `20261201_0033` 项目回收迁移）。
 - 下一步：负责人审阅第 4C 验收结论与未提交差异；真实视频 Provider 仍未接入，`simulated_video` 不得采用为正式成片。
 - 私有仓库：`ai-shortdrama-saas`。

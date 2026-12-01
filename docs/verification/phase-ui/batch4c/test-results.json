@@ -7,7 +7,8 @@
     "branch": "phase-ui/creator-workspaces",
     "source_commit": "1d160de44b991662661a518a73339a13c8ea260d",
     "workspace_note": "Latest uncommitted owner UI changes were preserved; 4C was integrated into the current main workspace instead of the stale isolation tree.",
-    "committed_or_pushed": false
+    "committed_or_pushed": true,
+    "commit": "855589f0a6b031b75374e4ff592de422543d2fe8"
   },
   "backend": {
     "ruff_check": "passed",
