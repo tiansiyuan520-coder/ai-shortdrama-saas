@@ -41,6 +41,9 @@ services:
   backend:
     build:
       context: ./backend
+    env_file:
+      - path: .env
+        required: false
     environment:
       APP_ENV: development
       APP_LOG_LEVEL: INFO
@@ -75,7 +78,6 @@ services:
       SIMULATED_VIDEO_DELAY_MS: ${SIMULATED_VIDEO_DELAY_MS:-0}
       SIMULATED_VIDEO_TASK_TIMEOUT_SECONDS: ${SIMULATED_VIDEO_TASK_TIMEOUT_SECONDS:-60}
       ARK_API_BASE_URL: ${ARK_API_BASE_URL:-https://ark.cn-beijing.volces.com/api/v3}
-      ARK_API_KEY: ${ARK_API_KEY:-}
       ARK_IMAGE_MODEL: ${ARK_IMAGE_MODEL:-}
       ARK_IMAGE_TIMEOUT_SECONDS: ${ARK_IMAGE_TIMEOUT_SECONDS:-60}
       ARK_IMAGE_DOWNLOAD_TIMEOUT_SECONDS: ${ARK_IMAGE_DOWNLOAD_TIMEOUT_SECONDS:-30}
@@ -161,6 +163,9 @@ services:
     build:
       context: ./backend
     command: ["python", "-m", "app.production_worker"]
+    env_file:
+      - path: .env
+        required: false
     environment:
       APP_ENV: development
       APP_LOG_LEVEL: INFO
@@ -184,7 +189,6 @@ services:
       SIMULATED_VIDEO_DELAY_MS: ${SIMULATED_VIDEO_DELAY_MS:-0}
       SIMULATED_VIDEO_TASK_TIMEOUT_SECONDS: ${SIMULATED_VIDEO_TASK_TIMEOUT_SECONDS:-60}
       ARK_API_BASE_URL: ${ARK_API_BASE_URL:-https://ark.cn-beijing.volces.com/api/v3}
-      ARK_API_KEY: ${ARK_API_KEY:-}
       ARK_IMAGE_MODEL: ${ARK_IMAGE_MODEL:-}
       ARK_IMAGE_TIMEOUT_SECONDS: ${ARK_IMAGE_TIMEOUT_SECONDS:-60}
       ARK_IMAGE_DOWNLOAD_TIMEOUT_SECONDS: ${ARK_IMAGE_DOWNLOAD_TIMEOUT_SECONDS:-30}

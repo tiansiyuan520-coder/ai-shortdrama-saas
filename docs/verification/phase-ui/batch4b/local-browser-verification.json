@@ -1,0 +1,198 @@
+{
+  "batch": "phase-ui-batch4b",
+  "checked_at": "2026-12-01T17:56:05.0144848+08:00",
+  "status": "PASS_WITH_REAL_PROVIDER_AUTH_BLOCKER",
+  "browser": "Google Chrome real extension session",
+  "base_url": "http://127.0.0.1:8080",
+  "viewports": [
+    {
+      "name": "1440x900",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1425,
+      "scrollWidth": 1425,
+      "scrollHeight": 2920,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "768x1024",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 753,
+      "scrollHeight": 3129,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "390x844",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 375,
+      "scrollHeight": 4411,
+      "horizontal_overflow": false
+    }
+  ],
+  "checks": {
+    "asset_context_switch": true,
+    "scene_context_switch": true,
+    "storyboard_context_switch": true,
+    "shot_context_switch": true,
+    "role_scene_prop_purposes": true,
+    "model_catalog_image_only": true,
+    "ledger_unavailable": true,
+    "provider_estimated_time": true,
+    "create_job": true,
+    "automatic_status_polling": true,
+    "provider_auth_failure_visible": true,
+    "failed_job_retry": true,
+    "cancelled_job": true,
+    "adoption_and_rejection_on_existing_real_output": true,
+    "adoption_refresh_persistence": true,
+    "backend_worker_restart_persistence": true,
+    "adopted_link_present": true,
+    "narrow_drawer_overflow_fixed": true,
+    "console_error_count": 0
+  },
+  "provider": {
+    "attempted": true,
+    "provider_key": "ark",
+    "model": "Seedream 5.0 Flash · Agent Plan",
+    "result": "FAILED",
+    "error_code": "MEDIA_PROVIDER_AUTH_FAILED",
+    "provider_request_ids": [
+      "021796118096212d834e9561d4e0ec1726929f79edd562a8e4f99",
+      "021796118244705f5b3d0a7c8863bd3ab04f9ae7f041b102c8227"
+    ],
+    "attempts_after_retry": 2,
+    "outputs": 0,
+    "usage_records": 0,
+    "secrets_recorded": false
+  },
+  "candidate_adoptions": {
+    "used_existing_real_succeeded_output": true,
+    "total": 2,
+    "adopted_count": 1,
+    "rejected_count": 1,
+    "adopted_id": "2a1a70c2-91e5-4f1b-9cc2-7ee3b1b6d465",
+    "rejected_id": "c628a2f7-c930-4bea-a8a3-fc92a4251ebb",
+    "content_http_status": 200,
+    "content_type": "image/png",
+    "content_size_bytes": 7021190
+  },
+  "cancellation": {
+    "observed_at": "2026-12-01T17:47:54.5385677+08:00",
+    "job_id": "ea3fb8ce-7079-4d61-9590-97ab65011e72",
+    "production_task_id": "a3cae64c-c910-45f7-a1fc-6eb07cd8a142",
+    "status": "CANCELLED",
+    "error_code": "TASK_CANCELLED",
+    "error_summary": "用户取消图片生成",
+    "provider_request_id": null,
+    "outputs": 0,
+    "usage": 0
+  },
+  "screenshot_inventory": [
+    {
+      "file": "context-image-adopted-scene-1440x900.png",
+      "pixel_width": 1440,
+      "pixel_height": 900,
+      "bytes": 147666,
+      "sha256": "1BC2CCAAC37F29C04667DEDF569F0F0A939A103C495B0B9C5C05EA21910B5C75"
+    },
+    {
+      "file": "context-image-adoption-after-restart-1440x900.png",
+      "pixel_width": 1425,
+      "pixel_height": 891,
+      "bytes": 36299,
+      "sha256": "24AE681C66C9520E86D4730EC62D4E52C951878AD1A84482B9E0299508520346"
+    },
+    {
+      "file": "context-image-adoption-refresh-1440x900.png",
+      "pixel_width": 1425,
+      "pixel_height": 891,
+      "bytes": 35847,
+      "sha256": "7EF564FB2DB916D47820664C04669ACFFE5AB5F3FD23F49935C6D2B4CDFB8650"
+    },
+    {
+      "file": "context-image-cancel-and-failure-390x844.png",
+      "pixel_width": 375,
+      "pixel_height": 812,
+      "bytes": 38182,
+      "sha256": "604A6260D569488E87AD60F3342E209E43D7C2B4D3C6E2DF5EDA419B9472EC3D"
+    },
+    {
+      "file": "context-image-cancel-and-failure-768x1024.png",
+      "pixel_width": 753,
+      "pixel_height": 1004,
+      "bytes": 76869,
+      "sha256": "76E2ADB81F6B5F1EAC85E849F5DBBA9993C83E13D9E3207120FFD078B62D1BF8"
+    },
+    {
+      "file": "context-image-cancelled-1440x900.png",
+      "pixel_width": 1425,
+      "pixel_height": 891,
+      "bytes": 129156,
+      "sha256": "D49A894AE06989ABDA3A83C036F0A05430F1976A6BA1247C26F0E60D6E9C71DE"
+    },
+    {
+      "file": "context-image-final-1440x900.png",
+      "pixel_width": 1425,
+      "pixel_height": 891,
+      "bytes": 118313,
+      "sha256": "931143D5903EB9082612803E0018768C0C24A31F281A0194962E339A78DB1B45"
+    },
+    {
+      "file": "context-image-job-queued-1440x900.png",
+      "pixel_width": 1424,
+      "pixel_height": 3073,
+      "bytes": 278384,
+      "sha256": "0A6B906FC2055418CB8F79D7FE73937B179612CABBAAF2AB15EF799A8FECE742"
+    },
+    {
+      "file": "context-image-provider-auth-failed-1440x900.png",
+      "pixel_width": 1424,
+      "pixel_height": 3155,
+      "bytes": 288231,
+      "sha256": "9595BC74ADE8EBF62607EC646F94BA1C342CF2D6190B0D10215B1F811A171D60"
+    },
+    {
+      "file": "context-image-provider-auth-failed-390x844-pre-overflow-fix.png",
+      "pixel_width": 374,
+      "pixel_height": 4164,
+      "bytes": 176646,
+      "sha256": "864233540F59883F94F417204458363669C85DD40778DFC0F2324DB4E7733D18"
+    },
+    {
+      "file": "context-image-provider-auth-failed-768x1024-pre-overflow-fix.png",
+      "pixel_width": 752,
+      "pixel_height": 2942,
+      "bytes": 197572,
+      "sha256": "B0359ADFFBF9C1FE2F77EA5C3EA0A7B534D4D924DAF9B2FEAB3B2591BDEEF0C4"
+    },
+    {
+      "file": "context-image-ready-1440x900.png",
+      "pixel_width": 1424,
+      "pixel_height": 3096,
+      "bytes": 275216,
+      "sha256": "2DACA7694DD83ADF9D8615670CA228C4FC9AC5CE236C6F827053A1846B1A3948"
+    },
+    {
+      "file": "context-image-rejected-scene-1440x900.png",
+      "pixel_width": 1425,
+      "pixel_height": 891,
+      "bytes": 152440,
+      "sha256": "8EFCEE204AEF127F23D970B4013F8EE1F34D62ED2B669C5B60EF9B7F399DFE29"
+    },
+    {
+      "file": "context-image-target-switch-1440x900.png",
+      "pixel_width": 1425,
+      "pixel_height": 891,
+      "bytes": 101598,
+      "sha256": "4B0A3A8C6D5259EC192E90F4AB7DAF06AB622C8C8E219E431DB486D881F0099D"
+    }
+  ],
+  "unique_screenshot_sha256": 14,
+  "story_bible_concurrency": {
+    "requests": 20,
+    "http_200": 20,
+    "unique_ids": 1
+  }
+}

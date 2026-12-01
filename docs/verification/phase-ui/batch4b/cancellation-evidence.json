@@ -1,0 +1,11 @@
+{
+  "observed_at": "2026-12-01T17:47:54.5385677+08:00",
+  "job_id": "ea3fb8ce-7079-4d61-9590-97ab65011e72",
+  "production_task_id": "a3cae64c-c910-45f7-a1fc-6eb07cd8a142",
+  "status": "CANCELLED",
+  "error_code": "TASK_CANCELLED",
+  "error_summary": "用户取消图片生成",
+  "provider_request_id": null,
+  "outputs": 0,
+  "usage": 0
+}

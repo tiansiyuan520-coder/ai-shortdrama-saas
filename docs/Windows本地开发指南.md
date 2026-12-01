@@ -129,7 +129,7 @@ $env:ARK_IMAGE_DOWNLOAD_TIMEOUT_SECONDS="30"
 $env:ARK_IMAGE_MAX_OUTPUT_BYTES="52428800"
 ```
 
-Agent Plan 是访问入口，不是具体模型 ID；换模型只改 `ARK_IMAGE_MODEL`。Windows 当前进程中的同名环境变量会覆盖 Compose `.env`，重建 backend/production-worker 前应检查两者注入的配置一致，且不要把密钥值打印到终端或证据文件。
+Agent Plan 是访问入口，不是具体模型 ID；换模型只改 `ARK_IMAGE_MODEL`。backend 和 production-worker 通过 `env_file` 读取本地 `.env`；不要把密钥值打印到终端或证据文件。若宿主机还设置了旧的 `ARK_API_KEY`，它不应再覆盖 Compose 中的供应商密钥配置。
 
 第六阶段 C 的本地模拟视频必须在运行 Compose 的进程或 `.env` 中显式设置：
 

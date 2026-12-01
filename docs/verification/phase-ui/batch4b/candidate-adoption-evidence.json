@@ -1,0 +1,39 @@
+{
+  "observed_at": "2026-12-01T17:46:14.9198042+08:00",
+  "project_id": "1e519aee-e034-4784-88a3-3b2fcf9967c5",
+  "target_type": "SCENE",
+  "target_id": "7d936c62-ae81-4fd3-8a57-cddc717b0e85",
+  "total": 2,
+  "items": [
+    {
+      "id": "c628a2f7-c930-4bea-a8a3-fc92a4251ebb",
+      "job_id": "d29855ce-5437-4a67-b973-ea8cbc699ff0",
+      "output_id": "655af8b6-e883-444a-a7ae-e186d14a15cb",
+      "media_id": "d5e94f85-821c-4949-bca4-8032aeeb228b",
+      "status": "REJECTED",
+      "adoption_role": "SCENE_REFERENCE",
+      "target_version_id": "521c73c3-a77c-4bf6-b1d9-459c88655127",
+      "acted_by": "development-user",
+      "acted_at": "2026-12-01T09:45:57.031758Z",
+      "content_url": "/api/v1/media/d5e94f85-821c-4949-bca4-8032aeeb228b/content"
+    },
+    {
+      "id": "2a1a70c2-91e5-4f1b-9cc2-7ee3b1b6d465",
+      "job_id": "64948c96-2d40-4f19-8558-ca6e3e7a7943",
+      "output_id": "7ed545b5-a852-45ca-b0aa-a5c7e950f438",
+      "media_id": "1affd62d-2c5a-4c3c-9036-d087c7d44565",
+      "status": "ADOPTED",
+      "adoption_role": "SCENE_REFERENCE",
+      "target_version_id": "521c73c3-a77c-4bf6-b1d9-459c88655127",
+      "acted_by": "development-user",
+      "acted_at": "2026-12-01T09:45:27.022726Z",
+      "content_url": "/api/v1/media/1affd62d-2c5a-4c3c-9036-d087c7d44565/content"
+    }
+  ],
+  "content_recheck": {
+    "http_status": 200,
+    "content_type": "image/png",
+    "size_bytes": 7021190,
+    "verified_at": "2026-12-01T17:54:14.3666081+08:00"
+  }
+}

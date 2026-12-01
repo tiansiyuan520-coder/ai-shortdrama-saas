@@ -1,0 +1,22 @@
+{
+  "checked_at": "2026-12-01T17:51:41.2890801+08:00",
+  "services": [
+    "frontend",
+    "backend",
+    "postgres",
+    "redis",
+    "agent-worker",
+    "production-worker"
+  ],
+  "all_healthy": true,
+  "health": "healthy",
+  "database": "up",
+  "cache": "up",
+  "openapi_paths": 281,
+  "openapi_operations": 403,
+  "backend_image_built": true,
+  "frontend_image_built": true,
+  "agent_worker_image_built": true,
+  "production_worker_image_built": true,
+  "restart_backend_frontend_production_worker": "PASS"
+}

@@ -1,0 +1,97 @@
+{
+  "batch": "phase-ui-batch4b",
+  "checked_at": "2026-12-01T21:22:55+08:00",
+  "status": "PASS",
+  "result": "REAL_PROVIDER_NEW_GENERATION_DOWNLOAD_ADOPT_RESTART_RECOVERY_PASSED",
+  "secrets_recorded": false,
+  "root_cause": {
+    "summary": "The host process ARK_API_KEY overrode the different key stored in .env when Docker Compose recreated the containers.",
+    "resolution": "Added optional env_file .env to backend and production-worker and removed ARK_API_KEY from Compose interpolation. Recreated the services while the stale host variable remained set; the containers still received the .env key.",
+    "key_values_or_fingerprints_recorded": false
+  },
+  "compose_persistence_fix": {
+    "file": "docker-compose.yml",
+    "services": [
+      "backend",
+      "production-worker"
+    ],
+    "env_file": ".env",
+    "env_file_required": false,
+    "compose_config": "PASS",
+    "host_stale_key_present_during_recreate": true,
+    "worker_key_matches_env_file": true,
+    "worker_uses_stale_host_key": false
+  },
+  "failed_job_before_fix": {
+    "job_id": "393fc51d-cff4-4360-a0eb-f1e8456c096a",
+    "model_key": "doubao-seedream-5.0-flash",
+    "status": "FAILED",
+    "error_code": "MEDIA_PROVIDER_AUTH_FAILED",
+    "provider_request_id": "02179613118607707ebaf30756c4961bf6a829967aba6501fc3ee",
+    "outputs": 0,
+    "usage_records": 0
+  },
+  "successful_job": {
+    "job_id": "57147202-6302-4ece-a035-5da99271f49e",
+    "production_task_id": "39fb9d0d-4734-4b75-a3f3-38d2d09a8fd7",
+    "project_id": "6bb8a2e6-0965-48a2-9a0f-9bc6654a370b",
+    "target": {
+      "target_type": "SCENE",
+      "target_id": "01b498b0-d58a-4454-aa09-62c589fd433c",
+      "target_version_id": "b46e08f7-556f-48da-a924-fc4fce3c8faf",
+      "purpose": "SCENE_ATMOSPHERE"
+    },
+    "provider_key": "ark",
+    "model_key": "doubao-seedream-5.0-flash",
+    "display_name": "Seedream 5.0 Flash · Agent Plan",
+    "provider_request_id": "021796131331235ff4e6631276eb0e4ed070b37c590bdcdc24d92",
+    "requested_size": "1280x720",
+    "image_count": 1,
+    "status": "SUCCEEDED",
+    "execution_ms": 11891,
+    "total_tokens": 3600,
+    "cost_status": "UNPRICED"
+  },
+  "output": {
+    "output_id": "2b240bea-ec40-4301-acda-2a1798eb4510",
+    "media_id": "2cc6f6ad-6036-41ed-a3c3-e3cc45b9b152",
+    "artifact_id": "50759a3a-1ce7-457b-b04d-ca28fb078adb",
+    "artifact_version_id": "230662d9-8ee0-486f-8ba9-a80affa5d441",
+    "mime_type": "image/png",
+    "size_bytes": 1574596,
+    "pixel_size": "1280x720",
+    "sha256": "db684274c3522d095d3a7b86372228541724f6a9f600578c5bb957993f536d44",
+    "content_http_status": 200,
+    "content_type_match": true,
+    "sha256_match": true,
+    "local_evidence_file": "docs/verification/phase-ui/batch4b/context-image-live-close-1280x720.png"
+  },
+  "adoption": {
+    "id": "d0924767-e8b9-4469-8e19-13f0c26ecf9b",
+    "adoption_role": "SCENE_REFERENCE",
+    "status": "ADOPTED",
+    "expected_target_version_id": "b46e08f7-556f-48da-a924-fc4fce3c8faf"
+  },
+  "restart_recovery": {
+    "services_restarted": [
+      "backend",
+      "production-worker"
+    ],
+    "job_status_after_restart": "SUCCEEDED",
+    "outputs_after_restart": 1,
+    "usage_records_after_restart": 1,
+    "adoptions_after_restart": 1,
+    "adoption_visible_after_restart": true,
+    "content_http_status_after_restart": 200,
+    "sha256_unchanged_after_restart": true,
+    "second_recreate_after_compose_fix": {
+      "backend_and_production_worker_recreated": true,
+      "job_status": "SUCCEEDED",
+      "outputs": 1,
+      "usage_records": 1,
+      "adoptions": 1,
+      "content_http_status": 200,
+      "sha256_unchanged": true
+    }
+  }
+}

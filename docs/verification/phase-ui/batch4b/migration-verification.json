@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-12-01T17:51:41.2864946+08:00",
+  "development_database_before_version": "20261201_0031",
+  "development_database_after_version": "20261201_0032",
+  "downgrade": "PASS",
+  "upgrade": "PASS",
+  "alembic_check": "PASS",
+  "isolated_test_database": "ai_shortdrama_test",
+  "isolated_test_database_version": "20261201_0032",
+  "foreign_key_count": 6,
+  "backup": ".codex-local/phase-ui-batch4b-before-0032.dump",
+  "backup_bytes": 7353976,
+  "backup_sha256": "F7BBA6FE8B0A0C8C3DAE1D6E9268F154B89E8BED2B52440FDC1564D3F1F5212C"
+}

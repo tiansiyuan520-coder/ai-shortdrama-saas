@@ -1,0 +1,31 @@
+{
+  "checked_at": "2026-12-01T17:59:18.7600971+08:00",
+  "endpoint": "/api/v1/projects/{project_id}/story-bible",
+  "requests": 20,
+  "http_200": 20,
+  "unique_story_bible_ids": 1,
+  "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "regression_fix": "application-level PostgreSQL transaction advisory lock",
+  "automated_test": "test_concurrent_story_bible_get_or_create_is_idempotent"
+}

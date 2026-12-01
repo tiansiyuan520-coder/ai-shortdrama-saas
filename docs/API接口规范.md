@@ -1284,3 +1284,17 @@ PUT 请求：
 - 制作待审批来自 `WAITING_APPROVAL` ProductionTask，进入现有任务页并携带 `taskId`。
 - AI 待审批来自 pending AgentApproval，进入现有 Agent 工作区并携带真实 `runId`。
 - Agent 工作区新增对现有路由非敏感 query `sessionId / runId` 的前端选择恢复，不改变 Session/Run API。
+
+## 26. 交互改造第 4B 批：对象上下文真实图片生成与候选采用
+
+面向标准制作台角色/场景/道具/分镜/镜头对象上下文的受控图片生成与候选采用接口（复用 `media_provider_models`、`prompts`/`prompt_reference_slots`、`ProductionTask`、`MediaGenerationJob` 与新增 `media_candidate_adoptions`）：
+
+| 方法 | 路径 | 最低角色 | 说明 |
+| --- | --- | --- | --- |
+| GET | `/api/v1/projects/{project_id}/media/context-image-generation/capability` | VIEWER | 返回项目全部 `IMAGE` 模型目录（含 `available`/`unavailable_reason`，不含视频模型）、默认可用模型 ID、`cost_status=LEDGER_UNAVAILABLE`、`estimated_time_note=由 Provider 决定` 及支持的用途与参考类型 |
+| POST | `/api/v1/projects/{project_id}/media/context-image-generation/jobs` | EDITOR | 必传 `Idempotency-Key`；`extra="forbid"` 禁止传 Provider/Base URL/密钥/endpoint；校验目标、当前版本、参考素材与图片模型后，同事务创建 `PromptVersion`（含 `PromptReferenceSlot`）与 `QUEUED` `MediaGenerationJob` |
+| GET | `/api/v1/projects/{project_id}/media/context-image-generation/jobs` | VIEWER | 列出持久化 `IMAGE` 任务（支持 `target_type`、`target_id` 过滤），回填参考素材、outputs、usage 与 adoptions |
+| GET | `/api/v1/projects/{project_id}/media/context-image-generation/jobs/{job_id}` | VIEWER | 查询单个上下文图片任务完整详情（含 outputs、usage、adoptions） |
+| POST | `/api/v1/projects/{project_id}/media/context-image-generation/jobs/{job_id}/outputs/{output_id}/adopt` | EDITOR | 必传 `Idempotency-Key`、`adoption_role`、`expected_target_version_id`；仅允许真实 `SUCCEEDED` 输出；校验版本冲突与版本锁（`CONTENT_LOCKED`）；幂等写入 `media_candidate_adoptions` 并在 `ASSET` 目标同步写入 `AssetMediaBinding` |
+| POST | `/api/v1/projects/{project_id}/media/context-image-generation/jobs/{job_id}/outputs/{output_id}/reject` | EDITOR | 必传 `Idempotency-Key`、`adoption_role`；与采用使用同一目标类型/资产子类型用途校验，幂等标记放弃候选，不修改正式业务版本 |
+| GET | `/api/v1/projects/{project_id}/media/context-image-generation/adoptions` | VIEWER | 查询项目级候选采用/放弃关系（支持 `target_type`、`target_id`、`job_id`、`status` 过滤） |

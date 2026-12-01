@@ -2,7 +2,7 @@
 
 面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段、深色 UI/UX 基础与第四阶段 Agent 智能系统已合并 `main`。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；PR #5 已通过普通 merge commit 合并，PR CI 与合并后 `main` CI 均全绿。画布仍只是 Workflow 的可视化编辑器。
 
-当前工作分支为 `phase-ui/creator-workspaces`（最新提交 `b878af4458090643c8207dbdcc210d01effdf57f`）：多入口创作与三工作空间交互改造第 1、2、3、4A 批已通过总控复核，第 4B 批待项目负责人授权。历史第六阶段发布分支 `phase6/media-generation-foundation-final` 已通过总控审核并推送；Production 在没有可信认证 Adapter 前失败关闭，该能力不是完整登录/RBAC/RLS。
+当前工作分支为 `phase-ui/creator-workspaces`（工作区含第 4B 批未提交改动，公共基线提交 `1e8fd7f212985a418b6fefa2b4963235a569f7d4`）：多入口创作与三工作空间交互改造第 1、2、3、4A 批已通过总控复核；第 4B 批实现、迁移、自动化、Compose、真实 Chrome 与真实 Ark 新生成→下载→采用→重启恢复闭环均已验证，技术验收完成。历史第六阶段发布分支 `phase6/media-generation-foundation-final` 已通过总控审核并推送；Production 在没有可信认证 Adapter 前失败关闭，该能力不是完整登录/RBAC/RLS。
 
 第六阶段 A 已完成图片媒体任务底座、火山方舟 Ark/Agent Plan 图片 Provider、ProductionTask/Worker 纵切、受控下载、Media/Artifact/Usage 持久化 API 与“AI 生成”前端。Agent Plan 下的 `doubao-seedream-5.0-flash` 已完成真实成功纵切：HTTP 200、3,600 Token、11,692 ms Provider 耗时、真实 1280×720 PNG、Media/Artifact 原子提交、Worker 重启后无重复提交。早期普通 Ark endpoint 三个模型未开通的失败记录保留，系统仍未使用 Mock、DeepSeek 或占位图冒充结果。
 
@@ -16,7 +16,9 @@
 
 多入口创作第 3 批已完成标准制作台阶段式工作台：顶部持续显示项目、当前集、当前阶段和确定性下一动作；左侧提供八阶段导航与真实分集列表；中央显示当前阶段真实资料摘要、缺失项和下阶段入口；右侧绑定真实项目/剧本/分集/分镜/镜头/资产检查器与服务端 Scope AI 助手；底部读取真实 Task/Approval 信号。阶段使用 URL 深链和 workspace-state 刷新恢复，分集切换继续原子同步剧本并清理不兼容分镜/镜头。总控返工已将 Task 到阶段的影响收敛为媒体生成白名单，并把“制作待审批”和“AI 待审批”拆为独立入口。OpenAPI 仍为 267 paths / 388 operations；真实后端 `117 passed`、前端 12 文件 / 45 tests、真实 Chrome 29 项检查通过。执行结果和截图见 `docs/phase-ui/batch3-execution-report.md` 与 `docs/verification/phase-ui/batch3/`。
 
-多入口创作第 4A 批已完成标准制作台任务型文本生成并通过总控返工复核：覆盖故事、资产、剧本、分集、分镜五个真实上下文入口，复用服务端 PydanticAI / `StructuredExtractionAdapter` 链路与既有版本 Use Case，新增 `text_generation_drafts` 与受 PostgreSQL 不可变触发器保护的 `text_generation_draft_revisions`（迁移 `20261201_0031`）。当前基线为 OpenAPI 275 paths / 396 operations、后端 `125 passed`、前端 13 文件 / 52 tests（220 modules build）、Compose 六服务 healthy 及真实 DeepSeek / Chrome 三档验收通过。第 4B 批（对象上下文真实图片生成）等待项目负责人授权。执行报告与返工复核证据见 `docs/phase-ui/batch4a-execution-report.md` 与 `docs/verification/phase-ui/batch4a/revalidation/revalidation-evidence.json`。
+多入口创作第 4A 批已完成标准制作台任务型文本生成并通过总控返工复核：覆盖故事、资产、剧本、分集、分镜五个真实上下文入口，复用服务端 PydanticAI / `StructuredExtractionAdapter` 链路与既有版本 Use Case，新增 `text_generation_drafts` 与受 PostgreSQL 不可变触发器保护的 `text_generation_draft_revisions`（迁移 `20261201_0031`）。该批验收基线为 OpenAPI 275 paths / 396 operations、后端 `125 passed`、前端 13 文件 / 52 tests（220 modules build）、Compose 六服务 healthy 及真实 DeepSeek / Chrome 三档验收通过。执行报告与返工复核证据见 `docs/phase-ui/batch4a-execution-report.md` 与 `docs/verification/phase-ui/batch4a/revalidation/revalidation-evidence.json`。
+
+多入口创作第 4B 批已完成对象上下文图片生成、候选采用/放弃链路与标准制作台完整图片生成工作台（新增双向迁移 `20261201_0032` 与 `media_candidate_adoptions` 表，参考用途复用 `prompt_reference_slots`，采用资产时同步写入未锁定 `AssetVersion` 的 `AssetMediaBinding`，支持轮询、取消、重试、下载重试、大图预览与业务跳转）。本机门禁为后端 `131 passed`、前端 14 文件 / 57 tests（226 modules）、OpenAPI 281 paths / 403 operations，六服务 healthy；真实 Chrome 已完成失败、重试、取消、历史真实候选采用/放弃与重启恢复，三档无横向溢出。验收中同时修复了并发首次读取 Story Bible 的真实 500。真实 Provider 门禁最终使用 `.env` 中的 Ark 凭据和 `doubao-seedream-5.0-flash` 完成新生成 1 张 1280×720 PNG、下载、`SCENE_REFERENCE` 采用和 backend/production-worker 重启恢复；先前鉴权失败由宿主机旧 `ARK_API_KEY` 覆盖导致。详情见 `docs/phase-ui/batch4b-execution-report.md` 与 `docs/verification/phase-ui/batch4b/live-ark-close-verification.json`。
 
 ## 当前能力
 
@@ -200,6 +202,10 @@ $env:TENCENTCLOUD_SECRET_KEY="<从密钥系统注入>"
 - [交互改造第 3 批执行报告](docs/phase-ui/batch3-execution-report.md)
 - [交互改造第 4A 批执行报告](docs/phase-ui/batch4a-execution-report.md)
 - [交互改造第 4A 批返工复核证据](docs/verification/phase-ui/batch4a/revalidation/revalidation-evidence.json)
+- [交互改造第 4B 批执行报告](docs/phase-ui/batch4b-execution-report.md)
+- [交互改造第 4B 批初始验证记录](docs/verification/phase-ui/batch4b/test-results.json)
+- [交互改造第 4B 批真实 Ark 单图闭环证据](docs/verification/phase-ui/batch4b/live-ark-close-verification.json)
+- [交互改造第 4B 批浏览器证据](docs/verification/phase-ui/batch4b/local-browser-verification.json)
 - [第 2 批视觉风格素材与授权清单](docs/phase-ui/style-assets-inventory.md)
 - [V1 工作区交互参考清单](docs/V1工作区交互参考清单.md)
 - [V1 工作区信息架构审计](docs/V1工作区信息架构审计.md)

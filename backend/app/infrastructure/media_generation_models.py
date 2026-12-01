@@ -692,3 +692,143 @@ class ProjectImageModel(Base):
         onupdate=func.now(),
         nullable=False,
     )
+
+
+class MediaCandidateAdoption(Base):
+    __tablename__ = "media_candidate_adoptions"
+    __table_args__ = (
+        CheckConstraint(
+            "target_type IN ('ASSET', 'SCENE', 'SHOT', 'STORYBOARD')",
+            name="ck_media_candidate_adoptions_target_type",
+        ),
+        CheckConstraint(
+            "adoption_role IN ("
+            "'CHARACTER_CONCEPT', 'CHARACTER_TURNAROUND', 'CHARACTER_EXPRESSION', "
+            "'CHARACTER_COSTUME', 'SCENE_REFERENCE', 'PROP_REFERENCE', "
+            "'STORYBOARD_STILL', 'SHOT_FIRST_FRAME', 'SHOT_LAST_FRAME')",
+            name="ck_media_candidate_adoptions_role",
+        ),
+        CheckConstraint(
+            "status IN ('ADOPTED', 'REJECTED')",
+            name="ck_media_candidate_adoptions_status",
+        ),
+        CheckConstraint(
+            "request_digest ~ '^[0-9a-f]{64}$'",
+            name="ck_media_candidate_adoptions_digest",
+        ),
+        UniqueConstraint(
+            "organization_id",
+            "project_id",
+            "id",
+            name="uq_media_candidate_adoptions_scope_id",
+        ),
+        UniqueConstraint(
+            "project_id",
+            "idempotency_key",
+            name="uq_media_candidate_adoptions_project_idempotency",
+        ),
+        UniqueConstraint(
+            "project_id",
+            "output_id",
+            "adoption_role",
+            name="uq_media_candidate_adoptions_output_role",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_media_candidate_adoptions_project_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "job_id"],
+            [
+                "media_generation_jobs.organization_id",
+                "media_generation_jobs.project_id",
+                "media_generation_jobs.id",
+            ],
+            name="fk_media_candidate_adoptions_job_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "output_id"],
+            [
+                "media_generation_outputs.organization_id",
+                "media_generation_outputs.project_id",
+                "media_generation_outputs.id",
+            ],
+            name="fk_media_candidate_adoptions_output_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "media_id"],
+            ["media_assets.organization_id", "media_assets.project_id", "media_assets.id"],
+            name="fk_media_candidate_adoptions_media_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "artifact_id"],
+            [
+                "production_artifacts.organization_id",
+                "production_artifacts.project_id",
+                "production_artifacts.id",
+            ],
+            name="fk_media_candidate_adoptions_artifact_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "artifact_version_id"],
+            [
+                "production_artifact_versions.organization_id",
+                "production_artifact_versions.project_id",
+                "production_artifact_versions.id",
+            ],
+            name="fk_media_candidate_adoptions_artifact_version_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_media_candidate_adoptions_project_target",
+            "project_id",
+            "target_type",
+            "target_id",
+            "status",
+        ),
+        Index(
+            "ix_media_candidate_adoptions_project_job",
+            "project_id",
+            "job_id",
+            "created_at",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    job_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    output_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    media_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    artifact_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    artifact_version_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    target_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    target_version_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    adoption_role: Mapped[str] = mapped_column(String(40), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="ADOPTED")
+    asset_media_binding_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    idempotency_key: Mapped[str] = mapped_column(String(120), nullable=False)
+    request_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    note: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    acted_by: Mapped[str] = mapped_column(String(120), nullable=False)
+    acted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )

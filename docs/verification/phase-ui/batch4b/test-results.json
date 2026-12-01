@@ -1,0 +1,180 @@
+{
+  "batch": "phase-ui-batch4b",
+  "checked_at": "2026-12-01T17:56:05.0414319+08:00",
+  "overall_status": "IMPLEMENTATION_GATES_PASS_REAL_PROVIDER_AUTH_BLOCKED",
+  "sealed": false,
+  "summary": "实现、迁移、自动化、Compose、真实 Chrome、失败/重试/取消以及历史真实成功候选采用均通过；本轮新发起 Ark 图片任务因当前 API Key 鉴权失败而没有 Output/Usage，替换有效凭据前不封板。",
+  "backend": {
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "ruff_format_files": 216,
+    "pytest": "131 passed in 158.59s",
+    "context_image_specialized_tests": "5 passed in 9.44s"
+  },
+  "frontend": {
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "vitest_files": 14,
+    "vitest_tests": 57,
+    "production_build": "PASS",
+    "vite_modules": 226
+  },
+  "migration": {
+    "development_before": "20261201_0031",
+    "development_after": "20261201_0032",
+    "downgrade": "PASS",
+    "upgrade": "PASS",
+    "alembic_check": "No new upgrade operations detected",
+    "isolated_test_database": "ai_shortdrama_test",
+    "isolated_version": "20261201_0032",
+    "candidate_adoption_table_present": true,
+    "candidate_adoption_foreign_keys": 6,
+    "backup_file": ".codex-local/phase-ui-batch4b-before-0032.dump",
+    "backup_bytes": 7353976,
+    "backup_sha256": "F7BBA6FE8B0A0C8C3DAE1D6E9268F154B89E8BED2B52440FDC1564D3F1F5212C"
+  },
+  "compose": {
+    "services_healthy": [
+      "frontend",
+      "backend",
+      "postgres",
+      "redis",
+      "agent-worker",
+      "production-worker"
+    ],
+    "ready": "PASS",
+    "database": "up",
+    "cache": "up",
+    "openapi_paths": 281,
+    "openapi_operations": 403,
+    "images_rebuilt": true
+  },
+  "provider": {
+    "attempted": true,
+    "provider_key": "ark",
+    "model": "Seedream 5.0 Flash · Agent Plan",
+    "result": "FAILED",
+    "error_code": "MEDIA_PROVIDER_AUTH_FAILED",
+    "provider_request_ids": [
+      "021796118096212d834e9561d4e0ec1726929f79edd562a8e4f99",
+      "021796118244705f5b3d0a7c8863bd3ab04f9ae7f041b102c8227"
+    ],
+    "attempts_after_retry": 2,
+    "outputs": 0,
+    "usage_records": 0,
+    "secrets_recorded": false
+  },
+  "retry": "PASS_PROVIDER_STILL_REJECTED_AUTH",
+  "cancellation": {
+    "observed_at": "2026-12-01T17:47:54.5385677+08:00",
+    "job_id": "ea3fb8ce-7079-4d61-9590-97ab65011e72",
+    "production_task_id": "a3cae64c-c910-45f7-a1fc-6eb07cd8a142",
+    "status": "CANCELLED",
+    "error_code": "TASK_CANCELLED",
+    "error_summary": "用户取消图片生成",
+    "provider_request_id": null,
+    "outputs": 0,
+    "usage": 0
+  },
+  "candidate_adoption": {
+    "used_existing_real_succeeded_output": true,
+    "total": 2,
+    "adopted_count": 1,
+    "rejected_count": 1,
+    "adopted_id": "2a1a70c2-91e5-4f1b-9cc2-7ee3b1b6d465",
+    "rejected_id": "c628a2f7-c930-4bea-a8a3-fc92a4251ebb",
+    "content_http_status": 200,
+    "content_type": "image/png",
+    "content_size_bytes": 7021190
+  },
+  "browser": {
+    "evidence_file": "browser-verification.json",
+    "status": "PASS_WITH_REAL_PROVIDER_AUTH_BLOCKER",
+    "viewports": [
+      {
+        "name": "1440x900",
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "clientWidth": 1425,
+        "scrollWidth": 1425,
+        "scrollHeight": 2920,
+        "horizontal_overflow": false
+      },
+      {
+        "name": "768x1024",
+        "innerWidth": 768,
+        "innerHeight": 1024,
+        "scrollWidth": 768,
+        "scrollHeight": 3129,
+        "horizontal_overflow": false
+      },
+      {
+        "name": "390x844",
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "scrollWidth": 375,
+        "scrollHeight": 4411,
+        "horizontal_overflow": false
+      }
+    ],
+    "checks": {
+      "asset_context_switch": true,
+      "scene_context_switch": true,
+      "storyboard_context_switch": true,
+      "shot_context_switch": true,
+      "role_scene_prop_purposes": true,
+      "model_catalog_image_only": true,
+      "ledger_unavailable": true,
+      "provider_estimated_time": true,
+      "create_job": true,
+      "automatic_status_polling": true,
+      "provider_auth_failure_visible": true,
+      "failed_job_retry": true,
+      "cancelled_job": true,
+      "adoption_and_rejection_on_existing_real_output": true,
+      "adoption_refresh_persistence": true,
+      "backend_worker_restart_persistence": true,
+      "adopted_link_present": true,
+      "narrow_drawer_overflow_fixed": true,
+      "console_error_count": 0
+    },
+    "console_error_count": 0,
+    "screenshot_count": 14,
+    "unique_screenshot_sha256": 14
+  },
+  "sensitive_info_scan": {
+    "checked_at": "2026-12-01T18:02:01.6567376+08:00",
+    "files_scanned": 30,
+    "excluded": [
+      ".env",
+      ".codex-local",
+      "*.png",
+      "*.zip",
+      "*.dump"
+    ],
+    "patterns": [
+      "AKIA[0-9A-Z]{16}",
+      "ASIA[0-9A-Z]{16}",
+      "sk-[A-Za-z0-9_-]{20,}",
+      "Bearer\\s+[A-Za-z0-9._-]{20,}",
+      "BEGIN (RSA|OPENSSH|EC|PRIVATE) KEY",
+      "(ARK|DASHSCOPE|BFL|TENCENTCLOUD|AGENT|OPENAI|DEEPSEEK)[_-]?API[_-]?KEY\\s*=\\s*[A-Za-z0-9._-]{20,}"
+    ],
+    "high_confidence_hits": 0,
+    "hit_files": [],
+    "false_positive_placeholder": "README.md 中的 <从密钥系统注入> 不计为真实密钥"
+  },
+  "cloud_precheck": {
+    "status": "SYNTAX_ONLY_NOT_USED_AS_ACCEPTANCE",
+    "evidence": "cloud-env-and-logs.txt",
+    "python_py_compile": "PASS"
+  },
+  "story_bible_concurrency": {
+    "regression_test": "test_concurrent_story_bible_get_or_create_is_idempotent",
+    "requests": 20,
+    "http_200": 20,
+    "unique_story_bible_ids": 1,
+    "service_log_after_fix": "no Traceback/ERROR in 5-minute window",
+    "evidence": "story-bible-concurrency-evidence.json"
+  }
+}

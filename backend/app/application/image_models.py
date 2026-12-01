@@ -10,7 +10,11 @@ from app.core.errors import ApiError
 from app.infrastructure.database_models import Project
 from app.infrastructure.image_provider_registry import image_provider_endpoint
 from app.infrastructure.media_generation_models import MediaProviderModel, ProjectImageModel
-from app.schemas.media_generation import ImageModelListRead, ImageModelRead
+from app.schemas.media_generation import (
+    ContextImageModelRead,
+    ImageModelListRead,
+    ImageModelRead,
+)
 
 
 def image_model_read(
@@ -203,3 +207,86 @@ def validate_model_request(
         "selected_size": selected,
         "output_format": output_format,
     }
+
+
+def evaluate_image_model_availability(
+    model: MediaProviderModel,
+    binding: ProjectImageModel | None,
+    settings: Settings,
+) -> tuple[bool, str | None]:
+    if model.media_type != "IMAGE":
+        return False, "不是图片模型，不允许用于图片生成"
+    if not model.enabled:
+        return False, "模型在服务端注册表中已禁用"
+    if model.verification_status != "VERIFIED":
+        return False, f"模型尚未通过验证（当前状态：{model.verification_status}）"
+    if binding is None or not binding.enabled:
+        return False, "当前项目未启用该图片模型"
+    if not settings.provider_configured(model.provider_key):
+        return False, "服务端未配置该模型所属 Provider 凭据"
+    if not image_provider_endpoint(settings, model.provider_key):
+        return False, "服务端未配置该模型所属 Provider 接口地址"
+    return True, None
+
+
+async def list_project_image_model_catalog(
+    session: AsyncSession,
+    project: Project,
+    settings: Settings,
+) -> tuple[list[ContextImageModelRead], UUID | None]:
+    await ensure_project_image_models(session, project, settings)
+    models = list(
+        (
+            await session.scalars(
+                select(MediaProviderModel)
+                .where(MediaProviderModel.media_type == "IMAGE")
+                .order_by(MediaProviderModel.provider_key, MediaProviderModel.model_key)
+            )
+        ).all()
+    )
+    bindings = {
+        row.provider_model_id: row
+        for row in (
+            await session.scalars(
+                select(ProjectImageModel).where(
+                    ProjectImageModel.organization_id == project.organization_id,
+                    ProjectImageModel.project_id == project.id,
+                    ProjectImageModel.media_type == "IMAGE",
+                )
+            )
+        ).all()
+    }
+    items: list[ContextImageModelRead] = []
+    for model in models:
+        binding = bindings.get(model.id)
+        available, reason = evaluate_image_model_availability(model, binding, settings)
+        is_default = bool(available and binding and binding.is_default)
+        items.append(
+            ContextImageModelRead(
+                id=model.id,
+                provider_key=model.provider_key,
+                model_key=model.model_key,
+                display_name=model.display_name,
+                verification_status=model.verification_status,
+                capability_snapshot=model.capability_snapshot,
+                pricing_status=model.pricing_status,
+                enabled=model.enabled,
+                project_enabled=bool(binding and binding.enabled),
+                provider_configured=settings.provider_configured(model.provider_key),
+                default=is_default,
+                available=available,
+                unavailable_reason=reason,
+            )
+        )
+    items.sort(
+        key=lambda item: (
+            not item.default,
+            not item.available,
+            item.provider_key,
+            item.model_key,
+        )
+    )
+    default_item = next((item for item in items if item.default and item.available), None)
+    if default_item is None:
+        default_item = next((item for item in items if item.available and item.enabled), None)
+    return items, (default_item.id if default_item else None)

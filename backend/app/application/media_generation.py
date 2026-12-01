@@ -223,6 +223,7 @@ async def create_image_job(
     idempotency_key: str,
     settings: Settings,
     actor_ref: str,
+    extra_capability_snapshot: dict[str, object] | None = None,
 ) -> tuple[MediaGenerationJob, bool]:
     project = await get_project_or_404(session, project_id)
     await authorize_project(session, project_id, minimum_role="EDITOR")
@@ -286,6 +287,8 @@ async def create_image_job(
         "pricing_status": model.pricing_status,
         "model_capabilities": model.capability_snapshot,
     }
+    if extra_capability_snapshot:
+        capability_snapshot.update(extra_capability_snapshot)
     request_digest = content_digest(
         {
             "project_id": str(project.id),

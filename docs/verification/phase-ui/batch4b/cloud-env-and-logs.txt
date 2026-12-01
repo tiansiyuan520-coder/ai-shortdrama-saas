@@ -1,0 +1,38 @@
+=== Batch 4B Cloud Environment & Executed Checks ===
+Checked At (UTC): 2026-12-01T09:13:43.066509+00:00
+
+[Environment]
+  os: Linux-6.12.105+-x86_64-with-glibc2.36
+  python3: Python 3.11.2
+  python3_12: NOT_INSTALLED
+  node: v18.20.4
+  npm: 9.2.0
+  pnpm: NOT_INSTALLED
+  uv: NOT_INSTALLED
+  ruff: NOT_INSTALLED
+  pytest: NOT_INSTALLED
+  postgresql: NOT_INSTALLED
+  valkey_or_redis: NOT_INSTALLED
+  docker: NOT_INSTALLED
+  chrome_or_chromium: Chromium 156.0.8078.73 built on Debian GNU/Linux 12 (bookworm)
+  internet_access: DISABLED
+
+[Executed: python3 -m py_compile]
+  Command: python3 -m py_compile backend/app/infrastructure/media_generation_models.py backend/app/schemas/media_generation.py backend/app/application/image_models.py backend/app/application/media_generation.py backend/app/application/context_image_generation.py backend/app/api/v1/routes/media_generation.py backend/migrations/versions/20261201_0032_media_candidate_adoptions.py backend/tests/test_context_image_generation.py
+  Exit Code: 0 (43 ms)
+  Stdout: (empty)
+  Stderr: (empty)
+  Secret Scan High-Confidence Hits: 0
+
+[Not Executed in Cloud -> 本机待复核]
+  - backend_ruff_check: 云端离线环境未安装 uv 与 ruff | cmd: cd backend && uv run ruff check .
+  - backend_ruff_format_check: 云端离线环境未安装 uv 与 ruff | cmd: cd backend && uv run ruff format --check .
+  - backend_pytest: 云端离线环境未安装 Python 3.12、pytest、PostgreSQL、Valkey 及后端依赖，禁止用 Mock 替代实库测试 | cmd: cd backend && uv run pytest -q
+  - alembic_roundtrip_and_check: 云端未安装 PostgreSQL 与 alembic | cmd: cd backend && uv run alembic upgrade head && uv run alembic downgrade 20261201_0031 && uv run alembic upgrade head && uv run alembic check
+  - frontend_lint: 云端离线环境未安装 pnpm 且无 node_modules | cmd: cd frontend && pnpm lint
+  - frontend_typecheck: 云端离线环境未安装 pnpm / vue-tsc | cmd: cd frontend && pnpm typecheck
+  - frontend_test: 云端离线环境未安装 pnpm / Vitest / jsdom | cmd: cd frontend && pnpm test
+  - frontend_build: 云端离线环境未安装 pnpm / Vite | cmd: cd frontend && pnpm build
+  - docker_compose_and_openapi: 云端未安装 Docker / Docker Compose | cmd: docker compose up -d --build && curl -fsS http://127.0.0.1:8000/api/v1/health/ready
+  - real_image_provider_e2e: 云端无真实图片 Provider 凭据且无联网；真实图片 Provider 未验证 | cmd: 本机配置真实图片 Provider 凭据后完成单图生成、下载、采用、刷新及重启 backend/production-worker 恢复验证
+  - real_chrome_three_viewports: 云端无 Chrome/Chromium 与本地服务 | cmd: 本机使用真实 Chrome 验证 1440x900 / 768x1024 / 390x844 三档流程并采集唯一哈希截图

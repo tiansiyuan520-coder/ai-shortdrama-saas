@@ -1,3 +1,4 @@
+import asyncio
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -6,10 +7,12 @@ from uuid import UUID, uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import func, select
 
 from app.core.config import Settings
 from app.domain.story_content import source_content_digest
 from app.infrastructure.database import Database
+from app.infrastructure.database_models import StoryBible
 from app.main import create_app
 
 pytestmark = pytest.mark.integration
@@ -90,6 +93,31 @@ async def create_script_and_episode(
     )
     assert episode_response.status_code == 201, episode_response.text
     return script_id, episode_response.json()["id"]
+
+
+@pytest.mark.skipif(
+    not os.getenv("TEST_DATABASE_URL"),
+    reason="TEST_DATABASE_URL is not configured",
+)
+async def test_concurrent_story_bible_get_or_create_is_idempotent(tmp_path: Path) -> None:
+    settings = settings_for(tmp_path)
+    async with story_client(settings) as client:
+        project_id = await create_project(client, "并发故事 Bible 初始化")
+        responses = await asyncio.gather(
+            *(client.get(f"/api/v1/projects/{project_id}/story-bible") for _ in range(20))
+        )
+        assert all(response.status_code == 200 for response in responses)
+        assert len({response.json()["id"] for response in responses}) == 1
+
+        database = Database(settings)
+        async with database.session_factory() as session_scope:
+            count = await session_scope.scalar(
+                select(func.count())
+                .select_from(StoryBible)
+                .where(StoryBible.project_id == UUID(project_id))
+            )
+        await database.dispose()
+        assert count == 1
 
 
 @pytest.mark.skipif(

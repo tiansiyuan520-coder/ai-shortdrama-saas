@@ -30,6 +30,9 @@ async def get_or_create_story_bible(
     lock: bool = False,
 ) -> StoryBible:
     project = await get_project_for_content(session, project_id)
+    await session.execute(
+        select(func.pg_advisory_xact_lock(func.hashtext(f"story-bible:{project.id}")))
+    )
     statement = select(StoryBible).where(StoryBible.project_id == project_id)
     if lock:
         statement = statement.with_for_update()

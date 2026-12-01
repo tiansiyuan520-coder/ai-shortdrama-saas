@@ -27,7 +27,7 @@ import type {
 import { storyboardApi } from "../features/storyboard/api";
 import type { ShotVersion, StableItem, StoryboardVersion } from "../features/storyboard/types";
 import { studioApi } from "../features/studio/api";
-import type { Episode, Project, Script, StudioAsset } from "../features/studio/types";
+import type { Episode, MediaAsset, Project, Script, StudioAsset } from "../features/studio/types";
 import {
   EPISODE_STATUS_LABELS,
   PRODUCTION_TYPE_LABELS,
@@ -47,6 +47,9 @@ import {
 } from "../features/workbench/model";
 import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import WorkbenchInspector from "../features/workbench/components/WorkbenchInspector.vue";
+import ContextImageGenerationPanel from "../features/context-image-generation/components/ContextImageGenerationPanel.vue";
+import { resolveContextImageTarget } from "../features/context-image-generation/model";
+import type { ContextImageTargetType } from "../features/context-image-generation/types";
 import TextGenerationPanel from "../features/text-generation/components/TextGenerationPanel.vue";
 import WorkbenchStagePanel from "../features/workbench/components/WorkbenchStagePanel.vue";
 import WorkbenchStatusBar from "../features/workbench/components/WorkbenchStatusBar.vue";
@@ -76,6 +79,8 @@ const storyboards = ref<StableItem[]>([]);
 const currentStoryboardVersion = ref<StoryboardVersion | null>(null);
 const currentShotVersion = ref<ShotVersion | null>(null);
 const imageJobs = ref<ImageGenerationJob[]>([]);
+const projectMedia = ref<MediaAsset[]>([]);
+const preferredImageTargetType = ref<ContextImageTargetType | null>(null);
 const videoJobs = ref<VideoGenerationJob[]>([]);
 const tasks = ref<ProductionTask[]>([]);
 const approvals = ref<AgentApproval[]>([]);
@@ -238,6 +243,7 @@ async function loadProjectData(initial: boolean) {
       exportData,
       imageJobData,
       videoJobData,
+      mediaData,
       profileData,
     ] = await Promise.all([
       studioApi.getProject(projectId.value),
@@ -259,6 +265,7 @@ async function loadProjectData(initial: boolean) {
       exportsApi.listExports(projectId.value),
       mediaGenerationApi.listJobs(projectId.value),
       mediaGenerationApi.listVideoJobs(projectId.value),
+      studioApi.listMedia(projectId.value),
       agentApi.listProfiles(),
     ]);
     if (disposed || sequence !== loadSequence) return;
@@ -279,6 +286,7 @@ async function loadProjectData(initial: boolean) {
     exports.value = exportData.items;
     imageJobs.value = imageJobData.items;
     videoJobs.value = videoJobData.items;
+    projectMedia.value = mediaData.items;
     profiles.value = profileData;
     if (!profiles.value.some((profile) => profile.slug === selectedProfileSlug.value)) {
       selectedProfileSlug.value =
@@ -496,6 +504,7 @@ function normalizeStageQuery() {
 
 function selectStage(stage: WorkbenchStage) {
   activeStageKey.value = stage.key;
+  preferredImageTargetType.value = null;
   stageDrawerOpen.value = false;
   void router.replace({
     name: "project-workbench",
@@ -573,6 +582,35 @@ const textGenerationTarget = computed(() => {
   }
   return null;
 });
+
+const contextImageTarget = computed(() =>
+  resolveContextImageTarget({
+    stageKey: activeStage.value.key,
+    assets: assets.value,
+    scenes: scenes.value,
+    storyboards: storyboards.value,
+    shots: shots.value,
+    currentAssetId: workspaceStore.state?.current_asset_id ?? null,
+    currentStoryboardId: workspaceStore.state?.current_storyboard_id ?? null,
+    currentShotId: workspaceStore.state?.current_shot_id ?? null,
+    preferredTargetType: preferredImageTargetType.value,
+  }),
+);
+
+const contextImageAvailableTypes = computed<ContextImageTargetType[]>(() => {
+  if (activeStage.value.key === "storyboard" || activeStage.value.key === "generation") {
+    const types: ContextImageTargetType[] = [];
+    if (shots.value.length > 0) types.push("SHOT");
+    if (storyboards.value.length > 0) types.push("STORYBOARD");
+    if (scenes.value.length > 0) types.push("SCENE");
+    return types;
+  }
+  return [];
+});
+
+async function onContextImageJobCreated() {
+  await loadProjectData(false);
+}
 
 async function onTextGenerationAccepted() {
   await loadProjectData(false);
@@ -781,6 +819,17 @@ onBeforeUnmount(() => {
             :disabled="workspaceStore.saving"
             @accepted="onTextGenerationAccepted"
           />
+          <ContextImageGenerationPanel
+            v-if="contextImageTarget"
+            :project-id="projectId"
+            :target="contextImageTarget"
+            :project-media="projectMedia"
+            :available-target-types="contextImageAvailableTypes"
+            :disabled="workspaceStore.saving"
+            @select-target-type="preferredImageTargetType = $event"
+            @created="onContextImageJobCreated"
+            @adopted="onContextImageJobCreated"
+          />
         </main>
 
         <div
@@ -853,6 +902,7 @@ onBeforeUnmount(() => {
 .workbench-page {
   min-width: 0;
   max-width: 100%;
+  overflow-x: clip;
 }
 
 .workbench-commandbar {
@@ -1210,6 +1260,7 @@ onBeforeUnmount(() => {
   }
 
   .workbench-inspector-shell {
+    display: none;
     position: fixed;
     z-index: calc(var(--layer-float) + 2);
     top: 76px;
@@ -1222,6 +1273,7 @@ onBeforeUnmount(() => {
   }
 
   .workbench-inspector-shell.open {
+    display: block;
     transform: translateX(0);
   }
 
