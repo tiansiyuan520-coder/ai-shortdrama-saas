@@ -47,6 +47,7 @@ import {
 } from "../features/workbench/model";
 import ProjectTabs from "../features/studio/components/ProjectTabs.vue";
 import WorkbenchInspector from "../features/workbench/components/WorkbenchInspector.vue";
+import TextGenerationPanel from "../features/text-generation/components/TextGenerationPanel.vue";
 import WorkbenchStagePanel from "../features/workbench/components/WorkbenchStagePanel.vue";
 import WorkbenchStatusBar from "../features/workbench/components/WorkbenchStatusBar.vue";
 import { tasksApi } from "../features/tasks/api";
@@ -503,6 +504,80 @@ function selectStage(stage: WorkbenchStage) {
   });
 }
 
+const textGenerationTarget = computed(() => {
+  const stageKey = activeStage.value.key;
+  if (stageKey === "story") {
+    return {
+      targetType: "PROJECT" as const,
+      targetId: projectId.value,
+      targetLabel: `${project.value?.name ?? "当前项目"} · 项目故事与源文`,
+    };
+  }
+  if (stageKey === "assets") {
+    const asset =
+      assets.value.find((item) => item.id === workspaceStore.state?.current_asset_id) ??
+      assets.value.find((item) => item.asset_type === "character") ??
+      null;
+    if (!asset) return null;
+    return {
+      targetType: "ASSET" as const,
+      targetId: asset.id,
+      targetLabel: `角色资产 · ${asset.name}`,
+    };
+  }
+  if (stageKey === "script") {
+    if (currentEpisode.value) {
+      return {
+        targetType: "EPISODE" as const,
+        targetId: currentEpisode.value.id,
+        targetLabel: `第 ${currentEpisode.value.episode_no} 集 · ${currentEpisode.value.title} 剧本`,
+      };
+    }
+    if (currentScript.value) {
+      return {
+        targetType: "SCRIPT" as const,
+        targetId: currentScript.value.id,
+        targetLabel: `剧本 · ${currentScript.value.title}`,
+      };
+    }
+    return null;
+  }
+  if (stageKey === "episodes") {
+    if (!currentEpisode.value) return null;
+    return {
+      targetType: "EPISODE" as const,
+      targetId: currentEpisode.value.id,
+      targetLabel: `第 ${currentEpisode.value.episode_no} 集 · ${currentEpisode.value.title} 大纲`,
+    };
+  }
+  if (stageKey === "storyboard") {
+    const storyboard =
+      storyboards.value.find((item) => item.id === workspaceStore.state?.current_storyboard_id) ??
+      storyboards.value[0] ??
+      null;
+    if (storyboard) {
+      return {
+        targetType: "STORYBOARD" as const,
+        targetId: storyboard.id,
+        targetLabel: `分镜 · ${storyboard.name}`,
+      };
+    }
+    if (currentEpisode.value) {
+      return {
+        targetType: "EPISODE" as const,
+        targetId: currentEpisode.value.id,
+        targetLabel: `第 ${currentEpisode.value.episode_no} 集 · 分镜拆解`,
+      };
+    }
+    return null;
+  }
+  return null;
+});
+
+async function onTextGenerationAccepted() {
+  await loadProjectData(false);
+}
+
 async function createAgentSession() {
   creatingSession.value = true;
   agentError.value = "";
@@ -694,6 +769,17 @@ onBeforeUnmount(() => {
             :stage="activeStage"
             :project-id="projectId"
             :episode-label="episodeLabel"
+          />
+          <TextGenerationPanel
+            v-if="textGenerationTarget"
+            :project-id="projectId"
+            :stage-key="activeStage.key"
+            :target-type="textGenerationTarget.targetType"
+            :target-id="textGenerationTarget.targetId"
+            :target-label="textGenerationTarget.targetLabel"
+            :source-version-id="currentShotVersion?.id ?? currentStoryboardVersion?.id ?? null"
+            :disabled="workspaceStore.saving"
+            @accepted="onTextGenerationAccepted"
           />
         </main>
 
@@ -1074,6 +1160,12 @@ onBeforeUnmount(() => {
 .workbench-stage-main,
 .workbench-inspector-shell {
   min-width: 0;
+}
+
+.workbench-stage-main {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
 }
 
 .workbench-inspector-shell {

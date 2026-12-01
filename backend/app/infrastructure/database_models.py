@@ -2013,4 +2013,8 @@ from app.infrastructure.style_catalog_models import (  # noqa: E402, F401
     StyleCatalogVersionGenre,
     StyleCatalogVersionTag,
 )
+from app.infrastructure.text_generation_models import (  # noqa: E402, F401
+    TextGenerationDraft,
+    TextGenerationDraftRevision,
+)
 from app.infrastructure.workspace_models import ProjectWorkspaceState  # noqa: E402, F401

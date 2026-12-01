@@ -1,0 +1,65 @@
+{
+  "purpose": "Batch 4A controlled negative cases, OpenAPI surface, and runtime gates (sanitized).",
+  "recorded_at_client_tz": "2026-12-01 (Asia/Shanghai)",
+  "model_unavailable_runtime": {
+    "how": "Second isolated API process on port 8001 with AGENT_MODEL and AGENT_API_KEY cleared; default DeepSeek server credentials unchanged.",
+    "capability": {
+      "available": false,
+      "unavailable_reason": "服务端尚未配置可用的文本模型。请联系管理员配置后重试，系统不会生成占位结果。",
+      "auto_model": true,
+      "cost_status": "LEDGER_UNAVAILABLE",
+      "cost_currency": null,
+      "cost_amount_minor": null
+    },
+    "generate": {
+      "http_status": 503,
+      "error_code": "TEXT_GENERATION_MODEL_UNAVAILABLE",
+      "message": "服务端尚未配置可用的文本模型，不会生成占位结果。",
+      "business_write": "none; request rejected before any draft row was created"
+    }
+  },
+  "negative_cases": {
+    "cross_project_generate": { "http_status": 409, "error_code": "TEXT_GENERATION_TARGET_SCOPE_CONFLICT" },
+    "cross_project_accept": { "http_status": 404, "error_code": "TEXT_GENERATION_DRAFT_NOT_FOUND" },
+    "preview_only_accept_blocked": { "http_status": 409, "error_code": "TEXT_GENERATION_ACCEPT_NOT_SUPPORTED" },
+    "repeat_accept_idempotent": { "http_status": 200, "already_applied": true },
+    "idempotency_key_reuse_blocked": { "http_status": 409, "error_code": "IDEMPOTENCY_KEY_REUSED" },
+    "rejected_draft_cannot_accept": { "http_status": 409, "error_code": "TEXT_GENERATION_DRAFT_REJECTED" }
+  },
+  "openapi": {
+    "paths": 275,
+    "operations": 396,
+    "new_paths": [
+      "/api/v1/projects/{project_id}/text-generation/capability",
+      "/api/v1/projects/{project_id}/text-generation/drafts",
+      "/api/v1/projects/{project_id}/text-generation/drafts/generate",
+      "/api/v1/projects/{project_id}/text-generation/drafts/{draft_id}",
+      "/api/v1/projects/{project_id}/text-generation/drafts/{draft_id}/regenerate",
+      "/api/v1/projects/{project_id}/text-generation/drafts/{draft_id}/revise",
+      "/api/v1/projects/{project_id}/text-generation/drafts/{draft_id}/accept",
+      "/api/v1/projects/{project_id}/text-generation/drafts/{draft_id}/reject"
+    ]
+  },
+  "health_ready": { "status": "healthy", "database": "up", "cache": "up" },
+  "automated_tests": {
+    "backend_ruff_check": "All checks passed!",
+    "backend_ruff_format_check": "213 files already formatted",
+    "backend_pytest": "122 passed (real PostgreSQL ai_shortdrama_test, real Valkey, model credentials cleared)",
+    "migration": "down 0031 -> up 0031; alembic check: No new upgrade operations detected",
+    "frontend_lint": "eslint + prettier --check passed",
+    "frontend_typecheck": "vue-tsc --noEmit passed",
+    "frontend_tests": "13 files / 52 tests passed",
+    "frontend_build": "vite build succeeded"
+  },
+  "browser_gate": {
+    "reference": "docs/verification/phase-ui/batch4a/browser-verification.json",
+    "viewports": ["1440x900", "768x1024", "390x844"],
+    "console_errors": 0,
+    "page_errors": 0,
+    "request_errors": 0,
+    "controlled_console_errors": 1,
+    "no_horizontal_overflow": true,
+    "screenshots_pixel_verified": 11,
+    "unique_hashes": true
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-01",
+  "backend": {
+    "ruff_check": true,
+    "ruff_format_check": true,
+    "formatted_files": 180,
+    "pytest": {
+      "result": "125 passed in 145.45s",
+      "database": "real PostgreSQL ai_shortdrama_test",
+      "cache": "real Valkey",
+      "provider_credentials": "disabled"
+    }
+  },
+  "frontend": {
+    "lint": true,
+    "typecheck": true,
+    "tests": {
+      "files": 13,
+      "cases": 52
+    },
+    "build": {
+      "ok": true,
+      "modules": 220
+    }
+  },
+  "database": {
+    "alembic_head": "20261201_0031",
+    "alembic_check": "No new upgrade operations detected."
+  },
+  "compose": {
+    "healthy_services": 6,
+    "ready": "healthy",
+    "openapi_paths": 275,
+    "openapi_operations": 396
+  },
+  "real_model": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "profile": "DEEP",
+    "input_tokens": 622,
+    "output_tokens": 637,
+    "duration_ms": 6551,
+    "real_calls": 2
+  },
+  "browser": {
+    "screenshots": 5,
+    "unique_screenshots": 5,
+    "horizontal_overflow": false,
+    "console_errors": 0,
+    "page_errors": 0,
+    "request_failures": 0,
+    "refresh_recovery": true,
+    "multiline_script_preserved": true
+  },
+  "sensitive_information": {
+    "high_confidence_matches": 0,
+    "tracked_sensitive_filenames": 0
+  }
+}

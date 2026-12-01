@@ -1,0 +1,97 @@
+{
+  "checked_at": "2026-12-01T07:34:13.329801+00:00",
+  "api": "http://127.0.0.1:8080/api/v1",
+  "app": "http://127.0.0.1:8080",
+  "real_model_calls": 2,
+  "screenshots": [
+    {
+      "name": "multiline-editor-open-1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "ff5e42c07c93702f518f470d28c416443015970accb4ec59ee226ad888ed6199",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "multiline-edit-1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "3f3bc50c419f8220fc95e4744867ffa176440d5c62430efcd12fa445243c8b89",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "multiline-accepted-1440x900.png",
+      "width": 1440,
+      "height": 900,
+      "sha256": "dc33c8d0f2544235fc99890ac6adeb9e6083baf2347dcc876a3e85d227a813a2",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "scrollWidth": 1440,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "multiline-editor-768x1024.png",
+      "width": 768,
+      "height": 1024,
+      "sha256": "510a46249ba79e7623fd591f7ab9d2f1fb817571e5b9e72f2e29f16ae2bd0106",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "scrollWidth": 768,
+      "horizontal_overflow": false
+    },
+    {
+      "name": "multiline-editor-390x844.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "6aa8952575bca38d7dd55049b9886a60ebc3cbe6b0ffc0c77fcd92d5d6e9b028",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "scrollWidth": 390,
+      "horizontal_overflow": false
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "request_failures": [],
+  "deep_profile": {
+    "task_profile": "DEEP",
+    "model_name": "deepseek-flash",
+    "provider": "deepseek",
+    "input_tokens": 622,
+    "output_tokens": 637,
+    "duration_ms": 6551
+  },
+  "authorization_rejections": [
+    {
+      "path": "/projects/ec3a2e8f-48c8-43b5-93de-fe85c47ec9fa/text-generation/drafts/ccb59871-f516-49e5-912b-68e32a73c871",
+      "status": 403,
+      "code": "PROJECT_ACCESS_DENIED"
+    },
+    {
+      "path": "/projects/ec3a2e8f-48c8-43b5-93de-fe85c47ec9fa/text-generation/drafts/ccb59871-f516-49e5-912b-68e32a73c871/accept",
+      "status": 403,
+      "code": "PROJECT_ACCESS_DENIED"
+    }
+  ],
+  "refresh_recovery": true,
+  "accepted_script_content_preserved": true,
+  "screenshots_unique": true,
+  "no_horizontal_overflow": true,
+  "unexpected_error_counts": {
+    "console": 0,
+    "page": 0,
+    "request": 0
+  },
+  "project_delete_status": 204,
+  "post_delete_read_status": 404
+}

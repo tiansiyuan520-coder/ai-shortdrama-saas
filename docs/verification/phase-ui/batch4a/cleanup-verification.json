@@ -1,0 +1,20 @@
+{
+  "temporary_project": {
+    "id": "5c065cb3-1865-4d5b-883b-ca1eaaaa43c3",
+    "name": "4A文本生成验收",
+    "deleted_http_status": 200,
+    "get_after_delete_http_status": 404,
+    "list_leftover_matches": 0
+  },
+  "browser": {
+    "driver": "Playwright (python) with local Google Chrome, headless",
+    "automation_closed": true,
+    "user_browser_untouched": "Pre-existing interactive Chrome (started 09:30, liapi.com tab) was left running; it is not test automation."
+  },
+  "vite_dev_server": { "port": 5174, "stopped": true },
+  "isolated_api": { "port": 8001, "stopped": true, "purpose": "model-unavailable negative case" },
+  "remote_debugging": { "port": 9222, "listening": false },
+  "ports_rechecked": ["5174", "8001", "9222"],
+  "deleted_at_client_tz": "2026-12-01 (Asia/Shanghai)",
+  "note": "Only the temporary batch-4A project and temporary tooling were removed; no user files, history or unrelated data were deleted."
+}

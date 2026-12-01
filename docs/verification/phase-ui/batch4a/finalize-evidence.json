@@ -1,0 +1,350 @@
+{
+  "cross_project_generate": {
+    "status": 409,
+    "code": "TEXT_GENERATION_TARGET_SCOPE_CONFLICT"
+  },
+  "cross_project_accept": {
+    "status": 404,
+    "code": "TEXT_GENERATION_DRAFT_NOT_FOUND"
+  },
+  "repeat_accept": {
+    "status": 200,
+    "already_applied": true,
+    "version_id": "c396f681-991d-483c-81c2-a67462fb6683"
+  },
+  "story_bible_versions": 9,
+  "preview_only_accept": {
+    "status": 409,
+    "code": "TEXT_GENERATION_ACCEPT_NOT_SUPPORTED"
+  },
+  "restart_recovery": {
+    "ready": true,
+    "status": 200,
+    "total_before": 24,
+    "total_after": 24,
+    "same_ids": true,
+    "lost_ids": [],
+    "new_ids": [],
+    "accepted_story_draft": {
+      "status": "ACCEPTED",
+      "current_revision_no": 2,
+      "accepted_version_id": "c396f681-991d-483c-81c2-a67462fb6683",
+      "input_tokens": 0,
+      "duration_ms": 0,
+      "diff_present": true
+    }
+  },
+  "screenshots": [
+    {
+      "name": "controlled-error-1440x900-fullpage.png",
+      "bytes": 515536,
+      "sha256": "5183660389b5adc1f2d567f826b14f73854413fb371eb99fff6505fd0b46e786",
+      "width": 1440,
+      "height": 2898
+    },
+    {
+      "name": "controlled-error-1440x900.png",
+      "bytes": 153422,
+      "sha256": "908a986bee3227faeb9fc9bd5feeaefa56c8770c2a9647f8302988c997b83f9f",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "loading-1440x900-fullpage.png",
+      "bytes": 502220,
+      "sha256": "95151c0436475872edf0b3790cae7c8eef43ee45a810aae3c611b5ba45cafd6c",
+      "width": 1440,
+      "height": 2810
+    },
+    {
+      "name": "loading-1440x900.png",
+      "bytes": 176875,
+      "sha256": "ef8220cedc4959587515b535c0038cf3b77cf82fd304d5ccb20b6033470e71ce",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "refresh-recovery-1440x900-fullpage.png",
+      "bytes": 449769,
+      "sha256": "9bcf6e0a296a3880c361de2a4b1c2f1447cbc0579f0b45e07787da8d9c44cf53",
+      "width": 1440,
+      "height": 2846
+    },
+    {
+      "name": "refresh-recovery-1440x900.png",
+      "bytes": 176143,
+      "sha256": "2edae0b155909b1f89b00cf310c6909285a349d4c785d2f87a208397442c58fa",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "reject-1440x900-fullpage.png",
+      "bytes": 448903,
+      "sha256": "0e8ad492044dbf4b5e03559ffbfc39611a635bf3712c8935cae172dba7792fd8",
+      "width": 1440,
+      "height": 2921
+    },
+    {
+      "name": "reject-1440x900.png",
+      "bytes": 180119,
+      "sha256": "ea076ff0e8d0a1270fa991cea4fedfa5eee71bfab9ae77a78df8a1a8e6c3b331",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "stage-assets-1440x900-fullpage.png",
+      "bytes": 443002,
+      "sha256": "f6e7b0619096cb343ffab71141e12dc67ecb7a5bd9bbbd52362fc4e1bd5a1988",
+      "width": 1440,
+      "height": 2844
+    },
+    {
+      "name": "stage-assets-1440x900.png",
+      "bytes": 223920,
+      "sha256": "dcafe4b081af67cd174bc370222fb6091711aeaefdbbcb0998738034ea42cfe6",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "stage-episodes-1440x900-fullpage.png",
+      "bytes": 431044,
+      "sha256": "3f1048a07fae089e6d62642c9e0f1b3f21b1366fac85f475cf769dce3ad8d35c",
+      "width": 1440,
+      "height": 2777
+    },
+    {
+      "name": "stage-episodes-1440x900.png",
+      "bytes": 220829,
+      "sha256": "89f9f13629cb11a991053e4e0cf27303e1b5214fa7042bfbe20d73f7aca20bdd",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "story-accepted-1440x900-fullpage.png",
+      "bytes": 519914,
+      "sha256": "9cf51018a76347f9d98d0057c605e1428570e0904d51d0ecbd21bbb54410ba9f",
+      "width": 1440,
+      "height": 2954
+    },
+    {
+      "name": "story-accepted-1440x900.png",
+      "bytes": 250625,
+      "sha256": "c9a97ce0b9dbffcb098feff4047efdd0c129eda4904c8d57a24d7685df61c277",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "story-candidate-1440x900-fullpage.png",
+      "bytes": 502259,
+      "sha256": "0a0ff026536de41baf8115ba2a35c7282c77d62b709f286f0d68642763af9b39",
+      "width": 1440,
+      "height": 2810
+    },
+    {
+      "name": "story-candidate-1440x900.png",
+      "bytes": 176883,
+      "sha256": "db147628e7362fc8e4c17c601f877bec00797272ca6203137e20add842b63f1e",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "story-candidate-390x844-fullpage.png",
+      "bytes": 324551,
+      "sha256": "0d6e3128890d6522ee80c7d76c04794b37ff005dc0d45458a1f451b4d65c2e4a",
+      "width": 390,
+      "height": 4806
+    },
+    {
+      "name": "story-candidate-390x844.png",
+      "bytes": 74624,
+      "sha256": "f18554794b9afded70886bd5caa7b225dbd743ca4490aeee937bde871cfbe8b0",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "story-candidate-768x1024-fullpage.png",
+      "bytes": 442983,
+      "sha256": "daef54965e5428e985307f50c0b53d1c64a069a759ca8d6769b4e100304e35dc",
+      "width": 768,
+      "height": 3679
+    },
+    {
+      "name": "story-candidate-768x1024.png",
+      "bytes": 165998,
+      "sha256": "8f42e5b6d0741fcef338171e7588e412327a8ac5615218d286a25d396255a259",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "name": "story-edited-diff-1440x900-fullpage.png",
+      "bytes": 501526,
+      "sha256": "5a851a9bc9bac8db8d14c36012919958bc48e48e57a36bff3cd3d62996e33b13",
+      "width": 1440,
+      "height": 2886
+    },
+    {
+      "name": "story-edited-diff-1440x900.png",
+      "bytes": 210149,
+      "sha256": "97c42fd1a87130807566cf6bdba680d3029fe7d56fa708bf40a663dca38376dc",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "pixel_verification": {
+    "loading-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "story-candidate-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "story-edited-diff-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "story-accepted-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "controlled-error-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "stage-assets-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "stage-episodes-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "reject-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "refresh-recovery-1440x900.png": {
+      "expected": [
+        1440,
+        900
+      ],
+      "actual": [
+        [
+          1440,
+          900
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "story-candidate-768x1024.png": {
+      "expected": [
+        768,
+        1024
+      ],
+      "actual": [
+        [
+          768,
+          1024
+        ],
+        null
+      ],
+      "ok": true
+    },
+    "story-candidate-390x844.png": {
+      "expected": [
+        390,
+        844
+      ],
+      "actual": [
+        [
+          390,
+          844
+        ],
+        null
+      ],
+      "ok": true
+    }
+  },
+  "unique_hashes": true
+}

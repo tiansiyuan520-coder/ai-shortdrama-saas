@@ -1,0 +1,16 @@
+{
+  "scanned": [
+    "docs/verification/phase-ui/batch4a/*.json",
+    "docs/phase-ui/batch4a-execution-report.md",
+    "git diff --cached"
+  ],
+  "patterns": [
+    "sk-[A-Za-z0-9]{12,}",
+    "AGENT_API_KEY=<non-empty>",
+    "Bearer <token>",
+    "POSTGRES_PASSWORD=<non-empty>"
+  ],
+  "matches": 0,
+  "result": "clean",
+  "note": "Evidence JSON stores only model name, provider, token counts, durations and request IDs; no secret values. .env is gitignored and not staged."
+}

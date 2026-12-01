@@ -56,8 +56,21 @@ class StructuredExtractionAdapter:
         *,
         system_prompt: str,
         payload: dict[str, object],
+        model_settings: dict[str, object] | None = None,
     ) -> StructuredExtractionResult:
         started = perf_counter()
+        effective_settings: dict[str, object] = {
+            "temperature": 0.1,
+            **(
+                {"thinking": self.settings.agent_thinking_enabled}
+                if self.settings.normalized_agent_provider == "deepseek"
+                else {}
+            ),
+        }
+        if model_settings:
+            for key in ("temperature", "max_tokens", "top_p"):
+                if key in model_settings and model_settings[key] is not None:
+                    effective_settings[key] = model_settings[key]
         try:
             result = await Agent(
                 self._model(),
@@ -66,14 +79,7 @@ class StructuredExtractionAdapter:
                 retries=2,
             ).run(
                 json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-                model_settings={
-                    "temperature": 0.1,
-                    **(
-                        {"thinking": self.settings.agent_thinking_enabled}
-                        if self.settings.normalized_agent_provider == "deepseek"
-                        else {}
-                    ),
-                },
+                model_settings=effective_settings,
                 usage_limits=UsageLimits(total_tokens_limit=100_000),
                 timeout=self.settings.agent_runtime_timeout_seconds,
             )
@@ -127,4 +133,22 @@ class StructuredExtractionAdapter:
                 "保持人物、事实、场次和来源锚点不变，不做整剧重写。"
             ),
             payload=payload,
+        )
+
+    async def render_plain_screenplay(
+        self,
+        output_type: type[OutputT],
+        *,
+        system_prompt: str,
+        payload: dict[str, object],
+        model_settings: dict[str, object] | None = None,
+    ) -> StructuredExtractionResult:
+        return await self.run(
+            output_type,
+            system_prompt=(
+                system_prompt + " 剧本正文必须是纯文本镜头剧本：场景标题、动作描写、"
+                "“角色名：台词”逐行书写，不要输出 JSON、Markdown 或结构对象。"
+            ),
+            payload=payload,
+            model_settings=model_settings,
         )

@@ -1241,6 +1241,25 @@ PUT 请求：
 
 ## 24. 交互改造第 3 批：标准制作台阶段式工作台
 
+## 25. 交互改造第 4A 批：任务型文本生成
+
+标准制作台在故事/资产/剧本/分集/分镜上下文自然接入“AI 生成”，请求体只包含任务类型、上下文 ID、目标与可选参数；模型与凭据只由服务端解析。
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/v1/projects/{project_id}/text-generation/capability` | 可用性、FAST/DEEP 任务档、真实费用状态（无账本 `LEDGER_UNAVAILABLE`） |
+| GET | `/api/v1/projects/{project_id}/text-generation/drafts` | 列出草稿，可按 `task_type`、`target_id` 过滤 |
+| POST | `/api/v1/projects/{project_id}/text-generation/drafts/generate` | 生成候选草稿；必须带 `Idempotency-Key` |
+| GET | `/api/v1/projects/{project_id}/text-generation/drafts/{draft_id}` | 读取草稿与全部不可变修订 |
+| POST | `.../{draft_id}/regenerate` | 重新生成为新修订 |
+| POST | `.../{draft_id}/revise` | 人工局部修改，Pydantic 重新校验 |
+| POST | `.../{draft_id}/accept` | 经现状 Use Case 接受为正式版本；重复接受 `already_applied=true` |
+| POST | `.../{draft_id}/reject` | 放弃候选，不写正式业务 |
+
+错误码：`TEXT_GENERATION_MODEL_UNAVAILABLE`、`TEXT_GENERATION_TARGET_SCOPE_CONFLICT`、`TEXT_GENERATION_TARGET_KIND_MISMATCH`、`TEXT_GENERATION_TASK_TARGET_MISMATCH`、`TEXT_GENERATION_DRAFT_NOT_FOUND`、`TEXT_GENERATION_REVISION_STALE`、`TEXT_GENERATION_DRAFT_REJECTED`、`TEXT_GENERATION_ACCEPT_NOT_SUPPORTED`、`TEXT_GENERATION_OUTPUT_INVALID`、`IDEMPOTENCY_KEY_REUSED`；模型超时/取消/不可用继续映射为 503。
+
+接受模式：故事方向卡 → STORY_BIBLE_VERSION；角色卡 → CHARACTER_BIBLE_VERSION；分集大纲 → EPISODE_OUTLINE_VERSION；剧本草稿 → SCRIPT_REVISION；分镜拆解/连贯性检查/局部改写建议 → PREVIEW_ONLY。
+
 本批没有修改后端 API 契约。OpenAPI 仍为 267 paths / 388 operations。
 
 标准制作台复用：
