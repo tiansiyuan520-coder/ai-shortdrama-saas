@@ -32,6 +32,9 @@ const compactContext = computed(
   () =>
     activeWorkspaceGroup.value?.key === "director" || activeWorkspaceGroup.value?.key === "canvas",
 );
+const showContextRail = computed(
+  () => hasProjectContext.value && activeRoute.value !== "project-workbench",
+);
 const activeWorkspaceLabel = computed(
   () => activeWorkspaceGroup.value?.label ?? WORKSPACE_MODE_LABELS[workspaceStore.workspaceMode],
 );
@@ -92,8 +95,8 @@ watch(
     <div
       class="app-workspace-shell"
       :class="{
-        'app-workspace-shell--context': hasProjectContext,
-        'app-workspace-shell--compact-context': hasProjectContext && compactContext,
+        'app-workspace-shell--context': showContextRail,
+        'app-workspace-shell--compact-context': showContextRail && compactContext,
       }"
     >
       <aside class="app-rail">
@@ -126,7 +129,7 @@ watch(
         </nav>
       </aside>
 
-      <ProjectContextRail v-if="hasProjectContext" />
+      <ProjectContextRail v-if="showContextRail" />
 
       <main class="app-main">
         <RouterView />

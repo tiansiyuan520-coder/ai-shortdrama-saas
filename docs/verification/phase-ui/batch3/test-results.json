@@ -1,0 +1,53 @@
+{
+  "ok": true,
+  "backend": {
+    "ruffCheck": "passed",
+    "ruffFormatCheck": "206 files already formatted",
+    "pytest": "117 passed in 139.07s",
+    "database": "real PostgreSQL ai_shortdrama_test",
+    "cache": "real Valkey",
+    "modelCredentials": "disabled"
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "vitestFiles": 12,
+    "vitestTests": 45,
+    "buildModules": 214,
+    "build": "passed"
+  },
+  "alembic": {
+    "head": "20261201_0030",
+    "check": "No new upgrade operations detected",
+    "migrationIntroduced": false
+  },
+  "compose": {
+    "services": [
+      "frontend",
+      "backend",
+      "postgres",
+      "redis",
+      "agent-worker",
+      "production-worker"
+    ],
+    "healthy": 6,
+    "healthReadyStatus": 200,
+    "database": "up",
+    "cache": "up",
+    "openapiPaths": 267,
+    "openapiOperations": 388
+  },
+  "browser": {
+    "checks": 29,
+    "failedChecks": 0,
+    "screenshots": 17,
+    "uniqueHashes": 17,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "requestFailures": 0,
+    "expectedNavigationAborts": 3,
+    "controlledErrors": 3
+  },
+  "realModelCalls": 0,
+  "realMediaCost": 0
+}

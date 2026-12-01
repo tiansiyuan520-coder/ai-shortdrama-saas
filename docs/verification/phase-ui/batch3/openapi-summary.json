@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "url": "http://127.0.0.1:8000/api/openapi.json",
+  "httpStatus": 200,
+  "paths": 267,
+  "operations": 388,
+  "title": "AI Short Drama SaaS API",
+  "version": "0.1.0",
+  "changedInBatch3": false
+}

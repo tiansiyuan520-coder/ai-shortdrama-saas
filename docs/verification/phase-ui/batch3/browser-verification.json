@@ -1,0 +1,885 @@
+{
+  "ok": true,
+  "releasedBlockers": [
+    "stage task mapping is isolated to media generation tasks",
+    "production approval and Agent approval use separate counts and routes"
+  ],
+  "primaryProject": {
+    "id": "0e60d8af-1d0e-43ab-b084-e361e090be59",
+    "name": "Batch3 返工验收 20261201085239"
+  },
+  "agentProject": {
+    "id": "197d6949-18db-4953-8d56-4bc3feb57a7b",
+    "name": "Batch3 AI待审批验收 20261201085239"
+  },
+  "checks": [
+    {
+      "name": "controlled fixture states are queried from PostgreSQL-backed APIs",
+      "ok": true,
+      "failedTask": "6ee159d9-0ffc-4d7c-9cbb-facb2433a11f",
+      "productionApprovalTask": "51194267-c3d4-4007-bbab-0a1dc0377f18",
+      "agentApproval": "74682c47-e646-4693-ae85-85da2df8f140",
+      "agentRun": "e7c4f9ad-16e0-4065-a41e-ebd76c1a85a7"
+    },
+    {
+      "name": "workbench-overview-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "30f419001a34c122b79bf98eb687d8358e9f66cfb802090ef45bc0e699728d8c",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4e4759d48df4a6f093691daea4d3f291ce4209e73e943717403df1a7efa686f8",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1255,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "68bac4c464bbbb2f23c3eda0ed63b231c90afc00d4c77acc49fa278c63153dd3",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "706eb1ee20be019c983b19e2fbae8c4c78e58ac60c5f7c0cf2313fe4d71f5d8b",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1343,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode save retry uses the correct script and clears incompatible story context",
+      "ok": true,
+      "project_id": "0e60d8af-1d0e-43ab-b084-e361e090be59",
+      "workspace_mode": "STANDARD_WORKBENCH",
+      "current_script_id": "02bc814c-fc2a-4d39-a586-3f1db4a57bba",
+      "current_episode_id": "6a76a26d-893b-4376-a676-461529c198ae",
+      "current_asset_id": "64b3cca9-eccc-471e-b803-0a27f108fa5c",
+      "current_storyboard_id": null,
+      "current_shot_id": null,
+      "current_workflow_id": null,
+      "updated_at": "2026-12-01T00:53:33.438024Z"
+    },
+    {
+      "name": "workbench-overview-768x1024.png",
+      "ok": true,
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "311b115f1e3569112d40a328413fc382b91f8b01a031138d679ce46be6e08cd6",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1346,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-768x1024.png",
+      "ok": true,
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "2dd4e4cea30855df5dd5db798e83b340023d0356f10d03ddbaffc31781630b01",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1545,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-768x1024.png",
+      "ok": true,
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "a9aeebc136da8c584dc6918afd0c847de8c46ac1d6096d0fb6d55da0eaf1b4b8",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1433,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "mobile-collapsed-768x1024.png",
+      "ok": true,
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "434ae6697c6a9ca7b72460fac86cd2070ecd84619a014ea202b6083aeae2a6ff",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1433,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-768x1024.png",
+      "ok": true,
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "a67bb6607578b58e9a07552d2ceb5b18cca686b56c1f513263eebdd6a46e432a",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1608,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode save retry uses the correct script and clears incompatible story context",
+      "ok": true,
+      "project_id": "0e60d8af-1d0e-43ab-b084-e361e090be59",
+      "workspace_mode": "STANDARD_WORKBENCH",
+      "current_script_id": "02bc814c-fc2a-4d39-a586-3f1db4a57bba",
+      "current_episode_id": "6a76a26d-893b-4376-a676-461529c198ae",
+      "current_asset_id": "64b3cca9-eccc-471e-b803-0a27f108fa5c",
+      "current_storyboard_id": null,
+      "current_shot_id": null,
+      "current_workflow_id": null,
+      "updated_at": "2026-12-01T00:53:42.091735Z"
+    },
+    {
+      "name": "workbench-overview-390x844.png",
+      "ok": true,
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b60bb604393d970983b9a0260d1dc54d1d9052390ebdbbec0bde4dc8bbb96692",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2149,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-390x844.png",
+      "ok": true,
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d81f650ddf2cdc29f8d50905bd0e1e0c1686ff12b1f9870eb062bedb584445ac",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2275,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-390x844.png",
+      "ok": true,
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c9b291e143ef3ba8d691c16b71d808be920d9fa0aa7712e83d9e157afc8bcb59",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2212,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "mobile-collapsed-390x844.png",
+      "ok": true,
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0c44c986bd37cb4a9aa76f0bb383572b8e8b1ced5176df996665f06b7af2de1a",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2212,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-390x844.png",
+      "ok": true,
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "3af301da58517a4c1d701fce522ea5a5a7debc3f843568479c423ae8e0105d5d",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2449,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode save retry uses the correct script and clears incompatible story context",
+      "ok": true,
+      "project_id": "0e60d8af-1d0e-43ab-b084-e361e090be59",
+      "workspace_mode": "STANDARD_WORKBENCH",
+      "current_script_id": "02bc814c-fc2a-4d39-a586-3f1db4a57bba",
+      "current_episode_id": "6a76a26d-893b-4376-a676-461529c198ae",
+      "current_asset_id": "64b3cca9-eccc-471e-b803-0a27f108fa5c",
+      "current_storyboard_id": null,
+      "current_shot_id": null,
+      "current_workflow_id": null,
+      "updated_at": "2026-12-01T00:53:50.403790Z"
+    },
+    {
+      "name": "global task counts are separated from stage evidence",
+      "ok": true,
+      "failed": 1,
+      "blocked": 0,
+      "productionApproval": 1,
+      "agentApproval": 0,
+      "running": 0
+    },
+    {
+      "name": "production-approval-link-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "8658661e643fdbbde2e324df5d284d435add1b32107fad7ce5b877097f44b930",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "production approval opens the existing task page with taskId",
+      "ok": true,
+      "href": "/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/tasks?taskId=51194267-c3d4-4007-bbab-0a1dc0377f18"
+    },
+    {
+      "name": "all eight stages remain enterable",
+      "ok": true,
+      "stages": [
+        {
+          "label": "故事与源文",
+          "key": "story"
+        },
+        {
+          "label": "人物 / 场景 / 道具",
+          "key": "assets"
+        },
+        {
+          "label": "剧本",
+          "key": "script"
+        },
+        {
+          "label": "分集",
+          "key": "episodes"
+        },
+        {
+          "label": "分镜",
+          "key": "storyboard"
+        },
+        {
+          "label": "镜头生成",
+          "key": "generation"
+        },
+        {
+          "label": "审片",
+          "key": "review"
+        },
+        {
+          "label": "合成与交付",
+          "key": "delivery"
+        }
+      ]
+    },
+    {
+      "name": "deep-linked stage and current episode restored after refresh",
+      "ok": true
+    },
+    {
+      "name": "legacy story/asset/script/episode/storyboard/generation/review/export routes remain reachable",
+      "ok": true,
+      "routes": [
+        {
+          "suffix": "story",
+          "title": "故事与源文 · AI 短剧 SaaS",
+          "status": 200
+        },
+        {
+          "suffix": "scripts",
+          "title": "剧本管理 · AI 短剧 SaaS",
+          "status": 200
+        },
+        {
+          "suffix": "episodes",
+          "title": "分集管理 · AI 短剧 SaaS",
+          "status": 200
+        },
+        {
+          "suffix": "storyboard",
+          "title": "分镜工作台 · AI 短剧 SaaS",
+          "status": 200
+        },
+        {
+          "suffix": "media-generation",
+          "title": "AI 图片与视频生成 · AI 短剧 SaaS",
+          "status": 200
+        },
+        {
+          "suffix": "production-review",
+          "title": "制作审核与失效传播 · AI 短剧 SaaS",
+          "status": 200
+        },
+        {
+          "suffix": "exports",
+          "title": "交付导出 · AI 短剧 SaaS",
+          "status": 200
+        },
+        {
+          "suffix": "professional-assets",
+          "title": "专业制作资料 · AI 短剧 SaaS",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "name": "inspector persisted storyboard, shot and asset and shows real impact",
+      "ok": true,
+      "currentStoryboardId": "48b22855-8a76-43ae-90fb-4658ca80c4bc",
+      "currentShotId": "aa558a5c-34e1-427c-88da-42d4d7b96824",
+      "currentAssetId": "64b3cca9-eccc-471e-b803-0a27f108fa5c"
+    },
+    {
+      "name": "workbench-created Agent session contains server-resolved scope",
+      "ok": true,
+      "sessionId": "401dace8-32d2-4a0a-b8fe-2b71af07f0ae",
+      "context": [
+        {
+          "target_type": "SCRIPT",
+          "target_id": "8172db87-a7e7-4151-b3d4-fa033f7de685",
+          "target_version_id": null,
+          "role": "REFERENCE",
+          "ordinal": 0,
+          "label": "主线剧本 A",
+          "route": "/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/scripts"
+        },
+        {
+          "target_type": "EPISODE",
+          "target_id": "e32ecf66-1e22-40d4-b603-d59a5ead299c",
+          "target_version_id": null,
+          "role": "PRIMARY",
+          "ordinal": 1,
+          "label": "EP01 未来档案",
+          "route": "/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/episodes?episodeId=e32ecf66-1e22-40d4-b603-d59a5ead299c"
+        },
+        {
+          "target_type": "STORYBOARD",
+          "target_id": "48b22855-8a76-43ae-90fb-4658ca80c4bc",
+          "target_version_id": "fdff1a1b-d46b-4f2a-9cbc-7c4f39ec6fb1",
+          "role": "REFERENCE",
+          "ordinal": 2,
+          "label": "未来档案故事板",
+          "route": "/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/storyboard"
+        },
+        {
+          "target_type": "SHOT",
+          "target_id": "aa558a5c-34e1-427c-88da-42d4d7b96824",
+          "target_version_id": "b719e212-204c-4538-a188-a76ee6aa3f37",
+          "role": "PRIMARY",
+          "ordinal": 3,
+          "label": "手电扫过档案架",
+          "route": "/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/storyboard"
+        },
+        {
+          "target_type": "ASSET",
+          "target_id": "64b3cca9-eccc-471e-b803-0a27f108fa5c",
+          "target_version_id": "aef6d3cc-c73a-4910-bc46-b612e752a36e",
+          "role": "REFERENCE",
+          "ordinal": 4,
+          "label": "林夏",
+          "route": "/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/assets/64b3cca9-eccc-471e-b803-0a27f108fa5c"
+        }
+      ]
+    },
+    {
+      "name": "agent-approval-only-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "23347faa749a9609a332bff4bae7de2b443354513f77655a03b52a0848d430b5",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "agent-approval-workspace-1440x900.png",
+      "ok": true,
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "033e5aa30419752293b1e1690ef76c9ab0b3fd8ea0f3dac9dcfd4c90fc2bf203",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2539,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "Agent approval opens the existing Agent workspace and selects the real run",
+      "ok": true,
+      "href": "/projects/197d6949-18db-4953-8d56-4bc3feb57a7b/agent?runId=e7c4f9ad-16e0-4065-a41e-ebd76c1a85a7",
+      "runId": "e7c4f9ad-16e0-4065-a41e-ebd76c1a85a7"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "workbench-overview-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "30f419001a34c122b79bf98eb687d8358e9f66cfb802090ef45bc0e699728d8c",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4e4759d48df4a6f093691daea4d3f291ce4209e73e943717403df1a7efa686f8",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1255,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "68bac4c464bbbb2f23c3eda0ed63b231c90afc00d4c77acc49fa278c63153dd3",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "706eb1ee20be019c983b19e2fbae8c4c78e58ac60c5f7c0cf2313fe4d71f5d8b",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1343,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "workbench-overview-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "311b115f1e3569112d40a328413fc382b91f8b01a031138d679ce46be6e08cd6",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1346,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "2dd4e4cea30855df5dd5db798e83b340023d0356f10d03ddbaffc31781630b01",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1545,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "a9aeebc136da8c584dc6918afd0c847de8c46ac1d6096d0fb6d55da0eaf1b4b8",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1433,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "mobile-collapsed-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "434ae6697c6a9ca7b72460fac86cd2070ecd84619a014ea202b6083aeae2a6ff",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1433,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "a67bb6607578b58e9a07552d2ceb5b18cca686b56c1f513263eebdd6a46e432a",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1608,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "workbench-overview-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b60bb604393d970983b9a0260d1dc54d1d9052390ebdbbec0bde4dc8bbb96692",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2149,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d81f650ddf2cdc29f8d50905bd0e1e0c1686ff12b1f9870eb062bedb584445ac",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2275,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c9b291e143ef3ba8d691c16b71d808be920d9fa0aa7712e83d9e157afc8bcb59",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2212,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "mobile-collapsed-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0c44c986bd37cb4a9aa76f0bb383572b8e8b1ced5176df996665f06b7af2de1a",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2212,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "3af301da58517a4c1d701fce522ea5a5a7debc3f843568479c423ae8e0105d5d",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2449,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "production-approval-link-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "8658661e643fdbbde2e324df5d284d435add1b32107fad7ce5b877097f44b930",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "agent-approval-only-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "23347faa749a9609a332bff4bae7de2b443354513f77655a03b52a0848d430b5",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "agent-approval-workspace-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "033e5aa30419752293b1e1690ef76c9ab0b3fd8ea0f3dac9dcfd4c90fc2bf203",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2539,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    }
+  ],
+  "controlledErrors": [
+    {
+      "method": "PATCH",
+      "status": 503,
+      "code": "CONTROLLED_EPISODE_SAVE_FAILURE",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "method": "PATCH",
+      "status": 503,
+      "code": "CONTROLLED_EPISODE_SAVE_FAILURE",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "method": "PATCH",
+      "status": 503,
+      "code": "CONTROLLED_EPISODE_SAVE_FAILURE",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "controlledConsoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+    "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "requestFailures": [],
+  "expectedNavigationAborts": [
+    {
+      "method": "PATCH",
+      "url": "http://127.0.0.1:8080/api/v1/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/workspace-state",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:8080/api/v1/production-tasks/51194267-c3d4-4007-bbab-0a1dc0377f18/events/stream?project_id=0e60d8af-1d0e-43ab-b084-e361e090be59",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "method": "PATCH",
+      "url": "http://127.0.0.1:8080/api/v1/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/workspace-state",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "cleanup": {
+    "primaryProjectId": "0e60d8af-1d0e-43ab-b084-e361e090be59",
+    "agentProjectId": "197d6949-18db-4953-8d56-4bc3feb57a7b",
+    "primaryDeleteStatus": 204,
+    "agentDeleteStatus": 204,
+    "primaryReadStatus": 404,
+    "agentReadStatus": 404,
+    "agentSessionReadStatus": 404
+  }
+}

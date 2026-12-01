@@ -142,7 +142,28 @@ async function loadInitial() {
     contextEpisodeId.value = episodeData.items[0]?.id ?? "";
     contextAssetId.value = assetData.items[0]?.id ?? "";
     selectedProfileSlug.value = profileData[0]?.slug ?? "director";
-    if (sessions.value[0]) {
+    const requestedSessionId =
+      typeof route.query.sessionId === "string" ? route.query.sessionId : "";
+    const requestedRunId = typeof route.query.runId === "string" ? route.query.runId : "";
+    let requestedSession = sessions.value.find((session) => session.id === requestedSessionId);
+    if (!requestedSession && requestedRunId) {
+      try {
+        const requestedRun = await agentApi.getRun(requestedRunId);
+        requestedSession =
+          sessions.value.find((session) => session.id === requestedRun.session_id) ??
+          (await agentApi.getSession(requestedRun.session_id));
+        if (!sessions.value.some((session) => session.id === requestedSession?.id)) {
+          sessions.value = [requestedSession, ...sessions.value];
+        }
+      } catch {
+        requestedSession = undefined;
+      }
+    }
+    if (requestedSession) {
+      selectedSessionId.value = requestedSession.id;
+      selectedSession.value = requestedSession;
+      await loadSession();
+    } else if (sessions.value[0]) {
       selectedSessionId.value = sessions.value[0].id;
     }
   } catch (cause) {
@@ -212,7 +233,9 @@ async function loadSession() {
     messages.value = messageData;
     runs.value = runData;
     approvals.value = approvalData;
-    selectedRunId.value = runData[0]?.id ?? "";
+    const requestedRunId = typeof route.query.runId === "string" ? route.query.runId : "";
+    selectedRunId.value =
+      runData.find((run) => run.id === requestedRunId)?.id ?? runData[0]?.id ?? "";
     if (selectedRunId.value) {
       await loadRunDetail();
     } else {

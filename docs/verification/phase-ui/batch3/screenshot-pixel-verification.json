@@ -1,0 +1,296 @@
+{
+  "ok": true,
+  "screenshots": [
+    {
+      "name": "workbench-overview-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "30f419001a34c122b79bf98eb687d8358e9f66cfb802090ef45bc0e699728d8c",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "4e4759d48df4a6f093691daea4d3f291ce4209e73e943717403df1a7efa686f8",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1255,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "68bac4c464bbbb2f23c3eda0ed63b231c90afc00d4c77acc49fa278c63153dd3",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "706eb1ee20be019c983b19e2fbae8c4c78e58ac60c5f7c0cf2313fe4d71f5d8b",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1343,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "workbench-overview-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "311b115f1e3569112d40a328413fc382b91f8b01a031138d679ce46be6e08cd6",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1346,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "2dd4e4cea30855df5dd5db798e83b340023d0356f10d03ddbaffc31781630b01",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1545,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "a9aeebc136da8c584dc6918afd0c847de8c46ac1d6096d0fb6d55da0eaf1b4b8",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1433,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "mobile-collapsed-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "434ae6697c6a9ca7b72460fac86cd2070ecd84619a014ea202b6083aeae2a6ff",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1433,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-768x1024.png",
+      "actualSize": {
+        "width": 768,
+        "height": 1024
+      },
+      "sha256": "a67bb6607578b58e9a07552d2ceb5b18cca686b56c1f513263eebdd6a46e432a",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1608,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "workbench-overview-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "b60bb604393d970983b9a0260d1dc54d1d9052390ebdbbec0bde4dc8bbb96692",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2149,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "stage-current-episode-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "d81f650ddf2cdc29f8d50905bd0e1e0c1686ff12b1f9870eb062bedb584445ac",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2275,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "generation-task-isolation-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "c9b291e143ef3ba8d691c16b71d808be920d9fa0aa7712e83d9e157afc8bcb59",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2212,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "mobile-collapsed-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "0c44c986bd37cb4a9aa76f0bb383572b8e8b1ced5176df996665f06b7af2de1a",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2212,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "episode-save-error-390x844.png",
+      "actualSize": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "3af301da58517a4c1d701fce522ea5a5a7debc3f843568479c423ae8e0105d5d",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2449,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "production-approval-link-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "8658661e643fdbbde2e324df5d284d435add1b32107fad7ce5b877097f44b930",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "agent-approval-only-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "23347faa749a9609a332bff4bae7de2b443354513f77655a03b52a0848d430b5",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 1211,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    },
+    {
+      "name": "agent-approval-workspace-1440x900.png",
+      "actualSize": {
+        "width": 1440,
+        "height": 900
+      },
+      "sha256": "033e5aa30419752293b1e1690ef76c9ab0b3fd8ea0f3dac9dcfd4c90fc2bf203",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 2539,
+      "horizontalOverflow": false,
+      "progressbars": 0,
+      "activeDrawers": 0
+    }
+  ],
+  "uniqueHashes": 17,
+  "unique": true
+}

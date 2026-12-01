@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "scannedFiles": 13,
+  "files": [
+    "docs/工作日志.md",
+    "docs/开发进度.md",
+    "docs/开发决策记录.md",
+    "docs/数据库设计.md",
+    "docs/API接口规范.md",
+    "docs/design-system/04-工作台布局.md",
+    "docs/phase-ui/batch3-execution-report.md",
+    "frontend/src/features/workbench/components/WorkbenchStatusBar.vue",
+    "frontend/src/features/workbench/model.test.ts",
+    "frontend/src/features/workbench/model.ts",
+    "frontend/src/pages/AgentPage.vue",
+    "frontend/src/pages/StandardWorkbenchPage.vue",
+    "README.md"
+  ],
+  "matches": []
+}

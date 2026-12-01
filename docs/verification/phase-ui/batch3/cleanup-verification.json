@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "primaryProjectId": "0e60d8af-1d0e-43ab-b084-e361e090be59",
+  "agentProjectId": "197d6949-18db-4953-8d56-4bc3feb57a7b",
+  "primaryDeleteStatus": 204,
+  "agentDeleteStatus": 204,
+  "primaryReadStatus": 404,
+  "agentReadStatus": 404,
+  "agentSessionReadStatus": 404,
+  "playwrightChromeClosed": true,
+  "automationTabClosed": true,
+  "browserProcessCount": 0,
+  "browserExecutablesChecked": [
+    "chrome",
+    "chromium",
+    "msedge"
+  ],
+  "testListeners": {
+    "5174": false,
+    "8001": false,
+    "9222": false
+  },
+  "realModelCalls": 0,
+  "realMediaCost": 0
+}

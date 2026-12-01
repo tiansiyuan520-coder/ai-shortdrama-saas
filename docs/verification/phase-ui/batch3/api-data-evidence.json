@@ -1,0 +1,68 @@
+{
+  "checkedAt": "2026-12-01T08:57:45.3914403+08:00",
+  "primaryProject": {
+    "id": "0e60d8af-1d0e-43ab-b084-e361e090be59",
+    "name": "Batch3 返工验收 20261201085239",
+    "scriptA": "8172db87-a7e7-4151-b3d4-fa033f7de685",
+    "scriptB": "02bc814c-fc2a-4d39-a586-3f1db4a57bba",
+    "episodeA1": "e32ecf66-1e22-40d4-b603-d59a5ead299c",
+    "episodeA2": "e1af373c-291e-4771-9d65-13161674979f",
+    "episodeB1": "6a76a26d-893b-4376-a676-461529c198ae",
+    "episodeB2": "ae6411c3-f0c1-4238-ad7c-a02339f9b0a3",
+    "character": "64b3cca9-eccc-471e-b803-0a27f108fa5c",
+    "scene": "866fcf9b-c810-448e-be98-c59c2c4a33a9",
+    "shot": "aa558a5c-34e1-427c-88da-42d4d7b96824",
+    "storyboard": "48b22855-8a76-43ae-90fb-4658ca80c4bc",
+    "failedTask": {
+      "id": "6ee159d9-0ffc-4d7c-9cbb-facb2433a11f",
+      "taskType": "PROMPT_VALIDATE",
+      "status": "FAILED"
+    },
+    "productionApprovalTask": {
+      "id": "51194267-c3d4-4007-bbab-0a1dc0377f18",
+      "taskType": "PROMPT_VALIDATE",
+      "status": "WAITING_APPROVAL"
+    }
+  },
+  "agentProject": {
+    "id": "197d6949-18db-4953-8d56-4bc3feb57a7b",
+    "name": "Batch3 AI待审批验收 20261201085239",
+    "session": "906b8e38-f5b4-4cdc-83e6-80b466ed488a",
+    "run": "e7c4f9ad-16e0-4065-a41e-ebd76c1a85a7",
+    "approval": "74682c47-e646-4693-ae85-85da2df8f140",
+    "approvalStatus": "pending"
+  },
+  "resolvedCounts": {
+    "name": "global task counts are separated from stage evidence",
+    "ok": true,
+    "failed": 1,
+    "blocked": 0,
+    "productionApproval": 1,
+    "agentApproval": 0,
+    "running": 0
+  },
+  "routes": {
+    "productionApproval": "/projects/0e60d8af-1d0e-43ab-b084-e361e090be59/tasks?taskId=51194267-c3d4-4007-bbab-0a1dc0377f18",
+    "agentApproval": "/projects/197d6949-18db-4953-8d56-4bc3feb57a7b/agent?runId=e7c4f9ad-16e0-4065-a41e-ebd76c1a85a7"
+  },
+  "cleanup": {
+    "primaryProjectId": "0e60d8af-1d0e-43ab-b084-e361e090be59",
+    "agentProjectId": "197d6949-18db-4953-8d56-4bc3feb57a7b",
+    "primaryDeleteStatus": 204,
+    "agentDeleteStatus": 204,
+    "primaryReadStatus": 404,
+    "agentReadStatus": 404,
+    "agentSessionReadStatus": 404
+  },
+  "boundaries": {
+    "stageTaskMapSource": "frontend/src/features/workbench/model.ts",
+    "mediaGenerationTaskTypes": [
+      "MEDIA_IMAGE_GENERATE",
+      "MEDIA_VIDEO_GENERATE"
+    ],
+    "nonMediaTaskStage": null,
+    "reviewUsesProductionApprovals": false,
+    "realModelCalls": 0,
+    "realMediaCost": 0
+  }
+}

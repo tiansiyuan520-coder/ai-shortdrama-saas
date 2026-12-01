@@ -1238,3 +1238,30 @@ PUT 请求：
 - `(style_id, style_version_id)`、`(style_version_id, genre_key)` 和项目 Scope 均由数据库复合约束兜底。
 - 保存失败不部分更新；客户端保留旧选择并显示统一错误。
 - Project 已有 style selection 时，制作类型转换把 `style_selections` 计入 blocker，避免类型与风格静默失配。
+
+## 24. 交互改造第 3 批：标准制作台阶段式工作台
+
+本批没有修改后端 API 契约。OpenAPI 仍为 267 paths / 388 operations。
+
+标准制作台复用：
+
+- `GET /projects/{project_id}`；
+- `GET/PATCH /projects/{project_id}/workspace-state`；
+- Script / Episode / Asset / SourceDocument / StoryBible / Outline / StructuredScript 现有 API；
+- Scene / Shot / Storyboard 现有 API；
+- Prompt / Review / ContinuityIssue / Artifact 现有 API；
+- Image / Video Job 与 Export 现有 API；
+- ProductionTask 与 Agent Approval 现有 API；
+- Agent Profile / Session 现有 API。
+
+前端边界：
+
+- `stage` 和 `episodeId` 是页面深链参数，不是服务端新增字段；阶段状态由真实数据确定性派生。
+- 分集切换继续以单次 workspace-state PATCH 同步 `current_script_id`、`current_episode_id` 并清空不兼容分镜/镜头。
+- 检查器只展示从现有 API 和 workspace-state 读取的真实 ID/版本。
+- AI 助手创建 Session 时发送 SCRIPT、EPISODE、STORYBOARD、SHOT、ASSET 等真实上下文；服务端 `resolve_context_selection` 继续校验项目 Scope、稳定对象和版本链。
+- 前端没有新增任意业务 ID 入口，也没有新增 Provider、Task 或 Approval 写接口。
+- ProductionTask 阶段影响使用集中白名单映射：只有 `MEDIA_IMAGE_GENERATE / MEDIA_VIDEO_GENERATE` 进入镜头生成；非媒体与未知 Task 只进入全局底部状态。
+- 制作待审批来自 `WAITING_APPROVAL` ProductionTask，进入现有任务页并携带 `taskId`。
+- AI 待审批来自 pending AgentApproval，进入现有 Agent 工作区并携带真实 `runId`。
+- Agent 工作区新增对现有路由非敏感 query `sessionId / runId` 的前端选择恢复，不改变 Session/Run API。
