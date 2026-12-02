@@ -314,6 +314,7 @@ class AgentRunWorker:
             goal=run.goal,
             system_prompt=system_prompt,
             profile_slug=run.profile_slug,
+            project_context=context.project_summary,
             selected_skills=context.selected_skills,
             available_tools=[
                 manifest.model_dump(mode="json")
@@ -601,7 +602,11 @@ class AgentRunWorker:
                 await session.commit()
                 return
             tool = self.tool_registry.resolve(tool_id, tool_version)
-            self.tool_registry.validate_arguments(tool_id, tool_version, arguments)
+            validated_arguments = self.tool_registry.validate_arguments(
+                tool_id,
+                tool_version,
+                arguments,
+            )
             existing = await session.scalar(
                 select(AgentToolInvocation).where(
                     AgentToolInvocation.run_id == run_id,
@@ -659,6 +664,28 @@ class AgentRunWorker:
                 capability_status=session_root.capability_status,
             )
             policy = self.policy_gate.authorize(tool, tool_context, arguments)
+            default_impact_summary = (
+                f"{tool.manifest.name}：{tool.manifest.description}"
+                " 将写入或引用当前项目的真实业务对象；"
+                + (
+                    "该任务可能调用外部或本地 Provider，费用状态与参数以审批卡为准，"
+                    "不会自动修改或覆盖正式/锁定版本。"
+                    if tool.manifest.category == "costly"
+                    else "本操作不增加外部媒体、GPU 或计费成本。"
+                )
+                + " 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。"
+            )
+            impact_summary = default_impact_summary
+            if policy.outcome == "approval" and tool.approval_summary is not None:
+                try:
+                    impact_summary = await tool.approval_summary(
+                        tool_context,
+                        validated_arguments,
+                    )
+                except ToolExecutionError as exc:
+                    await self._fail_in_session(session, run, exc.code, exc.message)
+                    await session.commit()
+                    return
             step = AgentStep(
                 organization_id=run.organization_id,
                 project_id=run.project_id,
@@ -720,12 +747,7 @@ class AgentRunWorker:
                     status="pending",
                     risk_level=tool.manifest.risk_level,
                     parameter_summary=self.tool_registry.safe_args_summary(arguments),
-                    impact_summary=(
-                        f"{tool.manifest.name}：{tool.manifest.description}"
-                        " 将写入或引用当前项目的真实业务对象；"
-                        "本操作不增加外部媒体、GPU 或计费成本。"
-                        " 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。"
-                    ),
+                    impact_summary=impact_summary,
                     expires_at=utcnow()
                     + timedelta(seconds=self.settings.agent_approval_ttl_seconds),
                 )
@@ -820,6 +842,7 @@ class AgentRunWorker:
                 production_type=session_root.production_type,
                 generation_route=session_root.generation_route,
                 capability_status=session_root.capability_status,
+                idempotency_key=invocation.idempotency_key,
             )
             try:
                 result = await self.tool_registry.invoke(

@@ -18,7 +18,9 @@ import {
   formatBytes,
   formatCostStatus,
   formatEstimatedTime,
+  imageModelStatus,
   isActiveMediaStatus,
+  isImageModelReady,
   purposesForTarget,
   resolveSelectedImageModel,
   sizeOptionsForModel,
@@ -49,13 +51,21 @@ const props = withDefaults(
     projectMedia: MediaAsset[];
     availableTargetTypes?: ContextImageTargetType[];
     disabled?: boolean;
+    requireConfirmation?: boolean;
+    embedded?: boolean;
   }>(),
-  { availableTargetTypes: () => [], disabled: false },
+  {
+    availableTargetTypes: () => [],
+    disabled: false,
+    requireConfirmation: false,
+    embedded: false,
+  },
 );
 
 const emit = defineEmits<{
   created: [{ job: ContextImageJob }];
   adopted: [{ adoption: MediaCandidateAdoption }];
+  "jobs-updated": [jobs: ContextImageJob[]];
   "select-target-type": [targetType: ContextImageTargetType];
 }>();
 
@@ -84,6 +94,7 @@ const idempotencyKey = ref("");
 const submitting = ref(false);
 const submitError = ref("");
 const submitNotice = ref("");
+const confirmationOpen = ref(false);
 
 const jobActionBusyId = ref<string | null>(null);
 const jobActionError = ref("");
@@ -110,6 +121,9 @@ const activeModel = computed(() =>
     selectedModelId.value || null,
     capability.value?.default_model_id ?? null,
   ),
+);
+const activeModelStatus = computed(() =>
+  activeModel.value ? imageModelStatus(activeModel.value) : null,
 );
 const sizeOptions = computed(() => sizeOptionsForModel(activeModel.value));
 const currentSize = computed(() => {
@@ -278,12 +292,21 @@ async function loadJobs(silent = false) {
       targetId: props.target.targetId,
     });
     jobs.value = result.items;
+    emit("jobs-updated", result.items);
     syncPolling();
   } catch (cause) {
     if (!silent) jobsError.value = errorText(cause);
   } finally {
     if (!silent) jobsLoading.value = false;
   }
+}
+
+function requestSubmit() {
+  if (props.requireConfirmation && !confirmationOpen.value) {
+    confirmationOpen.value = true;
+    return;
+  }
+  void submit();
 }
 
 async function submit() {
@@ -313,6 +336,7 @@ async function submit() {
       idempotencyKey.value,
     );
     idempotencyKey.value = "";
+    confirmationOpen.value = false;
     submitNotice.value = `已创建图片生成任务（状态：${MEDIA_GENERATION_STATUS_LABELS[created.status]}），刷新页面后仍可恢复。`;
     emit("created", { job: created });
     await loadJobs();
@@ -437,6 +461,7 @@ watch(
     jobActionError.value = "";
     jobActionNotice.value = "";
     idempotencyKey.value = "";
+    confirmationOpen.value = false;
     syncDefaults();
     void loadJobs();
   },
@@ -462,7 +487,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="context-image-panel" aria-labelledby="context-image-panel-title">
-    <header class="context-image-panel__header">
+    <header v-if="!embedded" class="context-image-panel__header">
       <div>
         <p class="context-image-panel__eyebrow">OBJECT CONTEXT IMAGE GENERATION</p>
         <h3 id="context-image-panel-title">AI 图片生成</h3>
@@ -470,7 +495,7 @@ onBeforeUnmount(() => {
       <div class="context-image-panel__target-badges">
         <UiStatusBadge tone="info" :label="target.targetLabel" />
         <UiStatusBadge
-          :tone="target.targetVersionId ? 'success' : 'warning'"
+          :tone="target.targetVersionId ? 'info' : 'neutral'"
           :label="`当前版本：${target.versionLabel}`"
         />
       </div>
@@ -495,7 +520,7 @@ onBeforeUnmount(() => {
     </div>
 
     <UiAlert
-      v-if="target.missingReason"
+      v-if="!embedded && target.missingReason"
       tone="warning"
       title="缺少当前对象或正式版本"
       :message="target.missingReason"
@@ -509,6 +534,27 @@ onBeforeUnmount(() => {
     >
       <UiButton size="sm" variant="secondary" @click="loadCapability">重试读取</UiButton>
     </UiAlert>
+
+    <div v-if="embedded" class="context-image-panel__compact-status">
+      <UiStatusBadge
+        :tone="target.targetVersionId ? 'info' : 'neutral'"
+        :label="`${target.targetLabel} · ${target.versionLabel}`"
+      />
+      <UiStatusBadge
+        v-if="activeModel && activeModelStatus?.ready"
+        tone="success"
+        :label="`${activeModel.display_name} · 可用`"
+      />
+      <UiStatusBadge
+        v-else
+        tone="neutral"
+        :label="
+          activeModel && activeModelStatus
+            ? `图片模型不可用 · ${activeModelStatus.label}`
+            : '图片模型不可用 / 未配置'
+        "
+      />
+    </div>
 
     <div class="context-image-panel__purposes" role="group" aria-label="生成用途">
       <span class="context-field-label">图片用途</span>
@@ -548,6 +594,11 @@ onBeforeUnmount(() => {
                 : "暂无可用模型"
           }}
         </strong>
+        <UiStatusBadge
+          v-if="activeModelStatus"
+          :tone="activeModelStatus.tone"
+          :label="activeModelStatus.label"
+        />
       </div>
       <div class="summary-chip">
         <span>画幅 / 尺寸 / 数量</span>
@@ -569,17 +620,21 @@ onBeforeUnmount(() => {
           <select v-model="selectedModelId" class="context-select">
             <option value="">
               自动选择（{{
-                activeModel?.available ? activeModel.display_name : "当前无可用默认模型"
+                activeModel && activeModelStatus?.ready
+                  ? activeModel.display_name
+                  : "当前无可用默认模型"
               }}）
             </option>
             <option
               v-for="model in models"
               :key="model.id"
               :value="model.id"
-              :disabled="!model.available || !model.enabled"
+              :disabled="!isImageModelReady(model)"
             >
-              {{ model.display_name }}（{{ model.provider_key }}）
-              {{ model.available ? "· 可用" : `· 不可用：${model.unavailable_reason ?? "已禁用"}` }}
+              {{ model.display_name }}（{{ model.provider_key }}） ·
+              {{
+                imageModelStatus(model).ready ? "可用" : `不可用：${imageModelStatus(model).label}`
+              }}
             </option>
           </select>
         </label>
@@ -612,6 +667,19 @@ onBeforeUnmount(() => {
         </label>
       </div>
 
+      <div class="model-catalog" aria-label="服务端图片模型状态">
+        <article v-for="model in models" :key="`catalog-${model.id}`">
+          <div>
+            <strong>{{ model.display_name }}</strong>
+            <small>{{ model.provider_key }} · {{ model.model_key }}</small>
+          </div>
+          <UiStatusBadge
+            :tone="imageModelStatus(model).tone"
+            :label="imageModelStatus(model).label"
+          />
+        </article>
+      </div>
+
       <UiTextarea
         v-model="negativePrompt"
         label="反向提示词（可选）"
@@ -620,13 +688,11 @@ onBeforeUnmount(() => {
         :disabled="submitting"
       />
 
-      <div v-if="models.some((m) => !m.available)" class="model-boundaries">
+      <div v-if="models.some((m) => !isImageModelReady(m))" class="model-boundaries">
         <p class="context-field-label">未开放 / 未验证图片模型说明</p>
         <ul>
-          <li v-for="model in models.filter((m) => !m.available)" :key="model.id">
-            <strong>{{ model.display_name }}</strong>：{{
-              model.unavailable_reason ?? "未验证或已禁用"
-            }}
+          <li v-for="model in models.filter((m) => !isImageModelReady(m))" :key="model.id">
+            <strong>{{ model.display_name }}</strong>：{{ imageModelStatus(model).label }}
           </li>
         </ul>
       </div>
@@ -682,10 +748,10 @@ onBeforeUnmount(() => {
       <UiButton
         variant="primary"
         :disabled="!submissionCheck.ok"
-        :title="submissionCheck.reason ?? '创建图片生成任务'"
-        @click="submit"
+        :title="submissionCheck.reason ?? '预览并确认图片生成任务'"
+        @click="requestSubmit"
       >
-        {{ submitting ? "正在提交任务…" : "创建图片生成任务" }}
+        {{ submitting ? "正在提交任务…" : requireConfirmation ? "预览并确认" : "创建图片生成任务" }}
       </UiButton>
     </div>
 
@@ -695,6 +761,56 @@ onBeforeUnmount(() => {
 
     <UiAlert v-if="submitError" tone="error" title="提交失败" :message="submitError" />
     <UiAlert v-if="submitNotice" tone="success" title="任务已创建" :message="submitNotice" />
+
+    <section
+      v-if="requireConfirmation && confirmationOpen"
+      class="context-image-confirm"
+      data-testid="context-image-confirmation"
+    >
+      <header>
+        <strong>确认创建真实图片生成任务</strong>
+        <span>批准提交后才创建 ProductionTask / MediaGenerationJob</span>
+      </header>
+      <dl>
+        <dt>源对象</dt>
+        <dd>{{ target.targetLabel }} · {{ target.versionLabel }}</dd>
+        <dt>源对象 ID / 版本 ID</dt>
+        <dd class="confirm-code">{{ target.targetId }} / {{ target.targetVersionId }}</dd>
+        <dt>模型 / Provider</dt>
+        <dd>
+          {{ activeModel?.display_name ?? "不可用" }} / {{ activeModel?.provider_key ?? "—" }}
+        </dd>
+        <dt>用途 / 模式</dt>
+        <dd>{{ purposeLabel(purpose) }} · 对象上下文图片</dd>
+        <dt>参数</dt>
+        <dd>
+          {{ currentSize.label }} · 1 张 · {{ CONTEXT_IMAGE_QUALITY_LABELS[quality] }} · 格式
+          {{ outputFormat.toUpperCase() }} · Seed {{ "自动" }}
+        </dd>
+        <dt>参考素材</dt>
+        <dd>
+          {{
+            selectedReferences.length
+              ? selectedReferences
+                  .map((item) => `${mediaNameById(item.media_id)}（${usageLabel(item.usage)}）`)
+                  .join("、")
+              : "无"
+          }}
+        </dd>
+        <dt>费用状态</dt>
+        <dd>{{ costDisplay }}</dd>
+        <dt>锁定风险</dt>
+        <dd>本次只生成候选，不修改正式/锁定版本；采用仍需单独确认并校验版本锁。</dd>
+      </dl>
+      <div class="context-image-confirm__actions">
+        <UiButton variant="primary" :disabled="!submissionCheck.ok || submitting" @click="submit">
+          {{ submitting ? "正在创建任务…" : "确认创建真实任务" }}
+        </UiButton>
+        <UiButton variant="secondary" :disabled="submitting" @click="confirmationOpen = false">
+          返回修改
+        </UiButton>
+      </div>
+    </section>
     <UiAlert v-if="jobActionError" tone="error" title="操作失败" :message="jobActionError" />
     <UiAlert v-if="jobActionNotice" tone="success" title="操作已更新" :message="jobActionNotice" />
 
@@ -836,6 +952,14 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div v-if="job.status === 'SUCCEEDED'" class="candidate-actions">
+                  <a
+                    class="candidate-download-link"
+                    :href="output.content_url"
+                    :download="`candidate-${output.id}.${output.output_format}`"
+                    data-testid="context-image-download"
+                  >
+                    下载原图
+                  </a>
                   <select
                     class="context-select context-select--role"
                     :value="selectedRoleForOutput(output.id)"
@@ -885,7 +1009,17 @@ onBeforeUnmount(() => {
       <div class="candidate-modal">
         <header class="candidate-modal__header">
           <strong>{{ purposeLabel(previewOutput.job.purpose) }} · 候选大图</strong>
-          <UiButton size="sm" variant="secondary" @click="previewOutput = null">关闭</UiButton>
+          <div class="candidate-modal__actions">
+            <a
+              class="candidate-download-link"
+              :href="previewOutput.output.content_url"
+              :download="`candidate-${previewOutput.output.id}.${previewOutput.output.output_format}`"
+              data-testid="context-image-download"
+            >
+              下载原图
+            </a>
+            <UiButton size="sm" variant="secondary" @click="previewOutput = null">关闭</UiButton>
+          </div>
         </header>
         <img
           :src="previewOutput.output.content_url"
@@ -906,6 +1040,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .context-image-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   margin-top: var(--space-md);
   padding: var(--space-md);
@@ -913,8 +1048,85 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-md);
   background: var(--color-surface-panel);
   min-width: 0;
+  width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.context-image-panel > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.context-image-panel__compact-status {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+}
+
+.context-image-confirm {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-background);
+}
+
+.context-image-confirm header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.context-image-confirm header strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.context-image-confirm header span {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.context-image-confirm dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px var(--space-sm);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.context-image-confirm dt {
+  color: var(--color-text-tertiary);
+}
+
+.context-image-confirm dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.context-image-confirm .confirm-code {
+  color: var(--color-text-primary);
+  font-family: var(--font-code);
+}
+
+.context-image-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 .context-image-panel__header {
@@ -1048,6 +1260,47 @@ onBeforeUnmount(() => {
   font-size: var(--text-xs);
 }
 
+.model-catalog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.model-catalog article {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-canvas);
+}
+
+.model-catalog article > div {
+  display: grid;
+  min-width: 0;
+}
+
+.model-catalog strong,
+.model-catalog small {
+  overflow-wrap: anywhere;
+}
+
+.model-catalog strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+}
+
+.model-catalog small {
+  color: var(--color-text-tertiary);
+  font-size: 0.68rem;
+}
+
 .context-image-panel__references {
   display: grid;
   gap: var(--space-xs);
@@ -1075,10 +1328,13 @@ onBeforeUnmount(() => {
 .reference-chip-list,
 .context-job-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
+  width: 100%;
+  min-width: 0;
 }
 
 .reference-chip-list {
@@ -1111,6 +1367,8 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
+  min-width: 0;
+  max-width: 100%;
   padding-top: var(--space-xs);
   border-top: 1px solid var(--color-border-subtle);
 }
@@ -1130,7 +1388,10 @@ onBeforeUnmount(() => {
 
 .context-image-panel__jobs {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
+  min-width: 0;
+  max-width: 100%;
   padding-top: var(--space-sm);
   border-top: 1px solid var(--color-border-subtle);
 }
@@ -1143,12 +1404,16 @@ onBeforeUnmount(() => {
 
 .context-job-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   padding: var(--space-sm);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   background: var(--color-surface-elevated);
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .context-job-card__top {
@@ -1166,8 +1431,10 @@ onBeforeUnmount(() => {
 }
 
 .context-job-card__top small {
+  display: block;
   color: var(--color-text-tertiary);
   font-size: 0.72rem;
+  overflow-wrap: anywhere;
 }
 
 .context-job-card__goal {
@@ -1184,10 +1451,21 @@ onBeforeUnmount(() => {
   gap: var(--space-sm);
   color: var(--color-text-tertiary);
   font-size: 0.72rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.context-job-card__meta span,
+.candidate-meta-grid span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .candidate-outputs {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   padding-top: var(--space-xs);
   border-top: 1px dashed var(--color-border-subtle);
@@ -1198,6 +1476,10 @@ onBeforeUnmount(() => {
   grid-template-columns: 112px minmax(0, 1fr);
   gap: var(--space-sm);
   align-items: start;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .candidate-thumb-btn {
@@ -1227,12 +1509,42 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-xs);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.candidate-download-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.candidate-download-link:hover {
+  background: var(--color-action-soft);
+}
+
+.candidate-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
 }
 
 .adoption-jump-link {
+  display: inline-block;
+  max-width: 100%;
   color: var(--color-action-primary);
   font-size: var(--text-xs);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .candidate-modal-backdrop {
@@ -1275,6 +1587,16 @@ onBeforeUnmount(() => {
   margin: 0 auto;
   border-radius: var(--radius-sm);
   object-fit: contain;
+}
+
+.context-image-panel button,
+.context-image-panel a,
+.context-image-panel select,
+.context-image-panel textarea,
+.context-image-panel input {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 640px) {

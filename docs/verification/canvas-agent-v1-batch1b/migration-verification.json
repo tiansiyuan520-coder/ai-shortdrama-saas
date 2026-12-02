@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "database": "ai_shortdrama_canvas1b_migration_final_test",
+  "current": "20261202_0035 (head)",
+  "alembic_check": "No new upgrade operations detected",
+  "roundtrip": [
+    "upgrade head (empty database)",
+    "downgrade 20261201_0034",
+    "upgrade head",
+    "alembic check"
+  ],
+  "new_migration": false,
+  "notes": [
+    "1B did not add a migration or change a database table.",
+    "Version 0035 data-bearing downgrade remains fail-closed by design from 1A when new facts exist.",
+    "The roundtrip was executed only on an empty isolated database whose name contains _test."
+  ]
+}

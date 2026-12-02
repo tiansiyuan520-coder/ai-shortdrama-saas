@@ -64,6 +64,7 @@ class ToolContext:
     production_type: str = "UNSPECIFIED"
     generation_route: str = "UNSPECIFIED"
     capability_status: str = "UNAVAILABLE"
+    idempotency_key: str = ""
 
 
 class ToolExecutionError(RuntimeError):
@@ -91,6 +92,7 @@ class ToolBusinessLink:
 
 
 ToolHandler = Callable[[ToolContext, BaseModel], Awaitable[dict[str, Any]]]
+ApprovalSummaryHandler = Callable[[ToolContext, BaseModel], Awaitable[str]]
 
 
 @dataclass(frozen=True)
@@ -98,6 +100,7 @@ class RegisteredTool:
     manifest: ToolManifestRead
     input_model: type[BaseModel]
     handler: ToolHandler
+    approval_summary: ApprovalSummaryHandler | None = None
 
 
 class EmptyInput(BaseModel):
@@ -771,9 +774,13 @@ class ToolRegistry:
                 _mcp_echo,
             ),
         }
+        from app.application.agent_canvas_tools import register_canvas_tools
+        from app.application.agent_media_tools import register_media_tools
         from app.application.agent_production_tools import register_production_tools
 
         register_production_tools(self._tools, self.settings)
+        register_canvas_tools(self._tools, self.settings)
+        register_media_tools(self._tools, self.settings)
 
     def list_manifests(self, *, allowed_ids: list[str] | None = None) -> list[ToolManifestRead]:
         return [

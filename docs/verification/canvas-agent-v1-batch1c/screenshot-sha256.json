@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "unique_sha256_count": 9,
+  "items": [
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/real-ark-seedream-1280x720.png",
+      "bytes": 1747193,
+      "sha256": "a9154c0a5e39ea9938e0012506d09ccc95a7efeb2a42435b346b94db2e95692f"
+    },
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/screenshots/1c-1440-agent-history.png",
+      "bytes": 274250,
+      "sha256": "0b5b9df3dd552d233a28394853fe6807b8381b893e8946832ce4e875572cb7e2"
+    },
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/screenshots/1c-1440-canvas-candidate.png",
+      "bytes": 265055,
+      "sha256": "46281f51e5ca8ea0f164a670a0e17fcb66f7840cffd74a36863d0cfe72d81743"
+    },
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/screenshots/1c-1440-generation-history.png",
+      "bytes": 357520,
+      "sha256": "b0c3954026f087faf25e92e7b72de35619bba2e45258e1c4f92bc0ac0eed3851"
+    },
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/screenshots/1c-1440-pending-approval-restart.png",
+      "bytes": 255129,
+      "sha256": "3cded165e3417f830d14aa7ed9ff7a40f8808435a2d283e88aac5cfd316b10c3"
+    },
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/screenshots/1c-1440-refresh-recovery.png",
+      "bytes": 274735,
+      "sha256": "d3a68e28ac4a81ae47d70e7a5b8a19792da4106c128b128acbd48cc6072ba997"
+    },
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/screenshots/1c-1440-service-restart.png",
+      "bytes": 274656,
+      "sha256": "4d28516ed579317f661cde9c43a8e02046ed9f4f80aad3deb027665c7212f015"
+    },
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/screenshots/1c-390-agent-drawer.png",
+      "bytes": 62541,
+      "sha256": "f4691238099447b96bafd665c520a2e48c0ff3ee38b964768d68d23e4c551e6a"
+    },
+    {
+      "path": "docs/verification/canvas-agent-v1-batch1c/screenshots/1c-768.png",
+      "bytes": 174837,
+      "sha256": "3b7d2c3dba31aa28628bdac8f79138d70829d911b33933d074bcc2a4248c2e44"
+    }
+  ]
+}

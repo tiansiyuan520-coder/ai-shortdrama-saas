@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "command": "git apply --cached --check docs/verification/canvas-agent-v1-batch1b/implementation.patch",
+  "exit_code": 0,
+  "patch_headers": 113,
+  "changed_files_rows": 113,
+  "forbidden_matches": 0,
+  "forbidden_patterns_checked": [
+    "superseded screenshot filename prefix",
+    "three legacy verification directory prefixes"
+  ],
+  "excluded": [
+    "six superseded 1A screenshots",
+    "old 1A browser index, changed-files manifest and implementation.patch that reference superseded screenshots",
+    "CRLF-only batch3/batch4a/batch4b evidence changes",
+    "generated browser-media and __pycache__ directories"
+  ],
+  "note": "The patch was regenerated from a temporary Git index and binary streamed without newline rewriting."
+}

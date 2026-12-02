@@ -149,10 +149,38 @@ export function resolveSelectedVideoModel(
     return models.find((item) => item.id === selectedModelId) ?? null;
   }
   if (defaultModelId) {
-    const matched = models.find((item) => item.id === defaultModelId && item.available);
+    const matched = models.find((item) => item.id === defaultModelId && isVideoModelReady(item));
     if (matched) return matched;
   }
-  return models.find((item) => item.available) ?? null;
+  return models.find((item) => isVideoModelReady(item)) ?? null;
+}
+
+export function isVideoModelReady(model: VideoModel | null | undefined): boolean {
+  return Boolean(
+    model &&
+    model.available &&
+    model.enabled &&
+    model.project_enabled &&
+    model.provider_configured &&
+    model.verification_status === "VERIFIED",
+  );
+}
+
+export function videoModelStatus(model: VideoModel): {
+  ready: boolean;
+  tone: "success" | "neutral";
+  label: string;
+} {
+  if (isVideoModelReady(model)) {
+    return { ready: true, tone: "success", label: "可用" };
+  }
+  let reason = model.unavailable_reason || "不可用";
+  if (!model.provider_configured) reason = "未配置 Provider";
+  else if (model.verification_status !== "VERIFIED") {
+    reason = `未验证（${model.verification_status}）`;
+  } else if (!model.enabled) reason = "服务端禁用";
+  else if (!model.project_enabled) reason = "当前项目未绑定";
+  return { ready: false, tone: "neutral", label: reason };
 }
 
 export function filterSelectableFrameMedia(media: MediaAsset[]): MediaAsset[] {
@@ -210,10 +238,11 @@ export function validateContextVideoSubmission(params: {
   if (!params.model) {
     return { ok: false, reason: "当前项目没有可用的视频模型（真实视频 Provider 均未开放）" };
   }
-  if (!params.model.available) {
+  if (!isVideoModelReady(params.model)) {
+    const status = videoModelStatus(params.model);
     return {
       ok: false,
-      reason: params.model.unavailable_reason ?? "所选视频模型未验证或已禁用",
+      reason: status.label,
     };
   }
   if (params.goal.trim().length === 0) {

@@ -9,8 +9,10 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.agent_business_links import (
+    get_run_context_snapshot,
     list_run_business_links,
     list_session_contexts,
+    persist_run_context_snapshot,
     persist_session_contexts,
 )
 from app.application.agent_tools import ToolRegistry
@@ -19,7 +21,7 @@ from app.application.common import get_project_or_404, utcnow
 from app.application.production_profiles import get_profile
 from app.core.config import Settings
 from app.core.errors import ApiError
-from app.domain.agent_profiles import PROFILES
+from app.domain.agent_profiles import PROFILES, scoped_tool_scope
 from app.domain.agent_runtime import validate_run_transition
 from app.infrastructure.agent_mcp import mcp_test_worker
 from app.infrastructure.agent_skills import SkillRegistry
@@ -46,6 +48,7 @@ from app.schemas.agent import (
     AgentMessagePostRead,
     AgentMessageRead,
     AgentProfileRead,
+    AgentRunContextSnapshotRead,
     AgentRunEventRead,
     AgentRunRead,
     AgentSessionCreate,
@@ -91,8 +94,15 @@ async def session_dto(
     )
 
 
-def _run_dto(run: AgentRun) -> AgentRunRead:
-    return AgentRunRead.model_validate(run)
+def _run_dto(
+    run: AgentRun,
+    *,
+    context_snapshot: AgentRunContextSnapshotRead | None = None,
+) -> AgentRunRead:
+    dto = AgentRunRead.model_validate(run)
+    if context_snapshot is not None:
+        dto = dto.model_copy(update={"context_snapshot": context_snapshot})
+    return dto
 
 
 def _message_dto(message: AgentMessage) -> AgentMessageRead:
@@ -152,6 +162,11 @@ async def ensure_project_registry(session: AsyncSession, project_id: UUID) -> No
                     model_policy=profile.model_policy,
                 )
             )
+        else:
+            if list(version.tool_scope) != list(profile.tool_scope):
+                version.tool_scope = list(profile.tool_scope)
+            if list(version.skill_allowlist) != list(profile.skill_allowlist):
+                version.skill_allowlist = list(profile.skill_allowlist)
     connection = await session.scalar(
         select(AgentMcpConnection).where(
             AgentMcpConnection.organization_id == project.organization_id,
@@ -206,6 +221,12 @@ async def create_session(
         "model": settings.agent_model.strip(),
         "thinking_enabled": settings.agent_thinking_enabled,
     }
+    tool_scope_snapshot = list(
+        scoped_tool_scope(
+            profile,
+            {selection.target_type.upper() for selection in payload.context},
+        )
+    )
     agent_session = AgentSession(
         organization_id=project.organization_id,
         project_id=project.id,
@@ -218,7 +239,7 @@ async def create_session(
         title=payload.title,
         status="created",
         model_policy=model_policy,
-        tool_scope_snapshot=list(profile.tool_scope),
+        tool_scope_snapshot=tool_scope_snapshot,
         skill_allowlist=list(profile.skill_allowlist),
         budget_limit_tokens=payload.budget_limit_tokens,
     )
@@ -308,7 +329,7 @@ async def list_session_messages(session: AsyncSession, session_id: UUID) -> list
 
 
 async def list_session_runs(session: AsyncSession, session_id: UUID) -> list[AgentRunRead]:
-    await get_session_or_404(session, session_id)
+    agent_session = await get_session_or_404(session, session_id)
     rows = list(
         (
             await session.scalars(
@@ -318,7 +339,24 @@ async def list_session_runs(session: AsyncSession, session_id: UUID) -> list[Age
             )
         ).all()
     )
-    return [_run_dto(row) for row in rows]
+    results: list[AgentRunRead] = []
+    for row in rows:
+        snap = await get_run_context_snapshot(session, row.id, agent_session.project_id)
+        results.append(_run_dto(row, context_snapshot=snap))
+    return results
+
+
+async def get_run_read(session: AsyncSession, run_id: UUID) -> AgentRunRead:
+    run = await get_run_or_404(session, run_id)
+    snap = await get_run_context_snapshot(session, run.id, run.project_id)
+    return _run_dto(run, context_snapshot=snap)
+
+
+async def get_run_snapshot_read(
+    session: AsyncSession, run_id: UUID
+) -> AgentRunContextSnapshotRead | None:
+    run = await get_run_or_404(session, run_id)
+    return await get_run_context_snapshot(session, run.id, run.project_id)
 
 
 async def append_event(
@@ -397,6 +435,16 @@ async def create_message_and_run(
     session.add(run)
     await session.flush()
     message.run_id = run.id
+    snapshot: AgentRunContextSnapshotRead | None = None
+    if payload.canvas_context is not None:
+        snapshot = await persist_run_context_snapshot(
+            session,
+            organization_id=agent_session.organization_id,
+            project_id=agent_session.project_id,
+            session_id=agent_session.id,
+            run_id=run.id,
+            canvas_context=payload.canvas_context,
+        )
     agent_session.status = "active"
     if agent_session.title == "新对话":
         agent_session.title = payload.content.strip().splitlines()[0][:40]
@@ -408,11 +456,16 @@ async def create_message_and_run(
             "profile": agent_session.profile_slug,
             "selected_skill_ids": payload.skill_ids,
             "goal_preview": payload.content[:240],
+            "workflow_id": str(snapshot.workflow_id) if snapshot and snapshot.workflow_id else None,
+            "selected_node_ids": snapshot.selected_node_ids if snapshot else [],
         },
         actor_ref="agent-api",
     )
     await session.flush()
-    return AgentMessagePostRead(message=_message_dto(message), run=_run_dto(run))
+    return AgentMessagePostRead(
+        message=_message_dto(message),
+        run=_run_dto(run, context_snapshot=snapshot),
+    )
 
 
 async def list_steps(session: AsyncSession, run_id: UUID) -> list[AgentStepRead]:

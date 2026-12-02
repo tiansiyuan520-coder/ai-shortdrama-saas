@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "database": "ai_shortdrama_1c_migration_test",
+  "after_upgrade": "20261202_0036 (head)",
+  "after_downgrade": "20261202_0035",
+  "after_reupgrade": "20261202_0036 (head)",
+  "alembic_check": "passed",
+  "context_manifest_column": "context_manifest",
+  "manifest_constraint": "ck_agent_run_context_snapshots_context_manifest_object",
+  "media_context_constraint_repaired": true,
+  "verified_at": "2026-12-02T06:39:37Z"
+}

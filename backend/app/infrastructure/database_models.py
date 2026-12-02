@@ -445,7 +445,8 @@ class WorkflowNode(Base, TimestampMixin):
         CheckConstraint("width > 0 AND height > 0", name="ck_workflow_nodes_positive_size"),
         CheckConstraint(
             "ref_type IS NULL OR ref_type IN "
-            "('project', 'script', 'episode', 'character', 'scene', 'prop', 'media', 'task')",
+            "('project', 'script', 'episode', 'character', 'scene', 'prop', "
+            "'shot', 'storyboard', 'media', 'task')",
             name="ck_workflow_nodes_ref_kind",
         ),
         Index("ix_workflow_nodes_workflow", "workflow_id", "deleted_at"),
@@ -727,7 +728,8 @@ class AgentSessionContext(Base):
     __table_args__ = (
         CheckConstraint(
             "target_type IN ('SCRIPT', 'EPISODE', 'SCENE', 'SHOT', 'STORYBOARD', "
-            "'ASSET', 'PROMPT', 'ARTIFACT', 'PRODUCTION_TASK')",
+            "'ASSET', 'PROMPT', 'ARTIFACT', 'PRODUCTION_TASK', 'MEDIA', "
+            "'CANVAS', 'CANVAS_NODE')",
             name="ck_agent_session_contexts_type",
         ),
         CheckConstraint(
@@ -877,6 +879,72 @@ class AgentRun(Base, TimestampMixin):
     cancel_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class AgentRunContextSnapshot(Base):
+    __tablename__ = "agent_run_context_snapshots"
+    __table_args__ = (
+        CheckConstraint(
+            "workspace_type IN ('CANVAS', 'STANDARD_WORKBENCH', 'DIRECTOR', 'AGENT_STUDIO')",
+            name="ck_agent_run_context_snapshots_workspace_type",
+        ),
+        CheckConstraint(
+            "canvas_revision IS NULL OR canvas_revision >= 1",
+            name="ck_agent_run_context_snapshots_canvas_revision",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(context_manifest) = 'object'",
+            name="ck_agent_run_context_snapshots_context_manifest_object",
+        ),
+        UniqueConstraint("run_id", name="uq_agent_run_context_snapshots_run"),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "run_id"],
+            ["agent_runs.organization_id", "agent_runs.project_id", "agent_runs.id"],
+            name="fk_agent_run_context_snapshots_run_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "session_id"],
+            ["agent_sessions.organization_id", "agent_sessions.project_id", "agent_sessions.id"],
+            name="fk_agent_run_context_snapshots_session_scope",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id"],
+            ["projects.organization_id", "projects.id"],
+            name="fk_agent_run_context_snapshots_project_scope",
+            ondelete="RESTRICT",
+        ),
+        Index(
+            "ix_agent_run_context_snapshots_project_workflow",
+            "organization_id",
+            "project_id",
+            "workflow_id",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), primary_key=True, default=uuid4)
+    organization_id: Mapped[UUID] = mapped_column(
+        PostgreSQLUUID(as_uuid=True), nullable=False, default=DEFAULT_ORGANIZATION_ID
+    )
+    project_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    session_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    run_id: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    workspace_type: Mapped[str] = mapped_column(String(40), nullable=False, default="CANVAS")
+    episode_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    workflow_id: Mapped[UUID | None] = mapped_column(PostgreSQLUUID(as_uuid=True))
+    canvas_revision: Mapped[int | None] = mapped_column(Integer())
+    selected_node_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    selected_node_refs: Mapped[list[dict[str, object]]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    explicit_contexts: Mapped[list[dict[str, object]]] = mapped_column(
+        JSONB, nullable=False, default=list
+    )
+    context_manifest: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+
 class AgentStep(Base):
     __tablename__ = "agent_steps"
     __table_args__ = (
@@ -998,9 +1066,10 @@ class AgentInvocationBusinessLink(Base):
     __table_args__ = (
         CheckConstraint(
             "target_type IN ('SCRIPT', 'EPISODE', 'SCENE', 'SHOT', 'STORYBOARD', "
-            "'ASSET', 'PROMPT', 'ARTIFACT', 'PRODUCTION_TASK', 'VERSION_LOCK', "
+            "'ASSET', 'PROMPT', 'ARTIFACT', 'PRODUCTION_TASK', 'MEDIA', "
+            "'VERSION_LOCK', "
             "'REVIEW_DECISION', 'MOTION_PANEL', 'MOTION_SEQUENCE', 'ANIME_DESIGN', "
-            "'ANIME_MODEL_SHEET', 'ANIME_STYLE_BIBLE', 'CANVAS_NODE', "
+            "'ANIME_MODEL_SHEET', 'ANIME_STYLE_BIBLE', 'CANVAS', 'CANVAS_NODE', "
             "'STORY_BIBLE_VERSION', 'CHARACTER_BIBLE_VERSION', "
             "'CHARACTER_RELATIONSHIP_VERSION', 'EPISODE_OUTLINE_VERSION', "
             "'SCRIPT_PARSE_DRAFT', 'CONTINUITY_SCAN_DRAFT', "

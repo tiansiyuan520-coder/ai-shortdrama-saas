@@ -166,6 +166,12 @@ async def _validate_target_and_current_version(
             "TARGET_VERSION_NOT_CURRENT",
             "只能针对目标对象的当前版本提交视频生成",
         )
+    await enforce_current_unlocked(
+        session,
+        project_id,
+        video_generation.TARGET_VERSION_TYPES[payload.target_type],
+        payload.target_version_id,
+    )
     return target_name, target_content_digest, target_basis_digest
 
 

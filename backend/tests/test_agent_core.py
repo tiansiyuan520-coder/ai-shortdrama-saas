@@ -15,7 +15,7 @@ from app.application.agent_tools import (
     ToolRegistry,
 )
 from app.core.config import Settings
-from app.domain.agent_profiles import PROFILES
+from app.domain.agent_profiles import PROFILES, scoped_tool_scope
 from app.domain.agent_runtime import InvalidStateTransition, validate_run_transition
 from app.infrastructure.agent_mcp import mcp_test_worker
 from app.infrastructure.agent_skills import SkillRegistry
@@ -49,7 +49,17 @@ def test_tool_manifests_and_argument_validation_are_server_owned() -> None:
         "script.create_draft",
         "episode.create_draft",
         "asset.create_character",
+        "canvas.get_state",
+        "canvas.list_nodes",
+        "canvas.get_node",
+        "canvas.get_node_outputs",
+        "canvas.get_edges",
         "canvas.create_reference_node",
+        "canvas.move_nodes",
+        "canvas.arrange_canvas",
+        "media.plan_canvas_generation",
+        "media.request_canvas_image",
+        "media.request_canvas_video",
         "mcp.local.echo_project",
         "production.get_context",
         "production.create_storyboard_bundle",
@@ -76,6 +86,13 @@ def test_tool_manifests_and_argument_validation_are_server_owned() -> None:
     write_manifest = next(item for item in manifests if item.tool_id == "script.create_draft")
     assert write_manifest.approval_policy == "always"
     assert write_manifest.idempotency == "required"
+    for tool_id in ("media.request_canvas_image", "media.request_canvas_video"):
+        media_manifest = next(item for item in manifests if item.tool_id == tool_id)
+        assert media_manifest.approval_policy == "always"
+        assert media_manifest.idempotency == "required"
+        assert media_manifest.risk_level == "high"
+        assert "provider_key" not in media_manifest.input_schema["properties"]
+        assert "api_key" not in media_manifest.input_schema["properties"]
 
     with pytest.raises(ToolExecutionError) as unknown:
         registry.resolve("shell.execute", 1)
@@ -102,6 +119,11 @@ def test_profile_tool_scopes_enforce_production_boundaries() -> None:
     assert "motion_comic.create_panel" in visual_scope
     assert "motion_comic.create_sequence" in visual_scope
     assert "ANIME_3D" not in PROFILES["visual_director"].supported_production_types
+    canvas_scope = set(scoped_tool_scope(PROFILES["director"], {"CANVAS"}))
+    assert "canvas.move_nodes" in canvas_scope
+    assert "media.request_canvas_image" in canvas_scope
+    assert "script.create_draft" not in canvas_scope
+    assert "review.approve_and_lock" not in canvas_scope
 
 
 def test_policy_denies_identity_override_and_dangerous_categories() -> None:
@@ -168,6 +190,7 @@ def test_pydantic_ai_structured_output_poc_and_missing_provider_error() -> None:
                     goal="test",
                     system_prompt="test",
                     profile_slug="director",
+                    project_context={},
                     selected_skills=[],
                     available_tools=[],
                     conversation=[],
@@ -234,6 +257,7 @@ def test_deepseek_provider_selection_and_structured_output_thinking_flag(
         goal="connectivity",
         system_prompt="test",
         profile_slug="director",
+        project_context={},
         selected_skills=[],
         available_tools=[],
         conversation=[],
@@ -275,6 +299,7 @@ def test_openai_compatible_provider_selection(monkeypatch: pytest.MonkeyPatch) -
         goal="connectivity",
         system_prompt="test",
         profile_slug="director",
+        project_context={},
         selected_skills=[],
         available_tools=[],
         conversation=[],
@@ -283,6 +308,46 @@ def test_openai_compatible_provider_selection(monkeypatch: pytest.MonkeyPatch) -
         remaining_budget_tokens=100,
     )
     assert "thinking" not in adapter._runtime_model_settings(request)
+
+
+def test_runtime_revalidates_immutable_model_snapshot_before_provider_call() -> None:
+    adapter = PydanticAIRuntimeAdapter(
+        Settings(
+            environment="test",
+            agent_provider="deepseek",
+            agent_model="deepseek-flash",
+            agent_api_key="unit-test-secret",
+            agent_thinking_enabled=True,
+        )
+    )
+    request = AgentRuntimePayload(
+        goal="读取当前镜头",
+        system_prompt="test",
+        profile_slug="director",
+        project_context={"canvas": {"id": "canvas-1", "revision": 3}},
+        selected_skills=[],
+        available_tools=[],
+        conversation=[],
+        prior_results=[],
+        model_policy={
+            "provider": "deepseek",
+            "model": "old-disabled-model",
+            "thinking_enabled": True,
+        },
+        remaining_budget_tokens=100,
+    )
+    with pytest.raises(AgentRuntimeError) as mismatch:
+        asyncio.run(
+            adapter.decide(
+                request=request,
+                cancellation=cast(
+                    Any,
+                    type("Signal", (), {"is_cancelled": lambda _self: False})(),
+                ),
+            )
+        )
+    assert mismatch.value.code == "AGENT_MODEL_SNAPSHOT_MISMATCH"
+    assert "canvas-1" in adapter._prompt(request)
 
 
 async def test_real_local_mcp_discovery_and_call_through_isolated_worker() -> None:

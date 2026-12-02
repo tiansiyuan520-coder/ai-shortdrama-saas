@@ -2,9 +2,9 @@
 
 ## 1. 状态
 
-- 状态：通用约定 + 第三、四、五阶段实际实现契约
-- 更新日期：2026-11-30
-- 协议风格：FastAPI `/api/v1` + OpenAPI；当前 267 paths / 388 operations
+- 状态：通用约定 + 第三、四、五、六阶段与画布 Agent V1 实际实现契约
+- 更新日期：2026-12-02
+- 协议风格：FastAPI `/api/v1` + OpenAPI；当前 293 paths / 416 operations
 
 ## 2. 通用原则
 
@@ -719,21 +719,28 @@ Canvas `business.task` 节点只保存 `ref_type='task'`、`ref_id`、坐标、�
 
 `POST /projects/{project_id}/agent-sessions` 的 `context` 数组只接受顶层 `target_type`、`target_id`、可选 `target_version_id` 和 `role`：
 
-| target_type                                   | 说明                 | 版本要求                                         |
-| --------------------------------------------- | -------------------- | ------------------------------------------------ |
-| SCRIPT / EPISODE / PRODUCTION_TASK            | 剧本、分集、任务引用 | 不接受版本 ID                                    |
-| SCENE / SHOT / STORYBOARD / PROMPT / ARTIFACT | 制作对象             | 版本 ID 必须属于指定稳定对象；未提供时读 current |
-| ASSET                                         | 角色/场景/道具资产   | 版本 ID 必须属于指定 Asset                       |
+| target_type                                   | 说明                         | 版本要求                                                         |
+| --------------------------------------------- | ---------------------------- | ---------------------------------------------------------------- |
+| SCRIPT / EPISODE / PRODUCTION_TASK / MEDIA    | 剧本、分集、任务、项目素材    | 不接受版本 ID；MEDIA 只接受当前项目 active 图片/视频/音频等素材       |
+| SCENE / SHOT / STORYBOARD / PROMPT / ARTIFACT | 制作对象                     | 版本 ID 必须属于指定稳定对象；未提供时读 current                 |
+| ASSET                                         | 角色/场景/道具资产           | 版本 ID 必须属于指定 Asset                                       |
+| CANVAS                                        | 当前或同项目画布             | 不接受版本 ID；服务端验证 Workflow current revision               |
+| CANVAS_NODE                                   | 同项目任意画布中的真实节点   | 不接受业务版本 ID；业务版本由 Run 快照 `selected_node_refs` 记录 |
 
 所有目标在服务端强制同组织/项目查询；跨项目返回 404。Session 返回 `production_type`、`generation_route`、`capability_status` 和已解析上下文标签。
+
+`POST /agent-sessions/{session_id}/messages` 的 `canvas_context` 同时保存每次 Run 的工作空间、当前集、画布、revision、选中节点 ID 和显式 `@` 引用。`CANVAS_NODE` 是节点身份，不是业务版本；其 shot/storyboard/asset 等业务版本由服务端在 `selected_node_refs` 中解析并固化。跨画布选区返回 `CANVAS_NODE_WORKFLOW_MISMATCH`，跨项目节点/媒体仍返回 404。
 
 ### 17.2 Run 业务链接
 
 | 方法 | 路径                                              | 说明                                                                   |
 | ---- | ------------------------------------------------- | ---------------------------------------------------------------------- |
 | GET  | `/agent-runs/{run_id}/business-links?project_id=` | 返回当前项目 Run 中 Tool 实际创建/更新的业务对象、版本、动作和前端路由 |
+| GET  | `/agent-runs/{run_id}/context-snapshot`           | 返回该 Run 不可变的画布、选区、业务版本与显式引用快照                 |
 
-业务链接与 Tool 成功在 Worker 同一事务提交。`target_type` 白名单包括 Script/Episode/Scene/Shot/Storyboard/Asset/Prompt/Artifact/ProductionTask/VersionLock/ReviewDecision/MotionPanel/MotionSequence/AnimeDesign/AnimeModelSheet/AnimeStyleBible/CanvasNode。
+业务链接与 Tool 成功在 Worker 同一事务提交。`target_type` 白名单包括 Script/Episode/Scene/Shot/Storyboard/Asset/Prompt/Artifact/ProductionTask/Media/VersionLock/ReviewDecision/MotionPanel/MotionSequence/AnimeDesign/AnimeModelSheet/AnimeStyleBible/Canvas/CanvasNode。
+
+画布只读 Tool `canvas.get_node_outputs` 按 `workflow_id + node_id + offset + limit` 分页读取节点真实输出。每个结果只返回输出类型、名称、媒体类型、摘要、版本、SHA/大小、内容路由或最长 1,200 字符的受控文本片段；不返回完整剧本、Prompt、Artifact payload、媒体字节或 Provider URL。跨项目、跨画布和失效节点均拒绝。
 
 ### 17.3 Profile 与生产 Tool
 
@@ -1075,7 +1082,7 @@ Output 返回真实 `media_id/artifact_id/artifact_version_id/mime_type/size_byt
 | GET  | `/projects/{project_id}/media/video-models`       | 返回当前项目可用的视频模型；默认关闭时为空                                                  |
 | GET  | `/projects/{project_id}/media/video-capabilities` | 返回模拟开关、环境、明确禁止外部视频调用，以及真实视频 Provider 的 DISABLED/UNVERIFIED 状态 |
 
-`video-models` 返回完整 VIDEO 目录。开发模拟开启时共 7 条：`simulated-video-v1` 为唯一 `available=true` 的默认项；Seedance 2.5、可灵、Wan 2.6、Vidu、MiniMax/Hailuo、PixVerse 共 6 条以 `available=false` 只读展示。模拟关闭时仍返回这 6 条真实候选，全部 `available=false` 且 `default_model_id=null`。每项返回能力摘要、验证/价格状态与 `unavailable_reason`。模拟项公开 endpoint 固定 `local://simulated-video/no-network`；不返回 Key、私有 URL 或客户端可覆盖 endpoint。
+`video-models` 返回完整 VIDEO 目录。开发模拟开启时共 7 条：`simulated-video-v1` 为唯一 `available=true` 的默认项；Seedance 2.5、可灵、Wan 2.6、Vidu、MiniMax/Hailuo、PixVerse 共 6 条以 `available=false` 只读展示。模拟关闭时仍返回这 6 条真实候选，全部 `available=false` 且 `default_model_id=null`。每项返回 `enabled / project_enabled / provider_configured / available`、能力摘要、验证/价格状态与 `unavailable_reason`。前端只有在 `available && enabled && project_enabled && provider_configured` 且验证状态为 `VERIFIED` 时显示绿色并允许提交；其余全部灰色只读，因此正常种子的 `SIMULATED_ONLY` 不会因 `available=true` 被误当成可用。模拟项公开 endpoint 固定 `local://simulated-video/no-network`；不返回 Key、私有 URL 或客户端可覆盖 endpoint。
 
 ### 21.2 Job API
 
@@ -1291,7 +1298,7 @@ PUT 请求：
 
 | 方法 | 路径 | 最低角色 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/api/v1/projects/{project_id}/media/context-image-generation/capability` | VIEWER | 返回项目全部 `IMAGE` 模型目录（含 `available`/`unavailable_reason`，不含视频模型）、默认可用模型 ID、`cost_status=LEDGER_UNAVAILABLE`、`estimated_time_note=由 Provider 决定` 及支持的用途与参考类型 |
+| GET | `/api/v1/projects/{project_id}/media/context-image-generation/capability` | VIEWER | 返回项目全部 `IMAGE` 模型目录（含 `enabled / project_enabled / provider_configured / available / unavailable_reason`，不含视频模型）、默认可用模型 ID、`cost_status=LEDGER_UNAVAILABLE`、`estimated_time_note=由 Provider 决定` 及支持的用途与参考类型 |
 | POST | `/api/v1/projects/{project_id}/media/context-image-generation/jobs` | EDITOR | 必传 `Idempotency-Key`；`extra="forbid"` 禁止传 Provider/Base URL/密钥/endpoint；校验目标、当前版本、参考素材与图片模型后，同事务创建 `PromptVersion`（含 `PromptReferenceSlot`）与 `QUEUED` `MediaGenerationJob` |
 | GET | `/api/v1/projects/{project_id}/media/context-image-generation/jobs` | VIEWER | 列出持久化 `IMAGE` 任务（支持 `target_type`、`target_id` 过滤），回填参考素材、outputs、usage 与 adoptions |
 | GET | `/api/v1/projects/{project_id}/media/context-image-generation/jobs/{job_id}` | VIEWER | 查询单个上下文图片任务完整详情（含 outputs、usage、adoptions） |
@@ -1320,7 +1327,7 @@ PUT 请求：
 
 | 方法 | 路径 | 最低角色 | 说明 |
 | --- | --- | --- | --- |
-| GET | `/api/v1/projects/{project_id}/media/context-video-generation/capability` | VIEWER | 返回服务端视频模型目录、可用性、默认模型、模拟/生产边界、费用与预计时间说明及支持的生成模式/参数；不返回凭据 |
+| GET | `/api/v1/projects/{project_id}/media/context-video-generation/capability` | VIEWER | 返回服务端视频模型目录、五项模型状态字段、默认模型、模拟/生产边界、费用与预计时间说明及支持的生成模式/参数；不返回凭据 |
 | POST | `/api/v1/projects/{project_id}/media/context-video-generation/jobs` | EDITOR | 必传 `Idempotency-Key`；`extra="forbid"`；仅支持 `SHOT / STORYBOARD` 当前版本，校验用途、首尾帧素材、视频模型和项目 Scope，同 savepoint 创建 PromptVersion 与 `QUEUED` Job |
 | GET | `/api/v1/projects/{project_id}/media/context-video-generation/jobs` | VIEWER | 列出持久化 VIDEO 任务，支持 `target_type / target_id`，回填 outputs、usage、adoptions 和冻结 Prompt 摘要 |
 | GET | `/api/v1/projects/{project_id}/media/context-video-generation/jobs/{job_id}` | VIEWER | 查询单个对象上下文视频任务及完整输出/用量/采用记录 |
@@ -1336,3 +1343,86 @@ PUT 请求：
 - `CANCELLED` 为终态，重试返回 `409 MEDIA_VIDEO_RETRY_INVALID`；仅 `FAILED / TIMED_OUT` 可重试。
 - `simulated_video` 输出固定 `SIMULATED_SUCCEEDED / SIMULATED_NO_CHARGE`，无外部 Provider request id；采用返回 `409 SIMULATED_VIDEO_ADOPTION_FORBIDDEN`。
 - Seedance、可灵、Wan、Vidu、MiniMax、PixVerse 仍为禁用/未验证候选，不形成真实视频调用或采用闭环。
+
+## 29. 画布 + Agent V1 1B：节点生成与候选回流
+
+画布节点图片/视频生成继续复用 `context-image-generation` 与 `context-video-generation`，不新增媒体任务、Attempt、Output、Usage、Adoption 或计费事实源。新增一个只负责 Canvas 引用适配的同步接口：
+
+| 方法 | 路径 | 最低角色 | 说明 |
+| --- | --- | --- | --- |
+| POST | `/api/v1/projects/{project_id}/workflows/{workflow_id}/generation-references/sync` | EDITOR | 必传 `Idempotency-Key`；请求 `source_node_id`、`job_ids`、可选 `base_revision`。服务端按源节点 `business_projection` 校验 Project Scope、业务目标与 Job 关系，再经 Workflow Use Case 幂等写入 `business.task` / `business.media` 引用节点。 |
+
+同步规则：
+
+- 请求不接受 Provider、Base URL、模型 endpoint、API Key、费用或账本字段。
+- 源节点必须存在、业务引用未失效、`business_projection.version_id` 非空，且属于 `ASSET / SCENE / SHOT / STORYBOARD`。
+- `job_ids` 必须属于当前项目和同一业务目标；Output/Media/Artifact 关系来自既有媒体表。
+- Task 节点保存 `production_task_id`；候选 Media 节点保存真实 `media_id`。节点仅保存 Job/Output/Task/Media 引用、位置、尺寸和视图配置，不复制业务正文或媒体字节。
+- `WorkflowNodeRead.generation_source` 从持久化配置派生源节点身份与版本标签；Task/Media 卡片和检查器显示明确来源关系。
+- 再次同步同一 Job/Output 返回 `changed=false`、`idempotent_replay=true`，不创建重复节点。
+- 候选采用/放弃继续调用 4B/4C 正式接口；Canvas 只读取 `MediaCandidateAdoption` 和 `TargetVideoBinding` 状态。
+
+新增受控 Agent Tool：
+
+| Tool | 类型 / 审批 | 说明 |
+| --- | --- | --- |
+| `media.plan_canvas_generation` | read / never | 只读解析 `workflow_id + node_id`、current version、服务端图片/视频模型目录、参数范围、费用和能力状态；不创建 Job。 |
+| `media.request_canvas_image` | write / always | 高影响写。服务端从画布节点解析 `target_type / target_id / version_id`，复用 `create_context_image_job`，并同步画布 Task 引用。 |
+| `media.request_canvas_video` | write / always | 高影响写。服务端从画布节点解析真实镜头/分镜和目标版本，复用 `create_context_video_job`，并同步画布 Task 引用。 |
+
+写 Tool 的输入只允许 `workflow_id + node_id` 和模型目录中的 `model_id`、生成参数；客户端不得传稳定业务 ID、Provider 凭据、endpoint、Base URL、价格或账本字段。审批产生前服务端重新校验 Provider、模型项目绑定、当前版本和审核锁，失败时不创建审批或 Job。批准执行后才创建 `ProductionTask / MediaGenerationJob`，返回真实 Job/Task ID、状态、费用状态和可定位画布节点路由。
+
+图片审批摘要包含质量档位和 PNG/JPEG/WebP，视频摘要包含 MP4/WebM。SIMULATED 输出在确认区显示“确认创建模拟任务”，只有普通可用真实模型显示“确认创建真实任务”。
+
+## 30. 画布 + Agent V1 1C：真实 Agent 上下文与图片下载
+
+本批不新增 REST 路径，OpenAPI 当前为 `293 paths / 416 operations`。现有 Agent 接口的契约和结果语义扩展如下。
+
+### 30.1 Session、Message 与 Run 快照
+
+- `POST /projects/{project_id}/agent-sessions` 与 `POST /agent-sessions/{session_id}/messages` 使用 `extra="forbid"`；客户端提交 `agent_model`、`provider_api_key`、Base URL、endpoint 或价格字段返回 422，不静默忽略。
+- Session 的 `model_policy` 来自服务端 Settings；Run 保存同一模型策略快照。真实 Runtime 执行前校验 Provider、模型和 thinking 设置，不一致返回 `AGENT_MODEL_SNAPSHOT_MISMATCH`。
+- `canvas_context` 仍按消息创建新 Run 快照；`GET /agent-runs/{run_id}/context-snapshot` 新增 `context_manifest`：
+
+```json
+{
+  "schema_version": 1,
+  "project": {"id": "uuid", "name": "项目", "project_type": "drama", "status": "planning"},
+  "episode": {"id": "uuid", "label": "EP01 雨夜失踪", "status": "draft"},
+  "canvas": {"id": "uuid", "name": "主创作画布", "revision": 9},
+  "selected_nodes": [
+    {
+      "node_id": "uuid",
+      "target_type": "SHOT",
+      "business_type_label": "镜头",
+      "target_version_id": "uuid",
+      "version_label": "v1",
+      "business_status": "ACTIVE"
+    }
+  ],
+  "other_canvases": [],
+  "other_canvas_references": [],
+  "project_media": [],
+  "profile": {"slug": "director", "version": 3, "definition_version_id": "uuid"},
+  "model_policy": {"provider": "deepseek", "model": "deepseek-flash"},
+  "selected_skill_ids": [],
+  "skill_allowlist": ["episode-planning"],
+  "tool_scope_snapshot": ["canvas.get_state", "canvas.get_node", "..."]
+}
+```
+
+- 清单只保存引用、状态与版本，不复制业务正文或媒体字节；旧 Run 不随后续选区、画布或模型变化改写。
+- 画布上下文创建的新 Session 使用收敛 Tool Scope；模型读取用 `canvas.get_node` 返回受字符上限约束的当前版本业务摘要。
+- 相同画布与 `ref_kind/ref_id` 的 `canvas.create_reference_node` 复用既有节点，返回 `idempotent_replay=true` 和 `existing_business_reference=true`。
+
+### 30.2 图片候选下载
+
+- 既有 `GET /media/{media_id}/content` 继续是唯一图片内容路由。
+- 4B 生成详情中的真实 `SUCCEEDED` Output 在前端候选卡提供“下载原图”链接，使用该 Output 的 `content_url` 和稳定文件名；不新增第二套下载或媒体 API。
+- 下载不改变 Job、Output、Media、Adoption 或版本锁定状态；正式采用仍走 `context-image-generation/.../adopt` 的 `expected_target_version_id` 与 `CONTENT_LOCKED` 校验。
+
+### 30.3 Worker 与重试语义
+
+- Agent Worker 的模型快照校验发生在 Provider 调用前；Tool 超时、失败、审批拒绝、取消和 Run 重试继续写入既有 Step/Event 状态机。
+- 待审批 Run 在 backend/Agent Worker 重启后仍为 `waiting_approval`；批准继续执行，拒绝进入 `cancelled`，不产生未批准副作用。
+- SSE 断线时前端继续轮询同一 Run、Step、Event、Approval 和 Business Link 事实源，不另建客户端消息状态。

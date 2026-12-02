@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "backend": {
+    "ruff_check": {"status": "passed", "files": 226},
+    "ruff_format_check": {"status": "passed", "files": 226},
+    "pytest": {
+      "status": "passed",
+      "passed": 141,
+      "failed": 0,
+      "duration_seconds": 257.65,
+      "database": "isolated PostgreSQL database whose name contains _test",
+      "cache": "isolated Valkey database",
+      "model_credentials_in_tests": "disabled by conftest"
+    }
+  },
+  "frontend": {
+    "eslint": "passed",
+    "prettier_check": "passed",
+    "typecheck": "passed",
+    "vitest": {"status": "passed", "files": 18, "tests": 72},
+    "build": {"status": "passed", "modules": 262},
+    "pnpm_note": "The cross-worktree node_modules junction is protected by pnpm dependency verification; equivalent locked local binaries were used directly."
+  },
+  "database": {
+    "alembic_current": "20261202_0036 (head)",
+    "alembic_check": "passed",
+    "isolated_replay": "head -> 20261202_0035 -> head",
+    "openapi_paths": 293,
+    "openapi_operations": 416
+  },
+  "compose": {
+    "config_quiet": "passed",
+    "services": {
+      "backend": "healthy",
+      "agent-worker": "healthy",
+      "production-worker": "healthy",
+      "frontend": "healthy",
+      "postgres": "healthy",
+      "redis": "healthy"
+    }
+  },
+  "live_checks": {
+    "deepseek_canvas_tasks": "passed",
+    "ark_single_image": "passed",
+    "candidate_canvas_sync": "passed",
+    "candidate_adoption": "passed",
+    "chrome_layout": "passed",
+    "refresh_recovery": "passed",
+    "service_restart_recovery": "passed",
+    "pending_approval_restart": "passed"
+  },
+  "verified_at": "2026-12-02T06:45:00Z"
+}

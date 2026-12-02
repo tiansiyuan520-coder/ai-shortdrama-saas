@@ -37,8 +37,9 @@
 
 - 阶段：多入口创作与三工作空间交互改造，第 1、2、3、4A、4B 批已完成；第 4C 批对象上下文视频生成已在本机最新工作区通过真实 PostgreSQL/Valkey、迁移、前端构建、真实 Chrome 三档和服务重启验收。
 - 当前分支：`phase-ui/creator-workspaces`（远端 HEAD 为 `855589f`；交互收口与 4C 已提交并推送）。
-- 数据库基线：Alembic head `20261201_0034`（保留用户未提交的 `20261201_0033` 项目回收迁移）。
-- 下一步：负责人审阅第 4C 验收结论与未提交差异；真实视频 Provider 仍未接入，`simulated_video` 不得采用为正式成片。
+- 数据库基线：主开发库保持已推送基线；1C 隔离复核分支代码 head 为 `20261202_0036`。
+- 1C 当前 worktree：`codex/canvas-agent-1a`；真实 DeepSeek 画布读取/引用节点/自动整理、真实 Ark 单图与候选采用已在本机验收，未 commit。
+- 下一步：负责人审阅 1A/1B/1C 未提交差异；真实视频 Provider 仍未接入，`simulated_video` 不得采用为正式成片。
 - 私有仓库：`ai-shortdrama-saas`。
 
 ## 交接包 V1 约束

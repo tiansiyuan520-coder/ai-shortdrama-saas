@@ -1,9 +1,10 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Header, Query, Response, status
 
 from app.api.v1.dependencies import SessionDep
+from app.application import canvas_generation
 from app.application import workflows as workflow_service
 from app.core.errors import ApiError
 from app.domain import node_registry
@@ -17,6 +18,8 @@ from app.schemas.workflows import (
     WorkflowCanvasSave,
     WorkflowCopy,
     WorkflowCreate,
+    WorkflowGenerationReferenceSync,
+    WorkflowGenerationReferenceSyncRead,
     WorkflowIssue,
     WorkflowListRead,
     WorkflowRead,
@@ -158,6 +161,33 @@ async def save_canvas(
     session: SessionDep,
 ) -> WorkflowSaveRead:
     result = await workflow_service.save_canvas(session, workflow_id, payload)
+    await session.commit()
+    return result
+
+
+@router.post(
+    "/projects/{project_id}/workflows/{workflow_id}/generation-references/sync",
+    response_model=WorkflowGenerationReferenceSyncRead,
+)
+async def sync_generation_references(
+    project_id: UUID,
+    workflow_id: UUID,
+    payload: WorkflowGenerationReferenceSync,
+    session: SessionDep,
+    idempotency_key: Annotated[
+        str,
+        Header(alias="Idempotency-Key", min_length=1, max_length=120),
+    ],
+) -> WorkflowGenerationReferenceSyncRead:
+    result = await canvas_generation.sync_generation_references(
+        session,
+        project_id,
+        workflow_id,
+        payload.source_node_id,
+        payload.job_ids,
+        idempotency_key=idempotency_key,
+        base_revision=payload.base_revision,
+    )
     await session.commit()
     return result
 

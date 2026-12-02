@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "credentials": "server-side only; not recorded",
+  "session_id": "bbf4fdb4-fcb2-4f88-914e-c7a76ca67eec",
+  "tasks": [
+    {
+      "kind": "read_canvas_and_summarize_shot",
+      "run_id": "acfe5574-9086-417e-9315-336f9813de60",
+      "status": "completed",
+      "tools": ["canvas.get_state", "canvas.get_node"],
+      "input_tokens": 54885,
+      "output_tokens": 773,
+      "result_excerpt": "Correctly summarized CLOSE_UP, the rain-night visual action and shot v1."
+    },
+    {
+      "kind": "create_character_and_scene_reference_nodes",
+      "run_id": "1d4c53d6-0bf9-4822-b860-0441e11afd46",
+      "status": "completed",
+      "tools": [
+        "production.get_context",
+        "canvas.list_nodes",
+        "canvas.create_reference_node",
+        "canvas.create_reference_node"
+      ],
+      "approval_count": 2,
+      "canvas_revision_before": 4,
+      "canvas_revision_after": 6,
+      "node_count_before": 5,
+      "node_count_after": 7,
+      "business_links": 2,
+      "input_tokens": 44468,
+      "output_tokens": 1274
+    },
+    {
+      "kind": "arrange_canvas",
+      "run_id": "abd80dd1-ba20-4771-a57f-5fb43c037221",
+      "status": "completed",
+      "tools": ["canvas.get_state", "canvas.arrange_canvas"],
+      "approval_count": 1,
+      "canvas_revision_before": 6,
+      "canvas_revision_after": 7,
+      "positions_changed": true,
+      "input_tokens": 25975,
+      "output_tokens": 805
+    }
+  ],
+  "context_manifest": {
+    "profile": "director v3",
+    "tool_scope_count": 18,
+    "immutable_selected_node_refs": true,
+    "other_canvases_and_project_media_supported": true
+  },
+  "verified_at": "2026-12-02T06:45:00Z"
+}

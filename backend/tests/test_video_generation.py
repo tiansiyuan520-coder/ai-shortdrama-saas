@@ -234,6 +234,9 @@ async def test_simulated_video_text_job_persists_fixture_and_restarts_without_du
             )
             assert model["provider_key"] == "simulated_video"
             assert model["verification_status"] == "SIMULATED_ONLY"
+            assert model["enabled"] is True
+            assert model["project_enabled"] is True
+            assert model["provider_configured"] is True
             assert model["simulation_only"] is True
             assert model["endpoint_url"] == "local://simulated-video/no-network"
             real_models = [

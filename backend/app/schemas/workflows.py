@@ -24,6 +24,8 @@ NodeDataType = Literal[
     "character",
     "scene",
     "prop",
+    "shot",
+    "storyboard",
     "task",
 ]
 PortDirection = Literal["input", "output"]
@@ -34,6 +36,8 @@ BusinessRefKind = Literal[
     "character",
     "scene",
     "prop",
+    "shot",
+    "storyboard",
     "task",
     "media",
 ]
@@ -102,6 +106,49 @@ class BusinessReferenceRead(WorkflowModel):
     label: str
 
 
+class CanvasGenerationProjectionRead(WorkflowModel):
+    job_id: UUID
+    task_id: UUID
+    output_id: UUID | None = None
+    media_type: Literal["IMAGE", "VIDEO"]
+    model_key: str
+    model_display_name: str
+    provider_key: str
+    width: int | None = None
+    height: int | None = None
+    duration_seconds: int | None = None
+    fps: int | None = None
+    audio_enabled: bool | None = None
+    status: str
+    simulation_only: bool
+    cost_status: str
+    adoption_status: Literal["ADOPTED", "REJECTED", "PENDING"] = "PENDING"
+    adoption_role: str | None = None
+
+
+class CanvasGenerationSourceRead(WorkflowModel):
+    source_node_id: UUID
+    source_node_name: str
+    source_version_label: str | None = None
+    relation_label: str
+
+
+class CanvasBusinessProjectionRead(WorkflowModel):
+    target_type: str
+    target_id: UUID
+    name: str
+    business_type_label: str
+    version_label: str | None = None
+    version_id: UUID | None = None
+    status: str | None = None
+    thumbnail_url: str | None = None
+    output_count: int = 0
+    route: str | None = None
+    episode_id: UUID | None = None
+    episode_label: str | None = None
+    generation: CanvasGenerationProjectionRead | None = None
+
+
 class WorkflowNodeWrite(WorkflowModel):
     id: UUID
     node_type_id: str = Field(min_length=1, max_length=120)
@@ -118,6 +165,8 @@ class WorkflowNodeWrite(WorkflowModel):
 class WorkflowNodeRead(WorkflowNodeWrite):
     workflow_id: UUID
     business_ref: BusinessReferenceRead | None = None
+    business_projection: CanvasBusinessProjectionRead | None = None
+    generation_source: CanvasGenerationSourceRead | None = None
     task_projection: CanvasTaskProjectionRead | None = None
     execution_status: ExecutionStatus
     revision: int
@@ -148,6 +197,30 @@ class WorkflowEdgeWrite(WorkflowModel):
     target_node_id: UUID
     target_port_id: str = Field(min_length=1, max_length=120)
     edge_type: Literal["flow", "dependency", "reference"] = "dependency"
+
+
+class WorkflowGenerationReferenceSync(WorkflowModel):
+    source_node_id: UUID
+    job_ids: list[UUID] = Field(min_length=1, max_length=100)
+    base_revision: int | None = Field(default=None, ge=1)
+
+
+class WorkflowGenerationReferenceRead(WorkflowModel):
+    node_id: UUID
+    reference_kind: Literal["task", "media"]
+    job_id: UUID
+    task_id: UUID
+    output_id: UUID | None = None
+    media_id: UUID | None = None
+    name: str
+
+
+class WorkflowGenerationReferenceSyncRead(WorkflowModel):
+    workflow_id: UUID
+    workflow_revision: int
+    changed: bool
+    idempotent_replay: bool = False
+    items: list[WorkflowGenerationReferenceRead] = Field(default_factory=list)
 
 
 class WorkflowEdgeRead(WorkflowEdgeWrite):

@@ -1,0 +1,79 @@
+{
+  "status": "passed-current-code",
+  "date": "2026-12-02",
+  "browser": "Google Chrome via Playwright",
+  "supersedes": [
+    "e2e-1440-after-reload.png",
+    "e2e-1440-closed-loop.png",
+    "e2e-1440-conflict.png",
+    "e2e-1440-waiting-approval.png",
+    "e2e-390x844.png",
+    "e2e-768x1024.png"
+  ],
+  "current_evidence": {
+    "details": "rework-browser-verification.json",
+    "restart": "restart-verification.json",
+    "screenshots": [
+      "rework-default-1440x900.png",
+      "rework-persisted-selection-refresh-1440x900.png",
+      "rework-selected-inspector-1440x900.png",
+      "rework-selected-mentions-1440x900.png",
+      "rework-agent-completed-1440x900.png",
+      "rework-agent-closed-1440x900.png",
+      "rework-agent-closed-768x1024.png",
+      "rework-selected-drawer-768x1024.png",
+      "rework-agent-closed-390x844.png",
+      "rework-selected-drawer-390x844.png",
+      "rework-restart-1440x900.png"
+    ]
+  },
+  "viewports": {
+    "1440x900": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "scrollHeight": 900,
+      "clientHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    "768x1024": {
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "scrollHeight": 1024,
+      "clientHeight": 1024,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    },
+    "390x844": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "scrollHeight": 844,
+      "clientHeight": 844,
+      "horizontalOverflow": false,
+      "verticalOverflow": false
+    }
+  },
+  "checks": {
+    "composer_and_send_inside_viewport": true,
+    "bottom_toolbar_inside_viewport": true,
+    "mobile_navigation_buttons_accessible": true,
+    "inspector_is_overlay_on_narrow_screen": true,
+    "persisted_selection_refresh_keeps_inspector_closed": true,
+    "agent_locate_keeps_inspector_closed_after_float_close": true,
+    "agent_message_contrast_ratio": 16.14,
+    "agent_message_contrast_passes_aa": true,
+    "current_shot_and_storyboard_mentions_sent": true,
+    "cross_canvas_node_mention_sent": true,
+    "project_media_mention_sent": true,
+    "canvas_node_mentions_omit_target_version_id": true,
+    "approval_creates_real_canvas_node": true,
+    "created_node_highlighted": true,
+    "shared_session_bottom_and_float": true,
+    "drag_then_immediate_switch_saved": true,
+    "refresh_restores_history": true,
+    "restart_restores_facts": true,
+    "page_errors": 0,
+    "unexpected_console_errors": 0
+  },
+  "agent_runtime_boundary": "deterministic-canvas-tool-runtime used only for Tool/approval/persistence UI verification; real model planning remains pending separate review"
+}

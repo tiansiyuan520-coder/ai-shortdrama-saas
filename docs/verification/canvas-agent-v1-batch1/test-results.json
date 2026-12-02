@@ -1,0 +1,97 @@
+{
+  "batch": "canvas-agent-v1-batch1-rework",
+  "date": "2026-12-02",
+  "backend": {
+    "ruff_check": {
+      "command": "uv run ruff check .",
+      "status": "passed"
+    },
+    "ruff_format_check": {
+      "command": "uv run ruff format --check .",
+      "status": "passed",
+      "files": 223
+    },
+    "targeted_tests": {
+      "command": "uv run pytest -q tests/test_canvas_agent_v1_integration.py tests/test_workflow_registry.py tests/test_agent_core.py",
+      "status": "passed",
+      "passed": 19,
+      "failed": 0
+    },
+    "full_tests_real_postgresql_valkey": {
+      "command": "uv run pytest -q",
+      "status": "passed",
+      "passed": 139,
+      "failed": 0,
+      "duration_seconds": 182.76,
+      "test_database": "ai_shortdrama_canvas1a_test"
+    }
+  },
+  "frontend": {
+    "lint": {
+      "command": "pnpm --config.verifyDepsBeforeRun=false lint",
+      "status": "passed",
+      "dependency_note": "used --config.verifyDepsBeforeRun=false because node_modules is a workspace junction"
+    },
+    "typecheck": {
+      "command": "pnpm --config.verifyDepsBeforeRun=false typecheck",
+      "status": "passed"
+    },
+    "tests": {
+      "command": "pnpm --config.verifyDepsBeforeRun=false test",
+      "status": "passed",
+      "files": 17,
+      "passed": 67,
+      "failed": 0
+    },
+    "build": {
+      "command": "pnpm --config.verifyDepsBeforeRun=false build",
+      "status": "passed",
+      "modules": 259
+    }
+  },
+  "migration": {
+    "clean_roundtrip": {
+      "database": "ai_shortdrama_canvas1a_migration_test",
+      "sequence": "0034 -> 0035 -> 0034 -> 0035",
+      "status": "passed",
+      "alembic_check": "No new upgrade operations detected."
+    },
+    "populated_downgrade": {
+      "database": "ai_shortdrama_canvas1a_test",
+      "status": "refused_as_designed",
+      "blockers": {
+        "run_context_snapshots": 16,
+        "canvas_shot_storyboard_nodes": 60,
+        "canvas_agent_session_contexts": 20
+      },
+      "revision_after_refusal": "20261202_0035",
+      "data_deleted": false
+    }
+  },
+  "compose": {
+    "command": "docker compose config --quiet",
+    "status": "passed"
+  },
+  "browser": {
+    "evidence": "rework-browser-verification.json",
+    "inspector_restore_evidence": "inspector-restore-verification.json",
+    "restart_evidence": "restart-verification.json",
+    "status": "passed",
+    "persisted_selection_refresh_inspector_closed": true,
+    "agent_locate_close_inspector_closed": true,
+    "page_errors": 0,
+    "unexpected_console_errors": 0
+  },
+  "artifacts": {
+    "changed_files": "changed-files.txt",
+    "implementation_patch": "implementation.patch",
+    "patch_applicability_check": "git apply --cached --check implementation.patch",
+    "patch_applicability_status": "passed",
+    "binary_screenshots_included": true,
+    "listed_files": 66,
+    "excluded_unrelated_paths": [
+      "legacy-phase-validation-directories",
+      "legacy-light-theme-candidate-screenshots"
+    ]
+  }
+}

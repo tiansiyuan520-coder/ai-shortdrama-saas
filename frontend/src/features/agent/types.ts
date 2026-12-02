@@ -87,6 +87,7 @@ export type AgentRun = {
   started_at: string | null;
   finished_at: string | null;
   cancel_requested_at: string | null;
+  context_snapshot?: AgentRunContextSnapshot | null;
 };
 
 export type AgentStep = {
@@ -180,10 +181,38 @@ export type AgentContextSelection = {
     | "ASSET"
     | "PROMPT"
     | "ARTIFACT"
-    | "PRODUCTION_TASK";
+    | "PRODUCTION_TASK"
+    | "MEDIA"
+    | "CANVAS"
+    | "CANVAS_NODE";
   target_id: string;
   target_version_id?: string | null;
   role?: "PRIMARY" | "REFERENCE";
+};
+
+export type AgentRunCanvasContextInput = {
+  workspace_type?: "CANVAS" | "STANDARD_WORKBENCH" | "DIRECTOR" | "AGENT_STUDIO";
+  episode_id?: string | null;
+  workflow_id?: string | null;
+  canvas_revision?: number | null;
+  selected_node_ids?: string[];
+  explicit_contexts?: AgentContextSelection[];
+};
+
+export type AgentRunContextSnapshot = {
+  id: string;
+  run_id: string;
+  session_id: string;
+  project_id: string;
+  workspace_type: string;
+  episode_id: string | null;
+  workflow_id: string | null;
+  canvas_revision: number | null;
+  selected_node_ids: string[];
+  selected_node_refs: Array<Record<string, unknown>>;
+  explicit_contexts: Array<Record<string, unknown>>;
+  context_manifest: Record<string, unknown>;
+  created_at: string;
 };
 
 export type AgentSkill = {

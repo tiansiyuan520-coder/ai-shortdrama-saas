@@ -38,12 +38,36 @@ async function load() {
   loading.value = true;
   loadError.value = "";
   try {
-    const [projectData, workflowData] = await Promise.all([
+    const [projectData, workflowData, workspaceState] = await Promise.all([
       studioApi.getProject(projectId.value),
       workflowApi.listWorkflows(projectId.value),
+      studioApi.getProjectWorkspaceState(projectId.value).catch(() => null),
     ]);
     project.value = projectData;
     workflows.value = workflowData.items;
+
+    const explicitListView = route.query.view === "list";
+    if (!explicitListView && workflowData.items.length > 0) {
+      const preferredId = workspaceState?.current_workflow_id ?? null;
+      const target =
+        (preferredId && workflowData.items.find((item) => item.id === preferredId)) ||
+        workflowData.items[0];
+      if (target) {
+        if (preferredId !== target.id) {
+          void studioApi
+            .updateProjectWorkspaceState(projectId.value, {
+              workspace_mode: "CANVAS",
+              current_workflow_id: target.id,
+            })
+            .catch(() => undefined);
+        }
+        await router.replace({
+          name: "project-workflow-editor",
+          params: { projectId: projectId.value, workflowId: target.id },
+        });
+        return;
+      }
+    }
   } catch (cause) {
     loadError.value = errorMessage(cause);
   } finally {
@@ -187,10 +211,10 @@ onMounted(load);
     </UiErrorState>
     <UiEmptyState
       v-else-if="!workflows.length"
-      title="这个项目还没有画布"
+      title="还没有项目画布"
       description="先建立一张无限画布，再添加项目、剧本、分集、角色、场景、道具和素材节点。"
     >
-      <UiButton @click="openCreate">创建画布</UiButton>
+      <UiButton data-testid="create-project-canvas-btn" @click="openCreate">创建项目画布</UiButton>
     </UiEmptyState>
 
     <div v-else class="workflow-card-grid">

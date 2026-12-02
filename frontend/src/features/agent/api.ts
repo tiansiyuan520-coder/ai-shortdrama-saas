@@ -8,6 +8,8 @@ import type {
   AgentMessage,
   AgentProfile,
   AgentRun,
+  AgentRunCanvasContextInput,
+  AgentRunContextSnapshot,
   AgentRunEvent,
   AgentSession,
   AgentSessionList,
@@ -39,13 +41,24 @@ export const agentApi = {
   getSession: (sessionId: string) => request<AgentSession>(`/agent-sessions/${sessionId}`),
   listMessages: (sessionId: string) =>
     request<AgentMessage[]>(`/agent-sessions/${sessionId}/messages`),
-  postMessage: (sessionId: string, content: string, skillIds: string[] = []) =>
+  postMessage: (
+    sessionId: string,
+    content: string,
+    skillIds: string[] = [],
+    canvasContext?: AgentRunCanvasContextInput | null,
+  ) =>
     request<{ message: AgentMessage; run: AgentRun }>(`/agent-sessions/${sessionId}/messages`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content, skill_ids: skillIds }),
+      body: JSON.stringify({
+        content,
+        skill_ids: skillIds,
+        ...(canvasContext ? { canvas_context: canvasContext } : {}),
+      }),
       timeoutMs: 15_000,
     }),
+  getRunContextSnapshot: (runId: string) =>
+    request<AgentRunContextSnapshot | null>(`/agent-runs/${runId}/context-snapshot`),
   listRuns: (sessionId: string) => request<AgentRun[]>(`/agent-sessions/${sessionId}/runs`),
   getRun: (runId: string) => request<AgentRun>(`/agent-runs/${runId}`),
   listSteps: (runId: string) => request<AgentStep[]>(`/agent-runs/${runId}/steps`),

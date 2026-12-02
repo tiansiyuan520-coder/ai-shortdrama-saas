@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "recovered_after_restart": {
+    "text": "需要人工确认\ncanvas.create_reference_node\n\n创建画布引用节点：经 Workflow Use Case 在当前画布创建真实业务引用节点（需审批与版本校验）。 将写入或引用当前项目的真实业务对象；本操作不增加外部媒体、GPU 或计费成本。 批准仅覆盖当前 Run 中这一条已声明调用，不扩大 Tool Scope。\n\n批准执行\n拒绝",
+    "run_id": "2608f535-1129-4c96-b0f1-5c234f75700a",
+    "reject_present": true
+  },
+  "after_reject": {
+    "run_status": "cancelled",
+    "rejected_approval_restored": true,
+    "side_effect_node_created": false
+  },
+  "screenshot": {
+    "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1c\\screenshots\\1c-1440-pending-approval-restart.png",
+    "bytes": 255129,
+    "sha256": "3cded165e3417f830d14aa7ed9ff7a40f8808435a2d283e88aac5cfd316b10c3"
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "request_failures": [],
+  "verified_at": "2026-12-02T06:31:52.208Z"
+}
