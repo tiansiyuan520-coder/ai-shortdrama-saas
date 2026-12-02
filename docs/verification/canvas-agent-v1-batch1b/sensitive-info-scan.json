@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "high_confidence_matches": 0,
+  "scanned": [
+    "backend/app",
+    "backend/tests",
+    "frontend/src",
+    "docs/phase-ui/canvas-agent-v1-batch1b-execution-report.md",
+    "docs/verification/canvas-agent-v1-batch1b/browser_acceptance.py",
+    "docs/verification/canvas-agent-v1-batch1b/deterministic_media_agent_worker.py"
+  ],
+  "patterns": [
+    "AWS-style access key",
+    "OpenAI-style secret key",
+    "private key block",
+    "Authorization Bearer token",
+    "non-empty ARK_API_KEY",
+    "non-empty api_key literal"
+  ],
+  "notes": [
+    "No real .env content was read or written.",
+    "Provider and Agent credentials were removed by the test harness and no external Provider was called.",
+    "All screenshots and evidence are local test artifacts without personal data."
+  ]
+}

@@ -306,12 +306,38 @@ export function resolveSelectedImageModel(
     return models.find((item) => item.id === selectedModelId) ?? null;
   }
   if (defaultModelId) {
-    const matched = models.find(
-      (item) => item.id === defaultModelId && item.available && item.enabled,
-    );
+    const matched = models.find((item) => item.id === defaultModelId && isImageModelReady(item));
     if (matched) return matched;
   }
-  return models.find((item) => item.available && item.enabled) ?? null;
+  return models.find((item) => isImageModelReady(item)) ?? null;
+}
+
+export function isImageModelReady(model: ContextImageModel | null | undefined): boolean {
+  return Boolean(
+    model &&
+    model.available &&
+    model.enabled &&
+    model.project_enabled &&
+    model.provider_configured &&
+    model.verification_status === "VERIFIED",
+  );
+}
+
+export function imageModelStatus(model: ContextImageModel): {
+  ready: boolean;
+  tone: "success" | "neutral";
+  label: string;
+} {
+  if (isImageModelReady(model)) {
+    return { ready: true, tone: "success", label: "可用" };
+  }
+  let reason = model.unavailable_reason || "不可用";
+  if (!model.provider_configured) reason = "未配置 Provider";
+  else if (model.verification_status !== "VERIFIED") {
+    reason = `未验证（${model.verification_status}）`;
+  } else if (!model.enabled) reason = "服务端禁用";
+  else if (!model.project_enabled) reason = "当前项目未绑定";
+  return { ready: false, tone: "neutral", label: reason };
 }
 
 export function sizeOptionsForModel(model: ContextImageModel | null): ImageModelSizeOption[] {
@@ -361,10 +387,11 @@ export function validateContextImageSubmission(params: {
   if (!params.model) {
     return { ok: false, reason: "当前项目没有可用的已验证图片模型" };
   }
-  if (!params.model.available || !params.model.enabled) {
+  if (!isImageModelReady(params.model)) {
+    const status = imageModelStatus(params.model);
     return {
       ok: false,
-      reason: params.model.unavailable_reason ?? "所选图片模型不可用或已禁用",
+      reason: status.label,
     };
   }
   if (params.goal.trim().length === 0) {

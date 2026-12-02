@@ -32,8 +32,8 @@ def _provider_available(settings: Settings, model: MediaProviderModel) -> tuple[
             return False, "APP_ENV=production 无条件禁用模拟视频"
         if not settings.simulated_video_enabled:
             return False, "ENABLE_DEV_SIMULATED_VIDEO 未启用"
-        if model.verification_status != "SIMULATED_ONLY":
-            return False, "模拟模型状态不是 SIMULATED_ONLY"
+        if model.verification_status not in {"SIMULATED_ONLY", "VERIFIED"}:
+            return False, "模拟模型尚未验证"
         if not model.enabled:
             return False, "模拟模型注册项已禁用"
         return True, None
@@ -49,6 +49,9 @@ def video_model_read(
 ) -> VideoModelRead:
     available, reason = _provider_available(settings, model)
     simulation_only = model.provider_key == SIMULATED_PROVIDER_KEY
+    provider_configured = settings.provider_configured(model.provider_key) or (
+        simulation_only and settings.simulated_video_enabled
+    )
     return VideoModelRead(
         id=model.id,
         provider_key=model.provider_key,
@@ -59,6 +62,9 @@ def video_model_read(
         verification_status=model.verification_status,
         capability_snapshot=model.capability_snapshot,
         pricing_status=model.pricing_status,
+        enabled=model.enabled,
+        project_enabled=bool(binding and binding.enabled),
+        provider_configured=provider_configured,
         default=bool(binding and binding.is_default),
         available=available,
         simulation_only=simulation_only,

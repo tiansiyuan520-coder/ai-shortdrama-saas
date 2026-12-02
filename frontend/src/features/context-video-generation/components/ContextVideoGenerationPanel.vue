@@ -21,9 +21,11 @@ import {
   formatVideoCostStatus,
   formatVideoEstimatedTime,
   isActiveVideoStatus,
+  isVideoModelReady,
   resolveSelectedVideoModel,
   sizeOptionsForVideoModel,
   validateContextVideoSubmission,
+  videoModelStatus,
   type ContextVideoTargetContext,
 } from "../model";
 import {
@@ -44,13 +46,21 @@ const props = withDefaults(
     projectMedia: MediaAsset[];
     availableTargetTypes?: ContextVideoTargetType[];
     disabled?: boolean;
+    requireConfirmation?: boolean;
+    embedded?: boolean;
   }>(),
-  { availableTargetTypes: () => [], disabled: false },
+  {
+    availableTargetTypes: () => [],
+    disabled: false,
+    requireConfirmation: false,
+    embedded: false,
+  },
 );
 
 const emit = defineEmits<{
   created: [{ job: ContextVideoJob }];
   adopted: [];
+  "jobs-updated": [jobs: ContextVideoJob[]];
   "select-target-type": [targetType: ContextVideoTargetType];
 }>();
 
@@ -81,6 +91,7 @@ const idempotencyKey = ref("");
 const submitting = ref(false);
 const submitError = ref("");
 const submitNotice = ref("");
+const confirmationOpen = ref(false);
 
 const jobActionBusyId = ref<string | null>(null);
 const jobActionError = ref("");
@@ -97,6 +108,9 @@ const activeModel = computed(() =>
     selectedModelId.value || null,
     capability.value?.default_model_id ?? null,
   ),
+);
+const activeModelStatus = computed(() =>
+  activeModel.value ? videoModelStatus(activeModel.value) : null,
 );
 const selectableFrames = computed(() => filterSelectableFrameMedia(props.projectMedia));
 const modeOptions = computed<VideoGenerationMode[]>(() => {
@@ -167,6 +181,12 @@ function errorText(cause: unknown): string {
     return cause.requestId ? `${cause.message}（请求 ${cause.requestId}）` : cause.message;
   }
   return cause instanceof Error ? cause.message : "未知错误";
+}
+
+function mediaName(mediaId: string): string {
+  return (
+    selectableFrames.value.find((item) => item.id === mediaId)?.display_name ?? mediaId.slice(0, 8)
+  );
 }
 
 function statusTone(status: string): "info" | "success" | "warning" | "danger" | "neutral" {
@@ -247,12 +267,21 @@ async function loadJobs(silent = false) {
       targetId: props.target.targetId,
     });
     jobs.value = result.items;
+    emit("jobs-updated", result.items);
     syncPolling();
   } catch (cause) {
     if (!silent) jobsError.value = errorText(cause);
   } finally {
     if (!silent) jobsLoading.value = false;
   }
+}
+
+function requestSubmit() {
+  if (props.requireConfirmation && !confirmationOpen.value) {
+    confirmationOpen.value = true;
+    return;
+  }
+  void submit();
 }
 
 async function submit() {
@@ -291,6 +320,7 @@ async function submit() {
       idempotencyKey.value,
     );
     idempotencyKey.value = "";
+    confirmationOpen.value = false;
     submitNotice.value = created.simulation_only
       ? "已创建本地模拟视频任务（SIMULATED_ONLY，不调用真实视频模型，不计费）。"
       : `已创建视频生成任务（状态：${MEDIA_GENERATION_STATUS_LABELS[created.status]}），刷新页面后仍可恢复。`;
@@ -398,6 +428,7 @@ watch(
     jobActionError.value = "";
     jobActionNotice.value = "";
     idempotencyKey.value = "";
+    confirmationOpen.value = false;
     syncDefaults();
     void loadJobs();
   },
@@ -423,7 +454,7 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="context-video-panel" aria-labelledby="context-video-panel-title">
-    <header class="context-video-panel__header">
+    <header v-if="!embedded" class="context-video-panel__header">
       <div>
         <p class="context-video-panel__eyebrow">OBJECT CONTEXT VIDEO GENERATION</p>
         <h3 id="context-video-panel-title">AI 视频生成</h3>
@@ -431,12 +462,12 @@ onBeforeUnmount(() => {
       <div class="context-video-panel__badges">
         <UiStatusBadge tone="info" :label="target.targetLabel" />
         <UiStatusBadge
-          :tone="target.targetVersionId ? 'success' : 'warning'"
+          :tone="target.targetVersionId ? 'info' : 'neutral'"
           :label="`当前版本：${target.versionLabel}`"
         />
         <UiStatusBadge
           v-if="activeModel?.simulation_only"
-          tone="warning"
+          tone="neutral"
           label="SIMULATED_ONLY · 非真实模型"
         />
       </div>
@@ -461,7 +492,7 @@ onBeforeUnmount(() => {
     </div>
 
     <UiAlert
-      v-if="target.missingReason"
+      v-if="!embedded && target.missingReason"
       tone="warning"
       title="缺少当前镜头/分镜或正式版本"
       :message="target.missingReason"
@@ -476,8 +507,46 @@ onBeforeUnmount(() => {
       <UiButton size="sm" variant="secondary" @click="loadCapability">重试读取</UiButton>
     </UiAlert>
 
+    <div v-if="embedded && capability" class="context-video-panel__compact-status">
+      <UiStatusBadge
+        :tone="target.targetVersionId ? 'info' : 'neutral'"
+        :label="`${target.targetLabel} · ${target.versionLabel}`"
+      />
+      <UiStatusBadge
+        v-if="activeModel?.simulation_only"
+        tone="neutral"
+        label="SIMULATED · 非真实 Provider"
+      />
+      <UiStatusBadge
+        v-else-if="activeModel && activeModelStatus?.ready"
+        tone="success"
+        :label="`${activeModel.display_name} · 可用`"
+      />
+      <UiStatusBadge
+        v-else
+        tone="neutral"
+        :label="
+          activeModel && activeModelStatus
+            ? `视频模型不可用 · ${activeModelStatus.label}`
+            : '视频模型不可用 / 未配置'
+        "
+      />
+      <details
+        v-if="!capability.external_video_provider_calls_allowed"
+        class="context-video-panel__capability-details"
+      >
+        <summary>能力边界</summary>
+        <p>
+          {{
+            capability.simulation_enabled
+              ? "真实外部视频模型均未验证；当前仅测试环境 simulated_video，结果禁止作为正式成片。"
+              : "真实视频模型与开发模拟均关闭，当前禁止提交视频任务。"
+          }}
+        </p>
+      </details>
+    </div>
     <UiAlert
-      v-if="capability && !capability.external_video_provider_calls_allowed"
+      v-if="!embedded && capability && !capability.external_video_provider_calls_allowed"
       tone="info"
       title="视频能力边界提示"
       :message="
@@ -548,6 +617,11 @@ onBeforeUnmount(() => {
               : "当前无可用视频模型"
           }}
         </strong>
+        <UiStatusBadge
+          v-if="activeModelStatus"
+          :tone="activeModelStatus.tone"
+          :label="activeModelStatus.label"
+        />
       </div>
       <div class="video-summary-chip">
         <span>规格</span>
@@ -567,21 +641,19 @@ onBeforeUnmount(() => {
           <span class="video-field-label">服务端视频模型目录（未验证全部禁用）</span>
           <select v-model="selectedModelId" class="video-select">
             <option value="">
-              自动选择（{{ activeModel?.available ? activeModel.display_name : "无可用默认模型" }}）
+              自动选择（{{
+                activeModelStatus?.ready ? activeModel?.display_name : "无可用默认模型"
+              }}）
             </option>
             <option
               v-for="model in models"
               :key="model.id"
               :value="model.id"
-              :disabled="!model.available"
+              :disabled="!isVideoModelReady(model)"
             >
-              {{ model.display_name }}（{{ model.provider_key }}）
+              {{ model.display_name }}（{{ model.provider_key }}） ·
               {{
-                model.available
-                  ? model.simulation_only
-                    ? "· SIMULATED_ONLY"
-                    : "· 可用"
-                  : `· 不可用：${model.unavailable_reason ?? "未验证/已禁用"}`
+                videoModelStatus(model).ready ? "可用" : `不可用：${videoModelStatus(model).label}`
               }}
             </option>
           </select>
@@ -651,6 +723,19 @@ onBeforeUnmount(() => {
         </label>
       </div>
 
+      <div class="model-catalog" aria-label="服务端视频模型状态">
+        <article v-for="model in models" :key="`catalog-${model.id}`">
+          <div>
+            <strong>{{ model.display_name }}</strong>
+            <small>{{ model.provider_key }} · {{ model.model_key }}</small>
+          </div>
+          <UiStatusBadge
+            :tone="videoModelStatus(model).tone"
+            :label="videoModelStatus(model).label"
+          />
+        </article>
+      </div>
+
       <UiTextarea
         v-model="negativePrompt"
         label="反向提示词（可选）"
@@ -668,10 +753,10 @@ onBeforeUnmount(() => {
       <UiButton
         variant="primary"
         :disabled="!submissionCheck.ok"
-        :title="submissionCheck.reason ?? '创建视频生成任务'"
-        @click="submit"
+        :title="submissionCheck.reason ?? '预览并确认视频生成任务'"
+        @click="requestSubmit"
       >
-        {{ submitting ? "正在提交任务…" : "创建视频生成任务" }}
+        {{ submitting ? "正在提交任务…" : requireConfirmation ? "预览并确认" : "创建视频生成任务" }}
       </UiButton>
     </div>
 
@@ -681,6 +766,64 @@ onBeforeUnmount(() => {
 
     <UiAlert v-if="submitError" tone="error" title="提交失败" :message="submitError" />
     <UiAlert v-if="submitNotice" tone="success" title="任务已创建" :message="submitNotice" />
+
+    <section
+      v-if="requireConfirmation && confirmationOpen"
+      class="context-video-confirm"
+      data-testid="context-video-confirmation"
+    >
+      <header>
+        <strong>确认创建视频生成任务</strong>
+        <span v-if="activeModel?.simulation_only">SIMULATED · 非真实视频模型</span>
+        <span v-else>批准提交后才创建 ProductionTask / MediaGenerationJob</span>
+      </header>
+      <dl>
+        <dt>源对象</dt>
+        <dd>{{ target.targetLabel }} · {{ target.versionLabel }}</dd>
+        <dt>源对象 ID / 版本 ID</dt>
+        <dd class="confirm-code">{{ target.targetId }} / {{ target.targetVersionId }}</dd>
+        <dt>模型 / Provider</dt>
+        <dd>
+          {{ activeModel?.display_name ?? "不可用" }} / {{ activeModel?.provider_key ?? "—" }}
+        </dd>
+        <dt>模式 / 用途</dt>
+        <dd>
+          {{ VIDEO_GENERATION_MODE_LABELS[generationMode] }} ·
+          {{ CONTEXT_VIDEO_PURPOSE_LABELS[purpose] }}
+        </dd>
+        <dt>参数</dt>
+        <dd>
+          {{ currentSize.label }} · {{ durationSeconds }}s · {{ fps }}fps ·
+          {{ audioEnabled ? "含音轨" : "静音" }} · {{ videoCount }} 条 · 格式
+          {{ outputFormat.toUpperCase() }} · Seed
+          {{ seedInput.trim() || "自动" }}
+        </dd>
+        <dt>首尾帧参考</dt>
+        <dd>
+          首帧
+          {{ firstFrameMediaId ? mediaName(firstFrameMediaId) : "无" }}；尾帧
+          {{ lastFrameMediaId ? mediaName(lastFrameMediaId) : "无" }}
+        </dd>
+        <dt>费用状态</dt>
+        <dd>{{ costDisplay }}</dd>
+        <dt>锁定风险</dt>
+        <dd>本次只生成候选，不修改正式/锁定版本；采用仍需单独确认并校验版本锁。</dd>
+      </dl>
+      <div class="context-video-confirm__actions">
+        <UiButton variant="primary" :disabled="!submissionCheck.ok || submitting" @click="submit">
+          {{
+            submitting
+              ? "正在创建任务…"
+              : activeModel?.simulation_only
+                ? "确认创建模拟任务"
+                : "确认创建真实任务"
+          }}
+        </UiButton>
+        <UiButton variant="secondary" :disabled="submitting" @click="confirmationOpen = false">
+          返回修改
+        </UiButton>
+      </div>
+    </section>
     <UiAlert v-if="jobActionError" tone="error" title="操作失败" :message="jobActionError" />
     <UiAlert v-if="jobActionNotice" tone="success" title="操作已更新" :message="jobActionNotice" />
 
@@ -832,6 +975,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .context-video-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   margin-top: var(--space-md);
   padding: var(--space-md);
@@ -839,8 +983,151 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-md);
   background: var(--color-surface-panel);
   min-width: 0;
+  width: 100%;
   max-width: 100%;
   box-sizing: border-box;
+  overflow: hidden;
+}
+
+.context-video-panel > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.context-video-panel__compact-status {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elevated);
+}
+
+.context-video-panel__compact-status > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.context-video-panel__capability-details {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs);
+}
+
+.context-video-panel__capability-details summary {
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.context-video-panel__capability-details p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.model-catalog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.model-catalog article {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-canvas);
+}
+
+.model-catalog article > div {
+  display: grid;
+  min-width: 0;
+}
+
+.model-catalog strong,
+.model-catalog small {
+  overflow-wrap: anywhere;
+}
+
+.model-catalog strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+}
+
+.model-catalog small {
+  color: var(--color-text-tertiary);
+  font-size: 0.68rem;
+}
+
+.context-video-confirm {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-background);
+}
+
+.context-video-confirm header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.context-video-confirm header strong {
+  color: var(--color-text-primary);
+  font-size: var(--text-sm);
+}
+
+.context-video-confirm header span {
+  color: var(--color-warning-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.context-video-confirm dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px var(--space-sm);
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.context-video-confirm dt {
+  color: var(--color-text-tertiary);
+}
+
+.context-video-confirm dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.context-video-confirm .confirm-code {
+  color: var(--color-text-primary);
+  font-family: var(--font-code);
+}
+
+.context-video-confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 .context-video-panel__header,
@@ -963,6 +1250,8 @@ onBeforeUnmount(() => {
 
 .context-video-panel__footer,
 .context-video-panel__jobs {
+  min-width: 0;
+  max-width: 100%;
   padding-top: var(--space-xs);
   border-top: 1px solid var(--color-border-subtle);
 }
@@ -988,20 +1277,33 @@ onBeforeUnmount(() => {
 
 .video-job-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   margin: 0;
   padding: 0;
   list-style: none;
+  width: 100%;
+  min-width: 0;
 }
 
 .video-job-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   padding: var(--space-sm);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   background: var(--color-surface-elevated);
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.video-job-card__top > div {
+  flex: 1 1 150px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .video-job-card__top strong {
@@ -1011,8 +1313,10 @@ onBeforeUnmount(() => {
 }
 
 .video-job-card__top small {
+  display: block;
   color: var(--color-text-tertiary);
   font-size: 0.72rem;
+  overflow-wrap: anywhere;
 }
 
 .video-job-card__goal {
@@ -1027,10 +1331,20 @@ onBeforeUnmount(() => {
   gap: var(--space-sm);
   color: var(--color-text-tertiary);
   font-size: 0.72rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.video-job-card__meta span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .video-outputs {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
   padding-top: var(--space-xs);
   border-top: 1px dashed var(--color-border-subtle);
@@ -1038,19 +1352,38 @@ onBeforeUnmount(() => {
 
 .video-output-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xs);
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
 }
 
 .video-player {
   width: 100%;
-  max-width: 480px;
+  max-width: 100%;
   border-radius: var(--radius-sm);
   background: #000;
 }
 
 .video-download-link {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
   color: var(--color-action-primary);
   font-size: var(--text-xs);
   text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.context-video-panel button,
+.context-video-panel a,
+.context-video-panel select,
+.context-video-panel textarea,
+.context-video-panel input {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 </style>

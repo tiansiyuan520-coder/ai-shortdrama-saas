@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "persisted_selection_restored": true,
+  "implicit_context": "EP01 / 主创作画布 / 镜头03 v1",
+  "inspector_after_refresh_count": 0,
+  "inspector_opened_by_explicit_button": true,
+  "inspector_after_agent_locate_and_close_count": 0,
+  "screenshot": {
+    "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-persisted-selection-refresh-1440x900.png",
+    "bytes": 209901,
+    "sha256": "b7bdd24e32e3c30b3075a87323ff582c027c089538ec94e1455eb1ed7a45eebd"
+  },
+  "console_errors": [],
+  "page_errors": []
+}

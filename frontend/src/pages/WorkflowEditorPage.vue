@@ -29,6 +29,7 @@ import {
   ASSET_TYPE_LABELS,
   MEDIA_KIND_LABELS,
   type AssetType,
+  type MediaAsset,
   type Project,
   type StudioAsset,
 } from "../features/studio/types";
@@ -62,6 +63,22 @@ import type {
 } from "../features/workflows/types";
 import { BUSINESS_REF_LABELS } from "../features/workflows/types";
 import { ApiError } from "../shared/api/client";
+import { storyboardApi } from "../features/storyboard/api";
+import CanvasAgentComposer from "../features/canvas-workspace/CanvasAgentComposer.vue";
+import CanvasAgentFloatingWindow from "../features/canvas-workspace/CanvasAgentFloatingWindow.vue";
+import CanvasEmptyStart from "../features/canvas-workspace/CanvasEmptyStart.vue";
+import CanvasInspectorHost from "../features/canvas-workspace/CanvasInspectorHost.vue";
+import CanvasNodeCard from "../features/canvas-workspace/CanvasNodeCard.vue";
+import CanvasNodeGenerationPanel from "../features/canvas-workspace/CanvasNodeGenerationPanel.vue";
+import CanvasShell from "../features/canvas-workspace/CanvasShell.vue";
+import { saveBeforeCanvasSwitch } from "../features/canvas-workspace/canvasPersistence";
+import CanvasToolRail, {
+  type CanvasRailPanel,
+} from "../features/canvas-workspace/CanvasToolRail.vue";
+import {
+  useCanvasAgentSession,
+  type ExplicitCanvasMention,
+} from "../features/canvas-workspace/useCanvasAgentSession";
 
 type CanvasNodeData = {
   node: WorkflowNode;
@@ -114,6 +131,7 @@ const selectedNodeId = ref<string | null>(null);
 const selectedNodeIds = ref<string[]>([]);
 const selectedEdgeIds = ref<string[]>([]);
 const businessOptions = ref<BusinessOption[]>([]);
+const projectMedia = ref<MediaAsset[]>([]);
 const businessLoading = ref(false);
 
 const dirty = ref(false);
@@ -164,11 +182,6 @@ const saveStatus = computed(() => {
   if (dirty.value || metadataDirty.value) return "有未保存修改";
   return lastSavedAt.value ? "已保存" : "已载入";
 });
-const saveStatusClass = computed(() => ({
-  "save-state--error": Boolean(saveError.value || saveConflict.value),
-  "save-state--busy": saving.value,
-  "save-state--dirty": dirty.value || metadataDirty.value,
-}));
 const visiblePaletteGroups = computed(() => {
   const needle = nodeSearch.value.trim().toLocaleLowerCase("zh-CN");
   const groups = new Map<string, NodeDefinition[]>();
@@ -191,6 +204,11 @@ const visiblePaletteGroups = computed(() => {
     items,
   }));
 });
+const businessOptionsForSelected = computed(() => {
+  const kind = selectedDefinition.value?.business_ref_kind;
+  if (!kind) return [];
+  return businessOptions.value.filter((item) => item.kind === kind);
+});
 const selectedParameterProperties = computed(() => {
   const schema = selectedDefinition.value?.parameter_schema;
   return schema?.properties ? Object.entries(schema.properties) : [];
@@ -199,12 +217,447 @@ const selectedConfigBytes = computed(() => {
   const node = currentNode.value;
   return node ? configurationBytes(node.data.config) : 0;
 });
-const businessOptionsForSelected = computed(() => {
-  const kind = selectedDefinition.value?.business_ref_kind;
-  if (!kind) return [];
-  return businessOptions.value.filter((item) => item.kind === kind);
-});
 const hasUnsavedChanges = computed(() => dirty.value || metadataDirty.value || saving.value);
+const projectWorkflows = ref<Workflow[]>([]);
+const projectCanvasNodes = ref<
+  Array<{ workflowId: string; workflowName: string; nodes: WorkflowNode[] }>
+>([]);
+const currentEpisodeId = ref<string | null>(null);
+const currentEpisodeLabel = ref<string | null>(null);
+const activeRailPanel = ref<CanvasRailPanel>(null);
+const showMiniMap = ref(true);
+const highlightedNodeId = ref<string | null>(null);
+const inspectorOpen = ref(false);
+const workflowDialogMode = ref<"create" | "edit" | "copy" | "delete" | null>(null);
+const workflowDialogForm = reactive({ name: "", description: "" });
+const workflowDialogBusy = ref(false);
+const workflowDialogError = ref("");
+
+function selectionStorageKey(wfId: string): string {
+  return `canvas-selection:v1:${wfId}`;
+}
+
+function persistSelection(nodeIds: string[]) {
+  if (!workflowId.value) return;
+  try {
+    window.localStorage.setItem(selectionStorageKey(workflowId.value), JSON.stringify(nodeIds));
+  } catch {
+    // Ignore storage errors.
+  }
+}
+
+function restorePersistedSelection(): string[] {
+  if (!workflowId.value) return [];
+  try {
+    const raw = window.localStorage.getItem(selectionStorageKey(workflowId.value));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+async function locateAndHighlightNode(nodeId: string, opts: { reloadFirst?: boolean } = {}) {
+  if (opts.reloadFirst) {
+    await reloadCanvas();
+  }
+  const target = flowNodes.value.find((item) => item.id === nodeId);
+  if (!target) return;
+  selectedNodeId.value = target.id;
+  selectedNodeIds.value = [target.id];
+  persistSelection([target.id]);
+  for (const item of flowNodes.value) {
+    item.selected = item.id === target.id;
+  }
+  await nextTick();
+  inspectorOpen.value = false;
+  highlightedNodeId.value = target.id;
+  const hostRect = canvasHost.value?.getBoundingClientRect();
+  const centerX = (hostRect?.width ?? 900) / 2;
+  const centerY = (hostRect?.height ?? 600) / 2;
+  const zoom = Math.max(0.85, Math.min(1.2, viewport.value.zoom || 1));
+  suppressViewportDirtyUntil = Date.now() + 400;
+  await setViewport(
+    {
+      x: centerX - (target.position.x + target.data.node.width / 2) * zoom,
+      y: centerY - (target.position.y + target.data.node.height / 2) * zoom,
+      zoom,
+    },
+    { duration: 240 },
+  );
+  inspectorOpen.value = false;
+}
+
+const selectedNodeLabel = computed(() => currentNode.value?.data.node.name ?? null);
+const selectedNodeVersion = computed(
+  () => currentNode.value?.data.node.business_projection?.version_label ?? null,
+);
+const effectiveEpisodeLabel = computed(
+  () =>
+    currentNode.value?.data.node.business_projection?.episode_label ??
+    currentEpisodeLabel.value ??
+    null,
+);
+
+const mentionCandidates = computed<ExplicitCanvasMention[]>(() => {
+  const list: ExplicitCanvasMention[] = [];
+  for (const item of flowNodes.value) {
+    const proj = item.data.node.business_projection;
+    list.push({
+      key: `CANVAS_NODE:${item.id}`,
+      target_type: "CANVAS_NODE",
+      target_id: item.id,
+      // CANVAS_NODE identity is not a business version. The Run snapshot records
+      // the validated business version in selected_node_refs.
+      target_version_id: null,
+      label: item.data.node.name,
+      typeLabel: proj?.business_type_label ?? item.data.definition.name,
+      sourceLabel: "当前画布",
+      thumbnailUrl: proj?.thumbnail_url ?? null,
+    });
+    if ((proj?.output_count ?? 0) > 0) {
+      list.push({
+        key: `CANVAS_NODE_OUTPUT:${item.id}`,
+        target_type: "CANVAS_NODE",
+        target_id: item.id,
+        target_version_id: null,
+        label: `${item.data.node.name} · 输出`,
+        typeLabel: "节点输出",
+        sourceLabel: "当前画布 · 由 Agent 只读工具读取",
+        thumbnailUrl: proj?.thumbnail_url ?? null,
+      });
+    }
+  }
+  for (const canvas of projectCanvasNodes.value) {
+    if (canvas.workflowId === workflowId.value) continue;
+    for (const node of canvas.nodes) {
+      if (!node.business_ref) continue;
+      list.push({
+        key: `CANVAS_NODE:${node.id}`,
+        target_type: "CANVAS_NODE",
+        target_id: node.id,
+        target_version_id: null,
+        label: node.name,
+        typeLabel:
+          node.business_projection?.business_type_label ??
+          BUSINESS_REF_LABELS[node.business_ref.kind],
+        sourceLabel: canvas.workflowName,
+        thumbnailUrl: node.business_projection?.thumbnail_url ?? null,
+      });
+    }
+  }
+  const kindToContext: Partial<
+    Record<BusinessOption["kind"], ExplicitCanvasMention["target_type"]>
+  > = {
+    script: "SCRIPT",
+    episode: "EPISODE",
+    character: "ASSET",
+    scene: "ASSET",
+    prop: "ASSET",
+    media: "MEDIA",
+    shot: "SHOT",
+    storyboard: "STORYBOARD",
+    task: "PRODUCTION_TASK",
+  };
+  for (const opt of businessOptions.value) {
+    const targetType = kindToContext[opt.kind];
+    if (!targetType) continue;
+    if (
+      opt.kind === "media" &&
+      !["图片", "视频", "音频"].some((label) => opt.meta.startsWith(label))
+    ) {
+      continue;
+    }
+    list.push({
+      key: `${targetType}:${opt.id}`,
+      target_type: targetType,
+      target_id: opt.id,
+      label: opt.label,
+      typeLabel: BUSINESS_REF_LABELS[opt.kind],
+      sourceLabel: opt.meta || "项目资料",
+      thumbnailUrl:
+        opt.kind === "media" && opt.meta.startsWith("图片")
+          ? `/api/v1/media/${opt.id}/content`
+          : null,
+    });
+  }
+  return list;
+});
+
+const agentSession = useCanvasAgentSession({
+  projectId,
+  workflowId,
+  workflowRevision: baseRevision,
+  currentEpisodeId,
+  selectedNodeIds,
+  onCanvasNodeCreated: async (nodeId) => {
+    await locateAndHighlightNode(nodeId, { reloadFirst: true });
+    feedback.value = "Agent 已在画布创建新节点并自动定位";
+  },
+  onCanvasUpdated: async () => {
+    await reloadCanvas();
+    feedback.value = "Agent 已更新当前画布";
+  },
+});
+
+const hasScripts = computed(() => businessOptions.value.some((item) => item.kind === "script"));
+const hasShots = computed(() =>
+  businessOptions.value.some((item) => item.kind === "shot" || item.kind === "storyboard"),
+);
+const hasCharactersOrScenes = computed(() =>
+  businessOptions.value.some((item) => item.kind === "character" || item.kind === "scene"),
+);
+const hasMedia = computed(() => businessOptions.value.some((item) => item.kind === "media"));
+
+function toggleRailPanel(panel: Exclude<CanvasRailPanel, null>) {
+  if (panel === "history") {
+    activeRailPanel.value = null;
+    void openVersions();
+    return;
+  }
+  activeRailPanel.value = activeRailPanel.value === panel ? null : panel;
+}
+
+function addBusinessOptionToCanvas(option: BusinessOption) {
+  const def = definitions.value.get(`business.${option.kind}`);
+  if (!def) {
+    feedback.value = "当前节点类型尚未注册";
+    return;
+  }
+  addNode(def);
+  const created = currentNode.value;
+  if (created) {
+    created.data.node.name = option.label;
+    created.data.node.business_ref = {
+      kind: option.kind,
+      id: option.id,
+      resolved: true,
+      label: option.label,
+    };
+    markDirty();
+  }
+  activeRailPanel.value = null;
+}
+
+function placeFirstScript() {
+  const script = businessOptions.value.find((item) => item.kind === "script");
+  if (!script) {
+    feedback.value = "当前项目尚未创建剧本，请先在剧本页创建";
+    return;
+  }
+  addBusinessOptionToCanvas(script);
+}
+
+function expandCurrentStoryboard() {
+  const targets = businessOptions.value
+    .filter((item) => item.kind === "storyboard" || item.kind === "shot")
+    .slice(0, 6);
+  if (!targets.length) {
+    feedback.value = "当前项目尚未创建分镜或镜头";
+    return;
+  }
+  targets.forEach((opt, index) => {
+    const def = definitions.value.get(`business.${opt.kind}`);
+    if (!def) return;
+    addNode(def, { x: 80 + (index % 3) * 320, y: 80 + Math.floor(index / 3) * 200 });
+    const created = currentNode.value;
+    if (created) {
+      created.data.node.name = opt.label;
+      created.data.node.business_ref = {
+        kind: opt.kind,
+        id: opt.id,
+        resolved: true,
+        label: opt.label,
+      };
+    }
+  });
+  markDirty();
+}
+
+function createQuickNote() {
+  const def = definitions.value.get("data.text");
+  if (!def) return;
+  addNode(def);
+  activeRailPanel.value = null;
+}
+
+function autoArrangeNodes() {
+  if (!flowNodes.value.length) return;
+  recordHistory();
+  const cols = Math.max(1, Math.min(4, Math.ceil(Math.sqrt(flowNodes.value.length))));
+  flowNodes.value = flowNodes.value.map((node, index) => {
+    const x = 80 + (index % cols) * 320;
+    const y = 80 + Math.floor(index / cols) * 210;
+    node.data.node.position = { x, y };
+    return { ...node, position: { x, y } };
+  });
+  markDirty();
+  void nextTick(() => fitView({ padding: 0.18 }));
+  feedback.value = "已自动整理画布布局";
+}
+
+function openBusinessRoute(routePath: string) {
+  void router.push(routePath);
+}
+
+async function switchWorkflow(nextWorkflowId: string) {
+  if (!nextWorkflowId || nextWorkflowId === workflowId.value) return;
+  try {
+    await saveBeforeCanvasSwitch({
+      hasUnsavedChanges: hasUnsavedChanges.value,
+      save: () => requestSave(true),
+      onSaveFailed: () => {
+        feedback.value = "当前画布尚未保存，已停留在当前画布";
+      },
+      commitSwitch: async () => {
+        await studioApi.updateProjectWorkspaceState(projectId.value, {
+          workspace_mode: "CANVAS",
+          current_workflow_id: nextWorkflowId,
+        });
+        await router.push({
+          name: "project-workflow-editor",
+          params: { projectId: projectId.value, workflowId: nextWorkflowId },
+        });
+      },
+    });
+  } catch (cause) {
+    saveError.value = `画布切换失败：${errorMessage(cause)}`;
+  }
+}
+
+function openWorkflowDialog(mode: "create" | "edit" | "copy" | "delete") {
+  workflowDialogMode.value = mode;
+  workflowDialogError.value = "";
+  if (mode === "create") {
+    workflowDialogForm.name = "";
+    workflowDialogForm.description = "";
+  } else if (mode === "edit" && workflow.value) {
+    workflowDialogForm.name = workflow.value.name;
+    workflowDialogForm.description = workflow.value.description;
+  } else if (mode === "copy" && workflow.value) {
+    workflowDialogForm.name = `${workflow.value.name} · 副本`;
+    workflowDialogForm.description = workflow.value.description;
+  }
+}
+
+async function submitWorkflowDialog() {
+  const mode = workflowDialogMode.value;
+  if (!mode) return;
+  workflowDialogBusy.value = true;
+  workflowDialogError.value = "";
+  try {
+    if (mode === "create") {
+      const created = await workflowApi.createWorkflow(projectId.value, {
+        name: workflowDialogForm.name.trim(),
+        description: workflowDialogForm.description.trim(),
+      });
+      workflowDialogMode.value = null;
+      await switchWorkflow(created.id);
+    } else if (mode === "edit" && workflow.value) {
+      const updated = await workflowApi.updateWorkflow(workflow.value.id, {
+        name: workflowDialogForm.name.trim(),
+        description: workflowDialogForm.description.trim(),
+      });
+      workflow.value = updated;
+      projectWorkflows.value = projectWorkflows.value.map((item) =>
+        item.id === updated.id ? updated : item,
+      );
+      workflowDialogMode.value = null;
+    } else if (mode === "copy" && workflow.value) {
+      const copied = await workflowApi.copyWorkflow(
+        workflow.value.id,
+        workflowDialogForm.name.trim(),
+      );
+      workflowDialogMode.value = null;
+      await switchWorkflow(copied.id);
+    } else if (mode === "delete" && workflow.value) {
+      const deletingId = workflow.value.id;
+      await workflowApi.deleteWorkflow(deletingId);
+      const remaining = projectWorkflows.value.filter((item) => item.id !== deletingId);
+      workflowDialogMode.value = null;
+      if (remaining[0]) {
+        await switchWorkflow(remaining[0].id);
+      } else {
+        await router.push({
+          name: "project-workflows",
+          params: { projectId: projectId.value },
+        });
+      }
+    }
+  } catch (cause) {
+    workflowDialogError.value = errorMessage(cause);
+  } finally {
+    workflowDialogBusy.value = false;
+  }
+}
+
+function renameSelectedNode(nextName: string) {
+  if (!currentNode.value) return;
+  currentNode.value.data.node.name = nextName;
+  markDirty();
+}
+
+function updateSelectedNodeText(nextText: string) {
+  if (!currentNode.value) return;
+  currentNode.value.data.config.text_content = nextText;
+  markDirty();
+}
+
+function schemaValue(node: CanvasNode, key: string): unknown {
+  return (
+    node.data.config.parameters[key] ??
+    selectedDefinition.value?.parameter_schema.properties?.[key]?.default
+  );
+}
+
+function parameterText(node: CanvasNode, key: string): string {
+  const value = schemaValue(node, key);
+  if (value === undefined || value === null) return "";
+  if (typeof value === "object") return JSON.stringify(value, null, 2);
+  return String(value);
+}
+
+function parameterInput(node: CanvasNode, key: string, schema: JsonSchema, event: Event) {
+  recordHistory();
+  const raw = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
+  if (schema.type === "number" || schema.type === "integer") {
+    node.data.config.parameters[key] = raw === "" ? undefined : Number(raw);
+  } else if (schema.type === "boolean") {
+    node.data.config.parameters[key] = (event.target as HTMLInputElement).checked;
+  } else if (schema.type === "object" || schema.type === "array") {
+    try {
+      node.data.config.parameters[key] = JSON.parse(raw);
+    } catch {
+      saveError.value = `参数 ${key} 必须是合法 JSON`;
+      return;
+    }
+  } else {
+    node.data.config.parameters[key] = raw;
+  }
+  markDirty();
+}
+
+function parseJsonObject(value: string): Record<string, unknown> {
+  const parsed: unknown = JSON.parse(value);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("必须输入 JSON 对象");
+  }
+  return parsed as Record<string, unknown>;
+}
+
+function updateSelectedJsonConfig(field: "input_config" | "output_config", event: Event) {
+  if (!currentNode.value) return;
+  recordHistory();
+  try {
+    currentNode.value.data.config[field] = parseJsonObject(
+      (event.target as HTMLTextAreaElement).value,
+    );
+    markDirty();
+  } catch {
+    saveError.value = `${field === "input_config" ? "输入" : "输出"}配置必须是 JSON 对象`;
+  }
+}
 
 function configForNode(node: WorkflowNode, existing?: WorkflowNodeConfig): WorkflowNodeConfig {
   return (
@@ -293,6 +746,7 @@ async function applyState(state: ReturnType<typeof captureGraphState>) {
   selectedNodeId.value = null;
   selectedNodeIds.value = [];
   selectedEdgeIds.value = [];
+  inspectorOpen.value = false;
   await nextTick();
   addEdges(toFlowEdges(state.edges));
   hydrating.value = false;
@@ -421,13 +875,6 @@ function extractWorkflowIssues(cause: unknown): WorkflowIssue[] {
   });
 }
 
-function updateWorkflowName(event: Event) {
-  if (!workflow.value) return;
-  workflow.value.name = (event.target as HTMLInputElement).value;
-  metadataDirty.value = true;
-  markDirty();
-}
-
 function openContextMenu(
   event: MouseEvent,
   nodeId: string | null,
@@ -511,6 +958,7 @@ function onNodeClick(event: NodeMouseEvent<CanvasNode>) {
   for (const node of flowNodes.value) {
     node.selected = selectedNodeIds.value.includes(node.id);
   }
+  inspectorOpen.value = true;
   closeContextMenu();
 }
 
@@ -654,6 +1102,7 @@ function onPaneClick() {
   selectedNodeId.value = null;
   selectedNodeIds.value = [];
   selectedEdgeIds.value = [];
+  inspectorOpen.value = false;
   closeContextMenu();
 }
 
@@ -669,6 +1118,7 @@ function deleteSelected() {
   selectedNodeId.value = null;
   selectedNodeIds.value = [];
   selectedEdgeIds.value = [];
+  inspectorOpen.value = false;
   markDirty();
   feedback.value = `已删除 ${nodeIds.size + edgeIds.size} 个元素`;
 }
@@ -790,6 +1240,7 @@ async function loadBusinessContext() {
         tasksApi.listTasks(projectId.value),
       ]);
     project.value = projectData;
+    projectMedia.value = media.items;
     const options: BusinessOption[] = [
       { kind: "project", id: projectData.id, label: projectData.name, meta: "当前项目" },
       ...scripts.items.map((item) => ({
@@ -834,6 +1285,67 @@ async function loadBusinessContext() {
         meta: `${item.task_type} · ${item.status}`,
       })),
     );
+    const [wfList, wsState] = await Promise.all([
+      workflowApi.listWorkflows(projectId.value).catch(() => ({ items: [], total: 0 })),
+      studioApi.getProjectWorkspaceState(projectId.value).catch(() => null),
+    ]);
+    projectWorkflows.value = wfList.items;
+    const canvasNodeLists = await Promise.all(
+      wfList.items.map(async (projectWorkflow) => {
+        try {
+          const projectCanvas = await workflowApi.loadCanvas(projectWorkflow.id);
+          return {
+            workflowId: projectWorkflow.id,
+            workflowName: projectWorkflow.name,
+            nodes: projectCanvas.nodes,
+          };
+        } catch {
+          return {
+            workflowId: projectWorkflow.id,
+            workflowName: projectWorkflow.name,
+            nodes: [] as WorkflowNode[],
+          };
+        }
+      }),
+    );
+    projectCanvasNodes.value = canvasNodeLists;
+    const epId = wsState?.current_episode_id ?? episodes.items[0]?.id ?? null;
+    currentEpisodeId.value = epId;
+    const matchedEp = episodes.items.find((item) => item.id === epId) ?? null;
+    currentEpisodeLabel.value = matchedEp
+      ? `EP${String(matchedEp.episode_no).padStart(2, "0")}`
+      : null;
+    const episodeIdsToQuery = episodes.items.slice(0, 12).map((item) => item.id);
+    if (episodeIdsToQuery.length) {
+      const [shotsByEp, storyboardsByEp] = await Promise.all([
+        Promise.all(
+          episodeIdsToQuery.map((eid) =>
+            storyboardApi.list(projectId.value, eid, "shot").catch(() => []),
+          ),
+        ),
+        Promise.all(
+          episodeIdsToQuery.map((eid) =>
+            storyboardApi.list(projectId.value, eid, "storyboard").catch(() => []),
+          ),
+        ),
+      ]);
+      for (const shot of shotsByEp.flat()) {
+        options.push({
+          kind: "shot",
+          id: shot.id,
+          label: shot.name,
+          meta: `镜头 · ${shot.status}`,
+        });
+      }
+      for (const sb of storyboardsByEp.flat()) {
+        options.push({
+          kind: "storyboard",
+          id: sb.id,
+          label: sb.name,
+          meta: `分镜 · ${sb.status}`,
+        });
+      }
+    }
     businessOptions.value = options;
     refreshReferenceLabels();
   } finally {
@@ -866,6 +1378,7 @@ async function loadGraph() {
   historyForward.value = [];
   selectedNodeId.value = null;
   selectedNodeIds.value = [];
+  inspectorOpen.value = false;
   dirty.value = false;
   metadataDirty.value = false;
   saveError.value = "";
@@ -913,6 +1426,28 @@ async function load() {
     const canvas = await loadGraph();
     loading.value = false;
     await initializeCanvasGraph(canvas.edges, canvas.workflow.viewport);
+    void studioApi
+      .updateProjectWorkspaceState(projectId.value, {
+        workspace_mode: "CANVAS",
+        current_workflow_id: canvas.workflow.id,
+      })
+      .catch(() => undefined);
+    const focusParam = typeof route.query.focusNodeId === "string" ? route.query.focusNodeId : null;
+    if (focusParam && flowNodes.value.some((item) => item.id === focusParam)) {
+      await locateAndHighlightNode(focusParam);
+    } else {
+      const savedIds = restorePersistedSelection().filter((id) =>
+        flowNodes.value.some((item) => item.id === id),
+      );
+      if (savedIds.length > 0) {
+        selectedNodeId.value = savedIds[0] ?? null;
+        selectedNodeIds.value = savedIds;
+        for (const item of flowNodes.value) {
+          item.selected = savedIds.includes(item.id);
+        }
+      }
+    }
+    await agentSession.initialize();
   } catch (cause) {
     hydrating.value = false;
     loadError.value = errorMessage(cause);
@@ -935,73 +1470,6 @@ function businessReferenceChanged(node: CanvasNode, event: Event) {
     node.data.node.business_ref = { kind, id, resolved: true, label: option.label };
   }
   markDirty();
-}
-
-function updateNodeName(node: CanvasNode, event: Event) {
-  node.data.node.name = (event.target as HTMLInputElement).value;
-  markDirty();
-}
-
-function schemaValue(node: CanvasNode, key: string): unknown {
-  return node.data.config.parameters[key] ?? selectedSchemaDefault(key);
-}
-
-function selectedSchemaDefault(key: string): unknown {
-  return selectedDefinition.value?.parameter_schema.properties?.[key]?.default;
-}
-
-function parameterText(node: CanvasNode, key: string): string {
-  const value = schemaValue(node, key);
-  if (value === undefined || value === null) return "";
-  if (typeof value === "object") return JSON.stringify(value, null, 2);
-  return String(value);
-}
-
-function parameterInput(node: CanvasNode, key: string, schema: JsonSchema, event: Event) {
-  recordHistory();
-  const raw = (event.target as HTMLInputElement | HTMLTextAreaElement).value;
-  if (schema.type === "number" || schema.type === "integer") {
-    node.data.config.parameters[key] = raw === "" ? undefined : Number(raw);
-  } else if (schema.type === "boolean") {
-    node.data.config.parameters[key] = (event.target as HTMLInputElement).checked;
-  } else if (schema.type === "object" || schema.type === "array") {
-    try {
-      node.data.config.parameters[key] = JSON.parse(raw);
-    } catch {
-      saveError.value = `参数 ${key} 必须是合法 JSON`;
-      return;
-    }
-  } else {
-    node.data.config.parameters[key] = raw;
-  }
-  markDirty();
-}
-
-function updateTextContent(node: CanvasNode, event: Event) {
-  node.data.config.text_content = (event.target as HTMLTextAreaElement).value;
-  markDirty();
-}
-
-function parseJsonObject(value: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(value);
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-    throw new Error("必须输入 JSON 对象");
-  }
-  return parsed as Record<string, unknown>;
-}
-
-function updateNodeJsonConfig(
-  node: CanvasNode,
-  field: "input_config" | "output_config",
-  event: Event,
-) {
-  recordHistory();
-  try {
-    node.data.config[field] = parseJsonObject((event.target as HTMLTextAreaElement).value);
-    markDirty();
-  } catch {
-    saveError.value = `${field === "input_config" ? "输入" : "输出"}配置必须是 JSON 对象`;
-  }
 }
 
 async function openVersions() {
@@ -1079,32 +1547,6 @@ function issueTarget(issue: WorkflowIssue) {
   if (issue.node_id) selectedNodeId.value = issue.node_id;
 }
 
-function openWorkflowDetails(node: CanvasNode) {
-  const reference = node.data.node.business_ref;
-  if (!reference?.resolved) return;
-  if (reference.kind === "project") {
-    void router.push({ name: "project-detail", params: { projectId: projectId.value } });
-  } else if (reference.kind === "script") {
-    void router.push({ name: "project-scripts", params: { projectId: projectId.value } });
-  } else if (reference.kind === "episode") {
-    void router.push({ name: "project-episodes", params: { projectId: projectId.value } });
-  } else if (reference.kind === "character") {
-    void router.push({ name: "project-characters", params: { projectId: projectId.value } });
-  } else if (reference.kind === "scene") {
-    void router.push({ name: "project-scenes", params: { projectId: projectId.value } });
-  } else if (reference.kind === "prop") {
-    void router.push({ name: "project-props", params: { projectId: projectId.value } });
-  } else if (reference.kind === "task") {
-    void router.push({
-      name: "project-production-tasks",
-      params: { projectId: projectId.value },
-      query: { taskId: reference.id },
-    });
-  } else {
-    void router.push({ name: "project-media", params: { projectId: projectId.value } });
-  }
-}
-
 function toggleCategory(categoryId: string) {
   const next = new Set(expandedCategories.value);
   if (next.has(categoryId)) next.delete(categoryId);
@@ -1117,6 +1559,10 @@ function refreshBusinessContext() {
     feedback.value = "业务摘要已刷新";
   });
 }
+
+watch(selectedNodeIds, (ids) => {
+  if (!hydrating.value) persistSelection(ids);
+});
 
 onMounted(() => {
   document.addEventListener("keydown", handleKeyboard);
@@ -1140,12 +1586,6 @@ watch(
 
 <template>
   <section class="workflow-editor-page">
-    <div class="breadcrumb-row editor-breadcrumb">
-      <RouterLink :to="{ name: 'project-workflows', params: { projectId } }">
-        ← 无限画布列表
-      </RouterLink>
-    </div>
-
     <div v-if="loadError" class="inline-alert inline-alert--error" role="alert">
       <span>{{ loadError }}</span>
       <RouterLink :to="{ name: 'project-workflows', params: { projectId } }">返回列表</RouterLink>
@@ -1153,127 +1593,166 @@ watch(
     <StatePanel v-if="loading" kind="loading" title="正在加载无限画布" />
 
     <template v-else-if="workflow">
-      <header class="workflow-toolbar">
-        <div class="workflow-title-block">
-          <span class="eyebrow">{{ project?.name || "项目" }} · Workflow</span>
-          <input
-            :value="workflow.name"
-            aria-label="画布名称"
-            maxlength="160"
-            @focus="recordHistory"
-            @input="updateWorkflowName"
-          />
-        </div>
-        <div class="workflow-toolbar__actions">
-          <span class="save-state" :class="saveStatusClass"> <i></i>{{ saveStatus }} </span>
-          <button class="toolbar-button toolbar-button--text" type="button" @click="undo">
-            撤销
-          </button>
-          <button class="toolbar-button toolbar-button--text" type="button" @click="redo">
-            重做
-          </button>
-          <button class="toolbar-button" type="button" @click="zoomOut()">−</button>
-          <span class="zoom-readout">{{ zoomPercent }}%</span>
-          <button class="toolbar-button" type="button" @click="zoomIn()">+</button>
-          <button class="toolbar-button" type="button" @click="fitView({ padding: 0.18 })">
-            适应
-          </button>
-          <button class="toolbar-button" type="button" @click="validateCurrentWorkflow">
-            校验
-          </button>
-          <button class="toolbar-button" type="button" @click="openVersions">版本</button>
-          <button
-            class="button-primary toolbar-save"
-            type="button"
-            :disabled="saving || !hasUnsavedChanges"
-            @click="requestSave(true)"
-          >
-            {{ saving ? "保存中…" : "保存" }}
-          </button>
-        </div>
-      </header>
-
-      <div v-if="saveError" class="inline-alert inline-alert--error editor-alert" role="alert">
+      <div
+        v-if="saveError"
+        class="inline-alert inline-alert--error editor-alert"
+        role="alert"
+        data-testid="canvas-save-error"
+      >
         <span>{{ saveError }}</span>
         <button
           v-if="saveConflict"
           type="button"
+          data-testid="canvas-reload-after-conflict"
           @click="
             saveConflict = false;
             reloadCanvas();
           "
         >
-          重新加载
+          重新加载最新画布
         </button>
         <button type="button" @click="saveError = ''">关闭</button>
       </div>
-      <div v-if="feedback" class="editor-toast">
+      <div v-if="feedback" class="editor-toast" data-testid="canvas-feedback-toast">
         {{ feedback }}
         <button type="button" @click="feedback = ''">×</button>
       </div>
 
-      <div class="workflow-workspace">
-        <aside class="workflow-palette">
-          <div class="palette-heading">
-            <div>
-              <span class="eyebrow">Node palette</span>
-              <h2>节点库</h2>
-            </div>
-            <span>{{ nodeDefinitions.length }}</span>
+      <CanvasShell
+        :project-name="project?.name || '项目'"
+        :episode-label="effectiveEpisodeLabel"
+        :workflows="projectWorkflows"
+        :current-workflow="workflow"
+        :save-status="saveStatus"
+        :save-conflict="saveConflict"
+        :can-undo="historyBack.length > 0"
+        :can-redo="historyForward.length > 0"
+        :has-selection="Boolean(currentNode)"
+        :zoom-percent="zoomPercent"
+        :show-mini-map="showMiniMap"
+        @switch-workflow="switchWorkflow"
+        @create-workflow="openWorkflowDialog('create')"
+        @edit-workflow="openWorkflowDialog('edit')"
+        @copy-workflow="openWorkflowDialog('copy')"
+        @delete-workflow="openWorkflowDialog('delete')"
+        @open-add="toggleRailPanel('add')"
+        @auto-arrange="autoArrangeNodes"
+        @undo="undo"
+        @redo="redo"
+        @save-now="requestSave(true)"
+        @open-inspector="inspectorOpen = true"
+        @open-history="openVersions"
+        @zoom-in="zoomIn()"
+        @zoom-out="zoomOut()"
+        @fit-view="fitView({ padding: 0.18 })"
+        @toggle-mini-map="showMiniMap = !showMiniMap"
+        @reload-latest="
+          saveConflict = false;
+          reloadCanvas();
+        "
+      >
+        <CanvasToolRail :active-panel="activeRailPanel" @toggle="toggleRailPanel" />
+
+        <!-- Contextual collapsible side drawer for Add / Assets / Cast / Pro Node Palette -->
+        <aside v-if="activeRailPanel" class="canvas-side-drawer" data-testid="canvas-side-drawer">
+          <div class="canvas-side-drawer__head">
+            <strong>
+              {{
+                activeRailPanel === "add"
+                  ? "添加业务内容"
+                  : activeRailPanel === "assets"
+                    ? "项目素材与道具"
+                    : activeRailPanel === "cast"
+                      ? "角色与场景"
+                      : "专业节点库"
+              }}
+            </strong>
+            <button type="button" @click="activeRailPanel = null">×</button>
           </div>
-          <label class="palette-search">
-            <span>⌕</span>
-            <input v-model="nodeSearch" placeholder="搜索节点名称或类型" />
-          </label>
-          <div class="palette-groups">
-            <section v-for="group in visiblePaletteGroups" :key="group.categoryId">
-              <button
-                class="palette-category"
-                type="button"
-                @click="toggleCategory(group.categoryId)"
-              >
-                <span>{{ group.name }}</span>
-                <small>{{ group.items.length }}</small>
-                <b>{{ expandedCategories.has(group.categoryId) ? "−" : "+" }}</b>
-              </button>
-              <div
-                v-if="expandedCategories.has(group.categoryId) || nodeSearch"
-                class="palette-items"
-              >
+
+          <div v-if="activeRailPanel === 'pro'" class="canvas-side-drawer__body">
+            <label class="palette-search">
+              <span>⌕</span>
+              <input v-model="nodeSearch" placeholder="搜索节点名称或类型" />
+            </label>
+            <div class="palette-groups">
+              <section v-for="group in visiblePaletteGroups" :key="group.categoryId">
                 <button
-                  v-for="definition in group.items"
-                  :key="definition.id"
-                  class="palette-node"
+                  class="palette-category"
                   type="button"
-                  :title="definition.description"
-                  @click="addNode(definition)"
+                  @click="toggleCategory(group.categoryId)"
                 >
-                  <span class="palette-node__icon">{{ definition.name.slice(0, 1) }}</span>
-                  <span>
+                  <span>{{ group.name }}</span>
+                  <small>{{ group.items.length }}</small>
+                </button>
+                <div
+                  v-if="expandedCategories.has(group.categoryId) || nodeSearch"
+                  class="palette-items"
+                >
+                  <button
+                    v-for="definition in group.items"
+                    :key="definition.id"
+                    class="palette-node"
+                    type="button"
+                    @click="
+                      addNode(definition);
+                      activeRailPanel = null;
+                    "
+                  >
                     <strong>{{ definition.name }}</strong>
                     <small>{{ definition.description }}</small>
-                  </span>
-                  <b>+</b>
-                </button>
-              </div>
-            </section>
+                  </button>
+                </div>
+              </section>
+            </div>
           </div>
-          <div class="palette-footer">
+
+          <div v-else class="canvas-side-drawer__body">
             <button
-              class="text-button"
+              v-if="activeRailPanel === 'add'"
               type="button"
-              :disabled="businessLoading"
-              @click="refreshBusinessContext"
+              class="drawer-quick-item"
+              @click="createQuickNote"
             >
-              {{ businessLoading ? "刷新业务摘要…" : "刷新业务摘要" }}
+              <strong>＋ 新建文本笔记</strong>
+              <small>在画布上记录导演备注</small>
             </button>
-            <p>业务节点只保存真实对象 ID，名称与状态实时读取。</p>
+            <p
+              v-if="
+                !businessOptions.filter((opt) =>
+                  activeRailPanel === 'cast'
+                    ? opt.kind === 'character' || opt.kind === 'scene'
+                    : activeRailPanel === 'assets'
+                      ? opt.kind === 'media' || opt.kind === 'prop'
+                      : opt.kind !== 'project',
+                ).length
+              "
+              class="drawer-empty"
+            >
+              当前项目还没有可放置的真实业务对象。
+            </p>
+            <button
+              v-for="opt in businessOptions.filter((item) =>
+                activeRailPanel === 'cast'
+                  ? item.kind === 'character' || item.kind === 'scene'
+                  : activeRailPanel === 'assets'
+                    ? item.kind === 'media' || item.kind === 'prop'
+                    : item.kind !== 'project',
+              )"
+              :key="`${opt.kind}-${opt.id}`"
+              type="button"
+              class="drawer-quick-item"
+              @click="addBusinessOptionToCanvas(opt)"
+            >
+              <strong>{{ opt.label }}</strong>
+              <small>{{ BUSINESS_REF_LABELS[opt.kind] }} · {{ opt.meta }}</small>
+            </button>
           </div>
         </aside>
 
         <main
           ref="canvasHost"
-          class="workflow-canvas"
+          class="workflow-canvas canvas-stage"
           @contextmenu.prevent
           @click="closeContextMenu"
         >
@@ -1301,26 +1780,18 @@ watch(
             @viewport-change-end="handleViewportChangeEnd"
           >
             <Background :gap="18" variant="dots" />
-            <MiniMap pannable zoomable />
+            <MiniMap v-if="showMiniMap" pannable zoomable />
             <Controls />
 
             <template #node-workflow="{ id, data, selected }">
-              <div
-                class="workflow-node-card"
-                :class="{
-                  selected,
-                  orphaned: data.node.business_ref && !data.node.business_ref.resolved,
-                }"
-                :style="{ minHeight: `${data.node.height}px` }"
-                :data-node-id="id"
-              >
+              <div class="canvas-node-shell" :data-node-id="id">
                 <Handle
                   v-for="(port, index) in data.definition.inputs"
                   :id="port.id"
                   :key="`in-${port.id}`"
                   type="target"
                   :position="Position.Left"
-                  :style="{ top: `${72 + index * 28}px` }"
+                  :style="{ top: `${44 + index * 24}px` }"
                   class="workflow-handle workflow-handle--target"
                 />
                 <Handle
@@ -1329,184 +1800,92 @@ watch(
                   :key="`out-${port.id}`"
                   type="source"
                   :position="Position.Right"
-                  :style="{ top: `${72 + index * 28}px` }"
+                  :style="{ top: `${44 + index * 24}px` }"
                   class="workflow-handle workflow-handle--source"
                 />
-                <div class="workflow-node-card__header">
-                  <span class="node-symbol">{{ data.definition.name.slice(0, 1) }}</span>
-                  <span>
-                    <small>{{ data.definition.name }}</small>
-                    <strong>{{ data.node.name }}</strong>
-                  </span>
-                  <i v-if="data.node.business_ref" class="node-reference-dot"></i>
-                </div>
-                <div class="workflow-node-card__body">
-                  <p v-if="data.node.business_ref" class="node-reference">
-                    <span>{{ BUSINESS_REF_LABELS[data.node.business_ref.kind] }}</span>
-                    <strong>{{ data.node.business_ref.label }}</strong>
-                  </p>
-                  <p
-                    v-if="data.node.task_projection"
-                    class="node-task-projection"
-                    data-task-projection
-                  >
-                    <span>只读任务投影</span>
-                    <strong>{{ data.node.task_projection.status }}</strong>
-                    <small v-if="data.node.task_projection.latest_event_type">
-                      #{{ data.node.task_projection.latest_event_seq }} ·
-                      {{ data.node.task_projection.latest_event_type }}
-                    </small>
-                  </p>
-                  <p v-else-if="data.node.node_type_id === 'data.text'" class="node-text-preview">
-                    {{ data.config.text_content || "点击节点编辑文本" }}
-                  </p>
-                  <p v-else class="node-description">{{ data.definition.description }}</p>
-                </div>
-                <div class="workflow-node-ports">
-                  <div>
-                    <span v-for="port in data.definition.inputs" :key="port.id">
-                      {{ port.name }}
-                    </span>
-                  </div>
-                  <div>
-                    <span v-for="port in data.definition.outputs" :key="port.id">
-                      {{ port.name }}
-                    </span>
-                  </div>
-                </div>
-                <footer>
-                  <span>{{ data.node.node_type_id }}</span>
-                  <span>未执行</span>
-                </footer>
+                <CanvasNodeCard
+                  :node="data.node"
+                  :definition="data.definition"
+                  :selected="selected"
+                  :highlighted="highlightedNodeId === id"
+                  @open-object="openBusinessRoute"
+                />
               </div>
             </template>
           </VueFlow>
 
-          <div class="canvas-statusbar">
-            <span>{{ flowNodes.length }} 节点</span>
-            <span>{{ flowEdges.length }} 连接</span>
-            <span>拖拽空白框选 · Ctrl 多选 · 右键菜单</span>
-          </div>
+          <CanvasEmptyStart
+            v-if="!flowNodes.length"
+            :has-scripts="hasScripts"
+            :has-shots="hasShots"
+            :has-characters-or-scenes="hasCharactersOrScenes"
+            :has-media="hasMedia"
+            :busy="saving"
+            @place-script="placeFirstScript"
+            @expand-storyboard="expandCurrentStoryboard"
+            @add-cast-and-scenes="toggleRailPanel('cast')"
+            @pick-media="toggleRailPanel('assets')"
+            @create-note="createQuickNote"
+          />
+
+          <CanvasAgentComposer
+            :draft="agentSession.composerDraft.value"
+            :sending="agentSession.sending.value"
+            :episode-label="effectiveEpisodeLabel"
+            :canvas-name="workflow.name"
+            :selected-node-label="selectedNodeLabel"
+            :selected-node-version="selectedNodeVersion"
+            :profile-name="agentSession.activeProfile.value?.name || '导演工作模式'"
+            :model-policy-label="agentSession.modelPolicyLabel.value"
+            :allowed-skills="agentSession.allowedSkills.value"
+            :selected-skill-ids="agentSession.selectedSkillIds.value"
+            :mentions="agentSession.explicitMentions.value"
+            :mention-candidates="mentionCandidates"
+            :pending-approval-count="agentSession.sessionPendingApprovals.value.length"
+            :session-id="agentSession.activeSession.value?.id"
+            :run-id="agentSession.activeRun.value?.id"
+            @update:draft="agentSession.composerDraft.value = $event"
+            @send="agentSession.sendMessage()"
+            @toggle-skill="agentSession.toggleSkill"
+            @add-mention="agentSession.addMention"
+            @remove-mention="agentSession.removeMention"
+            @open-floating="agentSession.openFloatingWindow()"
+          />
         </main>
 
-        <aside class="workflow-inspector">
-          <div v-if="!currentNode" class="inspector-empty">
-            <span class="inspector-empty__mark">◎</span>
-            <h2>节点配置</h2>
-            <p>选择画布节点后，在这里编辑参数、业务对象引用和端口配置。</p>
-            <p class="inspector-hint">
-              本阶段没有运行按钮。执行状态只保留给后续任务系统，当前统一为不可执行。
-            </p>
-          </div>
-
-          <template v-else>
-            <header class="inspector-header">
-              <div>
-                <span class="eyebrow">Node inspector</span>
-                <h2>{{ currentNode.data.definition.name }}</h2>
-                <p>
-                  {{ currentNode.data.node.node_type_id }} · v{{
-                    currentNode.data.node.node_type_version
-                  }}
-                </p>
-              </div>
-              <button
-                class="text-button text-button--danger"
-                type="button"
-                @click="deleteNode(currentNode.id)"
-              >
-                删除节点
-              </button>
-            </header>
-
-            <div class="inspector-section">
-              <label class="field field--full">
-                <span>显示名称</span>
-                <input
-                  :value="currentNode.data.node.name"
-                  maxlength="160"
-                  @focus="recordHistory"
-                  @input="updateNodeName(currentNode, $event)"
-                />
-              </label>
-              <div class="node-status-row">
-                <span class="status-pill">not_executable</span>
-                <span>
-                  {{ selectedDefinition?.cycle_policy === "forbid" ? "禁止循环" : "预留受控循环" }}
-                </span>
-              </div>
-            </div>
-
-            <div v-if="currentNode.data.definition.business_ref_kind" class="inspector-section">
-              <div class="section-heading">
-                <div>
-                  <span class="eyebrow">Business reference</span>
-                  <h3>
-                    {{ BUSINESS_REF_LABELS[currentNode.data.definition.business_ref_kind] }}对象
-                  </h3>
-                </div>
-                <button
-                  v-if="currentNode.data.node.business_ref?.resolved"
-                  class="text-button"
-                  type="button"
-                  @click="openWorkflowDetails(currentNode)"
-                >
-                  查看业务数据
-                </button>
-              </div>
-              <label class="field field--full">
-                <span>现有业务对象 *</span>
-                <select
-                  :value="currentNode.data.node.business_ref?.id ?? ''"
-                  @change="businessReferenceChanged(currentNode, $event)"
-                >
-                  <option value="">请选择</option>
-                  <option
-                    v-if="
-                      currentNode.data.node.business_ref &&
-                      !currentNode.data.node.business_ref.resolved
-                    "
-                    :value="currentNode.data.node.business_ref.id"
-                  >
-                    {{ currentNode.data.node.business_ref.label }}
-                  </option>
-                  <option
-                    v-for="option in businessOptionsForSelected"
-                    :key="option.id"
-                    :value="option.id"
-                  >
-                    {{ option.label }} · {{ option.meta }}
-                  </option>
-                </select>
-              </label>
-              <p v-if="currentNode.data.node.business_ref" class="reference-id">
-                ID: <code>{{ currentNode.data.node.business_ref.id }}</code>
-              </p>
-            </div>
-
-            <div
-              v-if="currentNode.data.node.node_type_id === 'data.text'"
-              class="inspector-section"
+        <CanvasInspectorHost
+          :node="inspectorOpen ? (currentNode?.data.node ?? null) : null"
+          :config="inspectorOpen ? (currentNode?.data.config ?? null) : null"
+          :definition="inspectorOpen ? selectedDefinition : undefined"
+          @close="inspectorOpen = false"
+          @open-object="openBusinessRoute"
+          @rename="renameSelectedNode"
+          @focus-name="recordHistory"
+          @update-text="updateSelectedNodeText"
+          @focus-text="recordHistory"
+        >
+          <template #generation>
+            <CanvasNodeGenerationPanel
+              v-if="currentNode"
+              :project-id="projectId"
+              :workflow-id="workflowId"
+              :node="currentNode.data.node"
+              :project-media="projectMedia"
+              :disabled="saving"
+              @canvas-updated="
+                (nodeId) =>
+                  nodeId ? locateAndHighlightNode(nodeId, { reloadFirst: true }) : reloadCanvas()
+              "
+            />
+          </template>
+          <template #technical>
+            <section
+              v-if="selectedParameterProperties.length"
+              class="inspector-tech-section"
+              data-testid="canvas-inspector-parameters"
             >
-              <label class="field field--full">
-                <span>节点文本</span>
-                <textarea
-                  :value="currentNode.data.config.text_content"
-                  rows="9"
-                  maxlength="32768"
-                  @focus="recordHistory"
-                  @input="updateTextContent(currentNode, $event)"
-                />
-              </label>
-              <p class="field-help">这是文本节点自身的有限内容，不会复制剧本或角色档案正文。</p>
-            </div>
-
-            <div v-if="selectedParameterProperties.length" class="inspector-section">
-              <div class="section-heading">
-                <div>
-                  <span class="eyebrow">Parameters</span>
-                  <h3>参数 Schema</h3>
-                </div>
+              <div class="inspector-tech-heading">
+                <h4>节点参数 Schema</h4>
                 <span class="byte-readout">
                   {{ selectedConfigBytes.toLocaleString("zh-CN") }} /
                   {{ selectedDefinition?.max_config_bytes?.toLocaleString("zh-CN") }} B
@@ -1515,7 +1894,7 @@ watch(
               <label
                 v-for="[key, schema] in selectedParameterProperties"
                 :key="key"
-                class="field field--full"
+                class="inspector-tech-field"
               >
                 <span>
                   {{ key }}
@@ -1525,8 +1904,8 @@ watch(
                 </span>
                 <select
                   v-if="schema.enum"
-                  :value="String(schemaValue(currentNode, key) ?? '')"
-                  @change="parameterInput(currentNode, key, schema, $event)"
+                  :value="String(schemaValue(currentNode!, key) ?? '')"
+                  @change="currentNode && parameterInput(currentNode, key, schema, $event)"
                 >
                   <option v-for="choice in schema.enum" :key="String(choice)" :value="choice">
                     {{ choice }}
@@ -1535,17 +1914,17 @@ watch(
                 <input
                   v-else-if="schema.type === 'boolean'"
                   type="checkbox"
-                  :checked="Boolean(schemaValue(currentNode, key))"
-                  @change="parameterInput(currentNode, key, schema, $event)"
+                  :checked="Boolean(schemaValue(currentNode!, key))"
+                  @change="currentNode && parameterInput(currentNode, key, schema, $event)"
                 />
                 <input
                   v-else-if="schema.type === 'number' || schema.type === 'integer'"
                   type="number"
-                  :value="parameterText(currentNode, key)"
+                  :value="parameterText(currentNode!, key)"
                   :min="schema.minimum"
                   :max="schema.maximum"
                   @focus="recordHistory"
-                  @input="parameterInput(currentNode, key, schema, $event)"
+                  @input="currentNode && parameterInput(currentNode, key, schema, $event)"
                 />
                 <textarea
                   v-else-if="
@@ -1553,28 +1932,27 @@ watch(
                     schema.type === 'array' ||
                     Number(schema.maxLength ?? 0) > 400
                   "
-                  :value="parameterText(currentNode, key)"
+                  :value="parameterText(currentNode!, key)"
                   rows="5"
                   @focus="recordHistory"
-                  @change="parameterInput(currentNode, key, schema, $event)"
+                  @change="currentNode && parameterInput(currentNode, key, schema, $event)"
                 />
                 <input
                   v-else
-                  :value="parameterText(currentNode, key)"
+                  :value="parameterText(currentNode!, key)"
                   :maxlength="schema.maxLength"
                   @focus="recordHistory"
-                  @input="parameterInput(currentNode, key, schema, $event)"
+                  @input="currentNode && parameterInput(currentNode, key, schema, $event)"
                 />
               </label>
-            </div>
+            </section>
 
-            <div class="inspector-section">
-              <div class="section-heading">
-                <div>
-                  <span class="eyebrow">Ports</span>
-                  <h3>输入与输出</h3>
-                </div>
-              </div>
+            <section
+              v-if="currentNode"
+              class="inspector-tech-section"
+              data-testid="canvas-inspector-ports"
+            >
+              <h4>输入与输出端口</h4>
               <div class="port-summary">
                 <article>
                   <span>输入</span>
@@ -1603,39 +1981,159 @@ watch(
                   </div>
                 </article>
               </div>
+            </section>
+
+            <div
+              v-if="currentNode && selectedDefinition?.reference_required"
+              class="tech-ref-select"
+            >
+              <label>
+                <span>切换业务对象引用</span>
+                <select
+                  :value="currentNode.data.node.business_ref?.id || ''"
+                  @change="(event) => currentNode && businessReferenceChanged(currentNode, event)"
+                >
+                  <option value="">请选择业务对象</option>
+                  <option
+                    v-for="option in businessOptionsForSelected"
+                    :key="option.id"
+                    :value="option.id"
+                  >
+                    {{ option.label }} · {{ option.meta }}
+                  </option>
+                </select>
+              </label>
             </div>
 
-            <div class="inspector-section">
-              <div class="section-heading">
-                <div>
-                  <span class="eyebrow">Advanced</span>
-                  <h3>端口配置</h3>
-                </div>
-              </div>
-              <label class="field field--full">
-                <span>输入配置 JSON</span>
+            <section
+              v-if="currentNode"
+              class="inspector-tech-section"
+              data-testid="canvas-inspector-json-config"
+            >
+              <h4>端口配置 JSON</h4>
+              <label class="inspector-tech-field">
+                <span>输入配置</span>
                 <textarea
                   :value="JSON.stringify(currentNode.data.config.input_config, null, 2)"
                   rows="4"
                   spellcheck="false"
                   @focus="recordHistory"
-                  @change="updateNodeJsonConfig(currentNode, 'input_config', $event)"
+                  @change="updateSelectedJsonConfig('input_config', $event)"
                 />
               </label>
-              <label class="field field--full">
-                <span>输出配置 JSON</span>
+              <label class="inspector-tech-field">
+                <span>输出配置</span>
                 <textarea
                   :value="JSON.stringify(currentNode.data.config.output_config, null, 2)"
                   rows="4"
                   spellcheck="false"
                   @focus="recordHistory"
-                  @change="updateNodeJsonConfig(currentNode, 'output_config', $event)"
+                  @change="updateSelectedJsonConfig('output_config', $event)"
                 />
               </label>
+            </section>
+
+            <div class="tech-actions-row">
+              <button type="button" class="toolbar-button" @click="validateCurrentWorkflow">
+                结构校验
+              </button>
+              <button type="button" class="toolbar-button" @click="refreshBusinessContext">
+                刷新业务摘要
+              </button>
             </div>
+            <button
+              v-if="currentNode"
+              type="button"
+              class="tech-delete-btn"
+              @click="deleteSelected"
+            >
+              从画布移除该节点
+            </button>
           </template>
-        </aside>
-      </div>
+        </CanvasInspectorHost>
+      </CanvasShell>
+
+      <CanvasAgentFloatingWindow
+        :pref="agentSession.floatingPref.value"
+        :sessions="agentSession.sessions.value"
+        :active-session="agentSession.activeSession.value"
+        :messages="agentSession.messages.value"
+        :active-run="agentSession.activeRun.value"
+        :steps="agentSession.steps.value"
+        :pending-approvals="agentSession.sessionPendingApprovals.value"
+        :business-links="agentSession.businessLinks.value"
+        :draft="agentSession.composerDraft.value"
+        :sending="agentSession.sending.value"
+        :approval-busy-id="agentSession.approvalBusyId.value"
+        :error="agentSession.error.value"
+        :refresh-error="agentSession.refreshError.value"
+        :episode-label="effectiveEpisodeLabel"
+        :canvas-name="workflow.name"
+        :selected-node-label="selectedNodeLabel"
+        :selected-node-version="selectedNodeVersion"
+        :profile-name="agentSession.activeProfile.value?.name || '导演工作模式'"
+        :model-policy-label="agentSession.modelPolicyLabel.value"
+        :allowed-skills="agentSession.allowedSkills.value"
+        :selected-skill-ids="agentSession.selectedSkillIds.value"
+        :mentions="agentSession.explicitMentions.value"
+        :launcher-hidden="inspectorOpen"
+        @open="agentSession.openFloatingWindow()"
+        @close="
+          agentSession.closeFloatingWindow();
+          inspectorOpen = false;
+        "
+        @toggle-minimize="agentSession.toggleMinimizeFloatingWindow()"
+        @update-rect="agentSession.updateFloatingPref"
+        @select-session="agentSession.selectSession"
+        @create-session="agentSession.createNewSession()"
+        @update:draft="agentSession.composerDraft.value = $event"
+        @send="agentSession.sendMessage()"
+        @decide-approval="(id, dec) => agentSession.decideApproval(id, dec)"
+        @locate-node="(nid) => locateAndHighlightNode(nid)"
+        @open-route="openBusinessRoute"
+        @remove-mention="agentSession.removeMention"
+      />
+
+      <AppDialog
+        :open="workflowDialogMode !== null"
+        :title="
+          workflowDialogMode === 'create'
+            ? '新建画布'
+            : workflowDialogMode === 'edit'
+              ? '编辑画布信息'
+              : workflowDialogMode === 'copy'
+                ? '复制画布'
+                : '删除当前画布'
+        "
+        @close="workflowDialogMode = null"
+      >
+        <p v-if="workflowDialogError" class="inline-alert inline-alert--error">
+          {{ workflowDialogError }}
+        </p>
+        <form class="studio-form" @submit.prevent="submitWorkflowDialog">
+          <template v-if="workflowDialogMode === 'delete'">
+            <p>确认删除画布“{{ workflow.name }}”？不会删除项目中的真实剧本、角色或镜头。</p>
+          </template>
+          <template v-else>
+            <label class="field field--full">
+              <span>画布名称 *</span>
+              <input v-model="workflowDialogForm.name" required maxlength="160" />
+            </label>
+            <label v-if="workflowDialogMode !== 'copy'" class="field field--full">
+              <span>说明</span>
+              <textarea v-model="workflowDialogForm.description" rows="3" maxlength="20000" />
+            </label>
+          </template>
+          <div class="form-actions">
+            <button type="button" class="toolbar-button" @click="workflowDialogMode = null">
+              取消
+            </button>
+            <button type="submit" class="button-primary" :disabled="workflowDialogBusy">
+              {{ workflowDialogBusy ? "处理中…" : "确认" }}
+            </button>
+          </div>
+        </form>
+      </AppDialog>
 
       <div
         v-if="contextMenu.visible"
@@ -1789,10 +2287,11 @@ watch(
 <style scoped>
 .workflow-editor-page {
   position: relative;
-}
-
-.editor-breadcrumb {
-  margin-bottom: 0.75rem;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .workflow-toolbar {
@@ -2399,7 +2898,7 @@ watch(
   padding: 0.65rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: white;
+  background: var(--color-surface-raised);
 }
 
 .port-summary article > span {
@@ -2541,7 +3040,7 @@ watch(
   padding: 0.8rem;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: white;
+  background: var(--color-surface-raised);
 }
 
 .version-list article > div,
@@ -2564,6 +3063,22 @@ watch(
 }
 
 @media (max-width: 980px) {
+  :deep(.canvas-inspector) {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(340px, 100%);
+    max-width: 100%;
+    height: 100%;
+    z-index: 24;
+    box-shadow: var(--shadow-dialog);
+  }
+
+  :deep(.canvas-inspector--generation) {
+    width: min(440px, calc(100vw - 12px));
+  }
+
   .workflow-workspace {
     grid-template-columns: 190px minmax(360px, 1fr);
     height: auto;
@@ -2584,5 +3099,188 @@ watch(
   .workflow-title-block input {
     width: 100%;
   }
+}
+
+.canvas-stage {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  height: 100%;
+}
+
+.canvas-node-shell {
+  position: relative;
+  width: 240px;
+}
+
+.canvas-side-drawer {
+  width: 270px;
+  max-width: 78vw;
+  flex-shrink: 0;
+  background: var(--color-surface-panel);
+  border-right: 1px solid var(--color-border-strong);
+  display: flex;
+  flex-direction: column;
+  z-index: 12;
+  overflow: hidden;
+}
+
+.canvas-side-drawer__head {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--color-text-primary);
+}
+
+.canvas-side-drawer__head button {
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.canvas-side-drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawer-quick-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.drawer-quick-item:hover {
+  border-color: var(--color-selection-border);
+  background: var(--color-selection-soft);
+}
+
+.drawer-quick-item strong {
+  font-size: 12px;
+  color: var(--color-text-primary);
+}
+
+.drawer-quick-item small {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.drawer-empty {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  padding: 12px 4px;
+}
+
+.tech-ref-select {
+  margin-top: 10px;
+}
+
+.tech-ref-select label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.tech-ref-select select {
+  border: 1px solid var(--color-border-strong);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 12px;
+  color: var(--color-text-primary);
+  background: var(--color-surface-editor);
+}
+
+.inspector-tech-section {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+.inspector-tech-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inspector-tech-section h4 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 12px;
+}
+
+.inspector-tech-field {
+  display: grid;
+  gap: 4px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.inspector-tech-field input,
+.inspector-tech-field select,
+.inspector-tech-field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  padding: 5px 7px;
+  color: var(--color-text-primary);
+  background: var(--color-surface-editor);
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.inspector-tech-field input[type="checkbox"] {
+  width: auto;
+  justify-self: start;
+}
+
+.tech-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tech-delete-btn {
+  margin-top: 10px;
+  width: 100%;
+  border: 1px solid var(--color-danger-border);
+  background: var(--color-danger-background);
+  color: var(--color-danger-text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.editor-toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  z-index: 50;
 }
 </style>

@@ -1,0 +1,31 @@
+{
+  "revision": "20261202_0035",
+  "previous_revision": "20261201_0034",
+  "clean_database": {
+    "name": "ai_shortdrama_canvas1a_migration_test",
+    "commands": [
+      "alembic upgrade head",
+      "alembic current",
+      "alembic downgrade 20261201_0034",
+      "alembic upgrade head",
+      "alembic check"
+    ],
+    "status": "passed",
+    "current_after_roundtrip": "20261202_0035 (head)",
+    "check": "No new upgrade operations detected."
+  },
+  "populated_database": {
+    "name": "ai_shortdrama_canvas1a_test",
+    "command": "alembic downgrade 20261201_0034",
+    "status": "refused_as_designed",
+    "exit_code_nonzero": true,
+    "blockers": {
+      "run_context_snapshots": 16,
+      "canvas_shot_storyboard_nodes": 60,
+      "canvas_agent_session_contexts": 20
+    },
+    "message": "Canvas Agent V1 downgrade blocked because 0035-era data is still in use; preserve/export these facts before downgrading; no rows were deleted.",
+    "revision_after_refusal": "20261202_0035",
+    "destructive_data_disposition": false
+  }
+}

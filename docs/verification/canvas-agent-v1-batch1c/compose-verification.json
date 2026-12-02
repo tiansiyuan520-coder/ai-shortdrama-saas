@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "config_command": "docker compose config --quiet",
+  "services": [
+    {"service": "agent-worker", "state": "running", "health": "healthy"},
+    {"service": "backend", "state": "running", "health": "healthy"},
+    {"service": "frontend", "state": "running", "health": "healthy"},
+    {"service": "postgres", "state": "running", "health": "healthy"},
+    {"service": "production-worker", "state": "running", "health": "healthy"},
+    {"service": "redis", "state": "running", "health": "healthy"}
+  ],
+  "verified_at": "2026-12-02T06:38:00Z"
+}

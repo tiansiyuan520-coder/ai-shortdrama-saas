@@ -61,6 +61,8 @@ DATA_TYPE_COMPATIBILITY: dict[NodeDataType, frozenset[NodeDataType]] = {
     "character": frozenset({"character"}),
     "scene": frozenset({"scene"}),
     "prop": frozenset({"prop"}),
+    "shot": frozenset({"shot"}),
+    "storyboard": frozenset({"storyboard"}),
     "task": frozenset({"task"}),
 }
 
@@ -106,6 +108,16 @@ BUSINESS_NODE_CONFIG: tuple[
     ),
     ("business.scene", "场景", "scene", "场景引用", "scene", "scene", "scene"),
     ("business.prop", "道具", "prop", "道具引用", "prop", "prop", "prop"),
+    ("business.shot", "镜头", "storyboard", "镜头引用", "shot", "shot", "shot"),
+    (
+        "business.storyboard",
+        "分镜",
+        "storyboard",
+        "分镜引用",
+        "storyboard",
+        "storyboard",
+        "storyboard",
+    ),
     ("business.media", "素材", "media", "素材引用", "media", "media", "media"),
     ("business.task", "制作任务", "task", "任务引用", "task", "task", "task"),
 )

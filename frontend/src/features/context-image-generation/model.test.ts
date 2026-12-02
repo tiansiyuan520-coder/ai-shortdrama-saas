@@ -5,7 +5,9 @@ import {
   formatBytes,
   formatCostStatus,
   formatEstimatedTime,
+  imageModelStatus,
   isActiveMediaStatus,
+  isImageModelReady,
   purposesForTarget,
   resolveContextImageTarget,
   resolveSelectedImageModel,
@@ -201,7 +203,43 @@ describe("context-image-generation full batch 4B model", () => {
       references: [],
     });
     expect(check.ok).toBe(false);
-    expect(check.reason).toContain("已禁用");
+    expect(check.reason).toContain("禁用");
+  });
+
+  it("requires available, enabled, project binding, Provider config, and VERIFIED", () => {
+    const ready = makeModel();
+    expect(isImageModelReady(ready)).toBe(true);
+    expect(imageModelStatus(ready)).toEqual({
+      ready: true,
+      tone: "success",
+      label: "可用",
+    });
+
+    const blockedVariants = [
+      { provider_configured: false },
+      { verification_status: "UNVERIFIED" },
+      { enabled: false },
+      { project_enabled: false },
+      { available: false },
+    ] as const;
+    for (const override of blockedVariants) {
+      const model = makeModel({ ...ready, ...override });
+      expect(isImageModelReady(model)).toBe(false);
+      expect(imageModelStatus(model).tone).toBe("neutral");
+      expect(imageModelStatus(model).ready).toBe(false);
+    }
+
+    const withoutProvider = makeModel({
+      provider_configured: false,
+      available: false,
+      default: false,
+    });
+    expect(imageModelStatus(withoutProvider)).toEqual({
+      ready: false,
+      tone: "neutral",
+      label: "未配置 Provider",
+    });
+    expect(resolveSelectedImageModel([withoutProvider], null, withoutProvider.id)).toBeNull();
   });
 
   it("formats LEDGER_UNAVAILABLE cost, provider-determined time, active statuses, and detail routes", () => {

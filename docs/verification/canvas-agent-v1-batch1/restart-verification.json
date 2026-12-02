@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "restarted_services": [
+    "FastAPI 8001",
+    "Vite 5175",
+    "deterministic Agent worker"
+  ],
+  "database": "independent PostgreSQL ai_shortdrama_canvas1a_verify",
+  "session": {
+    "id": "d5afa5d0-312d-49af-847c-030cc3178723",
+    "same_id": true,
+    "context_types": [
+      "CANVAS"
+    ]
+  },
+  "run": {
+    "id": "aa05db8b-48e6-4ae7-a025-1e36f415f304",
+    "status": "completed",
+    "shot_version_id": "3f282b80-2d3c-40ad-871c-8bda93bc23ce"
+  },
+  "approval": {
+    "status": "approved",
+    "persisted": true
+  },
+  "canvas": {
+    "revision": 16,
+    "node_count": 4,
+    "created_node_id": "b4a6264f-1659-5fd6-91d5-221314781334",
+    "created_node_persisted": true
+  },
+  "browser": {
+    "restored_session_id": "d5afa5d0-312d-49af-847c-030cc3178723",
+    "restored_run_id": "aa05db8b-48e6-4ae7-a025-1e36f415f304",
+    "restored_approval_message": true,
+    "restored_business_link": true,
+    "screenshot": {
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-restart-1440x900.png",
+      "bytes": 245982,
+      "sha256": "6ec249fff6dddfd2b0dce0e3d67231047104cb0a49194cecf75c9ee687d68a99"
+    },
+    "console_errors": [],
+    "page_errors": []
+  }
+}

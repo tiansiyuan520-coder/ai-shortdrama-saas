@@ -1,0 +1,13 @@
+{
+  "rework-default-1440x900.png": { "width": 1440, "height": 900 },
+  "rework-persisted-selection-refresh-1440x900.png": { "width": 1440, "height": 900 },
+  "rework-selected-inspector-1440x900.png": { "width": 1440, "height": 900 },
+  "rework-selected-mentions-1440x900.png": { "width": 1440, "height": 900 },
+  "rework-agent-completed-1440x900.png": { "width": 1440, "height": 900 },
+  "rework-agent-closed-1440x900.png": { "width": 1440, "height": 900 },
+  "rework-agent-closed-768x1024.png": { "width": 768, "height": 1024 },
+  "rework-selected-drawer-768x1024.png": { "width": 768, "height": 1024 },
+  "rework-agent-closed-390x844.png": { "width": 390, "height": 844 },
+  "rework-selected-drawer-390x844.png": { "width": 390, "height": 844 },
+  "rework-restart-1440x900.png": { "width": 1440, "height": 900 }
+}

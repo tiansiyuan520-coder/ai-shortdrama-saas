@@ -99,6 +99,9 @@ export type VideoModel = {
   verification_status: string;
   capability_snapshot: VideoModelCapabilities;
   pricing_status: string;
+  enabled: boolean;
+  project_enabled: boolean;
+  provider_configured: boolean;
   default: boolean;
   available: boolean;
   simulation_only: boolean;

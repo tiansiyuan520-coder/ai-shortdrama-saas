@@ -1,0 +1,18 @@
+{
+  "project_id": "1677b8a5-12cd-4119-bf92-9b1f3b46723c",
+  "script_id": "62d80646-41ba-449c-a26b-81bf78783527",
+  "episode_id": "efd4cdb2-90d2-4f03-af99-630cda4986a4",
+  "character_id": "e0a2e220-43ea-4316-97e3-ad1c161e502e",
+  "scene_id": "c8189dac-f9af-4cae-81dd-608f45036a69",
+  "shot_id": "b3cc5c6c-2c91-4231-88b8-a85a5e5c1fc6",
+  "shot_version_id": "3f282b80-2d3c-40ad-871c-8bda93bc23ce",
+  "storyboard_id": "4ef2254a-169e-4aeb-8bf1-6dae10edd049",
+  "storyboard_version_id": "257025a4-56a4-4043-b7a9-f3ec8057fe84",
+  "media_id": "4425548b-6ca6-4fc7-9807-540c73536fb5",
+  "first_workflow_id": "e18333ec-f0a1-4114-9e33-f680d65ee340",
+  "second_workflow_id": "e0bf972a-5cc5-463e-8b0c-e66043940fd6",
+  "shot_node_id": "835a845c-c7b3-4b87-a25f-7e3b401bc9b5",
+  "storyboard_node_id": "6c2444b5-14d7-4f57-bdb7-b6041e9af60c",
+  "media_node_id": "5e91d00d-46ef-441b-ad34-7bfd4bf75bd7",
+  "other_canvas_node_id": "fcca080c-9742-4ca9-8d8f-6aa08293c7c5"
+}

@@ -7,7 +7,10 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.application.agent_business_links import list_session_contexts
+from app.application.agent_business_links import (
+    get_run_context_snapshot,
+    list_session_contexts,
+)
 from app.core.config import Settings
 from app.infrastructure.agent_skills import SkillRegistry
 from app.infrastructure.database_models import (
@@ -43,6 +46,7 @@ class ContextProvider:
     ) -> AgentContextSnapshot:
         project = await session.get(Project, agent_session.project_id)
         contexts = await list_session_contexts(session, agent_session.id)
+        run_snapshot = await get_run_context_snapshot(session, run.id, agent_session.project_id)
         project_summary = (
             {
                 "id": str(project.id),
@@ -57,6 +61,9 @@ class ContextProvider:
                 "generation_route": agent_session.generation_route,
                 "capability_status": agent_session.capability_status,
                 "contexts": [context.model_dump(mode="json") for context in contexts],
+                "run_context_snapshot": (
+                    run_snapshot.model_dump(mode="json") if run_snapshot is not None else None
+                ),
             }
             if project is not None
             else {"id": str(agent_session.project_id), "name": "当前项目"}
@@ -124,6 +131,8 @@ class ContextProvider:
                 }
             )
         sources = ["system_policy", "project_summary", "session_context", "session_history"]
+        if run_snapshot is not None:
+            sources.append("run_context_snapshot")
         if selected_skills:
             sources.append("selected_skills")
         if prior_results:

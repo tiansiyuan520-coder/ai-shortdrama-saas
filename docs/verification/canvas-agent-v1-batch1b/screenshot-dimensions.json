@@ -1,0 +1,158 @@
+{
+  "status": "passed",
+  "target_viewports": [
+    "1440x900",
+    "768x1024",
+    "390x844"
+  ],
+  "count": 21,
+  "screenshots": [
+    {
+      "name": "1b-1440-image-fail-closed.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 225035,
+      "sha256": "64ba9c297c52ac78051302d66eb0db0512791f107ba017b5591bfea9ef673769"
+    },
+    {
+      "name": "1b-768x1024-image-model-fail-closed.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 145616,
+      "sha256": "a8271a461770ff1e7ba2e27cb0519fdffaefe3998d0878b93848a5f5e395a955"
+    },
+    {
+      "name": "1b-390x844-image-model-fail-closed.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 60196,
+      "sha256": "ee87fcee830c6d946d4b365134e688b579ab2f8cd3d9d440f448f680b63461f8"
+    },
+    {
+      "name": "1b-1440-confirmation.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 259396,
+      "sha256": "7b3fe55d217cd71fb5d63cfa529885fb8fe107061f0b8bc721915af731c17006"
+    },
+    {
+      "name": "1b-1440-task-queued.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 197933,
+      "sha256": "7ef54e3ce62a9f3389286711390bcb47029da14005e18834011c595e09ec8b03"
+    },
+    {
+      "name": "1b-1440-cancelled.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 254852,
+      "sha256": "83dcebc7e9db6a14b1590dcf50d613764e0ba56cbc014e148ed4b7597218b06c"
+    },
+    {
+      "name": "1b-1440-agent-approval.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 264161,
+      "sha256": "87a25780bcc04d4d5056e40125bdd7ee2a87dfc3c234b0e5ec82181dd8384d10"
+    },
+    {
+      "name": "1b-1440-agent-completed.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 234440,
+      "sha256": "abac528187820fdcf81c8b2c96a3c7769ab52aa1b6ed14ba10d20642b990a377"
+    },
+    {
+      "name": "1b-1440-candidate.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 236572,
+      "sha256": "3845fa908a6932e701f6f73c1e9b48d19953e9a9bfd1159a285aeff1100c523b"
+    },
+    {
+      "name": "1b-1440-candidate-rejected.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 391983,
+      "sha256": "c21b2c805ced7f65a3298fe9ec24422c6844f23a291e464344ae6a9e6c9a32b2"
+    },
+    {
+      "name": "1b-768x1024.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 147686,
+      "sha256": "0e868739d0c5028df7351352c5418575eeff5ed83d2460d4e0784cd95e824d59"
+    },
+    {
+      "name": "1b-768x1024-video-model-catalog.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 150873,
+      "sha256": "27a74c457f004db3781d5fce643a7927c6ed249af3c615273998c7b6a2cf355b"
+    },
+    {
+      "name": "1b-768x1024-candidate-source.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 213006,
+      "sha256": "f22b21c08cfd3898765388d9a0aace95fd09bf3913663592c92b91e5ff5ddfbe"
+    },
+    {
+      "name": "1b-390x844.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 54868,
+      "sha256": "ef3af371e1b8c951252e468ce4648e3585c51862682da22c2b662cb69ee537fe"
+    },
+    {
+      "name": "1b-390x844-video-model-catalog.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 64332,
+      "sha256": "6996c2d955b39e0c85209aa03ab4bf8246153efa40c2989c13dc8649bd599e68"
+    },
+    {
+      "name": "1b-390x844-candidate-source.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 111035,
+      "sha256": "084c51f585d6f4f39dacd21693e242942f11df6a1eadb898c17c9df8b848c965"
+    },
+    {
+      "name": "1b-1440-refresh-rejected.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 226663,
+      "sha256": "ab88dc010b41d6ec2b1f7e4f165b6ef707f769d88f1a3605cc7ca3d3e9c0aeb3"
+    },
+    {
+      "name": "1b-1440-image-model-ready.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 306187,
+      "sha256": "079859b90104b41aabbc6635f051c22a4cae1e6971e76ec213437d1ec0ee2d78"
+    },
+    {
+      "name": "1b-768x1024-image-model-ready.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 149380,
+      "sha256": "4046c441a9d77bb4db814874c355a0de51193149d9e3bb65b2539f154e64505e"
+    },
+    {
+      "name": "1b-390x844-image-model-ready.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 64151,
+      "sha256": "0a6a14f3fd9c14a00c19d4933a2f386592d997b3ce37f819b03413b1a501e94f"
+    },
+    {
+      "name": "1b-1440-service-restart.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 287787,
+      "sha256": "769425802e420119dedcfe16d96cd4f7938eb22489aa0894d391976924a32c8f"
+    }
+  ]
+}

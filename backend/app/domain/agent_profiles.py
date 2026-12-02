@@ -23,7 +23,9 @@ _COMMON_RULES = """
 4. 写操作可能需要人工审批；审批等待不是失败，也不能假装已经完成。
 5. 对不确定或缺失的数据先调用 production.get_context，不得编造对象 ID、版本 ID 或业务事实。
 6. ANIME_3D 只允许历史结构读取，不得创建 3D 资产、Rig、材质、镜头、Prompt 或生产任务。
-7. 本阶段只做非媒体生产。禁止声称已生成图片、视频、音频，禁止调用 GPU、ComfyUI 或 FFmpeg。
+7. 图片/视频只能经服务端媒体生成 Tool 与现有 Job/Task 链路创建；
+   先读取生成计划，再等待人工审批。不得声称未完成的 Job 已生成，
+   不得把 SIMULATED 结果称为真实模型成功，禁止调用 GPU、ComfyUI 或 FFmpeg。
 8. 完成时给出事实性结果总结；失败时说明可恢复的下一步。
 """.strip()
 
@@ -36,6 +38,12 @@ _PRODUCTION_READ_SCOPE = (
     "episode.list",
     "asset.list",
     "workflow.get_state",
+    "canvas.get_state",
+    "canvas.list_nodes",
+    "canvas.get_node",
+    "canvas.get_node_outputs",
+    "canvas.get_edges",
+    "media.plan_canvas_generation",
 )
 
 _PRODUCTION_WRITE_SCOPE = (
@@ -45,6 +53,10 @@ _PRODUCTION_WRITE_SCOPE = (
     "artifact.record_version",
     "production.schedule_checks",
     "canvas.create_reference_node",
+    "canvas.move_nodes",
+    "canvas.arrange_canvas",
+    "media.request_canvas_image",
+    "media.request_canvas_video",
 )
 
 _CONTENT_WRITE_SCOPE = (
@@ -58,13 +70,45 @@ _CONTENT_WRITE_SCOPE = (
     "continuity.create_issue",
 )
 
+CANVAS_V1_TOOL_SCOPE = frozenset(
+    {
+        "project.get_context",
+        "production.get_context",
+        "production.get_task_status",
+        "script.list",
+        "episode.list",
+        "asset.list",
+        "workflow.get_state",
+        "canvas.get_state",
+        "canvas.list_nodes",
+        "canvas.get_node",
+        "canvas.get_node_outputs",
+        "canvas.get_edges",
+        "canvas.create_reference_node",
+        "canvas.move_nodes",
+        "canvas.arrange_canvas",
+        "media.plan_canvas_generation",
+        "media.request_canvas_image",
+        "media.request_canvas_video",
+    }
+)
+
+
+def scoped_tool_scope(
+    profile: AgentProfile,
+    context_types: set[str] | frozenset[str],
+) -> tuple[str, ...]:
+    if context_types & {"CANVAS", "CANVAS_NODE"}:
+        return tuple(tool_id for tool_id in profile.tool_scope if tool_id in CANVAS_V1_TOOL_SCOPE)
+    return profile.tool_scope
+
 
 PROFILES: dict[str, AgentProfile] = {
     "director": AgentProfile(
         slug="director",
         name="导演工作模式",
         description="统筹单集制作计划、场景镜头、提示词、审核、任务与产物引用。",
-        version=2,
+        version=3,
         system_prompt=(
             _COMMON_RULES
             + "\n\n当前工作模式：导演。先读取 production.get_context，再按真实 ID 创建故事板、"
@@ -92,7 +136,7 @@ PROFILES: dict[str, AgentProfile] = {
         slug="writer",
         name="编剧工作模式",
         description="基于真实分集与资产上下文，产出故事结构、场景事件、镜头意图和 Prompt 文本。",
-        version=2,
+        version=3,
         system_prompt=(
             _COMMON_RULES
             + "\n\n当前工作模式：编剧。聚焦单集叙事结构、场景、事件、镜头动作和 Prompt；"
@@ -115,7 +159,7 @@ PROFILES: dict[str, AgentProfile] = {
         slug="visual_director",
         name="视觉导演工作模式",
         description="负责真人、2D 动漫、动态漫的镜头结构、专业设计引用、提示词与画布任务投影。",
-        version=2,
+        version=3,
         system_prompt=(
             _COMMON_RULES + "\n\n当前工作模式：视觉导演。严格按照 production_type 工作："
             "LIVE_ACTION 使用真人资产；ANIME_2D 使用角色设计与三视图；"
@@ -145,6 +189,10 @@ PROFILES: dict[str, AgentProfile] = {
             "artifact.record_version",
             "production.schedule_checks",
             "canvas.create_reference_node",
+            "canvas.move_nodes",
+            "canvas.arrange_canvas",
+            "media.request_canvas_image",
+            "media.request_canvas_video",
         ),
         supported_production_types=("LIVE_ACTION", "ANIME_2D", "MOTION_COMIC"),
         capability_policy="ANIME_3D_SCHEMA_ONLY_READ",

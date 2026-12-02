@@ -25,7 +25,11 @@ IdempotencyMode = Literal["required", "optional", "none"]
 
 
 class AgentModel(BaseModel):
-    model_config = ConfigDict(from_attributes=True, str_strip_whitespace=True)
+    model_config = ConfigDict(
+        from_attributes=True,
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
 
 
 class AgentProfileRead(AgentModel):
@@ -83,10 +87,38 @@ class AgentContextSelection(AgentModel):
         "PROMPT",
         "ARTIFACT",
         "PRODUCTION_TASK",
+        "MEDIA",
+        "CANVAS",
+        "CANVAS_NODE",
     ]
     target_id: UUID
     target_version_id: UUID | None = None
     role: Literal["PRIMARY", "REFERENCE"] = "REFERENCE"
+
+
+class AgentRunCanvasContextInput(AgentModel):
+    workspace_type: Literal["CANVAS", "STANDARD_WORKBENCH", "DIRECTOR", "AGENT_STUDIO"] = "CANVAS"
+    episode_id: UUID | None = None
+    workflow_id: UUID | None = None
+    canvas_revision: int | None = Field(default=None, ge=1)
+    selected_node_ids: list[UUID] = Field(default_factory=list, max_length=50)
+    explicit_contexts: list[AgentContextSelection] = Field(default_factory=list, max_length=20)
+
+
+class AgentRunContextSnapshotRead(AgentModel):
+    id: UUID
+    run_id: UUID
+    session_id: UUID
+    project_id: UUID
+    workspace_type: str
+    episode_id: UUID | None = None
+    workflow_id: UUID | None = None
+    canvas_revision: int | None = None
+    selected_node_ids: list[str] = Field(default_factory=list)
+    selected_node_refs: list[dict[str, Any]] = Field(default_factory=list)
+    explicit_contexts: list[dict[str, Any]] = Field(default_factory=list)
+    context_manifest: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
 
 
 class AgentContextRead(AgentModel):
@@ -133,6 +165,7 @@ class AgentSessionListRead(AgentModel):
 class AgentMessageCreate(AgentModel):
     content: str = Field(min_length=1, max_length=50_000)
     skill_ids: list[str] = Field(default_factory=list, max_length=10)
+    canvas_context: AgentRunCanvasContextInput | None = None
 
 
 class AgentMessageRead(AgentModel):
@@ -164,6 +197,7 @@ class AgentRunRead(AgentModel):
     started_at: datetime | None
     finished_at: datetime | None
     cancel_requested_at: datetime | None
+    context_snapshot: AgentRunContextSnapshotRead | None = None
 
 
 class AgentMessagePostRead(AgentModel):

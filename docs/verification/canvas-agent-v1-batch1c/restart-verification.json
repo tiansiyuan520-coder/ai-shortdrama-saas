@@ -1,0 +1,33 @@
+{
+  "status": "passed",
+  "api": {
+    "session_restored": true,
+    "session_tool_scope_count": 18,
+    "messages_restored": true,
+    "completed_runs_restored": true,
+    "job_restored": true,
+    "adoption_restored": true,
+    "canvas_restored": true,
+    "sha256": "a9154c0a5e39ea9938e0012506d09ccc95a7efeb2a42435b346b94db2e95692f",
+    "content_url": "/api/v1/media/7ae8598d-94f5-4643-83ed-8f167c678a00/content"
+  },
+  "browser": {
+    "session_id": "bbf4fdb4-fcb2-4f88-914e-c7a76ca67eec",
+    "run_id": "361588ee-5745-453a-a903-42f7891ca0d9",
+    "candidate_text": "镜头03 · Image 候选 1\n来源：镜头03 v1\n图片候选\nSeedream 5.0 Flash · Agent Plan\n1280×720\n已完成\n已采用\n1 个输出",
+    "image_loaded": true,
+    "body_width": 1440,
+    "body_height": 900,
+    "client_width": 1440,
+    "client_height": 900
+  },
+  "screenshot": {
+    "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1c\\screenshots\\1c-1440-service-restart.png",
+    "bytes": 274656,
+    "sha256": "4d28516ed579317f661cde9c43a8e02046ed9f4f80aad3deb027665c7212f015"
+  },
+  "console_errors": [],
+  "page_errors": [],
+  "request_failures": [],
+  "verified_at": "2026-12-02T06:28:17.365Z"
+}

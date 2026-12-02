@@ -1,0 +1,387 @@
+{
+  "status": "passed",
+  "runtime": {
+    "server": "FastAPI 8001",
+    "frontend": "Vite 5175",
+    "database": "independent PostgreSQL ai_shortdrama_canvas1a_verify",
+    "agent": "deterministic-canvas-tool-runtime",
+    "real_model_planning": "not-run in this UI gate; pending separate review",
+    "browser": "Google Chrome headless via Playwright"
+  },
+  "seed": {
+    "project_id": "1677b8a5-12cd-4119-bf92-9b1f3b46723c",
+    "script_id": "62d80646-41ba-449c-a26b-81bf78783527",
+    "episode_id": "efd4cdb2-90d2-4f03-af99-630cda4986a4",
+    "character_id": "e0a2e220-43ea-4316-97e3-ad1c161e502e",
+    "scene_id": "c8189dac-f9af-4cae-81dd-608f45036a69",
+    "shot_id": "b3cc5c6c-2c91-4231-88b8-a85a5e5c1fc6",
+    "shot_version_id": "3f282b80-2d3c-40ad-871c-8bda93bc23ce",
+    "storyboard_id": "4ef2254a-169e-4aeb-8bf1-6dae10edd049",
+    "storyboard_version_id": "257025a4-56a4-4043-b7a9-f3ec8057fe84",
+    "media_id": "4425548b-6ca6-4fc7-9807-540c73536fb5",
+    "first_workflow_id": "e18333ec-f0a1-4114-9e33-f680d65ee340",
+    "second_workflow_id": "e0bf972a-5cc5-463e-8b0c-e66043940fd6",
+    "shot_node_id": "835a845c-c7b3-4b87-a25f-7e3b401bc9b5",
+    "storyboard_node_id": "6c2444b5-14d7-4f57-bdb7-b6041e9af60c",
+    "media_node_id": "5e91d00d-46ef-441b-ad34-7bfd4bf75bd7",
+    "other_canvas_node_id": "fcca080c-9742-4ca9-8d8f-6aa08293c7c5"
+  },
+  "message": {
+    "status": 202,
+    "session_id": "d5afa5d0-312d-49af-847c-030cc3178723",
+    "run_id": "aa05db8b-48e6-4ae7-a025-1e36f415f304",
+    "explicit_contexts": [
+      {
+        "target_type": "CANVAS_NODE",
+        "target_id": "835a845c-c7b3-4b87-a25f-7e3b401bc9b5",
+        "role": "REFERENCE"
+      },
+      {
+        "target_type": "CANVAS_NODE",
+        "target_id": "6c2444b5-14d7-4f57-bdb7-b6041e9af60c",
+        "role": "REFERENCE"
+      },
+      {
+        "target_type": "CANVAS_NODE",
+        "target_id": "5e91d00d-46ef-441b-ad34-7bfd4bf75bd7",
+        "role": "REFERENCE"
+      },
+      {
+        "target_type": "CANVAS_NODE",
+        "target_id": "fcca080c-9742-4ca9-8d8f-6aa08293c7c5",
+        "role": "REFERENCE"
+      },
+      {
+        "target_type": "MEDIA",
+        "target_id": "4425548b-6ca6-4fc7-9807-540c73536fb5",
+        "role": "REFERENCE"
+      }
+    ],
+    "canvas_node_mentions_omit_business_version": true,
+    "has_project_media_mention": true,
+    "selected_node_refs": [
+      {
+        "node_id": "835a845c-c7b3-4b87-a25f-7e3b401bc9b5",
+        "workflow_id": "e18333ec-f0a1-4114-9e33-f680d65ee340",
+        "node_type_id": "business.shot",
+        "name": "镜头03",
+        "ref_kind": "shot",
+        "ref_id": "b3cc5c6c-2c91-4231-88b8-a85a5e5c1fc6",
+        "target_type": "SHOT",
+        "target_version_id": "3f282b80-2d3c-40ad-871c-8bda93bc23ce",
+        "version_label": "v1"
+      }
+    ],
+    "shot_version_snapshot": "3f282b80-2d3c-40ad-871c-8bda93bc23ce"
+  },
+  "agent_flow": {
+    "approval_requested": true,
+    "approved": true,
+    "completed_locator_visible": true,
+    "created_node_highlighted": true,
+    "created_node_card_count": 4,
+    "created_node_id": "b4a6264f-1659-5fd6-91d5-221314781334",
+    "created_node_persisted": true,
+    "shared_session_bottom_and_float": "d5afa5d0-312d-49af-847c-030cc3178723",
+    "refresh_session_id": "d5afa5d0-312d-49af-847c-030cc3178723",
+    "refresh_run_id": "aa05db8b-48e6-4ae7-a025-1e36f415f304",
+    "refresh_history_message_restored": true,
+    "business_link_section_restored": true
+  },
+  "switch_save": {
+    "before": {
+      "x": 80,
+      "y": 110
+    },
+    "after": {
+      "x": 137.5609756097561,
+      "y": 138.2926829268293
+    },
+    "changed": true,
+    "put_status": 200
+  },
+  "contrast": {
+    "agent_message_color": "rgb(244, 244, 245)",
+    "agent_message_background": "rgb(23, 24, 28)",
+    "ratio": 16.14,
+    "passes_aa_normal_text": true
+  },
+  "metrics": {
+    "1440x900": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "canvasShell": {
+        "top": 60,
+        "right": 1440,
+        "bottom": 900,
+        "left": 64,
+        "width": 1376,
+        "height": 840
+      },
+      "composer": {
+        "top": 689.40625,
+        "right": 1104,
+        "bottom": 820,
+        "left": 464,
+        "width": 640,
+        "height": 130.59375
+      },
+      "composerInput": {
+        "top": 780,
+        "right": 971,
+        "bottom": 811,
+        "left": 560.71875,
+        "width": 410.28125,
+        "height": 31
+      },
+      "composerSend": {
+        "top": 780.5,
+        "right": 1029,
+        "bottom": 810.5,
+        "left": 977,
+        "width": 52,
+        "height": 30
+      },
+      "agentLauncher": {
+        "top": 815,
+        "right": 1420,
+        "bottom": 852,
+        "left": 1345.90625,
+        "width": 74.09375,
+        "height": 37
+      },
+      "bottombar": {
+        "top": 864,
+        "right": 1440,
+        "bottom": 900,
+        "left": 64,
+        "width": 1376,
+        "height": 36
+      },
+      "inspector": null,
+      "nav": {
+        "left": 8,
+        "right": 55,
+        "top": 76,
+        "bottom": 884,
+        "clientWidth": 47,
+        "scrollWidth": 47
+      },
+      "navItemsAccessible": true
+    },
+    "768x1024": {
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "canvasShell": {
+        "top": 60,
+        "right": 768,
+        "bottom": 1024,
+        "left": 56,
+        "width": 712,
+        "height": 964
+      },
+      "composer": {
+        "top": 813.40625,
+        "right": 752,
+        "bottom": 944,
+        "left": 136,
+        "width": 616,
+        "height": 130.59375
+      },
+      "composerInput": {
+        "top": 904,
+        "right": 619,
+        "bottom": 935,
+        "left": 232.71875,
+        "width": 386.28125,
+        "height": 31
+      },
+      "composerSend": {
+        "top": 904.5,
+        "right": 677,
+        "bottom": 934.5,
+        "left": 625,
+        "width": 52,
+        "height": 30
+      },
+      "agentLauncher": {
+        "top": 727,
+        "right": 748,
+        "bottom": 764,
+        "left": 673.90625,
+        "width": 74.09375,
+        "height": 37
+      },
+      "bottombar": {
+        "top": 988,
+        "right": 768,
+        "bottom": 1024,
+        "left": 56,
+        "width": 712,
+        "height": 36
+      },
+      "inspector": null,
+      "nav": {
+        "left": 8,
+        "right": 47,
+        "top": 76,
+        "bottom": 1008,
+        "clientWidth": 39,
+        "scrollWidth": 39
+      },
+      "navItemsAccessible": true
+    },
+    "390x844": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "canvasShell": {
+        "top": 185,
+        "right": 390,
+        "bottom": 844,
+        "left": 0,
+        "width": 390,
+        "height": 659
+      },
+      "composer": {
+        "top": 603.8125,
+        "right": 382,
+        "bottom": 768,
+        "left": 56,
+        "width": 326,
+        "height": 164.1875
+      },
+      "composerInput": {
+        "top": 728,
+        "right": 313,
+        "bottom": 759,
+        "left": 152.71875,
+        "width": 160.28125,
+        "height": 31
+      },
+      "composerSend": {
+        "top": 728.5,
+        "right": 371,
+        "bottom": 758.5,
+        "left": 319,
+        "width": 52,
+        "height": 30
+      },
+      "agentLauncher": {
+        "top": 547,
+        "right": 370,
+        "bottom": 584,
+        "left": 295.90625,
+        "width": 74.09375,
+        "height": 37
+      },
+      "bottombar": {
+        "top": 808,
+        "right": 390,
+        "bottom": 844,
+        "left": 0,
+        "width": 390,
+        "height": 36
+      },
+      "inspector": null,
+      "nav": {
+        "left": 16,
+        "right": 374,
+        "top": 68,
+        "bottom": 176,
+        "clientWidth": 358,
+        "scrollWidth": 358
+      },
+      "navItemsAccessible": true
+    }
+  },
+  "screenshots": [
+    {
+      "name": "default-1440x900",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-default-1440x900.png",
+      "bytes": 204030,
+      "sha256": "4d706b2da9c0fd271ed28a3583d1362543ca6fc1da2a8a758fcc32f67ce489a5"
+    },
+    {
+      "name": "selected-inspector-1440x900",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-selected-inspector-1440x900.png",
+      "bytes": 235282,
+      "sha256": "eb7413658ac4830ef7c0255c0e42d3b0214033eb8838351ca2c956328579eebd"
+    },
+    {
+      "name": "selected-mentions-1440x900",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-selected-mentions-1440x900.png",
+      "bytes": 212726,
+      "sha256": "cf72be6ce324719a6cf44b969d275a891cbcf355940d6429024544d8be2ad03b"
+    },
+    {
+      "name": "agent-completed-1440x900",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-agent-completed-1440x900.png",
+      "bytes": 246488,
+      "sha256": "50373c24deb75f69c2c9665e2fe10cf63cdb6b234e432a6ec81d7f2547488fc9"
+    },
+    {
+      "name": "agent-closed-1440x900",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-agent-closed-1440x900.png",
+      "bytes": 212498,
+      "sha256": "52d7e31efd3bc7f62b8985b475fcb0a9ba4fd9df18a3f343eea86533ba7dce95"
+    },
+    {
+      "name": "agent-closed-768x1024",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-agent-closed-768x1024.png",
+      "bytes": 175029,
+      "sha256": "09dfe2fcdf831e25b3b62d68f7ebab1497ef9d19bd05809e75424b8b65e9380f"
+    },
+    {
+      "name": "selected-drawer-768x1024",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-selected-drawer-768x1024.png",
+      "bytes": 138360,
+      "sha256": "2f9b4bf9ce1a013f0ecf57ad1ca23c95f5f6786dc59b44802ba1571768fc7b28"
+    },
+    {
+      "name": "agent-closed-390x844",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-agent-closed-390x844.png",
+      "bytes": 86721,
+      "sha256": "f61b5174be8b64d3b1c9823eb29739e30ec2a8e1af28b93b2f33f2ebfe7d9105"
+    },
+    {
+      "name": "selected-drawer-390x844",
+      "file": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1\\rework-selected-drawer-390x844.png",
+      "bytes": 43141,
+      "sha256": "0b07c01a3eea3e01010b6371ac9d093aab4f378fc54e485a0b2501f0758348ad"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "request_failures": [],
+  "verified_at": "2026-12-01T20:26:19.416Z",
+  "final_code_visual_recheck": true,
+  "visual_recheck": {
+    "default_canvas": true,
+    "selected_shot_inspector": true,
+    "mentions_current_storyboard_cross_canvas_and_media": true,
+    "agent_completed_history_and_locate": true,
+    "closed_agent_restores_composer": true,
+    "narrow_inspector_overlay": true,
+    "mobile_nav_items_accessible": true,
+    "page_vertical_scroll": false,
+    "drag_then_immediate_switch_status": 200
+  }
+}

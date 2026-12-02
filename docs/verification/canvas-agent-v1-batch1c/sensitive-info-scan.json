@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "scope": "worktree source/docs and regenerated 1C source archive",
+  "scanned_roots": ["backend", "frontend", "docs", "scripts", "infrastructure", "tests"],
+  "excluded": [
+    ".git/**",
+    ".codex-agent-1a/**",
+    "backend/.venv/**",
+    "backend/data/**",
+    "frontend/node_modules/**",
+    "frontend/dist/**",
+    "**/__pycache__/**",
+    "**/.pytest_cache/**",
+    "**/.ruff_cache/**",
+    "binary image/video contents"
+  ],
+  "patterns": [
+    "OpenAI-style sk-* keys",
+    "Authorization Bearer values",
+    "private key blocks",
+    "non-placeholder ARK_API_KEY / AGENT_API_KEY / provider secret assignments"
+  ],
+  "file_audit": {
+    "real_env_files": [],
+    "real_env_count": 0,
+    "env_example_files": [".env.example", "frontend/.env.example"],
+    "env_example_count": 2,
+    "private_key_files": [],
+    "private_key_count": 0
+  },
+  "source_archive_audit": {
+    "exact_env_entries": 0,
+    "env_example_entries": 2,
+    "browser_media_entries": 0,
+    "implementation_patch_entries": 0
+  },
+  "real_secret_findings": [],
+  "placeholder_or_test_findings": [
+    "README and developer guides use <从密钥系统注入> placeholders.",
+    "Integration tests use empty or clearly unit-test-only Agent keys.",
+    "No actual credential value is included in product source, docs, evidence, patch, or source archive."
+  ],
+  "credential_values_logged": false,
+  "private_env_file_in_scope": false,
+  "verified_at": "2026-12-02T07:10:00Z"
+}

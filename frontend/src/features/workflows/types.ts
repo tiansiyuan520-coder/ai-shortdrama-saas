@@ -3,7 +3,16 @@ import type { ProductionTaskStatus } from "../tasks/types";
 export type WorkflowIssueSeverity = "error" | "warning";
 export type CyclePolicy = "forbid" | "allow_future";
 export type BusinessRefKind =
-  "project" | "script" | "episode" | "character" | "scene" | "prop" | "media" | "task";
+  | "project"
+  | "script"
+  | "episode"
+  | "character"
+  | "scene"
+  | "prop"
+  | "shot"
+  | "storyboard"
+  | "media"
+  | "task";
 export type NodeDataType =
   | "string"
   | "number"
@@ -21,6 +30,8 @@ export type NodeDataType =
   | "character"
   | "scene"
   | "prop"
+  | "shot"
+  | "storyboard"
   | "task";
 
 export type Viewport = { x: number; y: number; zoom: number };
@@ -101,6 +112,49 @@ export type BusinessReference = {
   label: string;
 };
 
+export type CanvasBusinessProjection = {
+  target_type: string;
+  target_id: string;
+  name: string;
+  business_type_label: string;
+  version_label: string | null;
+  version_id: string | null;
+  status: string | null;
+  thumbnail_url: string | null;
+  output_count: number;
+  route: string | null;
+  episode_id: string | null;
+  episode_label: string | null;
+  generation?: CanvasGenerationProjection | null;
+};
+
+export type CanvasGenerationProjection = {
+  job_id: string;
+  task_id: string;
+  output_id: string | null;
+  media_type: "IMAGE" | "VIDEO";
+  model_key: string;
+  model_display_name: string;
+  provider_key: string;
+  width: number | null;
+  height: number | null;
+  duration_seconds: number | null;
+  fps: number | null;
+  audio_enabled: boolean | null;
+  status: string;
+  simulation_only: boolean;
+  cost_status: string;
+  adoption_status: "ADOPTED" | "REJECTED" | "PENDING";
+  adoption_role: string | null;
+};
+
+export type CanvasGenerationSource = {
+  source_node_id: string;
+  source_node_name: string;
+  source_version_label: string | null;
+  relation_label: string;
+};
+
 export type WorkbookTaskProjection = {
   node_id: string;
   task_id: string;
@@ -111,6 +165,24 @@ export type WorkbookTaskProjection = {
   latest_event_type: string | null;
   updated_at: string;
   route: string;
+};
+
+export type WorkflowGenerationReference = {
+  node_id: string;
+  reference_kind: "task" | "media";
+  job_id: string;
+  task_id: string;
+  output_id: string | null;
+  media_id: string | null;
+  name: string;
+};
+
+export type WorkflowGenerationReferenceSyncResult = {
+  workflow_id: string;
+  workflow_revision: number;
+  changed: boolean;
+  idempotent_replay: boolean;
+  items: WorkflowGenerationReference[];
 };
 
 export type WorkflowNode = {
@@ -125,6 +197,8 @@ export type WorkflowNode = {
   z_index: number;
   parent_node_id: string | null;
   business_ref: BusinessReference | null;
+  business_projection?: CanvasBusinessProjection | null;
+  generation_source?: CanvasGenerationSource | null;
   task_projection?: WorkbookTaskProjection | null;
   execution_status: "idle" | "not_executable";
   revision: number;
@@ -136,6 +210,8 @@ export type WorkflowNodeInput = Omit<
   WorkflowNode,
   | "workflow_id"
   | "business_ref"
+  | "business_projection"
+  | "generation_source"
   | "task_projection"
   | "execution_status"
   | "revision"
@@ -274,6 +350,8 @@ export const BUSINESS_REF_LABELS: Record<BusinessRefKind, string> = {
   character: "角色",
   scene: "场景",
   prop: "道具",
+  shot: "镜头",
+  storyboard: "分镜",
   media: "素材",
   task: "任务",
 };

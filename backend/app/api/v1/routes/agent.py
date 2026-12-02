@@ -20,6 +20,7 @@ from app.schemas.agent import (
     AgentMessagePostRead,
     AgentMessageRead,
     AgentProfileRead,
+    AgentRunContextSnapshotRead,
     AgentRunEventRead,
     AgentRunRead,
     AgentSessionCreate,
@@ -103,8 +104,17 @@ async def list_agent_runs(session_id: UUID, session: SessionDep) -> list[AgentRu
 
 @router.get("/agent-runs/{run_id}", response_model=AgentRunRead)
 async def get_agent_run(run_id: UUID, session: SessionDep) -> AgentRunRead:
-    run = await agent_service.get_run_or_404(session, run_id)
-    return AgentRunRead.model_validate(run)
+    return await agent_service.get_run_read(session, run_id)
+
+
+@router.get(
+    "/agent-runs/{run_id}/context-snapshot",
+    response_model=AgentRunContextSnapshotRead | None,
+)
+async def get_agent_run_context_snapshot(
+    run_id: UUID, session: SessionDep
+) -> AgentRunContextSnapshotRead | None:
+    return await agent_service.get_run_snapshot_read(session, run_id)
 
 
 @router.get("/agent-runs/{run_id}/steps", response_model=list[AgentStepRead])

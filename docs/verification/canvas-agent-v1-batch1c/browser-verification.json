@@ -1,0 +1,663 @@
+{
+  "status": "passed",
+  "url": "http://127.0.0.1:5175/projects/220ee7bd-49a3-4c0f-82d9-8e269a9b64db/workflows/b47d96a8-25e4-4245-afcd-2349f8af51e6?focusNodeId=b782291b-24c5-4a9a-b3da-2b829f8124a4",
+  "page": {
+    "title": "无限画布 · AI 短剧 SaaS",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "chromeVersion": "158.0.0.0",
+    "sessionId": "bbf4fdb4-fcb2-4f88-914e-c7a76ca67eec",
+    "runId": "361588ee-5745-453a-a903-42f7891ca0d9"
+  },
+  "checks": {
+    "initial_cards": {
+      "card_count": 18,
+      "candidate_text": "镜头03 · Image 候选 1\n来源：镜头03 v1\n图片候选\nSeedream 5.0 Flash · Agent Plan\n1280×720\n已完成\n已采用\n1 个输出",
+      "candidate_image_loaded": true,
+      "candidate_image_src": "http://127.0.0.1:5175/api/v1/media/7ae8598d-94f5-4643-83ed-8f167c678a00/content",
+      "candidate_text_present": true,
+      "project_media_loaded": true
+    },
+    "shared_history": {
+      "text": "画布 Agent\n已完成\n＋\n—\n×\n1C 真实画布写入验收\n1C 真实模型验收\n导演工作模式 · deepseek · deepseek-flash\nEP01 / 主创作画布 / 镜头03 v1\n你\n\n请只读检查当前画布后，创建两个尚不存在的业务引用节点：角色「陆川」与场景「码头仓库场景」。每次写操作等待审批；不要删除或修改已有节点，完成后用一句话汇报两个新节点的位置。\n\nAgent\n\n已在主创作画布（revision 6）新增两个业务引用节点：角色「陆川」（node 82437a0a-4e71-5921-9251-b16ba1b714e6，ref 8703b8c0-6c3a-41b6-ab1a-c80ddcf5ea55）与场景「码头仓库场景」（node 1c9f3e2a-f07a-576b-8d05-7a9b15356b3f，ref d2422847-54b6-4faf-9c94-481e1a639009），均未指定坐标，由服务端默认布局放置；原有 5 个节点未做任何删除或修改。\n\n你\n\n请只读确认当前画布 revision 6，然后调用 canvas.arrange_canvas 自动横向整理整张画布。写操作等待审批，不要删除节点，完成后汇报 revision 变化。\n\nAgent\n\n已按只读确认 + 审批后执行完成：\n\n- 执行前：主创作画布 b47d96a8-25e4-4245-afcd-2349f8af51e6，revision 6，7 个节点、0 条连线。\n- 写操作：canvas.arrange_canvas（direction=horizontal，未限定 node_ids，即整张画布），base_revision=6，已通过人工审批并执行成功，arranged_count=7。\n- 执行后：revision 由 6 → 7。\n- 未删除任何节点，未修改任何节点的业务引用或版本；仅由服务端按拓扑层级重排了位置。\n\n你\n\n请为当前选中的镜头03生成一张图片。先调用 media.plan_canvas_generation 做只读计划，确认 current version、可用模型、费用和锁定风险；然后选择服务端绿色可用的真实图片模型，按最小单次请求创建 1 张 1280x720 PNG、质量 STANDARD、Seed 自动。写操作必须等待审批，不得批量试跑。\n\nAgent\n\n镜头03 图片已生成完成（真实模型，非模拟）。\n\n- 只读计划：源节点「镜头03」node b782291b-24c5-4a9a-b3da-2b829f8124a4，ref a8323b55-3954-40ff-87ce-895b0e38d38a，current version 95ba0f2e-0d87-4aaf-94b4-7ad526ab17c0（v1，ACTIVE）；supported=true，side_effects=NONE_READ_ONLY；费用账本未接入（cost_status=LEDGER_UNAVAILABLE），无金额估算；锁定风险：源版本为 ACTIVE 且未锁定，本次仅新增候选输出，不改动源版本。\n- 模型选择：Seedream 5.0 Flash · Agent Plan（doubao-seedream-5.0-flash，id 0957d760-718d-5b08-a604-ef1f64117401），enabled/available=true、provider_configured=true、VERIFIED、simulation_only=false，且其 size_options 含横屏 1280x720；其余模型在服务端注册表中均禁用。\n- 写操作：media.request_canvas_image 经人工审批后执行，单次请求 1 张，1280x720、PNG、quality=STANDARD、seed 自动（未指定）、purpose=SHOT_FIRST_FRAME。\n- 结果：task a6c7bf36-1e75-40c3-a901-8c8a3d273e1d 状态 RUNNING → SUCCEEDED，output_digest 09c6d18f534a29634c2f50004238b1b859d60341975f3bf48a231bd82c3007ae；job b33806c7-3d46-4dbb-a902-8660009ac6e9；画布新增候选节点 c270e595-22a3-5e66-9feb-14963abdf1d6，画布 revision 7 → 8。\n- 未做批量试跑，未删除或修改任何已有节点。\n\n执行结果\n\n图片任务 · 镜头03\n定位到节点\n图片生成任务 · 镜头03\n查看对象\nMEDIA_IMAGE_GENERATE SUCCEEDED\n查看对象\n执行步骤（11）\n发送",
+      "has_image_result": true,
+      "has_create_result": true,
+      "has_arrange_result": true,
+      "session_id": "bbf4fdb4-fcb2-4f88-914e-c7a76ca67eec",
+      "run_id": "361588ee-5745-453a-a903-42f7891ca0d9",
+      "message_count": 6
+    },
+    "reopen_preserved": true,
+    "generation_panel": {
+      "text": "镜头\n镜头03\n关闭\n显示名称\n业务类型\n镜头\n当前版本\nv1\n状态\nACTIVE\n可用输出\n1\n打开对应业务对象 →\n收起生成面板\n生成\n来源：镜头03 v1\n图片生成\n视频生成\ni\n镜头 · 镜头03 · v1\n✓\nSeedream 5.0 Flash · Agent Plan · 可用\n图片用途\n镜头首帧\n镜头尾帧\n这次希望生成什么\n模型\n自动（Seedream 5.0 Flash · Agent Plan）\n✓\n可用\n画幅 / 尺寸 / 数量\n方形 2048 · 1 张\n质量\n标准质量\n展开高级参数\n参考素材与用途（人物 / 画风 / 场景 / 构图 / 动作 / 镜头）\n0 / 8\n选择项目中的可用图片素材…\nArk 图片 b33806c7\n用途：人物\n用途：画风\n用途：场景\n用途：构图\n用途：动作\n用途：镜头\n添加参考\n\n费用状态：LEDGER_UNAVAILABLE · 费用账本未接入，不显示估算金额\n\n预计时间：由 Provider 决定\n\n预览并确认\n\n当前不可提交：请填写本次图片生成目标描述\n\n当前对象图片任务与候选（1）\n刷新状态\n镜头首帧 · Seedream 5.0 Flash · Agent Plan\n1280x720 · 2026/12/02 14:12 · Request 021796191949276463b2e7ab2e4caf441b2615bb02bf1584f815f\n✓\n已成功\n\n镜头03 首帧静帧：雨夜废弃码头仓库外景，湿滑地面反光，冷蓝色调，写实电影感构图，人物与场景比例自然，无文字水印\n\n费用状态：LEDGER_UNAVAILABLE\n预计耗时：由 Provider 决定\nToken：3600\n耗时：13096 ms\n尺寸：1280×720\n格式：PNG\n大小：1.67 MB\nSHA：a9154c0a5e39…\n模型：doubao-seedream-5.0-flash\n✓\n已采用 · 镜头首帧候选\n前往分镜工作台 →\n下载原图\n采用为：镜头首帧候选\n采用为：镜头尾帧候选\n采用到正式业务\n放弃候选\n技术参数 / 专业编辑（默认折叠）",
+      "has_model": true,
+      "has_size": true,
+      "has_adopted": true,
+      "has_download": true,
+      "download_href": "/api/v1/media/7ae8598d-94f5-4643-83ed-8f167c678a00/content"
+    },
+    "all_page_overflow_free": true,
+    "all_internal_overflow_free": true,
+    "all_topbars_accessible": true,
+    "page_error_count": 0,
+    "console_error_count": 0,
+    "http_failure_count": 0,
+    "request_failure_count": 0
+  },
+  "layouts": {
+    "1440-canvas": {
+      "label": "1440-canvas",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 64,
+        "top": 60,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1376,
+        "height": 840
+      },
+      "composer": {
+        "left": 464,
+        "top": 740.703125,
+        "right": 1104,
+        "bottom": 820,
+        "width": 640,
+        "height": 79.296875
+      },
+      "composerInput": {
+        "left": 560.71875,
+        "top": 780,
+        "right": 971,
+        "bottom": 811,
+        "width": 410.28125,
+        "height": 31
+      },
+      "composerSend": {
+        "left": 977,
+        "top": 780.5,
+        "right": 1029,
+        "bottom": 810.5,
+        "width": 52,
+        "height": 30
+      },
+      "floating": null,
+      "launcher": {
+        "left": 1345.90625,
+        "top": 815,
+        "right": 1420,
+        "bottom": 852,
+        "width": 74.09375,
+        "height": 37
+      },
+      "inspector": null,
+      "internalOverflow": [],
+      "topbarButtons": [
+        {
+          "text": "管理 ▾",
+          "left": 398.609375,
+          "right": 457.90625,
+          "top": 69,
+          "bottom": 98
+        },
+        {
+          "text": "＋ 添加内容",
+          "left": 970.6875,
+          "right": 1056,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "自动整理",
+          "left": 1064,
+          "right": 1134,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "撤销",
+          "left": 1142,
+          "right": 1188,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "重做",
+          "left": 1196,
+          "right": 1242,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "已保存",
+          "left": 1250,
+          "right": 1308,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "历史",
+          "left": 1316,
+          "right": 1362,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "检查器",
+          "left": 1370,
+          "right": 1428,
+          "top": 69.5,
+          "bottom": 97.5
+        }
+      ],
+      "topbarButtonsInViewport": true
+    },
+    "1440-agent-open": {
+      "label": "1440-agent-open",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 64,
+        "top": 60,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1376,
+        "height": 840
+      },
+      "composer": {
+        "left": 464,
+        "top": 740.703125,
+        "right": 1104,
+        "bottom": 820,
+        "width": 640,
+        "height": 79.296875
+      },
+      "composerInput": {
+        "left": 560.71875,
+        "top": 780,
+        "right": 971,
+        "bottom": 811,
+        "width": 410.28125,
+        "height": 31
+      },
+      "composerSend": {
+        "left": 977,
+        "top": 780.5,
+        "right": 1029,
+        "bottom": 810.5,
+        "width": 52,
+        "height": 30
+      },
+      "floating": {
+        "left": 1000,
+        "top": 232,
+        "right": 1420,
+        "bottom": 852,
+        "width": 420,
+        "height": 620
+      },
+      "launcher": null,
+      "inspector": null,
+      "internalOverflow": [],
+      "topbarButtons": [
+        {
+          "text": "管理 ▾",
+          "left": 398.609375,
+          "right": 457.90625,
+          "top": 69,
+          "bottom": 98
+        },
+        {
+          "text": "＋ 添加内容",
+          "left": 970.6875,
+          "right": 1056,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "自动整理",
+          "left": 1064,
+          "right": 1134,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "撤销",
+          "left": 1142,
+          "right": 1188,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "重做",
+          "left": 1196,
+          "right": 1242,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "已保存",
+          "left": 1250,
+          "right": 1308,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "历史",
+          "left": 1316,
+          "right": 1362,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "检查器",
+          "left": 1370,
+          "right": 1428,
+          "top": 69.5,
+          "bottom": 97.5
+        }
+      ],
+      "topbarButtonsInViewport": true
+    },
+    "1440-inspector-generation": {
+      "label": "1440-inspector-generation",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 64,
+        "top": 60,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1376,
+        "height": 840
+      },
+      "composer": {
+        "left": 244,
+        "top": 740.703125,
+        "right": 884,
+        "bottom": 820,
+        "width": 640,
+        "height": 79.296875
+      },
+      "composerInput": {
+        "left": 340.71875,
+        "top": 780,
+        "right": 751,
+        "bottom": 811,
+        "width": 410.28125,
+        "height": 31
+      },
+      "composerSend": {
+        "left": 757,
+        "top": 780.5,
+        "right": 809,
+        "bottom": 810.5,
+        "width": 52,
+        "height": 30
+      },
+      "floating": null,
+      "launcher": {
+        "left": 1345.90625,
+        "top": 815,
+        "right": 1420,
+        "bottom": 852,
+        "width": 74.09375,
+        "height": 37
+      },
+      "inspector": {
+        "left": 1000,
+        "top": 108,
+        "right": 1440,
+        "bottom": 864,
+        "width": 440,
+        "height": 756
+      },
+      "internalOverflow": [],
+      "topbarButtons": [
+        {
+          "text": "管理 ▾",
+          "left": 398.609375,
+          "right": 457.90625,
+          "top": 69,
+          "bottom": 98
+        },
+        {
+          "text": "＋ 添加内容",
+          "left": 970.6875,
+          "right": 1056,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "自动整理",
+          "left": 1064,
+          "right": 1134,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "撤销",
+          "left": 1142,
+          "right": 1188,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "重做",
+          "left": 1196,
+          "right": 1242,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "已保存",
+          "left": 1250,
+          "right": 1308,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "历史",
+          "left": 1316,
+          "right": 1362,
+          "top": 69.5,
+          "bottom": 97.5
+        },
+        {
+          "text": "检查器",
+          "left": 1370,
+          "right": 1428,
+          "top": 69.5,
+          "bottom": 97.5
+        }
+      ],
+      "topbarButtonsInViewport": true
+    },
+    "768x1024": {
+      "label": "768",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 56,
+        "top": 60,
+        "right": 768,
+        "bottom": 1024,
+        "width": 712,
+        "height": 964
+      },
+      "composer": {
+        "left": 136,
+        "top": 864.703125,
+        "right": 752,
+        "bottom": 944,
+        "width": 616,
+        "height": 79.296875
+      },
+      "composerInput": {
+        "left": 232.71875,
+        "top": 904,
+        "right": 619,
+        "bottom": 935,
+        "width": 386.28125,
+        "height": 31
+      },
+      "composerSend": {
+        "left": 625,
+        "top": 904.5,
+        "right": 677,
+        "bottom": 934.5,
+        "width": 52,
+        "height": 30
+      },
+      "floating": null,
+      "launcher": {
+        "left": 673.90625,
+        "top": 727,
+        "right": 748,
+        "bottom": 764,
+        "width": 74.09375,
+        "height": 37
+      },
+      "inspector": null,
+      "internalOverflow": [],
+      "topbarButtons": [
+        {
+          "text": "管理 ▾",
+          "left": 390.609375,
+          "right": 449.90625,
+          "top": 66,
+          "bottom": 95
+        },
+        {
+          "text": "＋ 添加内容",
+          "left": 68,
+          "right": 153.3125,
+          "top": 105,
+          "bottom": 133
+        },
+        {
+          "text": "自动整理",
+          "left": 161.3125,
+          "right": 231.3125,
+          "top": 105,
+          "bottom": 133
+        },
+        {
+          "text": "撤销",
+          "left": 239.3125,
+          "right": 285.3125,
+          "top": 105,
+          "bottom": 133
+        },
+        {
+          "text": "重做",
+          "left": 293.3125,
+          "right": 339.3125,
+          "top": 105,
+          "bottom": 133
+        },
+        {
+          "text": "已保存",
+          "left": 347.3125,
+          "right": 405.3125,
+          "top": 105,
+          "bottom": 133
+        },
+        {
+          "text": "历史",
+          "left": 413.3125,
+          "right": 459.3125,
+          "top": 105,
+          "bottom": 133
+        },
+        {
+          "text": "检查器",
+          "left": 467.3125,
+          "right": 525.3125,
+          "top": 105,
+          "bottom": 133
+        }
+      ],
+      "topbarButtonsInViewport": true
+    },
+    "390x844-agent-drawer": {
+      "label": "390-agent-drawer",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 0,
+        "top": 185,
+        "right": 390,
+        "bottom": 844,
+        "width": 390,
+        "height": 659
+      },
+      "composer": {
+        "left": 56,
+        "top": 688.703125,
+        "right": 382,
+        "bottom": 768,
+        "width": 326,
+        "height": 79.296875
+      },
+      "composerInput": {
+        "left": 152.71875,
+        "top": 728,
+        "right": 313,
+        "bottom": 759,
+        "width": 160.28125,
+        "height": 31
+      },
+      "composerSend": {
+        "left": 319,
+        "top": 728.5,
+        "right": 371,
+        "bottom": 758.5,
+        "width": 52,
+        "height": 30
+      },
+      "floating": {
+        "left": 0,
+        "top": 253.203125,
+        "right": 390,
+        "bottom": 844,
+        "width": 390,
+        "height": 590.796875
+      },
+      "launcher": null,
+      "inspector": null,
+      "internalOverflow": [],
+      "topbarButtons": [
+        {
+          "text": "管理 ▾",
+          "left": 114,
+          "right": 173.296875,
+          "top": 220,
+          "bottom": 249
+        },
+        {
+          "text": "＋ 添加内容",
+          "left": 12,
+          "right": 97.3125,
+          "top": 259,
+          "bottom": 287
+        },
+        {
+          "text": "自动整理",
+          "left": 105.3125,
+          "right": 175.3125,
+          "top": 259,
+          "bottom": 287
+        },
+        {
+          "text": "撤销",
+          "left": 183.3125,
+          "right": 229.3125,
+          "top": 259,
+          "bottom": 287
+        },
+        {
+          "text": "重做",
+          "left": 237.3125,
+          "right": 283.3125,
+          "top": 259,
+          "bottom": 287
+        },
+        {
+          "text": "已保存",
+          "left": 291.3125,
+          "right": 349.3125,
+          "top": 259,
+          "bottom": 287
+        },
+        {
+          "text": "历史",
+          "left": 12,
+          "right": 58,
+          "top": 295,
+          "bottom": 323
+        },
+        {
+          "text": "检查器",
+          "left": 66,
+          "right": 124,
+          "top": 295,
+          "bottom": 323
+        }
+      ],
+      "topbarButtonsInViewport": true
+    }
+  },
+  "screenshots": [
+    {
+      "name": "1c-1440-canvas-candidate.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1c\\screenshots\\1c-1440-canvas-candidate.png",
+      "bytes": 265055,
+      "sha256": "46281f51e5ca8ea0f164a670a0e17fcb66f7840cffd74a36863d0cfe72d81743"
+    },
+    {
+      "name": "1c-1440-agent-history.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1c\\screenshots\\1c-1440-agent-history.png",
+      "bytes": 274250,
+      "sha256": "0b5b9df3dd552d233a28394853fe6807b8381b893e8946832ce4e875572cb7e2"
+    },
+    {
+      "name": "1c-1440-refresh-recovery.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1c\\screenshots\\1c-1440-refresh-recovery.png",
+      "bytes": 274735,
+      "sha256": "d3a68e28ac4a81ae47d70e7a5b8a19792da4106c128b128acbd48cc6072ba997"
+    },
+    {
+      "name": "1c-1440-generation-history.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1c\\screenshots\\1c-1440-generation-history.png",
+      "bytes": 357520,
+      "sha256": "b0c3954026f087faf25e92e7b72de35619bba2e45258e1c4f92bc0ac0eed3851"
+    },
+    {
+      "name": "1c-768.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1c\\screenshots\\1c-768.png",
+      "bytes": 174837,
+      "sha256": "3b7d2c3dba31aa28628bdac8f79138d70829d911b33933d074bcc2a4248c2e44"
+    },
+    {
+      "name": "1c-390-agent-drawer.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1c\\screenshots\\1c-390-agent-drawer.png",
+      "bytes": 62541,
+      "sha256": "f4691238099447b96bafd665c520a2e48c0ff3ee38b964768d68d23e4c551e6a"
+    }
+  ],
+  "console_errors": [],
+  "page_errors": [],
+  "http_failures": [],
+  "request_failures": [],
+  "verified_at": "2026-12-02T06:25:42.733Z"
+}

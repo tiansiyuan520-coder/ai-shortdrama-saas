@@ -6,9 +6,11 @@ import {
   formatVideoCostStatus,
   formatVideoEstimatedTime,
   isActiveVideoStatus,
+  isVideoModelReady,
   resolveContextVideoTarget,
   resolveSelectedVideoModel,
   validateContextVideoSubmission,
+  videoModelStatus,
 } from "./model";
 import type { ContextVideoCapability } from "./types";
 import type { VideoModel } from "../media-generation/types";
@@ -56,6 +58,9 @@ const makeVideoModel = (overrides: Partial<VideoModel> = {}): VideoModel => ({
     capability_verified: true,
   },
   pricing_status: "SIMULATED_NO_CHARGE",
+  enabled: true,
+  project_enabled: true,
+  provider_configured: false,
   default: true,
   available: true,
   simulation_only: true,
@@ -127,18 +132,99 @@ describe("context-video-generation model", () => {
       lastFrameMediaId: null,
     });
     expect(blocked.ok).toBe(false);
-    expect(blocked.reason).toContain("尚未实现");
+    expect(blocked.reason).toBe("未配置 Provider");
 
     const missingLastFrame = validateContextVideoSubmission({
       target,
       goal: "首尾帧测试",
-      model: makeVideoModel(),
+      model: makeVideoModel({
+        provider_key: "verified-video",
+        verification_status: "VERIFIED",
+        project_enabled: true,
+        provider_configured: true,
+        simulation_only: false,
+      }),
       generationMode: "FIRST_LAST_FRAME",
       firstFrameMediaId: "frame-1",
       lastFrameMediaId: null,
     });
     expect(missingLastFrame.ok).toBe(false);
     expect(missingLastFrame.reason).toContain("首帧和尾帧");
+  });
+
+  it("only treats the full server-side model contract as ready", () => {
+    const ready = makeVideoModel({
+      provider_key: "verified-video",
+      verification_status: "VERIFIED",
+      project_enabled: true,
+      provider_configured: true,
+      default: true,
+      available: true,
+      simulation_only: false,
+    });
+    expect(isVideoModelReady(ready)).toBe(true);
+    expect(videoModelStatus(ready)).toEqual({
+      ready: true,
+      tone: "success",
+      label: "可用",
+    });
+
+    const blockedVariants = [
+      { provider_configured: false },
+      { verification_status: "UNVERIFIED" },
+      { enabled: false },
+      { project_enabled: false },
+      { available: false },
+    ] as const;
+    for (const override of blockedVariants) {
+      const model = makeVideoModel({ ...ready, ...override });
+      expect(isVideoModelReady(model)).toBe(false);
+      expect(videoModelStatus(model).tone).toBe("neutral");
+      expect(videoModelStatus(model).ready).toBe(false);
+    }
+
+    const simulatedOnly = makeVideoModel();
+    expect(isVideoModelReady(simulatedOnly)).toBe(false);
+    expect(videoModelStatus(simulatedOnly)).toEqual({
+      ready: false,
+      tone: "neutral",
+      label: "未配置 Provider",
+    });
+  });
+
+  it("keeps an invalid explicitly selected model neutral and unsubmittable", () => {
+    const selectedButUnavailable = makeVideoModel({
+      provider_key: "verified-video",
+      verification_status: "VERIFIED",
+      provider_configured: true,
+      project_enabled: false,
+      simulation_only: false,
+      available: true,
+    });
+    const resolved = resolveSelectedVideoModel(
+      [selectedButUnavailable],
+      selectedButUnavailable.id,
+      null,
+    );
+    expect(resolved).toBe(selectedButUnavailable);
+    expect(videoModelStatus(selectedButUnavailable).label).toBe("当前项目未绑定");
+
+    const target = resolveContextVideoTarget({
+      stageKey: "generation",
+      shots: [makeStable()],
+      storyboards: [],
+      currentShotId: "shot-1",
+      currentStoryboardId: null,
+    });
+    const check = validateContextVideoSubmission({
+      target,
+      goal: "测试镜头",
+      model: selectedButUnavailable,
+      generationMode: "TEXT_TO_VIDEO",
+      firstFrameMediaId: null,
+      lastFrameMediaId: null,
+    });
+    expect(check).toEqual({ ok: false, reason: "当前项目未绑定" });
   });
 
   it("distinguishes SIMULATED_NO_CHARGE from LEDGER_UNAVAILABLE and never fabricates time", () => {

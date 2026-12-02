@@ -29,6 +29,7 @@ class AgentRuntimePayload:
     goal: str
     system_prompt: str
     profile_slug: str
+    project_context: dict[str, Any]
     selected_skills: list[dict[str, Any]]
     available_tools: list[dict[str, Any]]
     conversation: list[dict[str, Any]]
@@ -69,11 +70,39 @@ class PydanticAIRuntimeAdapter:
             settings["thinking"] = self.settings.agent_thinking_enabled
         return settings
 
+    def _validate_model_snapshot(self, request: AgentRuntimePayload) -> None:
+        if not self.settings.agent_provider_configured:
+            raise AgentRuntimeError(
+                "MODEL_PROVIDER_NOT_CONFIGURED",
+                "未配置真实文本模型。请通过 AGENT_MODEL 与 AGENT_API_KEY 注入凭据。",
+            )
+        snapshot_provider = str(request.model_policy.get("provider", "")).strip().lower()
+        snapshot_model = str(request.model_policy.get("model", "")).strip()
+        snapshot_thinking = request.model_policy.get("thinking_enabled")
+        if not snapshot_provider or not snapshot_model:
+            raise AgentRuntimeError(
+                "AGENT_MODEL_SNAPSHOT_MISSING",
+                "Agent Run 缺少服务端模型快照，拒绝执行。",
+            )
+        if (
+            snapshot_provider != self.settings.normalized_agent_provider
+            or snapshot_model != self.settings.agent_model.strip()
+            or (
+                snapshot_thinking is not None
+                and bool(snapshot_thinking) != self.settings.agent_thinking_enabled
+            )
+        ):
+            raise AgentRuntimeError(
+                "AGENT_MODEL_SNAPSHOT_MISMATCH",
+                "Agent Run 的服务端模型快照与当前 Settings 不一致，请创建新 Session 后重试。",
+            )
+
     @staticmethod
     def _prompt(request: AgentRuntimePayload) -> str:
         payload = {
             "profile": request.profile_slug,
             "goal": request.goal,
+            "project_context": request.project_context,
             "selected_skills": request.selected_skills,
             "available_tools": request.available_tools,
             "conversation": request.conversation,
@@ -94,6 +123,7 @@ class PydanticAIRuntimeAdapter:
         cancellation: CancellationSignal,
         event_handler: Callable[[str, dict[str, Any]], Awaitable[None]] | None = None,
     ) -> AgentRuntimeResult:
+        self._validate_model_snapshot(request)
         if event_handler:
             await event_handler("model.started", {"profile": request.profile_slug})
         started = perf_counter()

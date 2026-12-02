@@ -27,6 +27,8 @@ const COMPATIBLE_TYPES: Record<NodeDataType, readonly NodeDataType[]> = {
   character: ["character"],
   scene: ["scene"],
   prop: ["prop"],
+  shot: ["shot"],
+  storyboard: ["storyboard"],
   task: ["task"],
 };
 

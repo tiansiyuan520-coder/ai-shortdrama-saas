@@ -1,6 +1,6 @@
 # AI 短剧创作 SaaS 平台
 
-面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段、深色 UI/UX 基础与第四阶段 Agent 智能系统已合并 `main`。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；PR #5 已通过普通 merge commit 合并，PR CI 与合并后 `main` CI 均全绿。画布仍只是 Workflow 的可视化编辑器。
+面向商业化运营的 AI 短剧创作平台。路线图第一至第三阶段、深色 UI/UX 基础与第四阶段 Agent 智能系统已合并 `main`。Agent 的 Session、Run、Step、Tool Invocation、Approval、Skill 版本和追加式 Event 以 PostgreSQL 为事实源，Model、Tool 与 MCP 均通过服务端边界接入。DeepSeek 真实模型端到端验收已完成并在本机保留真实审计记录；PR #5 已通过普通 merge commit 合并，PR CI 与合并后 `main` CI 均全绿。1C 已在隔离工作树把画布升级为真实 Agent 可读写、可审批的工作区，并保持 Workflow 与业务对象引用为底层事实源。
 
 当前工作分支为 `phase-ui/creator-workspaces`（第 4B 批实现与 CI 触发修复提交 `167816d` 已推送，Actions run `46662190319` 全绿）：多入口创作与三工作空间交互改造第 1、2、3、4A 批已通过总控复核；第 4B 批实现、迁移、自动化、Compose、真实 Chrome 与真实 Ark 新生成→下载→采用→重启恢复闭环均已验证，技术验收完成。第 4C 批已接入负责人最新的四站制作台 UI，并在本机通过真实 PostgreSQL/Valkey、迁移回放、全量测试、前端构建和真实 Chrome 三档验收；真实外部视频 Provider 仍未开放。历史第六阶段发布分支 `phase6/media-generation-foundation-final` 已通过总控审核并推送；Production 在没有可信认证 Adapter 前失败关闭，该能力不是完整登录/RBAC/RLS。
 
@@ -24,6 +24,8 @@
 
 当前交互体验收口已完成首页单主视觉、材料分流、AI 导演四步引导、制作台四站流水线、项目中置工作空间快捷导航、项目中性的黑白配色、作品概览优先、素材声音分类、风格选择重排、项目回收/恢复和回收箱批量清理。项目批量移除使用迁移 `20261201_0033` 的 `projects.recycle_purged_at` 关闭界面恢复入口，同时保留底层审计记录；无限画布改造按负责人要求留到最后。
 
+画布 + Agent V1 1A 已完成节点业务投影、共享 Session、Run 上下文快照和受控 Canvas Tool。1B 把对象图片/视频生成接入检查器并完成 Task/Media 候选回流。1C 进一步打通真实 PydanticAI/DeepSeek Runtime：服务端只接受 Settings 中的模型配置，将项目、分集、画布 revision、选区业务状态、`@` 引用、Profile、Skill 与 Tool Scope 固化为 Run 清单；画布会话使用收敛后的 Tool Scope，真实完成当前镜头读取总结、角色/场景引用节点创建和画布自动整理。真实 Ark `doubao-seedream-5.0-flash` 单次请求已完成 1 张 1280×720 PNG 的生成、下载、候选回流和 `SHOT_FIRST_FRAME` 正式采用，并验证刷新、待审批与 backend/Agent/media Worker 重启恢复。当前门禁为后端 `141 passed`、前端 18 文件 / 72 tests、262 modules；真实外部视频 Provider 仍未接入，SIMULATED 结果不得作为正式成片。
+
 ## 当前能力
 
 - 标准制作台“AI 生成”：故事方向卡、人物角色卡、分集大纲、剧本草稿、分镜拆解、连贯性检查、局部改写建议；候选草稿与不可变修订持久化，支持预览、diff、局部修改、重新生成、接受/放弃、刷新恢复与下游影响；接受只经现有版本 Use Case 创建正式业务版本；分镜拆解/连贯性/局部改写当前为预览模式。
@@ -38,6 +40,7 @@
 - 图片、视频、音频、文档和 ZIP 素材上传、预览、删除及分集关联。
 - 多工作流创建、编辑、删除和复制；项目归属、分页画布读取、乐观并发与幂等保存。
 - 官方 `@xyflow/vue` 无限画布、节点搜索和分类、右键菜单、多选、复制粘贴、撤销重做、自动保存和手动保存。
+- 画布 + Agent V1 第一批判定返工：单一视口工作台、深色 Token、当前/其他画布节点与项目媒体 `@`、共享 Session、受控节点输出读取、审批创建/定位与切换前保存；待总控复核。
 - 统一节点注册、业务引用、参数 Schema、端口类型、连接校验、循环策略和结构校验。
 - 节点布局与节点配置独立持久化；1,000 节点和 1,000 边保存、读取与恢复门禁。
 - 不可变工作流版本、版本说明、恢复记录和恢复后业务引用重新校验。
@@ -45,7 +48,7 @@
 - 模型 Runtime Adapter、服务端 Tool Registry、Policy Gate 和持久人工审批。
 - 三个版本化创作 Skill；只按需加载名称、摘要、正文和必要 references。
 - 独立 `agent-worker`、PostgreSQL lease/心跳、恢复、取消、超时和最大尝试控制。
-- 10 个真实 Tool Manifest，包括业务读取、剧本/分集/角色写入和 Canvas Command 引用节点。
+- 真实 Tool Manifest 包括业务读取、剧本/分集/角色写入、Canvas Command 引用节点、画布节点输出读取和受控布局写操作。
 - 最小出站 MCP Client：工具发现、调用、超时和断开由独立 Worker 处理，结果按不可信内容返回。
 - Agent SSE 事件、深色 Agent 工作区和 AI 运行中心。
 - 第五阶段第二批 ProjectProductionProfile、Production Task/Attempt/Event、幂等与 lease 骨架。
@@ -239,6 +242,13 @@ $env:TENCENTCLOUD_SECRET_KEY="<从密钥系统注入>"
 - [融合架构 V2 总览](docs/architecture-v2/00-融合设计总览.md)
 - [开源组件选型与集成清单](docs/architecture-v2/19-开源组件选型与集成清单.md)
 - [融合架构待确认问题](docs/architecture-v2/18-待负责人确认的问题.md)
+
+### 画布 + Agent V1 文档
+
+- [画布 + Agent V1 实施任务书](docs/phase-ui/canvas-agent-v1-task.md)
+- [画布 + Agent V1 第一批执行报告](docs/phase-ui/canvas-agent-v1-batch1-execution-report.md)
+- [画布 + Agent V1 1B 执行报告](docs/phase-ui/canvas-agent-v1-batch1b-execution-report.md)
+- [画布 + Agent V1 1C 执行报告](docs/phase-ui/canvas-agent-v1-batch1c-execution-report.md)
 
 ## 当前阶段
 

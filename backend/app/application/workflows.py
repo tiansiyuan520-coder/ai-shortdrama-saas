@@ -5,14 +5,16 @@ from hashlib import sha256
 from typing import Any, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select, update
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.common import get_project_or_404, utcnow
 from app.core.errors import ApiError
 from app.domain import node_registry
+from app.infrastructure.asset_models import AssetVersion
 from app.infrastructure.database_models import (
     Asset,
+    AssetMediaLink,
     Episode,
     MediaAsset,
     ProductionTask,
@@ -25,11 +27,26 @@ from app.infrastructure.database_models import (
     WorkflowNodeConfig,
     WorkflowVersion,
 )
+from app.infrastructure.media_generation_models import (
+    MediaCandidateAdoption,
+    MediaGenerationJob,
+    MediaGenerationOutput,
+    TargetVideoBinding,
+)
+from app.infrastructure.production_storyboard_models import (
+    Shot,
+    ShotVersion,
+    Storyboard,
+    StoryboardVersion,
+)
 from app.schemas.production import CanvasTaskProjectionRead
 from app.schemas.workflows import (
     BusinessReferenceInput,
     BusinessReferenceRead,
     BusinessRefKind,
+    CanvasBusinessProjectionRead,
+    CanvasGenerationProjectionRead,
+    CanvasGenerationSourceRead,
     NodeDataType,
     NodeDefinitionRead,
     Viewport,
@@ -311,6 +328,32 @@ async def _resolve_references(
                 cross_project=not same_project,
             )
 
+    shot_ids = grouped["shot"]
+    if shot_ids:
+        shots = list((await session.scalars(select(Shot).where(Shot.id.in_(shot_ids)))).all())
+        for shot in shots:
+            same_project = shot.project_id == workflow.project_id
+            resolved[("shot", shot.id)] = ResolvedReference(
+                shot.name,
+                same_project,
+                cross_project=not same_project,
+            )
+
+    storyboard_ids = grouped["storyboard"]
+    if storyboard_ids:
+        storyboards = list(
+            (
+                await session.scalars(select(Storyboard).where(Storyboard.id.in_(storyboard_ids)))
+            ).all()
+        )
+        for storyboard in storyboards:
+            same_project = storyboard.project_id == workflow.project_id
+            resolved[("storyboard", storyboard.id)] = ResolvedReference(
+                storyboard.name,
+                same_project,
+                cross_project=not same_project,
+            )
+
     task_ids = grouped["task"]
     if task_ids:
         tasks = list(
@@ -329,6 +372,492 @@ async def _resolve_references(
     return resolved
 
 
+_BUSINESS_TYPE_LABELS: dict[BusinessRefKind, str] = {
+    "project": "项目",
+    "script": "剧本",
+    "episode": "分集",
+    "character": "角色",
+    "scene": "场景",
+    "prop": "道具",
+    "shot": "镜头",
+    "storyboard": "分镜",
+    "media": "素材",
+    "task": "制作任务",
+}
+
+_BUSINESS_TARGET_TYPES: dict[BusinessRefKind, str] = {
+    "project": "PROJECT",
+    "script": "SCRIPT",
+    "episode": "EPISODE",
+    "character": "ASSET",
+    "scene": "ASSET",
+    "prop": "ASSET",
+    "shot": "SHOT",
+    "storyboard": "STORYBOARD",
+    "media": "MEDIA",
+    "task": "PRODUCTION_TASK",
+}
+
+
+async def _build_business_projections(
+    session: AsyncSession,
+    workflow: Workflow,
+    nodes: list[WorkflowNode],
+) -> dict[tuple[BusinessRefKind, UUID], CanvasBusinessProjectionRead]:
+    grouped: dict[BusinessRefKind, set[UUID]] = defaultdict(set)
+    for node in nodes:
+        if node.ref_type is not None and node.ref_id is not None:
+            grouped[cast(BusinessRefKind, node.ref_type)].add(node.ref_id)
+
+    projections: dict[tuple[BusinessRefKind, UUID], CanvasBusinessProjectionRead] = {}
+    project_id = workflow.project_id
+
+    if grouped["project"]:
+        projects = list(
+            (
+                await session.scalars(
+                    select(Project).where(
+                        Project.id.in_(grouped["project"]),
+                        Project.id == project_id,
+                        Project.deleted_at.is_(None),
+                    )
+                )
+            ).all()
+        )
+        for project in projects:
+            projections[("project", project.id)] = CanvasBusinessProjectionRead(
+                target_type="PROJECT",
+                target_id=project.id,
+                name=project.name,
+                business_type_label="项目",
+                status=project.status,
+                output_count=0,
+                route=f"/projects/{project_id}",
+            )
+
+    if grouped["script"]:
+        scripts = list(
+            (
+                await session.scalars(
+                    select(Script).where(
+                        Script.id.in_(grouped["script"]),
+                        Script.project_id == project_id,
+                        Script.deleted_at.is_(None),
+                    )
+                )
+            ).all()
+        )
+        for script in scripts:
+            projections[("script", script.id)] = CanvasBusinessProjectionRead(
+                target_type="SCRIPT",
+                target_id=script.id,
+                name=script.title,
+                business_type_label="剧本",
+                version_label=f"r{script.current_revision}",
+                status=script.status,
+                output_count=0,
+                route=f"/projects/{project_id}/scripts",
+            )
+
+    episode_ids_needed: set[UUID] = set(grouped["episode"])
+    shots_rows: list[Shot] = []
+    if grouped["shot"]:
+        shots_rows = list(
+            (
+                await session.scalars(
+                    select(Shot).where(
+                        Shot.id.in_(grouped["shot"]),
+                        Shot.project_id == project_id,
+                    )
+                )
+            ).all()
+        )
+        episode_ids_needed.update(shot.episode_id for shot in shots_rows)
+
+    storyboards_rows: list[Storyboard] = []
+    if grouped["storyboard"]:
+        storyboards_rows = list(
+            (
+                await session.scalars(
+                    select(Storyboard).where(
+                        Storyboard.id.in_(grouped["storyboard"]),
+                        Storyboard.project_id == project_id,
+                    )
+                )
+            ).all()
+        )
+        episode_ids_needed.update(sb.episode_id for sb in storyboards_rows)
+
+    episodes_by_id: dict[UUID, Episode] = {}
+    if episode_ids_needed:
+        episodes = list(
+            (
+                await session.scalars(
+                    select(Episode).where(
+                        Episode.id.in_(episode_ids_needed),
+                        Episode.project_id == project_id,
+                        Episode.deleted_at.is_(None),
+                    )
+                )
+            ).all()
+        )
+        episodes_by_id = {ep.id: ep for ep in episodes}
+
+    for ep_id in grouped["episode"]:
+        ep = episodes_by_id.get(ep_id)
+        if ep is not None:
+            ep_label = f"EP{ep.episode_no:02d}"
+            projections[("episode", ep.id)] = CanvasBusinessProjectionRead(
+                target_type="EPISODE",
+                target_id=ep.id,
+                name=f"{ep_label} {ep.title}",
+                business_type_label="分集",
+                status=ep.status,
+                output_count=0,
+                route=f"/projects/{project_id}/episodes?episodeId={ep.id}",
+                episode_id=ep.id,
+                episode_label=ep_label,
+            )
+
+    asset_ids = grouped["character"] | grouped["scene"] | grouped["prop"]
+    media_target_ids: set[UUID] = set(asset_ids) | grouped["shot"] | grouped["storyboard"]
+    outputs_by_target: dict[tuple[str, UUID], list[tuple[UUID, str]]] = defaultdict(list)
+    generation_by_media: dict[UUID, CanvasGenerationProjectionRead] = {}
+    generation_scope = media_target_ids | grouped["media"]
+    if generation_scope:
+        generation_filters: list[Any] = []
+        if media_target_ids:
+            generation_filters.append(MediaGenerationJob.target_id.in_(media_target_ids))
+        if grouped["media"]:
+            generation_filters.append(MediaGenerationOutput.media_id.in_(grouped["media"]))
+        job_output_rows = (
+            await session.execute(
+                select(
+                    MediaGenerationJob,
+                    MediaGenerationOutput,
+                )
+                .join(
+                    MediaGenerationOutput,
+                    MediaGenerationOutput.job_id == MediaGenerationJob.id,
+                )
+                .where(
+                    MediaGenerationJob.project_id == project_id,
+                    or_(*generation_filters),
+                )
+                .order_by(MediaGenerationOutput.created_at.desc())
+            )
+        ).all()
+        output_ids = [output.id for _, output in job_output_rows]
+        adoptions_by_output: dict[UUID, list[MediaCandidateAdoption]] = defaultdict(list)
+        if output_ids:
+            adoption_rows = list(
+                (
+                    await session.scalars(
+                        select(MediaCandidateAdoption)
+                        .where(
+                            MediaCandidateAdoption.project_id == project_id,
+                            MediaCandidateAdoption.output_id.in_(output_ids),
+                        )
+                        .order_by(MediaCandidateAdoption.acted_at.desc())
+                    )
+                ).all()
+            )
+            for adoption in adoption_rows:
+                adoptions_by_output[adoption.output_id].append(adoption)
+        for job, output in job_output_rows:
+            outputs_by_target[(str(job.target_type), job.target_id)].append(
+                (output.media_id, str(output.media_type))
+            )
+        for job, output in job_output_rows:
+            adoptions = adoptions_by_output.get(output.id, [])
+            adopted = next((item for item in adoptions if item.status == "ADOPTED"), None)
+            rejected = next((item for item in adoptions if item.status == "REJECTED"), None)
+            adoption = adopted or rejected
+            job_snapshot = (
+                job.capability_snapshot if isinstance(job.capability_snapshot, dict) else {}
+            )
+            generation_by_media[output.media_id] = CanvasGenerationProjectionRead(
+                job_id=job.id,
+                task_id=job.production_task_id,
+                output_id=output.id,
+                media_type=cast(Any, output.media_type),
+                model_key=job.model_key,
+                model_display_name=str(job_snapshot.get("display_name") or job.model_key),
+                provider_key=job.provider_key,
+                width=output.width,
+                height=output.height,
+                duration_seconds=(
+                    round(output.duration_ms / 1000) if output.duration_ms is not None else None
+                ),
+                fps=output.fps,
+                audio_enabled=output.audio_enabled,
+                status=job.status,
+                simulation_only=job.provider_key == "simulated_video",
+                cost_status=str(
+                    job_snapshot.get("cost_status")
+                    or (
+                        "SIMULATED_NO_CHARGE"
+                        if job.provider_key == "simulated_video"
+                        else "LEDGER_UNAVAILABLE"
+                    )
+                ),
+                adoption_status=(
+                    "ADOPTED"
+                    if adopted is not None
+                    else "REJECTED"
+                    if rejected is not None
+                    else "PENDING"
+                ),
+                adoption_role=(adoption.adoption_role if adoption is not None else None),
+            )
+
+    active_video_bindings: dict[tuple[str, UUID], UUID] = {}
+    if grouped["shot"] | grouped["storyboard"]:
+        binding_rows = (
+            await session.execute(
+                select(
+                    TargetVideoBinding.target_type,
+                    TargetVideoBinding.target_id,
+                    TargetVideoBinding.media_id,
+                ).where(
+                    TargetVideoBinding.project_id == project_id,
+                    TargetVideoBinding.target_id.in_(grouped["shot"] | grouped["storyboard"]),
+                    TargetVideoBinding.is_active.is_(True),
+                )
+            )
+        ).all()
+        for t_type, t_id, m_id in binding_rows:
+            active_video_bindings[(str(t_type), t_id)] = m_id
+
+    if asset_ids:
+        assets = list(
+            (
+                await session.scalars(
+                    select(Asset).where(
+                        Asset.id.in_(asset_ids),
+                        Asset.project_id == project_id,
+                        Asset.deleted_at.is_(None),
+                    )
+                )
+            ).all()
+        )
+        version_ids = [a.current_version_id for a in assets if a.current_version_id is not None]
+        asset_versions_by_id: dict[UUID, AssetVersion] = {}
+        if version_ids:
+            versions = list(
+                (
+                    await session.scalars(
+                        select(AssetVersion).where(AssetVersion.id.in_(version_ids))
+                    )
+                ).all()
+            )
+            asset_versions_by_id = {v.id: v for v in versions}
+        media_links_by_asset: dict[UUID, list[tuple[UUID, str]]] = defaultdict(list)
+        link_rows = (
+            await session.execute(
+                select(AssetMediaLink.asset_id, MediaAsset.id, MediaAsset.media_kind)
+                .join(MediaAsset, MediaAsset.id == AssetMediaLink.media_id)
+                .where(
+                    AssetMediaLink.asset_id.in_(asset_ids),
+                    MediaAsset.project_id == project_id,
+                    MediaAsset.deleted_at.is_(None),
+                )
+            )
+        ).all()
+        for a_id, m_id, m_kind in link_rows:
+            media_links_by_asset[a_id].append((m_id, str(m_kind)))
+
+        for asset in assets:
+            if asset.asset_type not in {"character", "scene", "prop"}:
+                continue
+            kind = cast(BusinessRefKind, asset.asset_type)
+            ver = (
+                asset_versions_by_id.get(asset.current_version_id)
+                if asset.current_version_id is not None
+                else None
+            )
+            linked_media = media_links_by_asset.get(asset.id, [])
+            gen_outputs = outputs_by_target.get(("ASSET", asset.id), [])
+            thumb_media_id = next(
+                (m_id for m_id, m_kind in linked_media if m_kind == "image"),
+                None,
+            ) or next(
+                (m_id for m_id, m_type in gen_outputs if m_type == "IMAGE"),
+                None,
+            )
+            projections[(kind, asset.id)] = CanvasBusinessProjectionRead(
+                target_type="ASSET",
+                target_id=asset.id,
+                name=asset.name,
+                business_type_label=_BUSINESS_TYPE_LABELS[kind],
+                version_label=f"v{ver.version_no}" if ver is not None else None,
+                version_id=asset.current_version_id,
+                status=asset.status,
+                thumbnail_url=(
+                    f"/api/v1/media/{thumb_media_id}/content"
+                    if thumb_media_id is not None
+                    else None
+                ),
+                output_count=len(
+                    {m_id for m_id, _ in linked_media} | {m_id for m_id, _ in gen_outputs}
+                ),
+                route=f"/projects/{project_id}/assets/{asset.id}",
+            )
+
+    if shots_rows:
+        shot_ver_ids = [
+            s.current_version_id for s in shots_rows if s.current_version_id is not None
+        ]
+        shot_versions_by_id: dict[UUID, ShotVersion] = {}
+        if shot_ver_ids:
+            vers = list(
+                (
+                    await session.scalars(
+                        select(ShotVersion).where(ShotVersion.id.in_(shot_ver_ids))
+                    )
+                ).all()
+            )
+            shot_versions_by_id = {v.id: v for v in vers}
+        for shot in shots_rows:
+            ver = (
+                shot_versions_by_id.get(shot.current_version_id)
+                if shot.current_version_id is not None
+                else None
+            )
+            ep = episodes_by_id.get(shot.episode_id)
+            ep_label = f"EP{ep.episode_no:02d}" if ep is not None else None
+            gen_outputs = outputs_by_target.get(("SHOT", shot.id), [])
+            thumb_media_id = next(
+                (m_id for m_id, m_type in gen_outputs if m_type == "IMAGE"),
+                None,
+            )
+            bound_video = active_video_bindings.get(("SHOT", shot.id))
+            output_ids = {m_id for m_id, _ in gen_outputs}
+            if bound_video is not None:
+                output_ids.add(bound_video)
+            projections[("shot", shot.id)] = CanvasBusinessProjectionRead(
+                target_type="SHOT",
+                target_id=shot.id,
+                name=shot.name,
+                business_type_label="镜头",
+                version_label=f"v{ver.version_no}" if ver is not None else f"r{shot.revision}",
+                version_id=shot.current_version_id,
+                status=shot.status,
+                thumbnail_url=(
+                    f"/api/v1/media/{thumb_media_id}/content"
+                    if thumb_media_id is not None
+                    else None
+                ),
+                output_count=len(output_ids),
+                route=f"/projects/{project_id}/storyboard",
+                episode_id=shot.episode_id,
+                episode_label=ep_label,
+            )
+
+    if storyboards_rows:
+        sb_ver_ids = [
+            sb.current_version_id for sb in storyboards_rows if sb.current_version_id is not None
+        ]
+        sb_versions_by_id: dict[UUID, StoryboardVersion] = {}
+        if sb_ver_ids:
+            vers = list(
+                (
+                    await session.scalars(
+                        select(StoryboardVersion).where(StoryboardVersion.id.in_(sb_ver_ids))
+                    )
+                ).all()
+            )
+            sb_versions_by_id = {v.id: v for v in vers}
+        for sb in storyboards_rows:
+            ver = (
+                sb_versions_by_id.get(sb.current_version_id)
+                if sb.current_version_id is not None
+                else None
+            )
+            ep = episodes_by_id.get(sb.episode_id)
+            ep_label = f"EP{ep.episode_no:02d}" if ep is not None else None
+            gen_outputs = outputs_by_target.get(("STORYBOARD", sb.id), [])
+            thumb_media_id = next(
+                (m_id for m_id, m_type in gen_outputs if m_type == "IMAGE"),
+                None,
+            )
+            bound_video = active_video_bindings.get(("STORYBOARD", sb.id))
+            output_ids = {m_id for m_id, _ in gen_outputs}
+            if bound_video is not None:
+                output_ids.add(bound_video)
+            projections[("storyboard", sb.id)] = CanvasBusinessProjectionRead(
+                target_type="STORYBOARD",
+                target_id=sb.id,
+                name=sb.name,
+                business_type_label="分镜",
+                version_label=f"v{ver.version_no}" if ver is not None else f"r{sb.revision}",
+                version_id=sb.current_version_id,
+                status=sb.status,
+                thumbnail_url=(
+                    f"/api/v1/media/{thumb_media_id}/content"
+                    if thumb_media_id is not None
+                    else None
+                ),
+                output_count=len(output_ids),
+                route=f"/projects/{project_id}/storyboard",
+                episode_id=sb.episode_id,
+                episode_label=ep_label,
+            )
+
+    if grouped["media"]:
+        media_rows = list(
+            (
+                await session.scalars(
+                    select(MediaAsset).where(
+                        MediaAsset.id.in_(grouped["media"]),
+                        MediaAsset.project_id == project_id,
+                        MediaAsset.deleted_at.is_(None),
+                    )
+                )
+            ).all()
+        )
+        for media in media_rows:
+            projections[("media", media.id)] = CanvasBusinessProjectionRead(
+                target_type="MEDIA",
+                target_id=media.id,
+                name=media.display_name,
+                business_type_label="素材",
+                status=media.status,
+                thumbnail_url=(
+                    f"/api/v1/media/{media.id}/content"
+                    if media.media_kind in {"image", "video"}
+                    else None
+                ),
+                output_count=1 if media.status == "active" else 0,
+                route=f"/projects/{project_id}/media",
+                generation=generation_by_media.get(media.id),
+            )
+
+    if grouped["task"]:
+        tasks = list(
+            (
+                await session.scalars(
+                    select(ProductionTask).where(
+                        ProductionTask.id.in_(grouped["task"]),
+                        ProductionTask.project_id == project_id,
+                    )
+                )
+            ).all()
+        )
+        for task in tasks:
+            projections[("task", task.id)] = CanvasBusinessProjectionRead(
+                target_type="PRODUCTION_TASK",
+                target_id=task.id,
+                name=task.title,
+                business_type_label="制作任务",
+                status=task.status,
+                output_count=0,
+                route=f"/projects/{project_id}/tasks?taskId={task.id}",
+            )
+
+    return projections
+
+
 async def _node_reads(
     session: AsyncSession,
     workflow: Workflow,
@@ -336,9 +865,47 @@ async def _node_reads(
 ) -> list[WorkflowNodeRead]:
     writes = [_node_write(node) for node in nodes]
     references = await _resolve_references(session, workflow, writes)
+    configs = list(
+        (
+            await session.scalars(
+                select(WorkflowNodeConfig).where(
+                    WorkflowNodeConfig.workflow_id == workflow.id,
+                    WorkflowNodeConfig.node_id.in_([node.id for node in nodes]),
+                    WorkflowNodeConfig.deleted_at.is_(None),
+                )
+            )
+        ).all()
+    )
+    config_by_node = {config.node_id: config for config in configs}
+    source_ids: set[UUID] = set()
+    for config in configs:
+        raw_source_id = config.output_config.get("generation_source_node_id")
+        if isinstance(raw_source_id, str):
+            try:
+                source_ids.add(UUID(raw_source_id))
+            except ValueError:
+                continue
+    source_nodes = list(
+        (
+            await session.scalars(
+                select(WorkflowNode).where(
+                    WorkflowNode.workflow_id == workflow.id,
+                    WorkflowNode.id.in_(source_ids),
+                    WorkflowNode.deleted_at.is_(None),
+                )
+            )
+        ).all()
+    )
+    projection_nodes = {node.id: node for node in nodes}
+    projection_nodes.update({node.id: node for node in source_nodes})
+    projections = await _build_business_projections(
+        session, workflow, list(projection_nodes.values())
+    )
     result: list[WorkflowNodeRead] = []
     for node in nodes:
         reference = None
+        business_projection = None
+        generation_source = None
         task_projection = None
         if node.ref_type is not None and node.ref_id is not None:
             kind = cast(BusinessRefKind, node.ref_type)
@@ -351,6 +918,8 @@ async def _node_reads(
             )
             if reference.resolved is False:
                 reference = reference.model_copy(update={"label": "orphaned · 引用已失效"})
+            else:
+                business_projection = projections.get((kind, node.ref_id))
             if kind == "task":
                 task = await session.scalar(
                     select(ProductionTask).where(
@@ -376,11 +945,44 @@ async def _node_reads(
                         updated_at=task.updated_at,
                         route=(f"/projects/{workflow.project_id}/tasks?taskId={task.id}"),
                     )
+        config = config_by_node.get(node.id)
+        if config is not None:
+            raw_source_id = config.output_config.get("generation_source_node_id")
+            if isinstance(raw_source_id, str):
+                try:
+                    source_id = UUID(raw_source_id)
+                except ValueError:
+                    source_id = None
+                source_node = projection_nodes.get(source_id) if source_id else None
+                if source_node is not None:
+                    source_projection = (
+                        projections.get(
+                            (cast(BusinessRefKind, source_node.ref_type), source_node.ref_id)
+                        )
+                        if source_node.ref_type is not None and source_node.ref_id is not None
+                        else None
+                    )
+                    version_label = (
+                        source_projection.version_label if source_projection is not None else None
+                    )
+                    relation_label = (
+                        f"来源：{source_node.name} {version_label}"
+                        if version_label
+                        else f"来源：{source_node.name}"
+                    )
+                    generation_source = CanvasGenerationSourceRead(
+                        source_node_id=source_node.id,
+                        source_node_name=source_node.name,
+                        source_version_label=version_label,
+                        relation_label=relation_label,
+                    )
         result.append(
             WorkflowNodeRead(
                 **_node_write(node).model_dump(exclude={"business_ref"}),
                 workflow_id=workflow.id,
                 business_ref=reference,
+                business_projection=business_projection,
+                generation_source=generation_source,
                 task_projection=task_projection,
                 execution_status="not_executable",
                 revision=node.node_revision,

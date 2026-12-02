@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "verified_at": "2026-12-02",
+  "backend": {
+    "ruff_check": "passed",
+    "ruff_format_check": "passed (225 files already formatted)",
+    "pytest": "passed (140 tests, 179.10s)",
+    "database": "ai_shortdrama_canvas1b_final_test",
+    "redis": "redis://127.0.0.1:6379/3",
+    "coverage": [
+      "media.plan_canvas_generation read-only path creates no Job",
+      "media.request_canvas_image fails closed without configured image Provider",
+      "disabled/unverified video model fails closed",
+      "Agent approval is required before Job/Task creation",
+      "approved Tool creates real Job, ProductionTask and Canvas task node",
+      "Candidate output sync persists deterministic Media node and source relation",
+      "Workflow node read projection exposes source node and source version from persisted config",
+      "repeat sync is idempotent and creates no duplicate node",
+      "simulated output remains SIMULATED and cannot be adopted as final video",
+      "existing 1A/4B/4C context, task, adoption and workflow tests pass"
+    ]
+  },
+  "frontend": {
+    "lint": "passed",
+    "typecheck": "passed",
+    "tests": "18 files / 72 tests passed",
+    "build": "passed (262 modules transformed)",
+    "coverage": [
+      "canvas candidate card renders real video content route",
+      "model, dimensions, duration and SIMULATED state are visible",
+      "candidate adoption state is visible without UUID leakage",
+      "candidate/task cards expose persisted source-node relation",
+      "SIMULATED confirmation labels the action as creating a mock task",
+      "SIMULATED confirmation displays output format",
+      "image/video model readiness requires available, enabled, project binding, Provider configuration and VERIFIED",
+      "unavailable or unverified models remain neutral and cannot be submitted",
+      "existing Agent Session and canvas persistence tests pass"
+    ]
+  },
+  "compose": {
+    "docker_compose_config_quiet": "passed"
+  },
+  "delivery_patch": {
+    "git_apply_cached_check": "passed (exit 0)",
+    "patch_headers": 113,
+    "changed_files_rows": 113,
+    "forbidden_path_matches": 0
+  },
+  "openapi": {
+    "paths": 293,
+    "operations": 416
+  },
+  "browser_internal_layout": {
+    "1440x900": {
+      "inspector": "424 / 424",
+      "generation": "396 / 396",
+      "video_panel": "395 / 395",
+      "jobs": "375 / 375",
+      "job_list": "375 / 375",
+      "job_card": "373 / 373"
+    },
+    "768x1024": {
+      "inspector": "424 / 424",
+      "generation": "396 / 396",
+      "video_panel": "395 / 395",
+      "jobs": "375 / 375",
+      "job_list": "375 / 375",
+      "job_card": "373 / 373"
+    },
+    "390x844": {
+      "inspector": "362 / 362",
+      "generation": "334 / 334",
+      "video_panel": "333 / 333",
+      "jobs": "313 / 313",
+      "job_list": "313 / 313",
+      "job_card": "311 / 311"
+    },
+    "recursive_internal_overflow_count": 0,
+    "launcher_hidden_while_narrow_inspector_open": true
+  }
+}

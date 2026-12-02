@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "provider": "ark",
+  "entry": "Agent Plan",
+  "model_key": "doubao-seedream-5.0-flash",
+  "provider_request_id": "021796191949276463b2e7ab2e4caf441b2615bb02bf1584f815f",
+  "job_id": "b33806c7-3d46-4dbb-a902-8660009ac6e9",
+  "task_id": "a6c7bf36-1e75-40c3-a901-8c8a3d273e1d",
+  "agent_run_id": "361588ee-5745-453a-a903-42f7891ca0d9",
+  "approval_id": "fd79d2b6-a686-49e2-8386-99d6bf3c65df",
+  "job_status": "SUCCEEDED",
+  "simulation_only": false,
+  "requested": {
+    "count": 1,
+    "width": 1280,
+    "height": 720,
+    "format": "png",
+    "quality": "STANDARD",
+    "seed": null
+  },
+  "output": {
+    "output_id": "2fea5958-d2bd-4ab4-a530-0fca52e4b621",
+    "media_id": "7ae8598d-94f5-4643-83ed-8f167c678a00",
+    "mime_type": "image/png",
+    "size_bytes": 1747193,
+    "width": 1280,
+    "height": 720,
+    "sha256": "a9154c0a5e39ea9938e0012506d09ccc95a7efeb2a42435b346b94db2e95692f"
+  },
+  "usage": {
+    "total_tokens": 3600,
+    "execution_ms": 13096,
+    "cost_status": "UNPRICED"
+  },
+  "candidate": {
+    "node_id": "f7039b6b-9d8c-5c2c-85bb-24f57ccf83e8",
+    "canvas_revision": 9,
+    "adoption_status": "ADOPTED",
+    "adoption_role": "SHOT_FIRST_FRAME"
+  },
+  "adoption": {
+    "id": "abe73981-2490-43e4-9e1c-b6964ecd16bb",
+    "target_type": "SHOT",
+    "target_id": "a8323b55-3954-40ff-87ce-895b0e38d38a",
+    "target_version_id": "95ba0f2e-0d87-4aaf-94b4-7ad526ab17c0",
+    "status": "ADOPTED"
+  },
+  "download": {
+    "path": "docs/verification/canvas-agent-v1-batch1c/real-ark-seedream-1280x720.png",
+    "bytes": 1747193,
+    "sha256": "a9154c0a5e39ea9938e0012506d09ccc95a7efeb2a42435b346b94db2e95692f",
+    "matches_output": true
+  },
+  "secrets_recorded": false,
+  "verified_at": "2026-12-02T06:45:00Z"
+}

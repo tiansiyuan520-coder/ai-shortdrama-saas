@@ -22,6 +22,7 @@ class AgentRuntimeRequest(Protocol):
     goal: str
     system_prompt: str
     profile_slug: str
+    project_context: dict[str, Any]
     selected_skills: list[dict[str, Any]]
     available_tools: list[dict[str, Any]]
     conversation: list[dict[str, Any]]

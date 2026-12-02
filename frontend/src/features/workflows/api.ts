@@ -7,6 +7,7 @@ import type {
   WorkflowCanvasData,
   WorkflowCanvasPage,
   WorkflowCanvasSave,
+  WorkflowGenerationReferenceSyncResult,
   WorkflowIssue,
   WorkflowRestoreResult,
   WorkflowSaveResult,
@@ -71,6 +72,30 @@ export const workflowApi = {
       body: JSON.stringify(payload),
       timeoutMs: 30_000,
     }),
+  syncGenerationReferences: (
+    projectId: string,
+    workflowId: string,
+    payload: {
+      source_node_id: string;
+      job_ids: string[];
+      base_revision?: number | null;
+    },
+  ) =>
+    request<WorkflowGenerationReferenceSyncResult>(
+      `/projects/${encodeURIComponent(projectId)}/workflows/${encodeURIComponent(workflowId)}/generation-references/sync`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key":
+            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+        },
+        body: JSON.stringify(payload),
+        timeoutMs: 30_000,
+      },
+    ),
   listCategories: () => request<ListResponse<NodeCategory>>("/workflow-node-categories"),
   listNodeTypes: (search = "") =>
     request<ListResponse<NodeDefinition>>(

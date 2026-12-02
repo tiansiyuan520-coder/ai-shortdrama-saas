@@ -1,0 +1,919 @@
+{
+  "status": "passed",
+  "runtime": {
+    "browser": "Google Chrome",
+    "api": "FastAPI 8001",
+    "frontend": "Vite 5175",
+    "database": "ai_shortdrama_canvas1b_browser6_test",
+    "redis": "redis://127.0.0.1:6379/4",
+    "agent_runtime": "deterministic-canvas-media-browser-runtime",
+    "production_provider": "simulated_video",
+    "real_video_provider": "not-configured"
+  },
+  "seed": {
+    "project_id": "49891dcb-0c32-414b-b84c-07ee78a333ad",
+    "episode_id": "692801b0-6fa9-4540-bfbb-f90851c769b4",
+    "script_id": "8d2fe98e-d341-4cf9-ad9d-e0e206fa3596",
+    "character_id": "ff15a42d-b8a0-4f3b-a1e7-2cccab296904",
+    "scene_id": "36d861d3-683a-498d-9eef-9a891269f3ec",
+    "shot_id": "2de5fcd7-c89c-4ec8-b853-728ea53263d4",
+    "shot_version_id": "c3db5c7e-1815-4b6f-87c9-83bf4288e0dc",
+    "storyboard_id": "63ee4488-2df6-4220-b542-347313fa9303",
+    "storyboard_version_id": "980371d8-d9b7-42e0-9431-b5255186edd6",
+    "media_id": "0bafc23a-884c-4b76-bc87-b0c41ee33629",
+    "workflow_id": "4fe89013-6852-41f5-8709-5af7e7c56e96",
+    "shot_node_id": "7668d2cb-88aa-47c1-a0ca-d9b70bc798e8",
+    "storyboard_node_id": "f70d8123-89d7-42c1-b47c-161fd5082328"
+  },
+  "ui_job": {
+    "job_id": "0fffb3da-3024-46bc-9039-ee134abad99b",
+    "task_id": "18949065-c603-4c00-b99f-38cd8b9e1654",
+    "confirmation": true,
+    "status_after_create": "QUEUED",
+    "cancelled_status": "CANCELLED"
+  },
+  "agent_flow": {
+    "approval_requested": true,
+    "approval_text_has_simulated_boundary": true,
+    "approved": true,
+    "job_id": "3d06476b-bea8-4676-a452-a5f7e1de86ef",
+    "task_id": "68b4b3b4-34a8-4044-82df-85fc6417bb57",
+    "job_final_status": "SIMULATED_SUCCEEDED",
+    "business_link_visible": true,
+    "close_open_session_history_preserved": true
+  },
+  "candidate_flow": {
+    "canvas_candidate_visible": true,
+    "video_preview": true,
+    "model_metadata": true,
+    "dimensions_duration": true,
+    "simulated_boundary": true,
+    "rejected": true,
+    "source_job_output_relation_persisted": true,
+    "source_relation_visible": true,
+    "refresh_recovered": true
+  },
+  "image_fail_closed": {
+    "provider_request_sent": false,
+    "default_model_id": null,
+    "available_model_count": 0,
+    "green_available_badge_count": 0,
+    "warning_badge_count": 0,
+    "neutral_model_badges": [
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      },
+      {
+        "text": "• 未配置 Provider",
+        "className": "ui-badge ui-badge--neutral"
+      }
+    ],
+    "confirmation_button_disabled": true
+  },
+  "metrics": {
+    "1440x900": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 64,
+        "top": 60,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1376,
+        "height": 840
+      },
+      "inspector": {
+        "left": 1000,
+        "top": 108,
+        "right": 1440,
+        "bottom": 864,
+        "width": 440,
+        "height": 756
+      },
+      "generation": {
+        "left": 1014.6666870117188,
+        "top": 396.66668701171875,
+        "right": 1410.6666870117188,
+        "bottom": 1779.2709350585938,
+        "width": 396,
+        "height": 1382.604248046875
+      },
+      "composer": {
+        "left": 244,
+        "top": 742.375,
+        "right": 884,
+        "bottom": 820,
+        "width": 640,
+        "height": 77.625
+      },
+      "launcherDisplay": "flex",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 424,
+          "scrollWidth": 424
+        },
+        "generation": {
+          "clientWidth": 396,
+          "scrollWidth": 396
+        },
+        "videoPanel": {
+          "clientWidth": 395,
+          "scrollWidth": 395
+        },
+        "videoJobs": {
+          "clientWidth": 375,
+          "scrollWidth": 375
+        },
+        "videoJobList": {
+          "clientWidth": 375,
+          "scrollWidth": 375
+        },
+        "videoJobCard": {
+          "clientWidth": 373,
+          "scrollWidth": 373
+        }
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "image_1440x900": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 64,
+        "top": 60,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1376,
+        "height": 840
+      },
+      "inspector": {
+        "left": 1000,
+        "top": 108,
+        "right": 1440,
+        "bottom": 864,
+        "width": 440,
+        "height": 756
+      },
+      "generation": {
+        "left": 1014.6666870117188,
+        "top": 454.66668701171875,
+        "right": 1410.6666870117188,
+        "bottom": 1458.6666870117188,
+        "width": 396,
+        "height": 1004
+      },
+      "composer": {
+        "left": 244,
+        "top": 742.375,
+        "right": 884,
+        "bottom": 820,
+        "width": 640,
+        "height": 77.625
+      },
+      "launcherDisplay": "flex",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 424,
+          "scrollWidth": 424
+        },
+        "generation": {
+          "clientWidth": 396,
+          "scrollWidth": 396
+        },
+        "videoPanel": null,
+        "videoJobs": null,
+        "videoJobList": null,
+        "videoJobCard": null
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "image_768x1024": {
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 56,
+        "top": 60,
+        "right": 768,
+        "bottom": 1024,
+        "width": 712,
+        "height": 964
+      },
+      "inspector": {
+        "left": 328,
+        "top": 138,
+        "right": 768,
+        "bottom": 988,
+        "width": 440,
+        "height": 850
+      },
+      "generation": {
+        "left": 342.66668701171875,
+        "top": 88,
+        "right": 738.6666870117188,
+        "bottom": 2214.666748046875,
+        "width": 396,
+        "height": 2126.666748046875
+      },
+      "composer": {
+        "left": 136,
+        "top": 866.375,
+        "right": 752,
+        "bottom": 944,
+        "width": 616,
+        "height": 77.625
+      },
+      "launcherDisplay": "none",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 424,
+          "scrollWidth": 424
+        },
+        "generation": {
+          "clientWidth": 396,
+          "scrollWidth": 396
+        },
+        "videoPanel": null,
+        "videoJobs": null,
+        "videoJobList": null,
+        "videoJobCard": null
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "image_390x844": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 0,
+        "top": 184.6666717529297,
+        "right": 390,
+        "bottom": 844.0000457763672,
+        "width": 390,
+        "height": 659.3333740234375
+      },
+      "inspector": {
+        "left": 12,
+        "top": 298,
+        "right": 390,
+        "bottom": 808,
+        "width": 378,
+        "height": 510
+      },
+      "generation": {
+        "left": 26.666667938232422,
+        "top": -548.6666870117188,
+        "right": 360.6666679382324,
+        "bottom": 1805.3333129882812,
+        "width": 334,
+        "height": 2354
+      },
+      "composer": {
+        "left": 56,
+        "top": 690.375,
+        "right": 382,
+        "bottom": 768,
+        "width": 326,
+        "height": 77.625
+      },
+      "launcherDisplay": "none",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 362,
+          "scrollWidth": 362
+        },
+        "generation": {
+          "clientWidth": 334,
+          "scrollWidth": 334
+        },
+        "videoPanel": null,
+        "videoJobs": null,
+        "videoJobList": null,
+        "videoJobCard": null
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "final_1440x900": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 64,
+        "top": 60,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1376,
+        "height": 840
+      },
+      "inspector": null,
+      "generation": null,
+      "composer": {
+        "left": 464,
+        "top": 742.375,
+        "right": 1104,
+        "bottom": 820,
+        "width": 640,
+        "height": 77.625
+      },
+      "launcherDisplay": "flex",
+      "internalWidths": {
+        "inspector": null,
+        "generation": null,
+        "videoPanel": null,
+        "videoJobs": null,
+        "videoJobList": null,
+        "videoJobCard": null
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "768x1024": {
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 56,
+        "top": 60,
+        "right": 768,
+        "bottom": 1024,
+        "width": 712,
+        "height": 964
+      },
+      "inspector": {
+        "left": 328,
+        "top": 138,
+        "right": 768,
+        "bottom": 988,
+        "width": 440,
+        "height": 850
+      },
+      "generation": {
+        "left": 342.66668701171875,
+        "top": 59.333335876464844,
+        "right": 738.6666870117188,
+        "bottom": 2483.541831970215,
+        "width": 396,
+        "height": 2424.20849609375
+      },
+      "composer": {
+        "left": 136,
+        "top": 866.375,
+        "right": 752,
+        "bottom": 944,
+        "width": 616,
+        "height": 77.625
+      },
+      "launcherDisplay": "none",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 424,
+          "scrollWidth": 424
+        },
+        "generation": {
+          "clientWidth": 396,
+          "scrollWidth": 396
+        },
+        "videoPanel": {
+          "clientWidth": 395,
+          "scrollWidth": 395
+        },
+        "videoJobs": {
+          "clientWidth": 375,
+          "scrollWidth": 375
+        },
+        "videoJobList": {
+          "clientWidth": 375,
+          "scrollWidth": 375
+        },
+        "videoJobCard": {
+          "clientWidth": 373,
+          "scrollWidth": 373
+        }
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "390x844": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 0,
+        "top": 184.6666717529297,
+        "right": 390,
+        "bottom": 844.0000457763672,
+        "width": 390,
+        "height": 659.3333740234375
+      },
+      "inspector": {
+        "left": 12,
+        "top": 298,
+        "right": 390,
+        "bottom": 808,
+        "width": 378,
+        "height": 510
+      },
+      "generation": {
+        "left": 26.666667938232422,
+        "top": -19.33333396911621,
+        "right": 360.6666679382324,
+        "bottom": 2418.395914077759,
+        "width": 334,
+        "height": 2437.729248046875
+      },
+      "composer": {
+        "left": 56,
+        "top": 690.375,
+        "right": 382,
+        "bottom": 768,
+        "width": 326,
+        "height": 77.625
+      },
+      "launcherDisplay": "none",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 362,
+          "scrollWidth": 362
+        },
+        "generation": {
+          "clientWidth": 334,
+          "scrollWidth": 334
+        },
+        "videoPanel": {
+          "clientWidth": 333,
+          "scrollWidth": 333
+        },
+        "videoJobs": {
+          "clientWidth": 313,
+          "scrollWidth": 313
+        },
+        "videoJobList": {
+          "clientWidth": 313,
+          "scrollWidth": 313
+        },
+        "videoJobCard": {
+          "clientWidth": 311,
+          "scrollWidth": 311
+        }
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "image_ready_1440x900": {
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "clientWidth": 1440,
+      "clientHeight": 900,
+      "scrollWidth": 1440,
+      "scrollHeight": 900,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 64,
+        "top": 60,
+        "right": 1440,
+        "bottom": 900,
+        "width": 1376,
+        "height": 840
+      },
+      "inspector": {
+        "left": 1000,
+        "top": 108,
+        "right": 1440,
+        "bottom": 864,
+        "width": 440,
+        "height": 756
+      },
+      "generation": {
+        "left": 1014.6666870117188,
+        "top": -213.33334350585938,
+        "right": 1410.6666870117188,
+        "bottom": 1179.0000305175781,
+        "width": 396,
+        "height": 1392.3333740234375
+      },
+      "composer": {
+        "left": 244,
+        "top": 742.375,
+        "right": 884,
+        "bottom": 820,
+        "width": 640,
+        "height": 77.625
+      },
+      "launcherDisplay": "flex",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 424,
+          "scrollWidth": 424
+        },
+        "generation": {
+          "clientWidth": 396,
+          "scrollWidth": 396
+        },
+        "videoPanel": null,
+        "videoJobs": null,
+        "videoJobList": null,
+        "videoJobCard": null
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "image_ready_768x1024": {
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "clientWidth": 768,
+      "clientHeight": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 1024,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 56,
+        "top": 60,
+        "right": 768,
+        "bottom": 1024,
+        "width": 712,
+        "height": 964
+      },
+      "inspector": {
+        "left": 328,
+        "top": 138,
+        "right": 768,
+        "bottom": 988,
+        "width": 440,
+        "height": 850
+      },
+      "generation": {
+        "left": 342.66668701171875,
+        "top": -512.6666870117188,
+        "right": 738.6666870117188,
+        "bottom": 1954.3333129882812,
+        "width": 396,
+        "height": 2467
+      },
+      "composer": {
+        "left": 136,
+        "top": 866.375,
+        "right": 752,
+        "bottom": 944,
+        "width": 616,
+        "height": 77.625
+      },
+      "launcherDisplay": "none",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 424,
+          "scrollWidth": 424
+        },
+        "generation": {
+          "clientWidth": 396,
+          "scrollWidth": 396
+        },
+        "videoPanel": null,
+        "videoJobs": null,
+        "videoJobList": null,
+        "videoJobCard": null
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    },
+    "image_ready_390x844": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "clientWidth": 390,
+      "clientHeight": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 844,
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "shell": {
+        "left": 0,
+        "top": 184.6666717529297,
+        "right": 390,
+        "bottom": 844.0000457763672,
+        "width": 390,
+        "height": 659.3333740234375
+      },
+      "inspector": {
+        "left": 12,
+        "top": 298,
+        "right": 390,
+        "bottom": 808,
+        "width": 378,
+        "height": 510
+      },
+      "generation": {
+        "left": 26.666667938232422,
+        "top": -544.6666870117188,
+        "right": 360.6666679382324,
+        "bottom": 2108.3333129882812,
+        "width": 334,
+        "height": 2653
+      },
+      "composer": {
+        "left": 56,
+        "top": 690.375,
+        "right": 382,
+        "bottom": 768,
+        "width": 326,
+        "height": 77.625
+      },
+      "launcherDisplay": "none",
+      "internalWidths": {
+        "inspector": {
+          "clientWidth": 362,
+          "scrollWidth": 362
+        },
+        "generation": {
+          "clientWidth": 334,
+          "scrollWidth": 334
+        },
+        "videoPanel": null,
+        "videoJobs": null,
+        "videoJobList": null,
+        "videoJobCard": null
+      },
+      "internalOverflow": [],
+      "pageErrors": []
+    }
+  },
+  "screenshots": [
+    {
+      "name": "1b-1440-image-fail-closed.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-image-fail-closed.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 225035,
+      "sha256": "64ba9c297c52ac78051302d66eb0db0512791f107ba017b5591bfea9ef673769"
+    },
+    {
+      "name": "1b-768x1024-image-model-fail-closed.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-768x1024-image-model-fail-closed.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 145616,
+      "sha256": "a8271a461770ff1e7ba2e27cb0519fdffaefe3998d0878b93848a5f5e395a955"
+    },
+    {
+      "name": "1b-390x844-image-model-fail-closed.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-390x844-image-model-fail-closed.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 60196,
+      "sha256": "ee87fcee830c6d946d4b365134e688b579ab2f8cd3d9d440f448f680b63461f8"
+    },
+    {
+      "name": "1b-1440-confirmation.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-confirmation.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 259396,
+      "sha256": "7b3fe55d217cd71fb5d63cfa529885fb8fe107061f0b8bc721915af731c17006"
+    },
+    {
+      "name": "1b-1440-task-queued.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-task-queued.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 197933,
+      "sha256": "7ef54e3ce62a9f3389286711390bcb47029da14005e18834011c595e09ec8b03"
+    },
+    {
+      "name": "1b-1440-cancelled.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-cancelled.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 254852,
+      "sha256": "83dcebc7e9db6a14b1590dcf50d613764e0ba56cbc014e148ed4b7597218b06c"
+    },
+    {
+      "name": "1b-1440-agent-approval.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-agent-approval.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 264161,
+      "sha256": "87a25780bcc04d4d5056e40125bdd7ee2a87dfc3c234b0e5ec82181dd8384d10"
+    },
+    {
+      "name": "1b-1440-agent-completed.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-agent-completed.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 234440,
+      "sha256": "abac528187820fdcf81c8b2c96a3c7769ab52aa1b6ed14ba10d20642b990a377"
+    },
+    {
+      "name": "1b-1440-candidate.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-candidate.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 236572,
+      "sha256": "3845fa908a6932e701f6f73c1e9b48d19953e9a9bfd1159a285aeff1100c523b"
+    },
+    {
+      "name": "1b-1440-candidate-rejected.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-candidate-rejected.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 391983,
+      "sha256": "c21b2c805ced7f65a3298fe9ec24422c6844f23a291e464344ae6a9e6c9a32b2"
+    },
+    {
+      "name": "1b-768x1024.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-768x1024.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 147686,
+      "sha256": "0e868739d0c5028df7351352c5418575eeff5ed83d2460d4e0784cd95e824d59"
+    },
+    {
+      "name": "1b-768x1024-video-model-catalog.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-768x1024-video-model-catalog.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 150873,
+      "sha256": "27a74c457f004db3781d5fce643a7927c6ed249af3c615273998c7b6a2cf355b"
+    },
+    {
+      "name": "1b-768x1024-candidate-source.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-768x1024-candidate-source.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 213006,
+      "sha256": "f22b21c08cfd3898765388d9a0aace95fd09bf3913663592c92b91e5ff5ddfbe"
+    },
+    {
+      "name": "1b-390x844.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-390x844.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 54868,
+      "sha256": "ef3af371e1b8c951252e468ce4648e3585c51862682da22c2b662cb69ee537fe"
+    },
+    {
+      "name": "1b-390x844-video-model-catalog.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-390x844-video-model-catalog.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 64332,
+      "sha256": "6996c2d955b39e0c85209aa03ab4bf8246153efa40c2989c13dc8649bd599e68"
+    },
+    {
+      "name": "1b-390x844-candidate-source.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-390x844-candidate-source.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 111035,
+      "sha256": "084c51f585d6f4f39dacd21693e242942f11df6a1eadb898c17c9df8b848c965"
+    },
+    {
+      "name": "1b-1440-refresh-rejected.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-refresh-rejected.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 226663,
+      "sha256": "ab88dc010b41d6ec2b1f7e4f165b6ef707f769d88f1a3605cc7ca3d3e9c0aeb3"
+    },
+    {
+      "name": "1b-1440-image-model-ready.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-image-model-ready.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 306187,
+      "sha256": "079859b90104b41aabbc6635f051c22a4cae1e6971e76ec213437d1ec0ee2d78"
+    },
+    {
+      "name": "1b-768x1024-image-model-ready.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-768x1024-image-model-ready.png",
+      "width": 768,
+      "height": 1024,
+      "bytes": 149380,
+      "sha256": "4046c441a9d77bb4db814874c355a0de51193149d9e3bb65b2539f154e64505e"
+    },
+    {
+      "name": "1b-390x844-image-model-ready.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-390x844-image-model-ready.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 64151,
+      "sha256": "0a6a14f3fd9c14a00c19d4933a2f386592d997b3ce37f819b03413b1a501e94f"
+    },
+    {
+      "name": "1b-1440-service-restart.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-service-restart.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 287787,
+      "sha256": "769425802e420119dedcfe16d96cd4f7938eb22489aa0894d391976924a32c8f"
+    }
+  ],
+  "console_errors": [],
+  "ignored_console_events": [],
+  "page_errors": [],
+  "request_failures": [],
+  "verified_at": "2026-12-02T05:13:43Z",
+  "image_model_fixture": {
+    "status": "passed",
+    "provider_request_sent": false,
+    "default_model_id": "0957d760-718d-5b08-a604-ef1f64117401",
+    "ready_model_ids": [
+      "0957d760-718d-5b08-a604-ef1f64117401",
+      "f5d5ef0b-81fa-54de-9f79-c6ce92f57702",
+      "62b04ed1-1b2c-55fe-b28c-b659af768e86"
+    ],
+    "success_badges": [
+      "✓ Seedream 5.0 Flash · Agent Plan · 可用",
+      "✓ 可用"
+    ],
+    "warning_badges": [],
+    "confirmation_contains_quality_and_format": true,
+    "job_count_after_preview_only": 0
+  },
+  "restart": {
+    "passed": true,
+    "candidate_and_rejected_state_restored": true,
+    "agent_history_restored": true,
+    "screenshot": {
+      "name": "1b-1440-service-restart.png",
+      "path": "C:\\Users\\Administrator\\.codex\\worktrees\\canvas-agent-1a\\AI短剧平台\\docs\\verification\\canvas-agent-v1-batch1b\\1b-1440-service-restart.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 287787,
+      "sha256": "769425802e420119dedcfe16d96cd4f7938eb22489aa0894d391976924a32c8f"
+    }
+  }
+}

@@ -284,6 +284,9 @@ class VideoModelRead(MediaGenerationModel):
     verification_status: str
     capability_snapshot: dict[str, Any]
     pricing_status: str
+    enabled: bool
+    project_enabled: bool
+    provider_configured: bool
     default: bool
     available: bool
     simulation_only: bool

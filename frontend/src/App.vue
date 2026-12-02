@@ -17,6 +17,7 @@ const route = useRoute();
 const router = useRouter();
 const activeRoute = computed(() => String(route.name ?? ""));
 const activeWorkspaceGroup = computed(() => resolveProjectWorkspaceGroup(activeRoute.value));
+const isCanvasWorkspace = computed(() => activeRoute.value === "project-workflow-editor");
 const activeLabel = computed(() =>
   typeof route.meta.title === "string" ? route.meta.title : "项目",
 );
@@ -64,7 +65,7 @@ watch(
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :class="{ 'app-shell--canvas': isCanvasWorkspace }">
     <header class="app-commandbar">
       <div class="brand">
         <span class="brand-mark">AI</span>
@@ -84,7 +85,7 @@ watch(
       </div>
     </header>
 
-    <div class="app-workspace-shell">
+    <div class="app-workspace-shell" :class="{ 'app-workspace-shell--canvas': isCanvasWorkspace }">
       <aside class="app-rail">
         <nav aria-label="应用导航">
           <button
@@ -115,7 +116,7 @@ watch(
         </nav>
       </aside>
 
-      <main class="app-main">
+      <main class="app-main" :class="{ 'app-main--canvas': isCanvasWorkspace }">
         <RouterView />
       </main>
     </div>
